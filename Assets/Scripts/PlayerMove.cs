@@ -75,9 +75,33 @@ public class PlayerMove : MonoBehaviour
     private static readonly int runTriggerHash = Animator.StringToHash("run");
     private static readonly int idleTriggerHash = Animator.StringToHash("idle");
 
+    private CharacterController characterController;
+    private const float WORLD_BOUND_X = 20.6f;
+    private const float WORLD_BOUND_Z = 15.2f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState() => Instance = null;
+
     private void Awake()
     {
         Instance = this;
+        gameObject.layer = 9; // Layer Player
+        EnsureCharacterController();
+    }
+
+    private void EnsureCharacterController()
+    {
+        characterController = GetComponent<CharacterController>();
+        if (characterController == null)
+        {
+            characterController = gameObject.AddComponent<CharacterController>();
+        }
+        characterController.radius = 0.4f;
+        characterController.height = 1.8f;
+        characterController.center = new Vector3(0f, 0.9f, 0f);
+        characterController.skinWidth = 0.04f; // >= max(0.01, 10% radius)
+        characterController.stepOffset = 0.3f;
+        characterController.minMoveDistance = 0f;
     }
 
     private void Start()
@@ -353,7 +377,35 @@ public class PlayerMove : MonoBehaviour
 
         if (isMoving)
         {
-            transform.Translate(moveDirection.normalized * (currentSpeed * Time.deltaTime), Space.World);
+            Vector3 displacement = moveDirection.normalized * (currentSpeed * Time.deltaTime);
+            if (characterController != null && characterController.enabled)
+            {
+                characterController.Move(displacement);
+            }
+            else
+            {
+                transform.Translate(displacement, Space.World);
+            }
+
+            // Clamp an toàn trong biên tường quán (không rơi ra rìa thế giới)
+            Vector3 clamped = transform.position;
+            clamped.x = Mathf.Clamp(clamped.x, -WORLD_BOUND_X, WORLD_BOUND_X);
+            clamped.y = 0f;
+            clamped.z = Mathf.Clamp(clamped.z, -WORLD_BOUND_Z, WORLD_BOUND_Z);
+            if ((clamped - transform.position).sqrMagnitude > 0.0001f)
+            {
+                if (characterController != null && characterController.enabled)
+                {
+                    characterController.enabled = false;
+                    transform.position = clamped;
+                    characterController.enabled = true;
+                }
+                else
+                {
+                    transform.position = clamped;
+                }
+            }
+
             Quaternion targetRotation = Quaternion.LookRotation(moveDirection.normalized);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }

@@ -36,8 +36,24 @@ public class CozyCafeMapBuilder : Editor
 
         Debug.Log("===> [CozyCafeMapBuilder] Đang khởi tạo Đại Bản Đồ Quán Cafe 5 Chi Nhánh (44m x 32m)...");
 
+        // Xóa mọi NavMeshSurface trùng lặp trên Plane cũ (tránh 2 NavMeshSurface đè lên nhau)
+        NavMeshSurface[] existingSurfaces = Object.FindObjectsByType<NavMeshSurface>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (NavMeshSurface oldSurf in existingSurfaces)
+        {
+            if (oldSurf != null && oldSurf.gameObject.name != ROOT_NAME)
+            {
+                oldSurf.RemoveData();
+                Undo.DestroyObjectImmediate(oldSurf);
+            }
+        }
+
         GameObject oldPlane = GameObject.Find("Plane");
-        if (oldPlane != null) oldPlane.SetActive(false);
+        if (oldPlane != null)
+        {
+            MeshCollider oldMc = oldPlane.GetComponent<MeshCollider>();
+            if (oldMc != null) Undo.DestroyObjectImmediate(oldMc);
+            oldPlane.SetActive(false);
+        }
 
         GameObject root = GameObject.Find(ROOT_NAME);
         if (root != null) Undo.DestroyObjectImmediate(root);
@@ -234,6 +250,14 @@ public class CozyCafeMapBuilder : Editor
         CreatePointLight(lightsGroup.transform, "Light_Entrance", new Vector3(0f, 4f, -10f), new Color(1f, 0.80f, 0.50f), 1.5f, 12f, false);
 
         EnsureGlobalPostProcessVolume();
+        BuildCafeLightProbeGroup(root.transform);
+
+        // Gán Layer Environment (8) cho toàn bộ kiến trúc map & StaticEditorFlags cho sàn/tường/quầy bar cố định
+        const int environmentLayer = 8;
+        SetLayerRecursively(root, environmentLayer);
+        ApplyStaticFlagsRecursively(floorObj);
+        ApplyStaticFlagsRecursively(wallsGroup);
+        ApplyStaticFlagsRecursively(barGroup);
 
         // ==========================================
         // 8. NHÂN VẬT, MÈO & CINEMACHINE 6.6 CAMERA
@@ -277,6 +301,7 @@ public class CozyCafeMapBuilder : Editor
         NavMeshSurface navSurface = root.GetComponent<NavMeshSurface>();
         if (navSurface == null) navSurface = root.AddComponent<NavMeshSurface>();
         navSurface.collectObjects = CollectObjects.Children;
+        navSurface.layerMask = 1 << 8; // Chỉ bake Layer Environment (8)
         navSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         navSurface.overrideVoxelSize = true;
         navSurface.voxelSize = 0.12f; // 4 voxels per radius (0.5m) cho cửa hẹp trong quán
@@ -308,6 +333,55 @@ public class CozyCafeMapBuilder : Editor
 
         Debug.Log("===> [CozyCafeMapBuilder] HOÀN TẤT 5 CHI NHÁNH 3D + VOLUME POST-PROCESSING + NAVMESH!");
         return root;
+    }
+
+    private static void SetLayerRecursively(GameObject go, int layer)
+    {
+        if (go == null) return;
+        go.layer = layer;
+        Transform t = go.transform;
+        for (int i = 0; i < t.childCount; i++)
+        {
+            SetLayerRecursively(t.GetChild(i).gameObject, layer);
+        }
+    }
+
+    private static void ApplyStaticFlagsRecursively(GameObject go)
+    {
+        if (go == null) return;
+        StaticEditorFlags flags = StaticEditorFlags.BatchingStatic
+            | StaticEditorFlags.OccluderStatic
+            | StaticEditorFlags.OccludeeStatic
+            | StaticEditorFlags.ContributeGI;
+        GameObjectUtility.SetStaticEditorFlags(go, flags);
+        Transform t = go.transform;
+        for (int i = 0; i < t.childCount; i++)
+        {
+            ApplyStaticFlagsRecursively(t.GetChild(i).gameObject);
+        }
+    }
+
+    private static void BuildCafeLightProbeGroup(Transform root)
+    {
+        GameObject probeObj = new GameObject("Cafe_LightProbeGroup");
+        probeObj.transform.SetParent(root, false);
+        LightProbeGroup group = probeObj.AddComponent<LightProbeGroup>();
+
+        List<Vector3> positions = new List<Vector3>(40);
+        float[] xs = { -18f, -9f, 0f, 9f, 18f };
+        float[] ys = { 0.9f, 2.6f };
+        float[] zs = { -12f, -4f, 4f, 12f };
+        for (int ix = 0; ix < xs.Length; ix++)
+        {
+            for (int iy = 0; iy < ys.Length; iy++)
+            {
+                for (int iz = 0; iz < zs.Length; iz++)
+                {
+                    positions.Add(new Vector3(xs[ix], ys[iy], zs[iz]));
+                }
+            }
+        }
+        group.probePositions = positions.ToArray();
     }
 
     // ====================================================================

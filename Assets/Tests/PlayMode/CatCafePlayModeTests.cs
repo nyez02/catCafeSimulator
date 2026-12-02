@@ -345,5 +345,57 @@ namespace CatCafe.Tests
             object saveData = saveType.GetMethod("GetCurrentSaveData").Invoke(save, null);
             Assert.IsNotNull(saveData, "SaveManager must produce valid GameSaveData during peak load.");
         }
+
+        [UnityTest]
+        public IEnumerator CafeSceneWorldBuildingReachabilityAndSingleNavMeshGate()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            // 1. Chỉ được có DUY NHẤT 1 NavMeshSurface trong CafeScene (tránh 2 surface đè nhau)
+            Type navSurfaceType = FindType("Unity.AI.Navigation.NavMeshSurface");
+            UnityEngine.Object[] surfaces = UnityEngine.Object.FindObjectsByType(navSurfaceType, FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.AreEqual(1, surfaces.Length, "CafeScene must have exactly 1 NavMeshSurface to prevent stale overlapping NavMesh paths.");
+
+            // 2. LightProbeGroup phải tồn tại trong quán
+            LightProbeGroup probeGroup = UnityEngine.Object.FindFirstObjectByType<LightProbeGroup>();
+            Assert.IsNotNull(probeGroup, "CafeScene must include a LightProbeGroup for dynamic agent lighting.");
+            Assert.GreaterOrEqual(probeGroup.probePositions.Length, 16, "LightProbeGroup should cover the cafe interior.");
+
+            // 3. PlayerMove phải có CharacterController (chống xuyên tường/rìa map)
+            Type playerType = FindType("PlayerMove");
+            Component playerComp = UnityEngine.Object.FindFirstObjectByType(playerType) as Component;
+            Assert.IsNotNull(playerComp);
+            CharacterController cc = playerComp.GetComponent<CharacterController>();
+            Assert.IsNotNull(cc, "PlayerMove must have a CharacterController for wall collision.");
+            Assert.GreaterOrEqual(cc.skinWidth, 0.04f, "CharacterController skinWidth must be >= 10% of radius (0.04m).");
+
+            // 4. Graybox Mechanical Gate: NavMesh.CalculatePath từ cửa chính đến trung tâm, quầy bar & khu mèo phải PathComplete
+            UnityEngine.AI.NavMeshHit startHit;
+            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(new Vector3(0f, 0f, -13f), out startHit, 3f, UnityEngine.AI.NavMesh.AllAreas),
+                "Entrance spawn must sample onto baked NavMesh.");
+
+            Vector3[] keyWaypoints =
+            {
+                new Vector3(0f, 0f, 0f),      // Trung tâm quán
+                new Vector3(-11f, 0f, 6f),    // Trước quầy Bar
+                new Vector3(14f, 0f, 10f),    // Khu mèo / Spa
+                new Vector3(-8f, 0f, -4f),    // Khu bàn trái
+                new Vector3(8f, 0f, -4f)      // Khu bàn phải
+            };
+
+            UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();
+            foreach (Vector3 wp in keyWaypoints)
+            {
+                UnityEngine.AI.NavMeshHit targetHit;
+                Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(wp, out targetHit, 3f, UnityEngine.AI.NavMesh.AllAreas),
+                    $"Waypoint {wp} must sample onto NavMesh.");
+                bool ok = UnityEngine.AI.NavMesh.CalculatePath(startHit.position, targetHit.position, UnityEngine.AI.NavMesh.AllAreas, path);
+                Assert.IsTrue(ok && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete,
+                    $"Path from entrance to {wp} must be PathComplete (got {path.status}).");
+            }
+        }
     }
 }
