@@ -960,12 +960,12 @@ PlayerSettings:
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: a4a44e22-d924-4a2f-9fd1-7539031d8854
+  cloudProjectId: 4c440ade-5495-4f8f-a266-6f012af5fdff
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: CatCafeSimulator
-  organizationId: yent6969
-  cloudEnabled: 0
+  organizationId: nickhunter3009
+  cloudEnabled: 1
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
   platformRequiresReadableAssets: 0

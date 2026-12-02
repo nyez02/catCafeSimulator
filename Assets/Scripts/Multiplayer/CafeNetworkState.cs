@@ -47,6 +47,94 @@ namespace CatCafe.Multiplayer
         private bool applyingFromNetwork = false;
         private float lastPetRpcServerTime = -10f;
         private float lastServeRpcServerTime = -10f;
+        private float nextActorSnapshotTime = 0f;
+
+        private void Update()
+        {
+            if (!IsSpawned || !IsServer || NetworkManager == null) return;
+            if (NetworkManager.ConnectedClientsIds.Count <= 1) return;
+            if (Time.unscaledTime < nextActorSnapshotTime) return;
+            nextActorSnapshotTime = Time.unscaledTime + 0.1f; // 10 Hz
+
+            BroadcastLiveCatsAndCustomers();
+        }
+
+        private void BroadcastLiveCatsAndCustomers()
+        {
+            if (CatManager.Instance != null)
+            {
+                var cats = CatManager.Instance.GetAllCats();
+                int count = Mathf.Min(cats.Count, 24);
+                if (count > 0)
+                {
+                    var snaps = new CatNetSnapshot[count];
+                    for (int i = 0; i < count; i++)
+                    {
+                        CatAI c = cats[i];
+                        if (c == null) continue;
+                        snaps[i] = new CatNetSnapshot
+                        {
+                            Position = c.transform.position,
+                            RotY = c.transform.eulerAngles.y,
+                            State = (byte)Mathf.Clamp((int)c.currentState, 0, 255),
+                            Happiness = (byte)Mathf.Clamp(Mathf.RoundToInt(c.happiness), 0, 100),
+                            Hunger = (byte)Mathf.Clamp(Mathf.RoundToInt(c.hunger), 0, 100),
+                            Stamina = (byte)Mathf.Clamp(Mathf.RoundToInt(c.stamina), 0, 100)
+                        };
+                    }
+                    SyncCatSnapshotsClientRpc(snaps);
+                }
+            }
+
+            int custCount = Mathf.Min(CustomerAI.ActiveCustomers.Count, 16);
+            if (custCount > 0)
+            {
+                var custSnaps = new CustomerNetSnapshot[custCount];
+                for (int i = 0; i < custCount; i++)
+                {
+                    CustomerAI cust = CustomerAI.ActiveCustomers[i];
+                    if (cust == null) continue;
+                    custSnaps[i] = new CustomerNetSnapshot
+                    {
+                        Position = cust.transform.position,
+                        RotY = cust.transform.eulerAngles.y,
+                        IsMoving = (byte)(cust.IsMovingForNetwork() ? 1 : 0),
+                        IsVIP = (byte)(cust.isVIP ? 1 : 0)
+                    };
+                }
+                SyncCustomerSnapshotsClientRpc(custSnaps);
+            }
+        }
+
+        [Rpc(SendTo.NotServer)]
+        private void SyncCatSnapshotsClientRpc(CatNetSnapshot[] snapshots)
+        {
+            if (snapshots == null || CatManager.Instance == null) return;
+            var cats = CatManager.Instance.GetAllCats();
+            int n = Mathf.Min(snapshots.Length, cats.Count);
+            for (int i = 0; i < n; i++)
+            {
+                if (cats[i] != null) cats[i].ApplyNetworkSnapshot(snapshots[i]);
+            }
+        }
+
+        [Rpc(SendTo.NotServer)]
+        private void SyncCustomerSnapshotsClientRpc(CustomerNetSnapshot[] snapshots)
+        {
+            if (snapshots == null) return;
+            if (CustomerManager.Instance != null)
+            {
+                CustomerManager.Instance.EnsureClientCustomerCount(snapshots.Length);
+            }
+            int n = Mathf.Min(snapshots.Length, CustomerAI.ActiveCustomers.Count);
+            for (int i = 0; i < n; i++)
+            {
+                if (CustomerAI.ActiveCustomers[i] != null)
+                {
+                    CustomerAI.ActiveCustomers[i].ApplyNetworkSnapshot(snapshots[i]);
+                }
+            }
+        }
 
         private void Awake()
         {

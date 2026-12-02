@@ -55,6 +55,11 @@ public class CatAI : MonoBehaviour
     private float needsCheckTimer = 0f;
     private float lastPetFeedbackTime = -10f;
 
+    // Trạng thái nội suy khi chạy vai trò Remote Client trong phòng Co-op
+    private bool hasNetworkSnapshot = false;
+    private Vector3 netTargetPosition;
+    private float netTargetRotY;
+
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -87,6 +92,30 @@ public class CatAI : MonoBehaviour
         }
     }
 
+    public void ApplyNetworkSnapshot(CatCafe.Multiplayer.CatNetSnapshot snap)
+    {
+        netTargetPosition = snap.Position;
+        netTargetRotY = snap.RotY;
+        happiness = snap.Happiness;
+        hunger = snap.Hunger;
+        stamina = snap.Stamina;
+
+        CatState syncedState = (CatState)Mathf.Clamp(snap.State, 0, (int)CatState.Greeting);
+        if (!hasNetworkSnapshot || syncedState != currentState)
+        {
+            currentState = syncedState;
+            switch (currentState)
+            {
+                case CatState.Wander: PlayAnimation(HASH_WALK); break;
+                case CatState.Eating: PlayAnimation(HASH_EAT); break;
+                case CatState.Sleeping: PlayAnimation(HASH_SLEEP01); break;
+                case CatState.Greeting: PlayAnimation(HASH_GREET); break;
+                default: PlayAnimation(HASH_IDLE); break;
+            }
+        }
+        hasNetworkSnapshot = true;
+    }
+
     private void OnDestroy()
     {
         StopBehaviorRoutine();
@@ -98,6 +127,23 @@ public class CatAI : MonoBehaviour
 
     private void Update()
     {
+        if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient)
+        {
+            if (agent != null && agent.enabled) agent.enabled = false;
+            if (hasNetworkSnapshot)
+            {
+                transform.position = Vector3.Lerp(transform.position, netTargetPosition, Time.deltaTime * 10f);
+                Quaternion targetRot = Quaternion.Euler(0f, netTargetRotY, 0f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * 10f);
+            }
+            return;
+        }
+        else if (agent != null && !agent.enabled)
+        {
+            agent.enabled = true;
+            hasNetworkSnapshot = false;
+        }
+
         UpdateNeeds();
 
         switch (currentState)

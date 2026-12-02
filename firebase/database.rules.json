@@ -1,0 +1,54 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        "saveData": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['currentMoney', 'cafeLevel']) && newData.child('currentMoney').isNumber() && newData.child('currentMoney').val() >= 0 && newData.child('currentMoney').val() <= 100000000 && newData.child('cafeLevel').isNumber() && newData.child('cafeLevel').val() >= 1 && newData.child('cafeLevel').val() <= 999"
+        }
+      }
+    },
+    "profiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['userId', 'friendCode', 'playerName']) && newData.child('playerName').isString() && newData.child('playerName').val().length > 0 && newData.child('playerName').val().length <= 40"
+      }
+    },
+    "friend_codes": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && (!data.exists() || data.val() == auth.uid)",
+        ".validate": "newData.isString() && newData.val() == auth.uid"
+      }
+    },
+    "leaderboard": {
+      ".read": true,
+      ".indexOn": ["cafeLevel", "totalMoney"],
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['userId', 'playerName', 'cafeLevel', 'totalMoney', 'catCount']) && newData.child('playerName').isString() && newData.child('playerName').val().length <= 40 && newData.child('cafeLevel').isNumber() && newData.child('cafeLevel').val() >= 1 && newData.child('cafeLevel').val() <= 999 && newData.child('totalMoney').isNumber() && newData.child('totalMoney').val() >= 0 && newData.child('totalMoney').val() <= 100000000 && newData.child('catCount').isNumber() && newData.child('catCount').val() >= 0 && newData.child('catCount').val() <= 200"
+      }
+    },
+    "chat": {
+      "global": {
+        ".read": true,
+        ".indexOn": ["timestamp"],
+        "$msgId": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['messageId', 'senderId', 'senderName', 'content', 'timestamp']) && newData.child('content').isString() && newData.child('content').val().length > 0 && newData.child('content').val().length <= 200"
+        }
+      }
+    },
+    "gifts": {
+      "$targetUid": {
+        ".read": "auth != null && auth.uid == $targetUid",
+        "$giftId": {
+          ".write": "auth != null && (!data.exists() || auth.uid == $targetUid)",
+          ".validate": "newData.hasChildren(['giftId', 'senderId', 'senderName', 'giftType', 'amount']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 5000"
+        }
+      }
+    }
+  }
+}

@@ -40,10 +40,19 @@ namespace CatCafe.Multiplayer
         public bool IsOnlineActive => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
         public bool IsSessionHost => NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost;
 
+        [Header("Reconnect & Host Recovery")]
+        public bool autoReconnectOnDisconnect = true;
+        public bool autoPromoteHostOnDisconnect = true;
+        public const int MaxReconnectAttempts = 3;
+        public bool isReconnecting { get; private set; }
+        public int reconnectAttemptCount { get; private set; }
+
         public event Action OnOnlineStateChanged;
 
         private bool servicesReady = false;
         private CafeNetworkState spawnedSharedState;
+        private bool intentionalLeave = false;
+        private string lastCloudJoinCode = "";
 
         private void Awake()
         {
@@ -89,21 +98,24 @@ namespace CatCafe.Multiplayer
             NetworkManager nm = ResolveNetworkManager();
             if (nm == null) return;
             nm.OnServerStarted -= HandleServerStarted;
-            nm.OnClientConnectedCallback -= HandleClientCountChanged;
-            nm.OnClientDisconnectCallback -= HandleClientCountChanged;
+            nm.OnClientConnectedCallback -= HandleClientConnected;
+            nm.OnClientDisconnectCallback -= HandleClientDisconnected;
             nm.OnServerStopped -= HandleServerStopped;
 
             if (attach)
             {
                 nm.OnServerStarted += HandleServerStarted;
-                nm.OnClientConnectedCallback += HandleClientCountChanged;
-                nm.OnClientDisconnectCallback += HandleClientCountChanged;
+                nm.OnClientConnectedCallback += HandleClientConnected;
+                nm.OnClientDisconnectCallback += HandleClientDisconnected;
                 nm.OnServerStopped += HandleServerStopped;
             }
         }
 
         private void HandleServerStarted()
         {
+            intentionalLeave = false;
+            isReconnecting = false;
+            reconnectAttemptCount = 0;
             EnsureSharedCafeStateSpawned();
             AchievementManager.Instance?.AddProgress("coop_host_1", 1);
             OnOnlineStateChanged?.Invoke();
@@ -120,7 +132,7 @@ namespace CatCafe.Multiplayer
             OnOnlineStateChanged?.Invoke();
         }
 
-        private void HandleClientCountChanged(ulong clientId)
+        private void HandleClientConnected(ulong clientId)
         {
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && CafeNetworkState.Instance != null)
             {
@@ -128,6 +140,77 @@ namespace CatCafe.Multiplayer
             }
             CatCafe.Social.FriendManager.Instance?.SyncRoomPeersAsOnlineFriends();
             OnOnlineStateChanged?.Invoke();
+        }
+
+        private void HandleClientDisconnected(ulong clientId)
+        {
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer && CafeNetworkState.Instance != null)
+            {
+                CafeNetworkState.Instance.ConnectedPlayerCount.Value = Mathf.Max(1, NetworkManager.Singleton.ConnectedClientsIds.Count - 1);
+            }
+
+            bool localClientDropped = NetworkManager.Singleton != null &&
+                                      !NetworkManager.Singleton.IsServer &&
+                                      clientId == NetworkManager.Singleton.LocalClientId;
+
+            if (localClientDropped && !intentionalLeave && autoReconnectOnDisconnect && !isReconnecting)
+            {
+                _ = TryAutoReconnectAndRecoverAsync();
+            }
+
+            OnOnlineStateChanged?.Invoke();
+        }
+
+        public async Task<bool> TryAutoReconnectAndRecoverAsync()
+        {
+            if (isReconnecting || intentionalLeave) return false;
+            isReconnecting = true;
+            reconnectAttemptCount = 0;
+            string targetCode = !string.IsNullOrEmpty(lastCloudJoinCode) ? lastCloudJoinCode : currentJoinCode;
+
+            try
+            {
+                if (connectionMode == OnlineConnectionMode.CloudRelaySession && !string.IsNullOrEmpty(targetCode))
+                {
+                    for (int attempt = 1; attempt <= MaxReconnectAttempts; attempt++)
+                    {
+                        if (intentionalLeave || this == null) return false;
+                        reconnectAttemptCount = attempt;
+                        lastStatusMessage = $"Mất kết nối Host — đang thử kết nối lại ({attempt}/{MaxReconnectAttempts})...";
+                        ToastManager.Instance?.ShowToast(lastStatusMessage, "🔄", new Color(0.95f, 0.72f, 0.22f, 0.96f));
+                        OnOnlineStateChanged?.Invoke();
+
+                        await Task.Delay(attempt * 1500);
+                        if (intentionalLeave || this == null) return false;
+
+                        bool rejoined = await JoinCoopRoomByCodeAsync(targetCode);
+                        if (rejoined)
+                        {
+                            ToastManager.Instance?.ShowToast("Đã kết nối lại phòng Co-op thành công!", "✅", new Color(0.22f, 0.72f, 0.50f, 0.96f));
+                            return true;
+                        }
+                    }
+                }
+
+                // Nếu Host đã đóng phòng hẳn -> tự động chuyển thành Host mới để không văng khỏi game
+                if (autoPromoteHostOnDisconnect && !intentionalLeave && this != null)
+                {
+                    lastStatusMessage = "Host đã rời phòng — đang khởi tạo phòng Online mới cho bạn...";
+                    ToastManager.Instance?.ShowToast("Host đã rời phòng — tự động mở phòng mới để bạn tiếp tục!", "👑", new Color(0.22f, 0.68f, 0.85f, 0.96f));
+                    OnOnlineStateChanged?.Invoke();
+
+                    bool hosted = await CreateCoopRoomAsync("Tiệm Mèo Co-op (Host Mới)", false);
+                    if (hosted) return true;
+                }
+
+                lastStatusMessage = "Đã mất kết nối phòng Online. Hãy tạo phòng hoặc tham gia mã khác.";
+                return false;
+            }
+            finally
+            {
+                isReconnecting = false;
+                OnOnlineStateChanged?.Invoke();
+            }
         }
 
         private void EnsureSharedCafeStateSpawned()
@@ -241,7 +324,7 @@ namespace CatCafe.Multiplayer
 
             try
             {
-                await LeaveSessionAsync();
+                await LeaveSessionAsync(false);
                 ConfigureTransportForPlatform();
 
                 if (!await EnsureServicesSignedInAsync())
@@ -283,7 +366,7 @@ namespace CatCafe.Multiplayer
 
             try
             {
-                await LeaveSessionAsync();
+                await LeaveSessionAsync(false);
                 ConfigureTransportForPlatform();
 
                 if (!await EnsureServicesSignedInAsync())
@@ -299,7 +382,9 @@ namespace CatCafe.Multiplayer
                 });
 #endif
                 CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(cleanCode, joinOptions);
+                intentionalLeave = false;
                 currentJoinCode = CurrentSession.Code;
+                lastCloudJoinCode = currentJoinCode;
                 connectionMode = OnlineConnectionMode.CloudRelaySession;
                 lastStatusMessage = $"Đã vào phòng {currentJoinCode}!";
 
@@ -328,7 +413,7 @@ namespace CatCafe.Multiplayer
 
             try
             {
-                await LeaveSessionAsync();
+                await LeaveSessionAsync(false);
                 ConfigureTransportForPlatform();
 
                 if (!await EnsureServicesSignedInAsync())
@@ -413,8 +498,14 @@ namespace CatCafe.Multiplayer
             return started;
         }
 
-        public async Task LeaveSessionAsync()
+        public async Task LeaveSessionAsync(bool userInitiated = true)
         {
+            if (userInitiated)
+            {
+                intentionalLeave = true;
+                isReconnecting = false;
+                reconnectAttemptCount = 0;
+            }
             try
             {
                 if (CurrentSession != null)

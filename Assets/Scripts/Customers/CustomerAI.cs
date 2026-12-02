@@ -5,6 +5,8 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class CustomerAI : MonoBehaviour
 {
+    public static readonly System.Collections.Generic.List<CustomerAI> ActiveCustomers = new System.Collections.Generic.List<CustomerAI>();
+
     private NavMeshAgent agent;
     private Animator animator;
     private Transform visualModel;
@@ -48,6 +50,35 @@ public class CustomerAI : MonoBehaviour
     private float vipTipMultiplier = 1f;
     private int vipStarMultiplier = 1;
     private bool waitingForBaristaMinigame = false;
+    private bool hasNetworkSnapshot = false;
+    private Vector3 netTargetPosition;
+    private float netTargetRotY;
+    private bool netIsMoving = false;
+
+    private void OnEnable()
+    {
+        if (!ActiveCustomers.Contains(this)) ActiveCustomers.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        ActiveCustomers.Remove(this);
+        hasNetworkSnapshot = false;
+    }
+
+    public bool IsMovingForNetwork()
+    {
+        return agent != null && agent.enabled && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.05f;
+    }
+
+    public void ApplyNetworkSnapshot(CatCafe.Multiplayer.CustomerNetSnapshot snap)
+    {
+        netTargetPosition = snap.Position;
+        netTargetRotY = snap.RotY;
+        netIsMoving = snap.IsMoving != 0;
+        isVIP = snap.IsVIP != 0;
+        hasNetworkSnapshot = true;
+    }
 
     private static readonly int HASH_IDLE_TRIGGER = Animator.StringToHash("idle");
     private static readonly int HASH_RUN_TRIGGER = Animator.StringToHash("run");
@@ -291,6 +322,33 @@ public class CustomerAI : MonoBehaviour
 
     private void Update()
     {
+        if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient)
+        {
+            if (agent != null && agent.enabled) agent.enabled = false;
+            if (hasNetworkSnapshot)
+            {
+                transform.position = Vector3.Lerp(transform.position, netTargetPosition, Time.deltaTime * 10f);
+                Quaternion targetRot = Quaternion.Euler(0f, netTargetRotY, 0f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * 10f);
+                if (netIsMoving)
+                {
+                    if (currentAnimState != CustomerAnimState.Walking) PlayWalkAnimation();
+                    UpdateProceduralCustomerMotion(true, false);
+                }
+                else
+                {
+                    if (currentAnimState == CustomerAnimState.Walking) PlayIdleAnimation();
+                    UpdateProceduralCustomerMotion(false, false);
+                }
+            }
+            return;
+        }
+        else if (agent != null && !agent.enabled)
+        {
+            agent.enabled = true;
+            hasNetworkSnapshot = false;
+        }
+
         bool moving = agent != null && agent.enabled && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.05f;
 
         if (Time.time < celebrateUntilTime)

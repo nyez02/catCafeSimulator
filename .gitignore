@@ -63,3 +63,9 @@ crashlytics-build.properties
 
 # Exceptions crash reports
 crash.json
+
+# Local live Firebase credentials (never commit keys; use firebase-web-config.example.json)
+Assets/Resources/firebase-web-config.json
+Assets/Resources/firebase-web-config.json.meta
+Assets/StreamingAssets/google-services*.json
+Assets/StreamingAssets/google-services*.json.meta

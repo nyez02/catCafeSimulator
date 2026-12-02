@@ -91,10 +91,34 @@ public class CustomerManager : MonoBehaviour
                 ? maxConcurrentCustomers + 3
                 : maxConcurrentCustomers;
 
+            if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient)
+            {
+                continue; // Remote Client đồng bộ khách trực tiếp từ Host
+            }
+
             if (currentCustomerCount < effectiveMax)
             {
                 SpawnCustomer();
             }
+        }
+    }
+
+    public void EnsureClientCustomerCount(int targetCount)
+    {
+        EnsureSpawnPoint();
+        EnsureCustomerPrefabs();
+        int safety = 0;
+        while (CustomerAI.ActiveCustomers.Count < targetCount && safety < 8)
+        {
+            safety++;
+            GameObject prefabToSpawn = GetRandomCustomerPrefab();
+            if (prefabToSpawn == null || spawnPoint == null) break;
+            GameObject customerObj = ObjectPoolManager.Instance != null
+                ? ObjectPoolManager.Instance.GetCustomer(prefabToSpawn, spawnPoint.position, spawnPoint.rotation)
+                : Instantiate(prefabToSpawn, spawnPoint.position, spawnPoint.rotation);
+            CustomerAI ai = customerObj.GetComponent<CustomerAI>() ?? customerObj.AddComponent<CustomerAI>();
+            ai.enabled = true;
+            currentCustomerCount = CustomerAI.ActiveCustomers.Count;
         }
     }
 

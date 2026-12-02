@@ -255,11 +255,23 @@ namespace CatCafe.Tests
             Assert.IsNotNull(sessionType.GetMethod("QuickJoinCoopAsync", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(sessionType.GetMethod("HostOnlineCafeAndEnterAsync", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(sessionType.GetMethod("QuickJoinAndEnterAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("TryAutoReconnectAndRecoverAsync", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(sessionType.GetMethod("StartDirectHost", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(sessionType.GetMethod("StartDirectClient", BindingFlags.Public | BindingFlags.Instance));
 
+            Assert.IsNotNull(FindType("CatCafe.Multiplayer.CatNetSnapshot"), "CatNetSnapshot must exist for live cat sync.");
+            Assert.IsNotNull(FindType("CatCafe.Multiplayer.CustomerNetSnapshot"), "CustomerNetSnapshot must exist for live customer sync.");
             Assert.IsNotNull(uiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static));
             Assert.IsNotNull(lobbyUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static));
+        }
+
+        [Test]
+        public void FirebaseSecurityRulesAndOnlineGuideExist()
+        {
+            Assert.IsTrue(System.IO.File.Exists("firebase/database.rules.json"), "firebase/database.rules.json must exist.");
+            string rules = System.IO.File.ReadAllText("firebase/database.rules.json");
+            Assert.IsTrue(rules.Contains("\"leaderboard\"") && rules.Contains("\"saveData\"") && rules.Contains("\"gifts\""));
+            Assert.IsTrue(System.IO.File.Exists("Docs/ONLINE_DEPLOYMENT_GUIDE.md"), "Docs/ONLINE_DEPLOYMENT_GUIDE.md must exist.");
         }
 
         [Test]
