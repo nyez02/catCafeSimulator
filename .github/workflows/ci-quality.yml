@@ -40,6 +40,9 @@ jobs:
           python3 - <<'PY'
           import glob, os, re
 
+          token_re = re.compile(
+              r'@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
+          )
           cs_files = sorted(
               glob.glob("Assets/Scripts/**/*.cs", recursive=True)
               + glob.glob("Assets/Tests/**/*.cs", recursive=True)
@@ -50,9 +53,10 @@ jobs:
                   errors.append(f"Missing Unity .meta file: {f}.meta")
               with open(f, "r", encoding="utf-8") as fp:
                   src = fp.read()
-              cleaned = re.sub(r"//.*", "", src)
-              cleaned = re.sub(r"/\*.*?\*/", "", cleaned, flags=re.S)
-              cleaned = re.sub(r'"(?:\\.|[^"\\])*"', '""', cleaned)
+              cleaned = token_re.sub(
+                  lambda m: " " if m.group(0).startswith(("//", "/*")) else '""',
+                  src,
+              )
               if cleaned.count("{") != cleaned.count("}"):
                   errors.append(f"Brace mismatch in {f}")
               if cleaned.count("(") != cleaned.count(")"):

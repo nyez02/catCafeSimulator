@@ -43,9 +43,10 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
    Unity -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs/editmode_results.xml
    Unity -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults Logs/playmode_results.xml
    ```
-4. **Đóng gói WebGL (`Builds/CatCafe_Web`):**
+4. **Đóng gói phát hành & Deploy cho người khác tải về chơi:**
+   Xem hướng dẫn chi tiết tại [DEPLOYMENT.md](DEPLOYMENT.md) (hỗ trợ **GitHub Pages**, **GitHub Releases Windows/Linux/WebGL**, **Itch.io**, và build local 1 lệnh với `./scripts/build_and_package.sh`):
    ```bash
-   Unity -batchmode -quit -nographics -projectPath . -executeMethod CatCafeBuildTool.BuildWebGLBatch -logFile Logs/build_webgl.log
+   ./scripts/build_and_package.sh
    ```
 
 ## Cấu trúc thư mục chính

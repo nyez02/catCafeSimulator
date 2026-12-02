@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -12,19 +13,47 @@ public class CatCafeBuildTool : Editor
         "Assets/CafeScene.unity"
     };
 
+    private const string PLAY_GUIDE_TEXT =
+@"=== CAT CAFE SIMULATOR — HƯỚNG DẪN CHƠI NHANH ===
+
+1. KHỞI CHẠY:
+   - Windows: Giải nén toàn bộ thư mục và mở CatCafeSimulator.exe
+   - Linux:   Giải nén, cấp quyền chạy (chmod +x CatCafeSimulator.x86_64) và mở ./CatCafeSimulator.x86_64
+   - Lưu ý: KHÔNG tách file chạy ra khỏi thư mục *_Data bên cạnh.
+
+2. ĐIỀU KHIỂN (PC):
+   - Di chuyển: WASD / Phím mũi tên (giữ Shift để chạy nhanh)
+   - Xoay / Zoom Camera: Giữ chuột phải (hoặc Q/E) để xoay, cuộn chuột để zoom
+   - Pha chế / Phục vụ nhanh: [E]
+   - Cửa hàng: [Tab] | Chọn Chi nhánh: [B] | Nhiệm vụ & Thành tựu: [J] | Đóng popup: [Esc]
+
+3. CHƠI CÙNG BẠN BÈ (ONLINE CO-OP 2-4 NGƯỜI):
+   - Tại sảnh chính hoặc Pill Online góc trên, chọn 'Mở Quán Online' để lấy Mã Phòng chia sẻ cho bạn bè.
+   - Bạn bè nhập Mã Phòng để vào phụ pha chế, phục vụ, vuốt ve mèo và làm sự kiện chi nhánh cùng nhau.
+";
+
     [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Web (WebGL - Chơi Trình Duyệt / Itch.io)", false, 10)]
     public static void BuildWebGLMenu()
     {
-        bool ok = BuildWebGLInternal(true);
+        bool ok = BuildWebGLInternal(true, ResolveOutputDir("Builds/CatCafe_Web"));
         if (!ok)
         {
             EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói WebGL. Vui lòng kiểm tra Console/Editor Log.", "Đóng");
         }
     }
 
+    public static void BuildWebGL()
+    {
+        string outDir = ResolveCustomBuildPath("Builds/CatCafe_Web");
+        if (!BuildWebGLInternal(false, outDir))
+        {
+            throw new Exception("[CatCafeBuildTool] BuildWebGL failed.");
+        }
+    }
+
     public static void BuildWebGLBatch()
     {
-        bool ok = BuildWebGLInternal(false);
+        bool ok = BuildWebGLInternal(false, ResolveOutputDir("Builds/CatCafe_Web"));
         if (Application.isBatchMode)
         {
             EditorApplication.Exit(ok ? 0 : 1);
@@ -34,35 +63,118 @@ public class CatCafeBuildTool : Editor
     [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Máy Tính (Windows PC .EXE)", false, 11)]
     public static void BuildWindowsMenu()
     {
-        bool ok = BuildWindowsInternal(true);
+        bool ok = BuildStandaloneInternal(
+            true,
+            BuildTarget.StandaloneWindows64,
+            ResolveOutputDir("Builds/CatCafe_Windows"),
+            "CatCafeSimulator.exe");
         if (!ok)
         {
             EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói Windows. Vui lòng kiểm tra Console.", "Đóng");
         }
     }
 
+    public static void BuildWindows()
+    {
+        string outPath = ResolveCustomBuildPath("Builds/CatCafe_Windows/CatCafeSimulator.exe");
+        string folder = outPath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetDirectoryName(outPath)
+            : outPath;
+        string exeName = outPath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetFileName(outPath)
+            : "CatCafeSimulator.exe";
+
+        if (!BuildStandaloneInternal(false, BuildTarget.StandaloneWindows64, folder, exeName))
+        {
+            throw new Exception("[CatCafeBuildTool] BuildWindows failed.");
+        }
+    }
+
     public static void BuildWindowsBatch()
     {
-        bool ok = BuildWindowsInternal(false);
+        bool ok = BuildStandaloneInternal(
+            false,
+            BuildTarget.StandaloneWindows64,
+            ResolveOutputDir("Builds/CatCafe_Windows"),
+            "CatCafeSimulator.exe");
         if (Application.isBatchMode)
         {
             EditorApplication.Exit(ok ? 0 : 1);
         }
     }
 
-    private static bool BuildWebGLInternal(bool interactive)
+    [MenuItem("Cat Cafe/🐧 1-Click Xuất Bản Bản Máy Tính (Linux 64-bit)", false, 12)]
+    public static void BuildLinuxMenu()
     {
-        string buildPath = Path.Combine(Directory.GetCurrentDirectory(), "Builds/CatCafe_Web");
+        bool ok = BuildStandaloneInternal(
+            true,
+            BuildTarget.StandaloneLinux64,
+            ResolveOutputDir("Builds/CatCafe_Linux"),
+            "CatCafeSimulator.x86_64");
+        if (!ok)
+        {
+            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói Linux. Vui lòng kiểm tra Console.", "Đóng");
+        }
+    }
+
+    public static void BuildLinux()
+    {
+        string outPath = ResolveCustomBuildPath("Builds/CatCafe_Linux/CatCafeSimulator.x86_64");
+        string folder = outPath.EndsWith(".x86_64", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetDirectoryName(outPath)
+            : outPath;
+        string binName = outPath.EndsWith(".x86_64", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetFileName(outPath)
+            : "CatCafeSimulator.x86_64";
+
+        if (!BuildStandaloneInternal(false, BuildTarget.StandaloneLinux64, folder, binName))
+        {
+            throw new Exception("[CatCafeBuildTool] BuildLinux failed.");
+        }
+    }
+
+    public static void BuildLinuxBatch()
+    {
+        bool ok = BuildStandaloneInternal(
+            false,
+            BuildTarget.StandaloneLinux64,
+            ResolveOutputDir("Builds/CatCafe_Linux"),
+            "CatCafeSimulator.x86_64");
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+    }
+
+    public static void BuildAllLocalBatch()
+    {
+        bool webOk = BuildWebGLInternal(false, ResolveOutputDir("Builds/CatCafe_Web"));
+        bool linuxOk = BuildStandaloneInternal(
+            false,
+            BuildTarget.StandaloneLinux64,
+            ResolveOutputDir("Builds/CatCafe_Linux"),
+            "CatCafeSimulator.x86_64");
+
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit((webOk && linuxOk) ? 0 : 1);
+        }
+    }
+
+    private static bool BuildWebGLInternal(bool interactive, string buildPath)
+    {
+        if (string.IsNullOrEmpty(buildPath)) buildPath = ResolveOutputDir("Builds/CatCafe_Web");
         if (!Directory.Exists(buildPath))
         {
             Directory.CreateDirectory(buildPath);
         }
 
-        Debug.Log("===> [BuildTool] Đang chuẩn bị đóng gói bản WebGL...");
-        EnsureAppIcon();
+        Debug.Log($"===> [BuildTool] Đang chuẩn bị đóng gói bản WebGL tại: {buildPath}");
+        EnsureProductMetadataAndIcon();
 
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
         PlayerSettings.runInBackground = true;
 
         BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions
@@ -78,6 +190,8 @@ public class CatCafeBuildTool : Editor
 
         if (summary.result == BuildResult.Succeeded)
         {
+            // Hỗ trợ GitHub Pages & static hosts không bỏ qua file đặc biệt
+            File.WriteAllText(Path.Combine(buildPath, ".nojekyll"), string.Empty);
             Debug.Log($"[BuildTool] Đóng gói WebGL thành công! Kích thước: {summary.totalSize / (1024 * 1024)} MB");
             if (interactive)
             {
@@ -86,7 +200,7 @@ public class CatCafeBuildTool : Editor
                     $"Đã đóng gói thành công bản Web tại:\n{buildPath}\n\n" +
                     "👉 Cách chơi / chia sẻ:\n" +
                     "1. Nén (Zip) toàn bộ nội dung trong thư mục này thành file .zip\n" +
-                    "2. Tải lên Itch.io (chọn loại project: HTML) để bạn bè mở link là chơi ngay trên trình duyệt!", "Tuyệt vời!");
+                    "2. Tải lên Itch.io (chọn loại project: HTML), Cloudflare Pages hoặc GitHub Pages!", "Tuyệt vời!");
             }
             return true;
         }
@@ -95,23 +209,24 @@ public class CatCafeBuildTool : Editor
         return false;
     }
 
-    private static bool BuildWindowsInternal(bool interactive)
+    private static bool BuildStandaloneInternal(bool interactive, BuildTarget target, string folderPath, string executableName)
     {
-        string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "Builds/CatCafe_Windows");
+        if (string.IsNullOrEmpty(folderPath)) folderPath = ResolveOutputDir("Builds/CatCafe_Standalone");
         if (!Directory.Exists(folderPath))
         {
             Directory.CreateDirectory(folderPath);
         }
-        string exePath = Path.Combine(folderPath, "CatCafeSimulator.exe");
 
-        Debug.Log("===> [BuildTool] Đang chuẩn bị đóng gói bản Windows PC 64-bit...");
-        EnsureAppIcon();
+        string exePath = Path.Combine(folderPath, executableName);
+        Debug.Log($"===> [BuildTool] Đang chuẩn bị đóng gói bản {target} tại: {exePath}");
+        EnsureProductMetadataAndIcon();
+        PlayerSettings.runInBackground = true;
 
         BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions
         {
             scenes = BuildScenes,
             locationPathName = exePath,
-            target = BuildTarget.StandaloneWindows64,
+            target = target,
             options = BuildOptions.None
         };
 
@@ -120,23 +235,27 @@ public class CatCafeBuildTool : Editor
 
         if (summary.result == BuildResult.Succeeded)
         {
-            Debug.Log($"[BuildTool] Đóng gói Windows PC thành công! File: {exePath}");
+            File.WriteAllText(Path.Combine(folderPath, "README-CHOI-GAME.txt"), PLAY_GUIDE_TEXT);
+            Debug.Log($"[BuildTool] Đóng gói {target} thành công! File: {exePath} ({summary.totalSize / (1024 * 1024)} MB)");
             if (interactive)
             {
                 EditorUtility.RevealInFinder(exePath);
-                EditorUtility.DisplayDialog("Xuất Bản Windows PC Thành Công! 🎉",
-                    $"Đã đóng gói thành công file game .exe tại:\n{exePath}\n\n" +
-                    "👉 Bạn có thể nhấp đúp file CatCafeSimulator.exe để chơi ngay hoặc gửi cho bạn bè!", "Tuyệt vời!");
+                EditorUtility.DisplayDialog($"Xuất Bản {target} Thành Công! 🎉",
+                    $"Đã đóng gói thành công tại:\n{exePath}\n\n" +
+                    "👉 Hãy nén (Zip) cả thư mục này để gửi cho bạn bè tải về chơi!", "Tuyệt vời!");
             }
             return true;
         }
 
-        Debug.LogError($"[BuildTool] Đóng gói Windows thất bại: {summary.result} (Errors: {summary.totalErrors})");
+        Debug.LogError($"[BuildTool] Đóng gói {target} thất bại: {summary.result} (Errors: {summary.totalErrors})");
         return false;
     }
 
-    private static void EnsureAppIcon()
+    private static void EnsureProductMetadataAndIcon()
     {
+        PlayerSettings.productName = "Cat Cafe Simulator";
+        PlayerSettings.companyName = "Cozy Cat Studio";
+
         Texture2D iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon/app_icon.png");
         if (iconTex != null)
         {
@@ -144,9 +263,26 @@ public class CatCafeBuildTool : Editor
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new Texture2D[] { iconTex });
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Standalone, new Texture2D[] { iconTex });
 #pragma warning restore CS0618
-            PlayerSettings.productName = "Cat Cafe Simulator";
-            PlayerSettings.companyName = "Cozy Cat Studio";
         }
+    }
+
+    private static string ResolveOutputDir(string relativePath)
+    {
+        return Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), relativePath));
+    }
+
+    private static string ResolveCustomBuildPath(string fallbackRelative)
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], "-customBuildPath", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(args[i + 1]))
+            {
+                return Path.GetFullPath(args[i + 1]);
+            }
+        }
+        return ResolveOutputDir(fallbackRelative);
     }
 }
 #endif

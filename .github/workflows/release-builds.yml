@@ -1,0 +1,158 @@
+name: Release Downloadable Builds (Windows, Linux, WebGL)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Version tag for GitHub Release (e.g., v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+      publish_release:
+        description: 'Create GitHub Release with downloadable .zip files'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check-unity-secrets:
+    name: Check Unity Secrets
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "UNITY_LICENSE secret missing; add UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD in repo Settings -> Secrets."
+          fi
+
+  build-platforms:
+    name: Build ${{ matrix.label }}
+    needs: check-unity-secrets
+    if: needs.check-unity-secrets.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows 64-bit
+            targetPlatform: StandaloneWindows64
+            buildMethod: CatCafeBuildTool.BuildWindows
+            buildDir: Builds/CatCafe_Windows
+            zipName: CatCafeSimulator-Windows-x64.zip
+            artifactName: release-windows-x64
+            itchChannel: windows-x64
+          - label: Linux 64-bit
+            targetPlatform: StandaloneLinux64
+            buildMethod: CatCafeBuildTool.BuildLinux
+            buildDir: Builds/CatCafe_Linux
+            zipName: CatCafeSimulator-Linux-x64.zip
+            artifactName: release-linux-x64
+            itchChannel: linux-x64
+          - label: WebGL Browser
+            targetPlatform: WebGL
+            buildMethod: CatCafeBuildTool.BuildWebGL
+            buildDir: Builds/CatCafe_Web
+            zipName: CatCafeSimulator-WebGL.zip
+            artifactName: release-webgl
+            itchChannel: html5
+    steps:
+      - name: Checkout repository with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Inject Optional Firebase Web Config
+        if: env.FIREBASE_WEB_CONFIG_JSON != ''
+        env:
+          FIREBASE_WEB_CONFIG_JSON: ${{ secrets.FIREBASE_WEB_CONFIG_JSON }}
+        run: |
+          mkdir -p Assets/Resources
+          printf '%s' "$FIREBASE_WEB_CONFIG_JSON" > Assets/Resources/firebase-web-config.json
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Release-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**') }}
+          restore-keys: |
+            Library-Release-${{ matrix.targetPlatform }}-
+
+      - name: Build ${{ matrix.label }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.6.0f1
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildMethod: ${{ matrix.buildMethod }}
+          customParameters: -customBuildPath ${{ matrix.buildDir }}
+
+      - name: Package Zip Archive
+        run: |
+          mkdir -p dist
+          (cd "${{ matrix.buildDir }}" && zip -r -q "$GITHUB_WORKSPACE/dist/${{ matrix.zipName }}" . -x "*BackUpThisFolder_ButDontShipItWithYourGame*")
+          ls -lh "$GITHUB_WORKSPACE/dist/${{ matrix.zipName }}"
+
+      - name: Upload Packaged Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifactName }}
+          path: dist/${{ matrix.zipName }}
+          retention-days: 30
+
+      - name: Optional Push to Itch.io via Butler
+        if: env.BUTLER_API_KEY != '' && env.ITCH_TARGET != ''
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip
+          chmod +x butler
+          TAG="${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}"
+          ./butler push "${{ matrix.buildDir }}" "${ITCH_TARGET}:${{ matrix.itchChannel }}" --userversion "$TAG"
+
+  publish-github-release:
+    name: Publish GitHub Release
+    needs: [check-unity-secrets, build-platforms]
+    if: |
+      needs.check-unity-secrets.outputs.configured == 'true' &&
+      (github.event_name == 'push' || inputs.publish_release == true)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Built Zips
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}
+          name: "Cat Cafe Simulator ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}"
+          generate_release_notes: true
+          body: |
+            ## Tải về & Chơi ngay — Cat Cafe Simulator
+            - **Windows PC (64-bit)**: Tải `CatCafeSimulator-Windows-x64.zip`, giải nén toàn bộ thư mục và chạy `CatCafeSimulator.exe`.
+            - **Linux (64-bit)**: Tải `CatCafeSimulator-Linux-x64.zip`, giải nén, chạy `chmod +x CatCafeSimulator.x86_64 && ./CatCafeSimulator.x86_64`.
+            - **WebGL (Trình duyệt / Itch.io)**: Dùng `CatCafeSimulator-WebGL.zip` hoặc mở link GitHub Pages của repo.
+          files: |
+            release-assets/CatCafeSimulator-Windows-x64.zip
+            release-assets/CatCafeSimulator-Linux-x64.zip
+            release-assets/CatCafeSimulator-WebGL.zip

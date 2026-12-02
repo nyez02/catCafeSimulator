@@ -1,12 +1,20 @@
-name: Unity CI (Tests & WebGL Build)
+name: Unity CI & Auto-Deploy WebGL
 
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
+  pull_request:
+    branches: [main, master]
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   check-unity-secrets:
@@ -26,7 +34,7 @@ jobs:
             echo "Unity CI secrets (UNITY_LICENSE / UNITY_EMAIL / UNITY_PASSWORD) are not configured yet; skipping cloud Unity runner."
           fi
 
-  unity-tests:
+  unity-editmode-tests:
     name: Unity EditMode Tests (6000.6.0f1)
     needs: check-unity-secrets
     if: needs.check-unity-secrets.outputs.configured == 'true'
@@ -56,9 +64,9 @@ jobs:
           testMode: EditMode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
-  build-webgl:
-    name: Build WebGL (6000.6.0f1)
-    needs: unity-tests
+  unity-playmode-tests:
+    name: Unity PlayMode Tests (6000.6.0f1)
+    needs: [check-unity-secrets, unity-editmode-tests]
     if: needs.check-unity-secrets.outputs.configured == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -66,6 +74,45 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-PlayMode-${{ hashFiles('Assets/**', 'Packages/**') }}
+          restore-keys: |
+            Library-PlayMode-
+
+      - name: Run PlayMode Tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.6.0f1
+          testMode: PlayMode
+          customParameters: -nographics
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  build-webgl:
+    name: Build WebGL Player (6000.6.0f1)
+    needs: [check-unity-secrets, unity-playmode-tests]
+    if: needs.check-unity-secrets.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Inject Optional Firebase Web Config
+        if: env.FIREBASE_WEB_CONFIG_JSON != ''
+        env:
+          FIREBASE_WEB_CONFIG_JSON: ${{ secrets.FIREBASE_WEB_CONFIG_JSON }}
+        run: |
+          mkdir -p Assets/Resources
+          printf '%s' "$FIREBASE_WEB_CONFIG_JSON" > Assets/Resources/firebase-web-config.json
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -84,7 +131,8 @@ jobs:
         with:
           unityVersion: 6000.6.0f1
           targetPlatform: WebGL
-          buildMethod: CatCafeBuildTool.BuildWebGLBatch
+          buildMethod: CatCafeBuildTool.BuildWebGL
+          customParameters: -customBuildPath Builds/CatCafe_Web
 
       - name: Upload WebGL Build Artifact
         uses: actions/upload-artifact@v4
@@ -92,3 +140,29 @@ jobs:
           name: CatCafe-WebGL-Build
           path: Builds/CatCafe_Web
           retention-days: 14
+
+      - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages Artifact
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: Builds/CatCafe_Web
+
+  deploy-webgl-pages:
+    name: Deploy WebGL to GitHub Pages
+    needs: [check-unity-secrets, build-webgl]
+    if: |
+      needs.check-unity-secrets.outputs.configured == 'true' &&
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
