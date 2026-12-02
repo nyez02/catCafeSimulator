@@ -115,9 +115,9 @@ public class DecorationVisualSpawner : MonoBehaviour
 
     private void TryAutoActivateSceneObject(string decorId)
     {
-        // Fallback: Tìm các vật thể 3D ẩn trong scene
+        // Fallback: Tìm các vật thể 3D ẩn trong scene (dùng Unity 6 FindObjectsByType)
         string searchKeyword = decorId.ToLower();
-        var allTransforms = FindObjectsOfType<Transform>(true);
+        var allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (var t in allTransforms)
         {
             if (t.gameObject.name.ToLower().Contains(searchKeyword) && !t.gameObject.activeSelf)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace CatCafe.Audio
 {
@@ -17,6 +18,16 @@ namespace CatCafe.Audio
         [Header("Audio Sources")]
         public AudioSource bgmSource;
         public AudioSource sfxSource;
+
+        [Header("Audio Mixer Routing (Optional)")]
+        public AudioMixer masterMixer;
+        public AudioMixerGroup bgmMixerGroup;
+        public AudioMixerGroup sfxMixerGroup;
+        public AudioMixerGroup uiMixerGroup;
+
+        private const int MaxConcurrentSfxVoices = 12;
+        private readonly List<AudioSource> sfxVoicePool = new List<AudioSource>(MaxConcurrentSfxVoices);
+        private int nextSfxVoiceIndex;
 
         [Header("Optional Assigned Clips")]
         public AudioClip doorbellClip;
@@ -180,10 +191,29 @@ namespace CatCafe.Audio
                 bgmSource.loop = true;
                 bgmSource.playOnAwake = false;
             }
+            bgmSource.priority = 0; // Nhạc nền ưu tiên cao nhất, không bao giờ bị SFX spam đè mất
+            if (bgmMixerGroup != null) bgmSource.outputAudioMixerGroup = bgmMixerGroup;
+
             if (sfxSource == null)
             {
                 sfxSource = gameObject.AddComponent<AudioSource>();
                 sfxSource.playOnAwake = false;
+            }
+            sfxSource.priority = 128;
+            if (sfxMixerGroup != null) sfxSource.outputAudioMixerGroup = sfxMixerGroup;
+
+            if (sfxVoicePool.Count == 0)
+            {
+                sfxVoicePool.Add(sfxSource);
+                for (int i = 1; i < MaxConcurrentSfxVoices; i++)
+                {
+                    AudioSource voice = gameObject.AddComponent<AudioSource>();
+                    voice.playOnAwake = false;
+                    voice.loop = false;
+                    voice.priority = 128;
+                    if (sfxMixerGroup != null) voice.outputAudioMixerGroup = sfxMixerGroup;
+                    sfxVoicePool.Add(voice);
+                }
             }
         }
 
@@ -258,26 +288,59 @@ namespace CatCafe.Audio
         public void ApplyVolumes()
         {
             EnsureAudioSources();
-            bgmSource.volume = GetEffectiveBgmVolume();
-            sfxSource.volume = GetEffectiveSfxVolume();
-            bgmSource.mute = MasterMuted || BgmMuted;
-            sfxSource.mute = MasterMuted || SfxMuted;
+            float effectiveBgm = GetEffectiveBgmVolume();
+            float effectiveSfx = GetEffectiveSfxVolume();
+            bool bgmMutedNow = MasterMuted || BgmMuted;
+            bool sfxMutedNow = MasterMuted || SfxMuted;
+
+            bgmSource.volume = effectiveBgm;
+            bgmSource.mute = bgmMutedNow;
+
+            for (int i = 0; i < sfxVoicePool.Count; i++)
+            {
+                AudioSource voice = sfxVoicePool[i];
+                if (voice == null) continue;
+                voice.volume = effectiveSfx;
+                voice.mute = sfxMutedNow;
+                if (sfxMixerGroup != null) voice.outputAudioMixerGroup = sfxMixerGroup;
+            }
+
+            if (masterMixer != null)
+            {
+                masterMixer.SetFloat("MasterVolume", LinearToDecibel(MasterMuted ? 0f : MasterVolume));
+                masterMixer.SetFloat("MusicVolume", LinearToDecibel(bgmMutedNow ? 0f : BgmVolume));
+                masterMixer.SetFloat("SfxVolume", LinearToDecibel(sfxMutedNow ? 0f : SfxVolume));
+            }
 
             if (SoundManager.Instance != null)
             {
                 if (SoundManager.Instance.bgmSource != null)
                 {
+                    SoundManager.Instance.bgmSource.priority = 0;
                     SoundManager.Instance.bgmSource.volume = bgmSource.volume;
                     SoundManager.Instance.bgmSource.mute = bgmSource.mute;
+                    if (bgmMixerGroup != null) SoundManager.Instance.bgmSource.outputAudioMixerGroup = bgmMixerGroup;
                 }
                 if (SoundManager.Instance.sfxSource != null)
                 {
-                    SoundManager.Instance.sfxSource.volume = sfxSource.volume;
-                    SoundManager.Instance.sfxSource.mute = sfxSource.mute;
+                    SoundManager.Instance.sfxSource.volume = effectiveSfx;
+                    SoundManager.Instance.sfxSource.mute = sfxMutedNow;
+                    if (sfxMixerGroup != null) SoundManager.Instance.sfxSource.outputAudioMixerGroup = sfxMixerGroup;
                 }
             }
 
             OnAudioSettingsChanged?.Invoke();
+        }
+
+        public static float LinearToDecibel(float linear)
+        {
+            return 20f * Mathf.Log10(Mathf.Clamp(linear, 0.0001f, 1f));
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            Instance = null;
         }
 
         public void PlayBranchMusic(string themeId)
@@ -368,7 +431,29 @@ namespace CatCafe.Audio
             EnsureAudioSources();
             float vol = GetEffectiveSfxVolume();
             if (vol <= 0.001f) return;
-            sfxSource.PlayOneShot(clip, 1f);
+
+            // Capped SFX voice pool (12 voices, steal oldest khi spam trong Giờ Cao Điểm)
+            AudioSource target = null;
+            for (int i = 0; i < sfxVoicePool.Count; i++)
+            {
+                if (sfxVoicePool[i] != null && !sfxVoicePool[i].isPlaying)
+                {
+                    target = sfxVoicePool[i];
+                    break;
+                }
+            }
+
+            if (target == null && sfxVoicePool.Count > 0)
+            {
+                target = sfxVoicePool[nextSfxVoiceIndex % sfxVoicePool.Count];
+                nextSfxVoiceIndex = (nextSfxVoiceIndex + 1) % sfxVoicePool.Count;
+                target.Stop();
+            }
+
+            if (target == null) target = sfxSource;
+            target.clip = clip;
+            target.volume = vol;
+            target.Play();
         }
 
         // ============================================================

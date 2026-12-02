@@ -69,6 +69,9 @@ namespace CatCafe.Wardrobe
     {
         public static CatWardrobeManager Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState() => Instance = null;
+
         public List<CatAccessoryDef> catalog = new List<CatAccessoryDef>();
         public HashSet<string> ownedAccessoryIds = new HashSet<string>();
         public Dictionary<string, string> equippedByCat = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

@@ -18,6 +18,9 @@ namespace CatCafe.VFX
     {
         public static FloatingFeedbackPool Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState() => Instance = null;
+
         [Header("Pool Settings")]
         public int prewarmPerBurstType = 4;
 

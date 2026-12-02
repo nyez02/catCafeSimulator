@@ -54,6 +54,9 @@ namespace CatCafe.Upgrades
     {
         public static RecipeUpgradeManager Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState() => Instance = null;
+
         public static int MaxStarLevel => CatCafe.Data.GameBalanceConfig.Data.maxUpgradeStarLevel;
 
         public List<RecipeUpgradeDef> recipes = new List<RecipeUpgradeDef>();

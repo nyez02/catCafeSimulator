@@ -22,6 +22,7 @@ namespace CatCafe.Multiplayer
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         private PlayerMove localPlayerMove;
+        private float nextLocalPlayerLookupTime;
         private GameObject remoteVisualRoot;
         private TextMeshPro nameplateText;
         private Vector3 remoteVisualBasePos;
@@ -58,8 +59,9 @@ namespace CatCafe.Multiplayer
 
             if (IsOwner)
             {
-                if (localPlayerMove == null)
+                if (localPlayerMove == null && Time.unscaledTime >= nextLocalPlayerLookupTime)
                 {
+                    nextLocalPlayerLookupTime = Time.unscaledTime + 0.5f;
                     localPlayerMove = FindFirstObjectByType<PlayerMove>();
                 }
 

@@ -272,17 +272,37 @@ public class CozyCafeMapBuilder : Editor
         if (cat2 != null) cat2.transform.position = new Vector3(17f, 0f, 11f);
 
         // ==========================================
-        // 9. BAKE NAVMESH SURFACE (AI NAVIGATION 2.0.14)
+        // 9. BAKE NAVMESH SURFACE (AI NAVIGATION 2.0.14) + SAVE AS EXTERNAL ASSET (GIỮ SCENE YAML TEXT)
         // ==========================================
         NavMeshSurface navSurface = root.GetComponent<NavMeshSurface>();
         if (navSurface == null) navSurface = root.AddComponent<NavMeshSurface>();
         navSurface.collectObjects = CollectObjects.Children;
         navSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         navSurface.overrideVoxelSize = true;
-        navSurface.voxelSize = 0.16f;
+        navSurface.voxelSize = 0.12f; // 4 voxels per radius (0.5m) cho cửa hẹp trong quán
         navSurface.overrideTileSize = true;
         navSurface.tileSize = 128;
         navSurface.BuildNavMesh();
+
+        if (navSurface.navMeshData != null)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/CafeScene"))
+            {
+                AssetDatabase.CreateFolder("Assets", "CafeScene");
+            }
+            const string navMeshAssetPath = "Assets/CafeScene/NavMesh_CafeScene.asset";
+            if (!AssetDatabase.Contains(navSurface.navMeshData))
+            {
+                if (AssetDatabase.LoadAssetAtPath<UnityEngine.AI.NavMeshData>(navMeshAssetPath) != null)
+                {
+                    AssetDatabase.DeleteAsset(navMeshAssetPath);
+                }
+                AssetDatabase.CreateAsset(navSurface.navMeshData, navMeshAssetPath);
+            }
+            EditorUtility.SetDirty(navSurface.navMeshData);
+            EditorUtility.SetDirty(navSurface);
+            AssetDatabase.SaveAssets();
+        }
 
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
 
