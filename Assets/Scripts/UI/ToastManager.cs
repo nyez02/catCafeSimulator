@@ -12,11 +12,12 @@ public class ToastManager : MonoBehaviour
     public Canvas targetCanvas;
     public GameObject toastContainer;
     public TextMeshProUGUI toastText;
-    public Image toastBackground;
-    public Image toastIcon;
+    public UnityEngine.UI.Image toastBackground;
+    public UnityEngine.UI.Image toastIcon;
 
     private readonly Queue<ToastData> toastQueue = new Queue<ToastData>();
     private bool isShowing = false;
+    private CanvasGroup toastCanvasGroup;
 
     private struct ToastData
     {
@@ -43,15 +44,20 @@ public class ToastManager : MonoBehaviour
     {
         if (targetCanvas == null)
         {
-            // Tìm Canvas hiện tại hoặc tạo một Canvas phủ chuyên biệt
-            targetCanvas = FindObjectOfType<Canvas>();
+            targetCanvas = FindFirstObjectByType<Canvas>();
             if (targetCanvas == null)
             {
                 GameObject canvasObj = new GameObject("ToastCanvas");
                 targetCanvas = canvasObj.AddComponent<Canvas>();
                 targetCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                targetCanvas.sortingOrder = 999; // Luôn hiển thị trên cùng
-                canvasObj.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                targetCanvas.sortingOrder = 999;
+
+                CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+
                 canvasObj.AddComponent<GraphicRaycaster>();
                 DontDestroyOnLoad(canvasObj);
             }
@@ -59,7 +65,6 @@ public class ToastManager : MonoBehaviour
 
         if (toastContainer == null)
         {
-            // Tự động xây dựng Toast UI Container đẹp mắt dạng pill lơ lửng
             GameObject containerObj = new GameObject("ToastPill");
             containerObj.transform.SetParent(targetCanvas.transform, false);
 
@@ -68,10 +73,15 @@ public class ToastManager : MonoBehaviour
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
             rect.anchoredPosition = new Vector2(0f, -40f);
-            rect.sizeDelta = new Vector2(480f, 60f);
+            rect.sizeDelta = new Vector2(520f, 62f);
 
-            toastBackground = containerObj.AddComponent<Image>();
-            toastBackground.color = new Color(0.12f, 0.12f, 0.18f, 0.95f); // Deep cozy dark
+            toastBackground = containerObj.AddComponent<UnityEngine.UI.Image>();
+            toastBackground.color = new Color(0.12f, 0.12f, 0.18f, 0.95f);
+            toastBackground.raycastTarget = false;
+
+            toastCanvasGroup = containerObj.AddComponent<CanvasGroup>();
+            toastCanvasGroup.blocksRaycasts = false;
+            toastCanvasGroup.interactable = false;
 
             var outline = containerObj.AddComponent<Outline>();
             outline.effectColor = new Color(1f, 0.8f, 0.4f, 0.6f);
@@ -90,9 +100,17 @@ public class ToastManager : MonoBehaviour
             toastText.fontSize = 20f;
             toastText.color = Color.white;
             toastText.fontStyle = FontStyles.Bold;
+            toastText.raycastTarget = false;
 
             toastContainer = containerObj;
             toastContainer.SetActive(false);
+        }
+        else if (toastCanvasGroup == null)
+        {
+            toastCanvasGroup = toastContainer.GetComponent<CanvasGroup>();
+            if (toastCanvasGroup == null) toastCanvasGroup = toastContainer.AddComponent<CanvasGroup>();
+            toastCanvasGroup.blocksRaycasts = false;
+            toastCanvasGroup.interactable = false;
         }
     }
 
@@ -128,40 +146,70 @@ public class ToastManager : MonoBehaviour
                 if (toastBackground != null) toastBackground.color = data.bgColor;
 
                 toastContainer.SetActive(true);
+                toastContainer.transform.SetAsLastSibling();
                 RectTransform rect = toastContainer.GetComponent<RectTransform>();
 
-                // Hiệu ứng trượt xuống êm ái (Slide in)
+                // Slide in + fade + pop
                 float elapsed = 0f;
-                float animDuration = 0.25f;
-                Vector2 startPos = new Vector2(0f, 80f);
+                float animDuration = 0.26f;
+                Vector2 startPos = new Vector2(0f, 90f);
                 Vector2 endPos = new Vector2(0f, -40f);
+
+                if (toastCanvasGroup != null) toastCanvasGroup.alpha = 0f;
+                if (rect != null)
+                {
+                    rect.anchoredPosition = startPos;
+                    rect.localScale = Vector3.one * 0.92f;
+                }
 
                 while (elapsed < animDuration)
                 {
                     elapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.SmoothStep(0f, 1f, elapsed / animDuration);
-                    if (rect != null) rect.anchoredPosition = Vector2.Lerp(startPos, endPos, t);
+                    float rawT = Mathf.Clamp01(elapsed / animDuration);
+                    float moveT = UIAnimationHelper.EaseOutBack(rawT);
+                    float alphaT = UIAnimationHelper.EaseOutCubic(rawT);
+
+                    if (rect != null)
+                    {
+                        rect.anchoredPosition = Vector2.LerpUnclamped(startPos, endPos, moveT);
+                        rect.localScale = Vector3.LerpUnclamped(Vector3.one * 0.92f, Vector3.one, moveT);
+                    }
+                    if (toastCanvasGroup != null) toastCanvasGroup.alpha = alphaT;
                     yield return null;
                 }
 
+                if (rect != null)
+                {
+                    rect.anchoredPosition = endPos;
+                    rect.localScale = Vector3.one;
+                }
+                if (toastCanvasGroup != null) toastCanvasGroup.alpha = 1f;
+
                 if (SoundManager.Instance != null) SoundManager.Instance.PlayClick();
 
-                // Chờ thời gian hiển thị
                 yield return new WaitForSecondsRealtime(data.duration);
 
-                // Hiệu ứng trượt lên biến mất (Slide out)
+                // Slide out + fade out
                 elapsed = 0f;
-                while (elapsed < animDuration)
+                float outDuration = 0.22f;
+                while (elapsed < outDuration)
                 {
                     elapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.SmoothStep(0f, 1f, elapsed / animDuration);
-                    if (rect != null) rect.anchoredPosition = Vector2.Lerp(endPos, startPos, t);
+                    float rawT = Mathf.Clamp01(elapsed / outDuration);
+                    float t = UIAnimationHelper.EaseInCubic(rawT);
+
+                    if (rect != null)
+                    {
+                        rect.anchoredPosition = Vector2.LerpUnclamped(endPos, startPos, t);
+                        rect.localScale = Vector3.LerpUnclamped(Vector3.one, Vector3.one * 0.94f, t);
+                    }
+                    if (toastCanvasGroup != null) toastCanvasGroup.alpha = 1f - t;
                     yield return null;
                 }
 
                 toastContainer.SetActive(false);
             }
-            yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.08f);
         }
 
         isShowing = false;

@@ -25,12 +25,18 @@ public class CatAI : MonoBehaviour
     public float walkRadius = 8f;
     public float waitTime = 3f;
     private float stateTimer;
+    private float baseSpeed = 2f;
+    private bool isHurryingToFood = false;
 
     [Header("Needs & Stats")]
     [Range(0, 100)] public float hunger = 100f;
     [Range(0, 100)] public float happiness = 80f;
-    public float hungerDecayRate = 0.8f; // Mất 0.8 điểm đói mỗi giây
+    [Range(0, 100)] public float stamina = 100f;
+    public int starLevel = 1;
+    public float starExp = 0f;
+    public float hungerDecayRate = 0.8f;
     public float happinessDecayRate = 0.3f;
+    public float staminaDrainRate = 0.25f;
 
     [Header("Current State")]
     public CatState currentState = CatState.Idle;
@@ -38,11 +44,16 @@ public class CatAI : MonoBehaviour
     // Animation state hashes in LittleCat.controller
     private static readonly int HASH_IDLE = Animator.StringToHash("02_Idle_Cat_Copy");
     private static readonly int HASH_WALK = Animator.StringToHash("03_Walk_Cat_Copy");
+    private static readonly int HASH_RUN = Animator.StringToHash("04_Run_Cat_Copy");
     private static readonly int HASH_EAT = Animator.StringToHash("07_Eat_Cat_Copy");
-    private static readonly int HASH_SLEEP = Animator.StringToHash("08_Sleep01_Cat_Copy");
+    private static readonly int HASH_SLEEP01 = Animator.StringToHash("08_Sleep01_Cat_Copy");
+    private static readonly int HASH_SLEEP03 = Animator.StringToHash("10_Sleep03_Cat_Copy");
     private static readonly int HASH_GREET = Animator.StringToHash("06_Greeting_Cat_Copy");
 
     private FoodBowl targetBowl;
+    private Coroutine activeBehaviorRoutine;
+    private float needsCheckTimer = 0f;
+    private float lastPetFeedbackTime = -10f;
 
     private void Awake()
     {
@@ -52,7 +63,8 @@ public class CatAI : MonoBehaviour
 
     private void Start()
     {
-        agent.speed = catData != null ? catData.baseMovementSpeed : 2f;
+        baseSpeed = catData != null ? catData.baseMovementSpeed : 2f;
+        agent.speed = baseSpeed;
         stateTimer = waitTime;
         PlayAnimation(HASH_IDLE);
 
@@ -77,6 +89,7 @@ public class CatAI : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopBehaviorRoutine();
         if (CatManager.Instance != null)
         {
             CatManager.Instance.UnregisterCat(this);
@@ -98,33 +111,53 @@ public class CatAI : MonoBehaviour
             case CatState.Eating:
             case CatState.Sleeping:
             case CatState.Greeting:
-                // Handled in coroutines (EatRoutine, SleepRoutine, PetRoutine)
                 break;
         }
     }
-
-    private float needsCheckTimer = 0f;
 
     private void UpdateNeeds()
     {
         hunger = Mathf.Max(0, hunger - hungerDecayRate * Time.deltaTime);
         happiness = Mathf.Max(0, happiness - happinessDecayRate * Time.deltaTime);
 
-        // Tối ưu CPU: Chỉ kiểm tra tìm bát thức ăn 3 lần mỗi giây thay vì 60 lần/giây
+        if (currentState == CatState.Sleeping)
+        {
+            stamina = Mathf.Min(100f, stamina + 4.5f * Time.deltaTime);
+        }
+        else
+        {
+            stamina = Mathf.Max(0f, stamina - staminaDrainRate * Time.deltaTime);
+        }
+
         needsCheckTimer += Time.deltaTime;
         if (needsCheckTimer >= 0.3f)
         {
             needsCheckTimer = 0f;
 
-            if (hunger < 30f && (currentState == CatState.Idle || currentState == CatState.Wander))
+            if (hunger < 30f && (currentState == CatState.Idle || currentState == CatState.Wander) && targetBowl == null)
             {
                 FoodBowl bowl = FoodBowl.GetNearestAvailableBowl(transform.position);
-                if (bowl != null)
+                if (bowl != null && TrySetSafeDestination(bowl.transform.position))
                 {
                     targetBowl = bowl;
-                    agent.SetDestination(bowl.transform.position);
+                    isHurryingToFood = true;
+                    agent.speed = baseSpeed * 1.45f;
+                    currentState = CatState.Wander;
+                    PlayAnimation(HasState(HASH_RUN) ? HASH_RUN : HASH_WALK);
+                }
+            }
+            else if (stamina < 25f && (currentState == CatState.Idle || currentState == CatState.Wander) && targetBowl == null && CatPlaygroundRoom.Instance != null)
+            {
+                Vector3 restPos = CatPlaygroundRoom.Instance.GetPlaygroundStationPosition(PlaygroundStationType.SpaBathtub);
+                if (Vector3.Distance(transform.position, restPos) > 1.8f && TrySetSafeDestination(restPos))
+                {
+                    ResetSpeedToWalk();
                     currentState = CatState.Wander;
                     PlayAnimation(HASH_WALK);
+                }
+                else if (Vector3.Distance(transform.position, restPos) <= 2.2f)
+                {
+                    CatPlaygroundRoom.Instance.UseStation(PlaygroundStationType.SpaBathtub, this, null, false);
                 }
             }
         }
@@ -141,17 +174,18 @@ public class CatAI : MonoBehaviour
 
     private void HandleWander()
     {
-        // Kiểm tra xem đã đến đích chưa
+        if (agent == null || !agent.isOnNavMesh) return;
+
         if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance)
         {
+            ResetSpeedToWalk();
+
             if (targetBowl != null && Vector3.Distance(transform.position, targetBowl.transform.position) < 1.5f)
             {
-                // Bắt đầu ăn
-                StartCoroutine(EatRoutine());
+                StartBehaviorRoutine(EatRoutine());
                 return;
             }
 
-            // Đến điểm đi dạo xong thì chuyển sang Idle hoặc Ngủ
             currentState = CatState.Idle;
             PlayAnimation(HASH_IDLE);
             stateTimer = 0f;
@@ -159,21 +193,27 @@ public class CatAI : MonoBehaviour
         }
     }
 
+    private void ResetSpeedToWalk()
+    {
+        isHurryingToFood = false;
+        if (agent != null) agent.speed = baseSpeed;
+    }
+
     private void DecideNextAction()
     {
         stateTimer = 0f;
         float roll = Random.value;
 
-        if (roll < 0.20f) // 20% cơ hội nằm ngủ
+        if (roll < 0.20f)
         {
-            StartCoroutine(SleepRoutine(Random.Range(6f, 12f)));
+            StartBehaviorRoutine(SleepRoutine(Random.Range(6f, 12f)));
         }
-        else if (roll < 0.50f) // 30% cơ hội đi thăm bàn khách
+        else if (roll < 0.50f)
         {
             TableSeat availableTable = TableManager.Instance != null ? TableManager.Instance.GetAvailableTable() : null;
-            if (availableTable != null)
+            if (availableTable != null && TrySetSafeDestination(availableTable.transform.position))
             {
-                agent.SetDestination(availableTable.transform.position);
+                ResetSpeedToWalk();
                 currentState = CatState.Wander;
                 PlayAnimation(HASH_WALK);
             }
@@ -182,20 +222,39 @@ public class CatAI : MonoBehaviour
                 WalkToRandomPoint();
             }
         }
-        else // 50% đi dạo ngẫu nhiên
+        else
         {
             WalkToRandomPoint();
         }
     }
 
+    private bool TrySetSafeDestination(Vector3 targetPos)
+    {
+        if (agent == null || !agent.enabled) return false;
+        if (!agent.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit selfHit, 6f, NavMesh.AllAreas))
+                agent.Warp(selfHit.position);
+            else
+                return false;
+        }
+        if (NavMesh.SamplePosition(targetPos, out NavMeshHit destHit, 3.5f, NavMesh.AllAreas))
+        {
+            return agent.SetDestination(destHit.position);
+        }
+        return false;
+    }
+
     private void WalkToRandomPoint()
     {
+        if (agent == null || !agent.isOnNavMesh) return;
+
         Vector3 randomDirection = Random.insideUnitSphere * walkRadius;
         randomDirection += transform.position;
 
-        NavMeshHit hit;
-        if (NavMesh.SamplePosition(randomDirection, out hit, walkRadius, NavMesh.AllAreas))
+        if (NavMesh.SamplePosition(randomDirection, out NavMeshHit hit, walkRadius, NavMesh.AllAreas))
         {
+            ResetSpeedToWalk();
             agent.SetDestination(hit.position);
             currentState = CatState.Wander;
             PlayAnimation(HASH_WALK);
@@ -204,6 +263,21 @@ public class CatAI : MonoBehaviour
         {
             currentState = CatState.Idle;
             PlayAnimation(HASH_IDLE);
+        }
+    }
+
+    private void StartBehaviorRoutine(IEnumerator routine)
+    {
+        StopBehaviorRoutine();
+        activeBehaviorRoutine = StartCoroutine(routine);
+    }
+
+    private void StopBehaviorRoutine()
+    {
+        if (activeBehaviorRoutine != null)
+        {
+            StopCoroutine(activeBehaviorRoutine);
+            activeBehaviorRoutine = null;
         }
     }
 
@@ -224,18 +298,21 @@ public class CatAI : MonoBehaviour
         currentState = CatState.Idle;
         PlayAnimation(HASH_IDLE);
         stateTimer = 0f;
+        activeBehaviorRoutine = null;
     }
 
     private IEnumerator SleepRoutine(float duration)
     {
         currentState = CatState.Sleeping;
-        PlayAnimation(HASH_SLEEP);
+        int sleepHash = (Random.value < 0.5f || !HasState(HASH_SLEEP03)) ? HASH_SLEEP01 : HASH_SLEEP03;
+        PlayAnimation(sleepHash);
 
         yield return new WaitForSeconds(duration);
 
         currentState = CatState.Idle;
         PlayAnimation(HASH_IDLE);
         stateTimer = 0f;
+        activeBehaviorRoutine = null;
     }
 
     /// <summary>
@@ -243,10 +320,13 @@ public class CatAI : MonoBehaviour
     /// </summary>
     public void Pet()
     {
+        if (Time.time - lastPetFeedbackTime < 0.35f) return;
+        lastPetFeedbackTime = Time.time;
+
         float bonus = DecorationManager.Instance != null ? DecorationManager.Instance.GetCatHappinessBonus() : 0f;
         float gain = 25f + bonus;
         happiness = Mathf.Min(100f, happiness + gain);
-        StartCoroutine(PetRoutine());
+        StartBehaviorRoutine(PetRoutine());
 
         if (SoundManager.Instance != null)
         {
@@ -259,29 +339,85 @@ public class CatAI : MonoBehaviour
         }
 
         DailyQuestManager.Instance?.AddQuestProgress("quest_pet", 1);
+        AchievementManager.Instance?.AddProgress("pet_10", 1);
+        AchievementManager.Instance?.AddProgress("pet_50", 1);
 
         if (CatVFXManager.Instance != null)
         {
             CatVFXManager.Instance.SpawnHeartBurst(transform.position + Vector3.up * 0.8f);
         }
 
+        CafeCameraController.Instance?.EnterFocusMode(transform.position + Vector3.up * 0.4f, 8.5f, 1.5f);
+        CafeCameraController.Instance?.TriggerShake(0.08f, 0.14f);
+
         if (TutorialManager.Instance != null)
         {
             TutorialManager.Instance.OnCatPetted();
         }
+
+        AddStarExp(8f);
+
+        if (CatCafe.Branches.AdoptionEventManager.Instance != null && CatCafe.Branches.AdoptionEventManager.Instance.HasActiveRequest)
+        {
+            CatCafe.Branches.AdoptionEventManager.Instance.TryMatchCatWithCurrentRequest(this, false);
+        }
+    }
+
+    public void RestoreStamina(float amount)
+    {
+        stamina = Mathf.Clamp(stamina + amount, 0f, 100f);
+    }
+
+    public void AddStarExp(float expAmount)
+    {
+        if (expAmount <= 0f || starLevel >= 5) return;
+        starExp += expAmount;
+        while (starExp >= 100f && starLevel < 5)
+        {
+            starExp -= 100f;
+            starLevel++;
+            CatVFXManager.Instance?.SpawnConfettiCelebration(transform.position + Vector3.up * 1f);
+            UIManager.Instance?.ShowFloatingText($"⭐ {catName} lên {starLevel}★!", transform.position + Vector3.up * 1.6f, Color.yellow);
+            ToastManager.Instance?.ShowToast($"{catName} đã thăng hạng {starLevel} Sao!", "⭐", new Color(0.95f, 0.72f, 0.2f, 0.95f));
+        }
+        if (starLevel >= 5) starExp = 100f;
+    }
+
+    public string GetBreedDisplayName()
+    {
+        if (catData != null && !string.IsNullOrEmpty(catData.breed)) return catData.breed;
+        return catName;
+    }
+
+    public bool MatchesBreedKeyword(string keyword)
+    {
+        if (string.IsNullOrEmpty(keyword)) return true;
+        string lowerKey = keyword.ToLowerInvariant().Replace("mèo ", "").Trim();
+        string breed = (catData != null && !string.IsNullOrEmpty(catData.breed) ? catData.breed : "").ToLowerInvariant();
+        string cname = (catName ?? "").ToLowerInvariant();
+        string dname = (catData != null && !string.IsNullOrEmpty(catData.catName) ? catData.catName : "").ToLowerInvariant();
+        return breed.Contains(lowerKey) || cname.Contains(lowerKey) || dname.Contains(lowerKey);
     }
 
     private IEnumerator PetRoutine()
     {
-        CatState prevState = currentState;
         currentState = CatState.Greeting;
-        agent.ResetPath();
+        ResetSpeedToWalk();
+        targetBowl = null;
+
+        if (agent != null && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+        }
+
         PlayAnimation(HASH_GREET);
 
         yield return new WaitForSeconds(2.5f);
 
         currentState = CatState.Idle;
         PlayAnimation(HASH_IDLE);
+        stateTimer = 0f;
+        activeBehaviorRoutine = null;
     }
 
     private void OnMouseDown()
@@ -289,9 +425,14 @@ public class CatAI : MonoBehaviour
         Pet();
     }
 
+    private bool HasState(int stateHash)
+    {
+        return animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, stateHash);
+    }
+
     private void PlayAnimation(int stateHash)
     {
-        if (animator != null && animator.HasState(0, stateHash))
+        if (HasState(stateHash))
         {
             animator.CrossFade(stateHash, 0.2f);
         }

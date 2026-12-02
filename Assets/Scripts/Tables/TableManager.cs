@@ -7,6 +7,7 @@ public class TableManager : MonoBehaviour
 
     [Header("Tables in Cafe")]
     [SerializeField] private List<TableSeat> allTables = new List<TableSeat>();
+    public int maxAllowedTables = 12;
 
     public System.Action OnTableUpdated;
 
@@ -24,13 +25,21 @@ public class TableManager : MonoBehaviour
         {
             allTables.AddRange(FindObjectsByType<TableSeat>(FindObjectsSortMode.None));
         }
+        SortTables();
+    }
+
+    private void SortTables()
+    {
+        allTables.RemoveAll(t => t == null);
+        allTables.Sort((a, b) => a.tableId.CompareTo(b.tableId));
     }
 
     public void RegisterTable(TableSeat table)
     {
-        if (!allTables.Contains(table))
+        if (table != null && !allTables.Contains(table))
         {
             allTables.Add(table);
+            SortTables();
             OnTableUpdated?.Invoke();
         }
     }
@@ -44,11 +53,24 @@ public class TableManager : MonoBehaviour
         }
     }
 
+    public TableSeat GetAvailableTable() => GetAvailableTable(false);
+
     /// <summary>
-    /// Tìm một bàn còn trống và đã được mở khóa
+    /// Tìm một bàn còn trống và đã được mở khóa (ưu tiên bàn VIP nếu khách là VIP/Nhà phê bình).
     /// </summary>
-    public TableSeat GetAvailableTable()
+    public TableSeat GetAvailableTable(bool preferVip)
     {
+        if (preferVip)
+        {
+            foreach (var table in allTables)
+            {
+                if (table != null && table.isVipTable && table.IsAvailable())
+                {
+                    return table;
+                }
+            }
+        }
+
         foreach (var table in allTables)
         {
             if (table != null && table.IsAvailable())
@@ -57,6 +79,12 @@ public class TableManager : MonoBehaviour
             }
         }
         return null;
+    }
+
+    public List<TableSeat> GetAllTables()
+    {
+        SortTables();
+        return allTables;
     }
 
     /// <summary>
@@ -76,30 +104,52 @@ public class TableManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Mở khóa số lượng bàn theo dữ liệu Save
+    /// Giới hạn số bàn tối đa theo Chi Nhánh hiện tại
     /// </summary>
-    public void SetUnlockedTables(int count)
+    public void SetMaxAllowedTables(int maxTables)
     {
+        maxAllowedTables = Mathf.Max(1, maxTables);
+        SortTables();
         for (int i = 0; i < allTables.Count; i++)
         {
-            if (allTables[i] != null)
+            if (allTables[i] != null && i >= maxAllowedTables && allTables[i].isUnlocked)
             {
-                allTables[i].SetUnlocked(i < count);
+                allTables[i].SetUnlocked(false);
             }
         }
         OnTableUpdated?.Invoke();
     }
 
     /// <summary>
-    /// Mở khóa thêm một bàn tiếp theo trong quán
+    /// Mở khóa số lượng bàn theo dữ liệu Save hoặc Chi Nhánh (không vượt quá maxAllowedTables)
+    /// </summary>
+    public void SetUnlockedTables(int count)
+    {
+        SortTables();
+        int clamped = Mathf.Clamp(count, 1, Mathf.Max(1, maxAllowedTables));
+        for (int i = 0; i < allTables.Count; i++)
+        {
+            if (allTables[i] != null)
+            {
+                bool shouldUnlock = (i < clamped) && (i < maxAllowedTables);
+                allTables[i].SetUnlocked(shouldUnlock);
+            }
+        }
+        OnTableUpdated?.Invoke();
+    }
+
+    /// <summary>
+    /// Mở khóa thêm một bàn tiếp theo trong quán (trong giới hạn chi nhánh)
     /// </summary>
     public bool UnlockNextTable()
     {
-        foreach (var table in allTables)
+        SortTables();
+        int limit = Mathf.Min(allTables.Count, maxAllowedTables);
+        for (int i = 0; i < limit; i++)
         {
-            if (table != null && !table.isUnlocked)
+            if (allTables[i] != null && !allTables[i].isUnlocked)
             {
-                table.SetUnlocked(true);
+                allTables[i].SetUnlocked(true);
                 OnTableUpdated?.Invoke();
                 return true;
             }
@@ -107,5 +157,6 @@ public class TableManager : MonoBehaviour
         return false;
     }
 
-    public int GetTotalTableCount() => allTables.Count;
+    public int GetTotalTableCount() => Mathf.Min(allTables.Count, maxAllowedTables);
+    public int GetScenePhysicalTableCount() => allTables.Count;
 }

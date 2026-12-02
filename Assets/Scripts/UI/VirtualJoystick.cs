@@ -72,6 +72,19 @@ public class VirtualJoystick : MonoBehaviour, IDragHandler, IPointerUpHandler, I
         }
     }
 
+    public void SetVisible(bool visible)
+    {
+        if (!visible)
+        {
+            inputVector = Vector2.zero;
+            if (handleRect != null)
+            {
+                handleRect.anchoredPosition = Vector2.zero;
+            }
+        }
+        gameObject.SetActive(visible);
+    }
+
     public void OnPointerUp(PointerEventData eventData)
     {
         inputVector = Vector2.zero;

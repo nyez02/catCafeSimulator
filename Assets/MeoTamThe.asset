@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ff821b84ca86a448975f2c0f6b6ff37, type: 3}
   m_Name: MeoTamThe
   m_EditorClassIdentifier: Assembly-CSharp::CatData
-  catName: Same
-  breed: 1
-  purchaseCost: 2222
+  catName: "M\xE8o Tam Th\u1EC3 May M\u1EAFn"
+  breed: "Tam Th\u1EC3"
+  purchaseCost: 140
   maxHappiness: 100
   maxHunger: 100
-  baseMovementSpeed: 2
-  catPrefab: {fileID: 0}
+  baseMovementSpeed: 2.3
+  catPrefab: {fileID: 1000010996848202, guid: 9fcdd91d4fee8f5498d6471dcc03f9f3, type: 3}
   icon: {fileID: 0}

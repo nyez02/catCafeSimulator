@@ -9,15 +9,21 @@ public class LoadingScreenController : MonoBehaviour
 {
     [Header("UI Elements")]
     public Slider progressBar;
-    public Image progressFill;
+    public UnityEngine.UI.Image progressFill;
     public TextMeshProUGUI progressText;
     public TextMeshProUGUI tipText;
-    public Button playButton;
+    public UnityEngine.UI.Button playButton;
     public CanvasGroup canvasGroup;
 
     [Header("Settings")]
-    public float fakeLoadDuration = 2.2f;
-    public bool autoEnterGameWhenReady = true;
+    public float fakeLoadDuration = 1.2f;
+    public bool autoEnterGameWhenReady = false;
+    public bool showOnlineLobbyWhenReady = true;
+
+    private AsyncOperation asyncLoad;
+    private bool isEnteringCafe = false;
+    private Transform logoTransform;
+    private Vector3 logoBaseScale = Vector3.one;
 
     private readonly List<string> cozyTips = new List<string>()
     {
@@ -32,9 +38,19 @@ public class LoadingScreenController : MonoBehaviour
 
     private void Start()
     {
+        logoTransform = transform.Find("CatLogo");
+        if (logoTransform != null)
+        {
+            logoBaseScale = logoTransform.localScale;
+        }
+
         if (playButton != null)
         {
             playButton.gameObject.SetActive(false);
+            if (playButton.GetComponent<UIButtonMotion>() == null)
+            {
+                playButton.gameObject.AddComponent<UIButtonMotion>();
+            }
             playButton.onClick.AddListener(EnterCafe);
         }
 
@@ -46,33 +62,50 @@ public class LoadingScreenController : MonoBehaviour
         StartCoroutine(LoadingRoutine());
     }
 
+    private void Update()
+    {
+        if (logoTransform != null && !isEnteringCafe)
+        {
+            float pulse = 1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.035f;
+            logoTransform.localScale = logoBaseScale * pulse;
+        }
+    }
+
     private IEnumerator LoadingRoutine()
     {
         float timer = 0f;
         int tipChangeCounter = 0;
 
-        // Bắt đầu tải ngầm CafeScene
-        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync("CafeScene");
-        asyncLoad.allowSceneActivation = false;
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            float fadeIn = 0f;
+            while (fadeIn < 0.25f)
+            {
+                fadeIn += Time.unscaledDeltaTime;
+                canvasGroup.alpha = UIAnimationHelper.EaseOutCubic(fadeIn / 0.25f);
+                yield return null;
+            }
+            canvasGroup.alpha = 1f;
+        }
 
-        while (timer < fakeLoadDuration || asyncLoad.progress < 0.89f)
+        if (!showOnlineLobbyWhenReady)
+        {
+            asyncLoad = SceneManager.LoadSceneAsync("CafeScene");
+            if (asyncLoad != null)
+            {
+                asyncLoad.allowSceneActivation = false;
+            }
+        }
+
+        while (timer < fakeLoadDuration || (asyncLoad != null && asyncLoad.progress < 0.89f))
         {
             timer += Time.unscaledDeltaTime;
-            float progress = Mathf.Clamp01(timer / fakeLoadDuration);
+            float progress = Mathf.Clamp01(timer / Mathf.Max(0.1f, fakeLoadDuration));
 
-            // Cập nhật thanh Slider
-            if (progressBar != null)
-            {
-                progressBar.value = progress;
-            }
+            if (progressBar != null) progressBar.value = progress;
+            if (progressFill != null) progressFill.fillAmount = progress;
 
-            // Cập nhật Image Fill nếu dùng Image
-            if (progressFill != null)
-            {
-                progressFill.fillAmount = progress;
-            }
-
-            // Cập nhật chữ phần trăm
             int percent = Mathf.RoundToInt(progress * 100f);
             if (progressText != null)
             {
@@ -86,53 +119,80 @@ public class LoadingScreenController : MonoBehaviour
                     progressText.text = "Quán cafe đã sẵn sàng! 100%";
             }
 
-            // Đổi mẹo sau 1.2s
             if (timer > 1.2f && tipChangeCounter == 0 && tipText != null && cozyTips.Count > 1)
             {
                 tipChangeCounter = 1;
                 tipText.text = cozyTips[Random.Range(0, cozyTips.Count)];
+                UIAnimationHelper.PunchScale(this, tipText.transform, 1.06f, 0.22f, true);
             }
 
             yield return null;
         }
 
-        if (progressText != null)
-        {
-            progressText.text = "Quán cafe đã sẵn sàng! 100%";
-        }
-
+        if (progressText != null) progressText.text = "Sẵn sàng kết nối máy chủ Online! 100%";
         if (progressBar != null) progressBar.value = 1f;
         if (progressFill != null) progressFill.fillAmount = 1f;
 
-        yield return new WaitForSecondsRealtime(0.4f);
+        yield return new WaitForSecondsRealtime(0.25f);
 
-        if (autoEnterGameWhenReady)
+        if (showOnlineLobbyWhenReady)
         {
-            // Tự động mờ dần và vào game
-            if (canvasGroup != null)
-            {
-                float fade = 0f;
-                while (fade < 0.4f)
-                {
-                    fade += Time.unscaledDeltaTime;
-                    canvasGroup.alpha = Mathf.Lerp(1f, 0f, fade / 0.4f);
-                    yield return null;
-                }
-            }
-            asyncLoad.allowSceneActivation = true;
-        }
-        else
-        {
-            // Hiện nút vào quán
             if (playButton != null)
             {
-                playButton.gameObject.SetActive(true);
+                UIAnimationHelper.ShowModal(this, playButton.gameObject, playButton.transform, 0.24f, 0.78f);
             }
+            CatCafe.UI.OnlineLobbyUI.Show();
+        }
+        else if (autoEnterGameWhenReady)
+        {
+            yield return FadeOutAndActivateScene();
+        }
+        else if (playButton != null)
+        {
+            UIAnimationHelper.ShowModal(this, playButton.gameObject, playButton.transform, 0.24f, 0.78f);
         }
     }
 
     public void EnterCafe()
     {
-        SceneManager.LoadScene("CafeScene");
+        if (showOnlineLobbyWhenReady)
+        {
+            SoundManager.Instance?.PlayClick();
+            CatCafe.UI.OnlineLobbyUI.Show();
+            return;
+        }
+        if (isEnteringCafe) return;
+        SoundManager.Instance?.PlayClick();
+        StartCoroutine(FadeOutAndActivateScene());
+    }
+
+    private IEnumerator FadeOutAndActivateScene()
+    {
+        if (isEnteringCafe) yield break;
+        isEnteringCafe = true;
+
+        if (playButton != null) playButton.interactable = false;
+
+        if (canvasGroup != null)
+        {
+            float fade = 0f;
+            float startAlpha = canvasGroup.alpha;
+            while (fade < 0.35f)
+            {
+                fade += Time.unscaledDeltaTime;
+                canvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, UIAnimationHelper.EaseInCubic(fade / 0.35f));
+                yield return null;
+            }
+            canvasGroup.alpha = 0f;
+        }
+
+        if (asyncLoad != null)
+        {
+            asyncLoad.allowSceneActivation = true;
+        }
+        else
+        {
+            SceneManager.LoadScene("CafeScene");
+        }
     }
 }

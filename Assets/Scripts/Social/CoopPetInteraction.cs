@@ -58,13 +58,21 @@ namespace CatCafe.Social
             }
             else
             {
-                // Vuốt ve mèo quán mình
-                DailyQuestManager.Instance?.AddQuestProgress("quest_pet", 1);
-                ChatBubble.ShowBubble(transform, "Purrr~ Mèo thích lắm! 💖");
-                
-                if (UIManager.Instance != null)
+                // Vuốt ve mèo quán mình (hoặc đồng bộ Co-op nếu đang trong phiên Online)
+                if (CatCafe.Multiplayer.CafeNetworkState.Instance != null && CatCafe.Multiplayer.CafeNetworkState.Instance.IsSpawned)
                 {
-                    UIManager.Instance.ShowFloatingText("💕 Hạnh phúc +10!", transform.position + Vector3.up * 1.5f, Color.yellow);
+                    string myName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán";
+                    CatCafe.Multiplayer.CafeNetworkState.Instance.RequestCoopPetCatRpc(new Unity.Collections.FixedString64Bytes(myName), transform.position);
+                }
+                else
+                {
+                    DailyQuestManager.Instance?.AddQuestProgress("quest_pet", 1);
+                    ChatBubble.ShowBubble(transform, "Purrr~ Mèo thích lắm! 💖");
+
+                    if (UIManager.Instance != null)
+                    {
+                        UIManager.Instance.ShowFloatingText("💕 Hạnh phúc +10!", transform.position + Vector3.up * 1.5f, Color.yellow);
+                    }
                 }
             }
 

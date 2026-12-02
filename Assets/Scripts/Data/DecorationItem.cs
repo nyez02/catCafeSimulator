@@ -5,7 +5,8 @@ public enum DecorationBuffType
     TipBonusPercent,            // Tăng % tiền tip từ khách
     OfflineEarningsBonus,       // Tăng % thu nhập khi vắng nhà
     CatHappinessGainBonus,      // Tăng điểm hạnh phúc khi vuốt ve
-    HuiBankCapacityBonus        // Tăng sức chứa của Hũ Hụi Mèo Tài Lộc
+    HuiBankCapacityBonus,       // Tăng sức chứa của Hũ Hụi Mèo Tài Lộc
+    CoolingProtection           // Làm mát quán Bãi Biển, chống giảm kiên nhẫn do Nắng nóng
 }
 
 [CreateAssetMenu(fileName = "NewDecoration", menuName = "Cat Cafe/Decoration Item")]

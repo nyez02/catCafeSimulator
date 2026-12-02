@@ -14,12 +14,16 @@ public class LevelSelectUI : MonoBehaviour
 
     public void OpenPanel()
     {
-        if (panel != null) panel.SetActive(true);
+        if (panel != null)
+        {
+            UIAnimationHelper.ShowModal(this, panel);
+            UIAnimationHelper.AttachButtonMotion(panel);
+        }
     }
 
     public void ClosePanel()
     {
-        if (panel != null) panel.SetActive(false);
+        if (panel != null) UIAnimationHelper.HideModal(this, panel);
     }
 
     public void SelectLevel(int index)

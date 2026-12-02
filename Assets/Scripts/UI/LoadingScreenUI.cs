@@ -44,14 +44,20 @@ public class LoadingScreenUI : MonoBehaviour
     {
         if (loadingPanel == null)
         {
-            Canvas canvas = FindObjectOfType<Canvas>();
+            Canvas canvas = FindFirstObjectByType<Canvas>();
             if (canvas == null)
             {
                 var cObj = new GameObject("LoadingCanvas");
                 canvas = cObj.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 998;
-                cObj.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+
+                CanvasScaler scaler = cObj.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+
                 cObj.AddComponent<GraphicRaycaster>();
                 DontDestroyOnLoad(cObj);
             }
@@ -64,40 +70,45 @@ public class LoadingScreenUI : MonoBehaviour
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
 
-            var bg = panel.AddComponent<Image>();
+            var bg = panel.AddComponent<UnityEngine.UI.Image>();
             bg.color = new Color(0.12f, 0.11f, 0.16f, 1f);
 
             canvasGroup = panel.AddComponent<CanvasGroup>();
 
-            // Title
             GameObject titleObj = new GameObject("LoadingTitle");
             titleObj.transform.SetParent(panel.transform, false);
             var titleText = titleObj.AddComponent<TextMeshProUGUI>();
             titleText.text = "🐱 TIỆM CÀ PHÊ MÈO COZY";
-            titleText.fontSize = 28f;
+            titleText.fontSize = 32f;
             titleText.fontStyle = FontStyles.Bold;
             titleText.color = new Color(1f, 0.85f, 0.5f);
             titleText.alignment = TextAlignmentOptions.Center;
-            titleObj.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 100);
+            titleText.raycastTarget = false;
+            RectTransform titleRt = titleObj.GetComponent<RectTransform>();
+            titleRt.anchoredPosition = new Vector2(0f, 100f);
+            titleRt.sizeDelta = new Vector2(700f, 56f);
 
-            // Tip
             GameObject tipObj = new GameObject("LoadingTip");
             tipObj.transform.SetParent(panel.transform, false);
             tipText = tipObj.AddComponent<TextMeshProUGUI>();
             tipText.fontSize = 18f;
             tipText.color = Color.white;
             tipText.alignment = TextAlignmentOptions.Center;
-            tipObj.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -20);
-            tipObj.GetComponent<RectTransform>().sizeDelta = new Vector2(600, 60);
+            tipText.raycastTarget = false;
+            RectTransform tipRt = tipObj.GetComponent<RectTransform>();
+            tipRt.anchoredPosition = new Vector2(0f, -20f);
+            tipRt.sizeDelta = new Vector2(680f, 64f);
 
-            // Progress text
             GameObject progObj = new GameObject("ProgressText");
             progObj.transform.SetParent(panel.transform, false);
             progressText = progObj.AddComponent<TextMeshProUGUI>();
             progressText.fontSize = 20f;
             progressText.color = new Color(1f, 0.9f, 0.3f);
             progressText.alignment = TextAlignmentOptions.Center;
-            progObj.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -90);
+            progressText.raycastTarget = false;
+            RectTransform progRt = progObj.GetComponent<RectTransform>();
+            progRt.anchoredPosition = new Vector2(0f, -95f);
+            progRt.sizeDelta = new Vector2(520f, 40f);
 
             loadingPanel = panel;
             loadingPanel.SetActive(false);
@@ -122,23 +133,39 @@ public class LoadingScreenUI : MonoBehaviour
         if (loadingPanel != null)
         {
             loadingPanel.SetActive(true);
-            if (canvasGroup != null) canvasGroup.alpha = 1f;
+            loadingPanel.transform.SetAsLastSibling();
 
-            // Chọn ngẫu nhiên 1 lời khuyên dễ thương
             if (tipText != null && cozyTips.Count > 0)
             {
                 tipText.text = cozyTips[Random.Range(0, cozyTips.Count)];
             }
+
+            if (canvasGroup != null)
+            {
+                canvasGroup.blocksRaycasts = true;
+                float fadeIn = 0f;
+                while (fadeIn < 0.25f)
+                {
+                    fadeIn += Time.unscaledDeltaTime;
+                    canvasGroup.alpha = UIAnimationHelper.EaseOutCubic(fadeIn / 0.25f);
+                    yield return null;
+                }
+                canvasGroup.alpha = 1f;
+            }
         }
 
         AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
+        if (op == null)
+        {
+            if (loadingPanel != null) loadingPanel.SetActive(false);
+            yield break;
+        }
         op.allowSceneActivation = false;
 
         float fakeProgress = 0f;
 
         while (!op.isDone)
         {
-            // Tiến trình tải cảnh (0.0 -> 0.9 trong Unity)
             float realProgress = Mathf.Clamp01(op.progress / 0.9f);
             fakeProgress = Mathf.MoveTowards(fakeProgress, realProgress, Time.unscaledDeltaTime * 1.5f);
 
@@ -147,23 +174,24 @@ public class LoadingScreenUI : MonoBehaviour
 
             if (fakeProgress >= 0.99f)
             {
-                yield return new WaitForSecondsRealtime(0.3f);
+                yield return new WaitForSecondsRealtime(0.25f);
                 op.allowSceneActivation = true;
             }
 
             yield return null;
         }
 
-        // Fade out
         if (canvasGroup != null)
         {
             float fadeElapsed = 0f;
-            while (fadeElapsed < 0.4f)
+            while (fadeElapsed < 0.35f)
             {
                 fadeElapsed += Time.unscaledDeltaTime;
-                canvasGroup.alpha = Mathf.Lerp(1f, 0f, fadeElapsed / 0.4f);
+                canvasGroup.alpha = Mathf.Lerp(1f, 0f, UIAnimationHelper.EaseInCubic(fadeElapsed / 0.35f));
                 yield return null;
             }
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
         }
 
         if (loadingPanel != null) loadingPanel.SetActive(false);

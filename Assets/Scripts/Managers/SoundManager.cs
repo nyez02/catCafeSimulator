@@ -96,6 +96,7 @@ public class SoundManager : MonoBehaviour
         }
         PlayerPrefs.SetFloat(PREFS_BGM_VOL, BGMVolume);
         PlayerPrefs.Save();
+        CatCafe.Audio.AudioManager.Instance?.SetBgmVolume(BGMVolume);
     }
 
     public void SetSFXVolume(float volume)
@@ -107,10 +108,16 @@ public class SoundManager : MonoBehaviour
         }
         PlayerPrefs.SetFloat(PREFS_SFX_VOL, SFXVolume);
         PlayerPrefs.Save();
+        CatCafe.Audio.AudioManager.Instance?.SetSfxVolume(SFXVolume, false);
     }
 
     public void PlayBGM()
     {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.SyncMoodFromCurrentBranch();
+            return;
+        }
         if (bgmSource == null) return;
 
         if (backgroundMusic != null)
@@ -127,6 +134,11 @@ public class SoundManager : MonoBehaviour
 
     public void PlayCoin()
     {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayCoin();
+            return;
+        }
         if (coinSound != null)
         {
             sfxSource?.PlayOneShot(coinSound);
@@ -139,6 +151,11 @@ public class SoundManager : MonoBehaviour
 
     public void PlayCatMeow()
     {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayCatMeow();
+            return;
+        }
         if (meowSound != null)
         {
             sfxSource?.PlayOneShot(meowSound);
@@ -151,6 +168,11 @@ public class SoundManager : MonoBehaviour
 
     public void PlayClick()
     {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayClick();
+            return;
+        }
         if (clickSound != null)
         {
             sfxSource?.PlayOneShot(clickSound);
@@ -159,6 +181,36 @@ public class SoundManager : MonoBehaviour
         {
             sfxSource?.PlayOneShot(cachedBeepClip);
         }
+    }
+
+    public void PlayUpgrade()
+    {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayChestOpen();
+            return;
+        }
+        PlayCoin();
+    }
+
+    public void PlayDoorbell()
+    {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayDoorbell();
+            return;
+        }
+        PlayCoin();
+    }
+
+    public void PlayCoffeeMachine()
+    {
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayCoffeeMachine();
+            return;
+        }
+        PlayClick();
     }
 
     /// <summary>

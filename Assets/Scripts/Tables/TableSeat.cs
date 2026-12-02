@@ -14,6 +14,7 @@ public class TableSeat : MonoBehaviour
     [Header("Table Settings")]
     public int tableId = 1;
     public bool isUnlocked = true;
+    public bool isVipTable = false;
     public Transform sitPoint;
     public Transform foodPoint;
     public GameObject foodVisual; // Model bánh/cafe hiển thị trên bàn
@@ -23,6 +24,8 @@ public class TableSeat : MonoBehaviour
 
     public TableState CurrentState { get; private set; } = TableState.Empty;
     public CustomerAI CurrentCustomer { get; private set; }
+    private Vector3 initialFoodScale = Vector3.one;
+    private Coroutine foodPopRoutine;
 
     private void Awake()
     {
@@ -33,6 +36,7 @@ public class TableSeat : MonoBehaviour
 
         if (foodVisual != null)
         {
+            initialFoodScale = foodVisual.transform.localScale;
             foodVisual.SetActive(false);
         }
 
@@ -82,15 +86,44 @@ public class TableSeat : MonoBehaviour
         if (foodVisual != null)
         {
             foodVisual.SetActive(true);
+            if (foodPopRoutine != null) StopCoroutine(foodPopRoutine);
+            foodPopRoutine = StartCoroutine(PopFoodRoutine());
         }
+    }
+
+    private System.Collections.IEnumerator PopFoodRoutine()
+    {
+        if (foodVisual == null) yield break;
+        Transform t = foodVisual.transform;
+        float elapsed = 0f;
+        const float duration = 0.25f;
+        Vector3 startScale = initialFoodScale * 0.2f;
+
+        while (elapsed < duration)
+        {
+            if (foodVisual == null) yield break;
+            elapsed += Time.deltaTime;
+            float progress = UIAnimationHelper.EaseOutBack(elapsed / duration);
+            t.localScale = Vector3.LerpUnclamped(startScale, initialFoodScale, progress);
+            yield return null;
+        }
+
+        if (foodVisual != null) t.localScale = initialFoodScale;
+        foodPopRoutine = null;
     }
 
     public void ReleaseSeat()
     {
         CurrentCustomer = null;
         CurrentState = TableState.Empty;
+        if (foodPopRoutine != null)
+        {
+            StopCoroutine(foodPopRoutine);
+            foodPopRoutine = null;
+        }
         if (foodVisual != null)
         {
+            foodVisual.transform.localScale = initialFoodScale;
             foodVisual.SetActive(false);
         }
     }

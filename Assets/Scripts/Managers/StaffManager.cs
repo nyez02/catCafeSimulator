@@ -12,6 +12,7 @@ public class StaffManager : MonoBehaviour
 
     [Header("Hired Staff")]
     public List<string> hiredStaffIds = new List<string>();
+    public List<CatStaffAI> activeStaffInstances = new List<CatStaffAI>();
 
     [Header("Prefab for Staff Cats (Optional)")]
     public GameObject staffCatPrefab;
@@ -134,10 +135,18 @@ public class StaffManager : MonoBehaviour
             spawnPos.y = 0f;
         }
 
-        GameObject catObj = null;
-        if (staffCatPrefab != null)
+        GameObject prefabToUse = staffCatPrefab;
+        if (prefabToUse == null && CatManager.Instance != null)
         {
-            catObj = Instantiate(staffCatPrefab, spawnPos, Quaternion.identity);
+            prefabToUse = CatManager.Instance.defaultCatPrefab;
+        }
+
+        GameObject catObj = null;
+        if (prefabToUse != null)
+        {
+            catObj = Instantiate(prefabToUse, spawnPos, Quaternion.identity);
+            CatAI existingCatAI = catObj.GetComponent<CatAI>();
+            if (existingCatAI != null) Destroy(existingCatAI);
         }
         else
         {
@@ -151,8 +160,15 @@ public class StaffManager : MonoBehaviour
 
         catObj.name = $"Staff_{data.staffName}";
         var staffAI = catObj.AddComponent<CatStaffAI>();
+        staffAI.staffId = data.staffId;
         staffAI.role = data.role;
         staffAI.staffName = data.staffName;
+
+        activeStaffInstances.RemoveAll(s => s == null);
+        if (!activeStaffInstances.Contains(staffAI))
+        {
+            activeStaffInstances.Add(staffAI);
+        }
 
         CatVFXManager.Instance?.PlayConfetti(spawnPos + Vector3.up * 0.5f);
     }
@@ -163,6 +179,7 @@ public class StaffManager : MonoBehaviour
         while (true)
         {
             yield return waitOneSec;
+            activeStaffInstances.RemoveAll(s => s == null);
 
             float totalPassive = 0f;
             foreach (var id in hiredStaffIds)
@@ -170,13 +187,43 @@ public class StaffManager : MonoBehaviour
                 StaffData data = allStaff.Find(s => s.staffId == id);
                 if (data != null)
                 {
-                    totalPassive += data.passiveIncomePerSec;
+                    CatStaffAI staffComp = activeStaffInstances.Find(s => s != null && s.staffId == id);
+                    float efficiency = 1f;
+                    if (staffComp != null)
+                    {
+                        if (staffComp.isRestingAtSpa || staffComp.IsTired) efficiency = 0.25f;
+                        efficiency *= (1f + (staffComp.starLevel - 1) * 0.2f);
+                    }
+                    totalPassive += data.passiveIncomePerSec * efficiency;
                 }
             }
 
             if (totalPassive > 0f && MoneyManager.Instance != null)
             {
-                MoneyManager.Instance.AddMoney(totalPassive);
+                float mult = CatCafe.Branches.BranchProgressionManager.Instance != null
+                    ? CatCafe.Branches.BranchProgressionManager.Instance.GetRevenueMultiplier()
+                    : 1f;
+                float earned = totalPassive * mult;
+                MoneyManager.Instance.AddMoney(earned);
+                CatCafe.Branches.BranchProgressionManager.Instance?.AddRevenueProgress(earned);
+            }
+        }
+    }
+
+    public List<CatStaffAI> GetActiveStaffInstances()
+    {
+        activeStaffInstances.RemoveAll(s => s == null);
+        return activeStaffInstances;
+    }
+
+    public void RestAllStaffAtSpa(float staminaGain = 50f)
+    {
+        foreach (var st in GetActiveStaffInstances())
+        {
+            if (st != null)
+            {
+                st.RestoreStamina(staminaGain);
+                st.isRestingAtSpa = false;
             }
         }
     }

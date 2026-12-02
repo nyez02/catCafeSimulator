@@ -1,0 +1,17 @@
+name: Feature Request
+description: Đề xuất tính năng mới hoặc cải tiến hệ thống Cat Cafe Simulator
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Tóm tắt tính năng đề xuất
+      description: Mô tả ngắn gọn tính năng bạn muốn thêm hoặc cải tiến.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Chi tiết thiết kế / Gameplay
+      description: Tính năng tương tác với các hệ thống hiện tại (Chi nhánh, Mèo, Khách, Multiplayer, UI) như thế nào?

@@ -1,0 +1,278 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace CatCafe.Tests
+{
+    public class CatCafePlayModeTests
+    {
+        private static Type FindType(string fullName)
+        {
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type t = asm.GetType(fullName);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneBootstrapsCoreManagersAndEconomy()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op, "CafeScene must be added to EditorBuildSettings.");
+            while (!op.isDone) yield return null;
+
+            yield return null; // Chờ Start() chạy
+
+            Type moneyType = FindType("MoneyManager");
+            Type huiType = FindType("LuckyPiggyBank");
+            Type decorType = FindType("DecorationManager");
+            Type uiMgrType = FindType("UIManager");
+
+            Assert.IsNotNull(moneyType);
+            Assert.IsNotNull(huiType);
+            Assert.IsNotNull(decorType);
+            Assert.IsNotNull(uiMgrType);
+
+            object moneyMgr = moneyType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object huiMgr = huiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object decorMgr = decorType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+
+            Assert.IsNotNull(moneyMgr, "MoneyManager.Instance should initialize in CafeScene.");
+            Assert.IsNotNull(huiMgr, "LuckyPiggyBank.Instance should initialize in CafeScene.");
+            Assert.IsNotNull(decorMgr, "DecorationManager.Instance should initialize in CafeScene.");
+            Assert.IsNotNull(uiMgr, "UIManager.Instance should initialize in CafeScene.");
+
+            // Kiểm tra AddMoney & SpendMoney
+            float before = (float)moneyType.GetProperty("CurrentMoney").GetValue(moneyMgr);
+            moneyType.GetMethod("AddMoney").Invoke(moneyMgr, new object[] { 100f });
+            float afterAdd = (float)moneyType.GetProperty("CurrentMoney").GetValue(moneyMgr);
+            Assert.AreEqual(before + 100f, afterAdd, 0.01f);
+
+            bool spent = (bool)moneyType.GetMethod("SpendMoney").Invoke(moneyMgr, new object[] { 40f });
+            Assert.IsTrue(spent);
+            float afterSpend = (float)moneyType.GetProperty("CurrentMoney").GetValue(moneyMgr);
+            Assert.AreEqual(before + 60f, afterSpend, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneModalsOpenAndCloseCleanly()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            Type uiMgrType = FindType("UIManager");
+            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(uiMgr);
+
+            // Kiểm tra shopPanel được EnsureModernHUD tự tạo & mở được
+            uiMgrType.GetMethod("OnToggleShopButtonClicked").Invoke(uiMgr, null);
+            GameObject shopPanel = (GameObject)uiMgrType.GetField("shopPanel").GetValue(uiMgr);
+            Assert.IsNotNull(shopPanel, "UIManager.shopPanel should be auto-built by EnsureModernHUD.");
+            Assert.IsTrue(shopPanel.activeSelf, "Shop panel should become active when toggled open.");
+
+            yield return new WaitForSecondsRealtime(0.25f);
+            uiMgrType.GetMethod("OnToggleShopButtonClicked").Invoke(uiMgr, null);
+            yield return new WaitForSecondsRealtime(0.22f);
+            Assert.IsFalse(shopPanel.activeSelf, "Shop panel should deactivate after HideModal animation finishes.");
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenuLoadingControllerInitializesCleanly()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);
+            Assert.IsNotNull(op, "MainMenu must be added to EditorBuildSettings.");
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            Type loadingCtrlType = FindType("LoadingScreenController");
+            Assert.IsNotNull(loadingCtrlType);
+
+            UnityEngine.Object ctrl = UnityEngine.Object.FindAnyObjectByType(loadingCtrlType);
+            Assert.IsNotNull(ctrl, "LoadingScreenController should exist in MainMenu scene.");
+            Assert.IsTrue((bool)loadingCtrlType.GetField("showOnlineLobbyWhenReady").GetValue(ctrl), "MainMenu must boot to OnlineLobbyUI.");
+            Assert.IsNotNull(Camera.main, "Main Camera should exist in MainMenu scene.");
+
+            Type lobbyUiType = FindType("CatCafe.UI.OnlineLobbyUI");
+            Assert.IsNotNull(lobbyUiType);
+            lobbyUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsNotNull(lobbyUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null), "OnlineLobbyUI should open cleanly in MainMenu.");
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneBootstrapsExpansionManagersAndBranchSelectUI()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            Type bpmType = FindType("CatCafe.Branches.BranchProgressionManager");
+            Type scmType = FindType("CatCafe.Branches.StageChallengeManager");
+            Type aemType = FindType("CatCafe.Branches.AdoptionEventManager");
+            Type spaType = FindType("CatPlaygroundRoom");
+            Type uiType = FindType("CatCafe.UI.BranchSelectUI");
+
+            Assert.IsNotNull(bpmType);
+            Assert.IsNotNull(scmType);
+            Assert.IsNotNull(aemType);
+            Assert.IsNotNull(spaType);
+            Assert.IsNotNull(uiType);
+
+            Assert.IsNotNull(bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
+            Assert.IsNotNull(scmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
+            Assert.IsNotNull(aemType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
+            Assert.IsNotNull(spaType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
+            Assert.IsNotNull(GameObject.Find("LeftBranchBar"), "LeftBranchBar should be created on HUD Canvas.");
+
+            uiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { null });
+            yield return new WaitForSecondsRealtime(0.25f);
+            object uiInst = uiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(uiInst, "BranchSelectUI.Instance should initialize when opened.");
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneBootstrapsOnlineMultiplayerSystemAndOpensCoopUI()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            Type nmType = FindType("Unity.Netcode.NetworkManager");
+            Type utpType = FindType("Unity.Netcode.Transports.UTP.UnityTransport");
+            Type osmType = FindType("CatCafe.Multiplayer.OnlineSessionManager");
+            Type coopUiType = FindType("CatCafe.UI.OnlineCoopUI");
+
+            Assert.IsNotNull(nmType, "Unity.Netcode.NetworkManager must be loaded.");
+            Assert.IsNotNull(utpType, "UnityTransport must be loaded.");
+            Assert.IsNotNull(osmType, "OnlineSessionManager must be loaded.");
+            Assert.IsNotNull(coopUiType, "OnlineCoopUI must be loaded.");
+
+            UnityEngine.Object nmObj = nmType.GetProperty("Singleton", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as UnityEngine.Object;
+            Assert.IsNotNull(nmObj, "NetworkManager.Singleton must initialize cleanly in CafeScene.");
+
+            Component nmComp = nmObj as Component;
+            Assert.IsNotNull(nmComp);
+            Component utpComp = nmComp.GetComponent(utpType);
+            Assert.IsNotNull(utpComp, "UnityTransport must be attached to Network_System.");
+            bool useWs = (bool)utpType.GetProperty("UseWebSockets").GetValue(utpComp);
+            Assert.IsTrue(useWs, "UnityTransport.UseWebSockets must be enabled for WebGL Co-op compatibility.");
+
+            object osmInst = osmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(osmInst, "OnlineSessionManager.Instance must initialize in CafeScene.");
+            object sharedPrefab = osmType.GetField("sharedStatePrefab").GetValue(osmInst);
+            Assert.IsNotNull(sharedPrefab, "OnlineSessionManager.sharedStatePrefab must be wired.");
+
+            coopUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            yield return new WaitForSecondsRealtime(0.2f);
+            object coopUiInst = coopUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(coopUiInst, "OnlineCoopUI.Instance should initialize when opened.");
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenuHasSettingsButtonAndOpensFourTabSettingsUI()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);
+            Assert.IsNotNull(op, "MainMenu scene must be loadable.");
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            GameObject settingsBtn = GameObject.Find("Btn_MainMenuSettings");
+            Assert.IsNotNull(settingsBtn, "MainMenu_Canvas must have top-right Btn_MainMenuSettings.");
+
+            Type smType = FindType("SettingsManager");
+            Type sUiType = FindType("SettingsUI");
+            Assert.IsNotNull(smType);
+            Assert.IsNotNull(sUiType);
+            Assert.IsNotNull(smType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null), "SettingsManager must initialize in MainMenu.");
+
+            sUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            object sUiInst = sUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(sUiInst, "SettingsUI.Instance should exist when opened.");
+            GameObject panel = sUiType.GetField("settingsPanel", BindingFlags.Public | BindingFlags.Instance)?.GetValue(sUiInst) as GameObject;
+            Assert.IsNotNull(panel);
+            Assert.IsTrue(panel.activeSelf, "SettingsUI panel should be active after Show().");
+
+            MethodInfo selectTab = sUiType.GetMethod("SelectTab", BindingFlags.NonPublic | BindingFlags.Instance);
+            for (int t = 0; t < 4; t++)
+            {
+                selectTab?.Invoke(sUiInst, new object[] { t });
+                yield return null;
+            }
+            sUiType.GetMethod("CloseSettings", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sUiInst, null);
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneHUDQuestTrackerSettingsAndBranchSwitchWorkCleanly()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+
+            yield return null;
+
+            Assert.IsNotNull(GameObject.Find("TopHUD_Bar"), "CafeScene HUD must contain TopHUD_Bar.");
+            Assert.IsNotNull(GameObject.Find("Bottom_ActionDock"), "CafeScene HUD must contain Bottom_ActionDock.");
+            Assert.IsNotNull(GameObject.Find("HUD_QuestTracker"), "CafeScene HUD must contain HUD_QuestTracker.");
+
+            // Verify Cinemachine 6.6 + CafeCameraController + URP Global Volume
+            Camera mainCam = Camera.main;
+            Assert.IsNotNull(mainCam);
+            Assert.IsNotNull(mainCam.GetComponent(FindType("CafeCameraController")), "Main Camera must host CafeCameraController.");
+            Assert.IsNotNull(mainCam.GetComponent(FindType("Unity.Cinemachine.CinemachineBrain")), "Main Camera must host CinemachineBrain.");
+
+            // Open QuestHubUI across all 3 tabs
+            Type hubType = FindType("CatCafe.UI.QuestHubUI");
+            Assert.IsNotNull(hubType);
+            hubType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { 0 });
+            yield return new WaitForSecondsRealtime(0.12f);
+            hubType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { 1 });
+            yield return null;
+            hubType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { 2 });
+            yield return null;
+            object hubInst = hubType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            hubType.GetMethod("CloseWindow", BindingFlags.Public | BindingFlags.Instance)?.Invoke(hubInst, null);
+
+            // Switch to Sakura Zen (branch 2) and verify layout & NavMesh rebuild
+            Type bpmType = FindType("CatCafe.Branches.BranchProgressionManager");
+            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            Assert.IsNotNull(bpm);
+
+            object rec2 = bpmType.GetMethod("GetProgress", BindingFlags.Public | BindingFlags.Instance)?.Invoke(bpm, new object[] { "branch_2_sakura" });
+            rec2.GetType().GetField("isUnlocked").SetValue(rec2, true);
+            bool switched = (bool)bpmType.GetMethod("SwitchBranch", BindingFlags.Public | BindingFlags.Instance).Invoke(bpm, new object[] { "branch_2_sakura", false });
+            Assert.IsTrue(switched, "Switching to unlocked branch_2_sakura must succeed.");
+            yield return null;
+
+            GameObject mapRoot = GameObject.Find("Cafe_Interior_Environment");
+            Assert.IsNotNull(mapRoot);
+            Assert.IsTrue(mapRoot.transform.Find("BranchEnv_2_Sakura").gameObject.activeSelf, "BranchEnv_2_Sakura should become active.");
+            Assert.IsFalse(mapRoot.transform.Find("BranchEnv_1_Vintage").gameObject.activeSelf, "BranchEnv_1_Vintage should hide when switching to branch 2.");
+
+            Type navSurfaceType = FindType("Unity.AI.Navigation.NavMeshSurface");
+            Component navComp = UnityEngine.Object.FindFirstObjectByType(navSurfaceType) as Component;
+            Assert.IsNotNull(navComp);
+            Assert.IsNotNull(navSurfaceType.GetProperty("navMeshData").GetValue(navComp), "NavMeshSurface must hold valid baked NavMeshData after branch switch.");
+
+            // Switch back cleanly
+            bpmType.GetMethod("SwitchBranch", BindingFlags.Public | BindingFlags.Instance).Invoke(bpm, new object[] { "branch_1_vintage", false });
+        }
+    }
+}

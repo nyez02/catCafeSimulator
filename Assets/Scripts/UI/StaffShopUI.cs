@@ -9,7 +9,7 @@ public class StaffShopUI : MonoBehaviour
     [Header("UI References")]
     public GameObject panel;
     public Transform itemsContainer;
-    public Button closeButton;
+    public UnityEngine.UI.Button closeButton;
 
     private void Awake()
     {
@@ -19,26 +19,67 @@ public class StaffShopUI : MonoBehaviour
             return;
         }
         Instance = this;
+
+        BuildUIHierarchyIfNeeded();
+        if (panel != null) panel.SetActive(false);
     }
 
     private void Start()
     {
         if (closeButton != null)
         {
+            closeButton.onClick.RemoveListener(CloseShop);
             closeButton.onClick.AddListener(CloseShop);
         }
 
         if (StaffManager.Instance != null)
         {
-            StaffManager.Instance.OnStaffHired += (data) => RefreshUI();
+            StaffManager.Instance.OnStaffHired += HandleStaffHired;
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (StaffManager.Instance != null)
+        {
+            StaffManager.Instance.OnStaffHired -= HandleStaffHired;
+        }
+    }
+
+    private void HandleStaffHired(StaffData data)
+    {
+        RefreshUI();
+    }
+
+    private void BuildUIHierarchyIfNeeded()
+    {
+        if (panel != null && itemsContainer != null) return;
+
+        Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
+        var refs = UIModalBuilder.CreateScrollModal(
+            canvas.transform,
+            "StaffShop_WindowRoot",
+            "👔 TUYỂN DỤNG MÈO NHÂN VIÊN",
+            new Vector2(680f, 520f),
+            out _);
+
+        panel = refs.root;
+        itemsContainer = refs.content;
+        closeButton = refs.closeButton;
     }
 
     public void OpenShop()
     {
+        BuildUIHierarchyIfNeeded();
         if (panel != null)
         {
-            panel.SetActive(true);
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveListener(CloseShop);
+                closeButton.onClick.AddListener(CloseShop);
+            }
+            UIAnimationHelper.ShowModal(this, panel);
+            UIAnimationHelper.AttachButtonMotion(panel);
             RefreshUI();
         }
     }
@@ -47,7 +88,7 @@ public class StaffShopUI : MonoBehaviour
     {
         if (panel != null)
         {
-            panel.SetActive(false);
+            UIAnimationHelper.HideModal(this, panel);
         }
     }
 
@@ -55,7 +96,6 @@ public class StaffShopUI : MonoBehaviour
     {
         if (itemsContainer == null || StaffManager.Instance == null) return;
 
-        // Xóa các card cũ
         foreach (Transform child in itemsContainer)
         {
             Destroy(child.gameObject);
@@ -72,52 +112,50 @@ public class StaffShopUI : MonoBehaviour
         GameObject card = new GameObject($"StaffCard_{staff.staffId}");
         card.transform.SetParent(itemsContainer, false);
 
-        var bg = card.AddComponent<Image>();
-        bg.color = new Color(0.18f, 0.16f, 0.22f, 0.95f);
+        RectTransform cardRt = card.AddComponent<RectTransform>();
+        cardRt.sizeDelta = new Vector2(580f, 138f);
+
+        var bg = card.AddComponent<UnityEngine.UI.Image>();
+        bg.color = new Color(0.18f, 0.16f, 0.24f, 0.95f);
 
         var layout = card.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(16, 16, 12, 12);
-        layout.spacing = 8f;
+        layout.padding = new RectOffset(16, 16, 10, 10);
+        layout.spacing = 6f;
         layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = false;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
 
         bool isHired = StaffManager.Instance.IsHired(staff.staffId);
 
-        // Header (Tên + Emoji)
-        CreateText(card.transform, $"{staff.iconEmoji} {staff.staffName}", 20f, FontStyles.Bold, Color.white);
-
-        // Mô tả & Lương tự động
-        CreateText(card.transform, $"{staff.description}\n<color=#FFD700>Tự động: +${staff.passiveIncomePerSec}/giây</color>", 14f, FontStyles.Normal, new Color(0.85f, 0.85f, 0.85f));
-
-        // Nút Thuê
-        GameObject btnObj = new GameObject("HireButton");
-        btnObj.transform.SetParent(card.transform, false);
-        var btnImg = btnObj.AddComponent<Image>();
-        btnImg.color = isHired ? new Color(0.4f, 0.4f, 0.4f) : new Color(0.9f, 0.5f, 0.2f);
-
-        var btn = btnObj.AddComponent<Button>();
-        btn.interactable = !isHired;
+        CreateText(card.transform, $"{staff.iconEmoji} {staff.staffName}", 19f, FontStyles.Bold, Color.white, 28f);
+        CreateText(card.transform, $"{staff.description} <color=#FFD700>(+${staff.passiveIncomePerSec}/giây)</color>", 14f, FontStyles.Normal, new Color(0.88f, 0.88f, 0.92f), 40f);
 
         string btnLabel = isHired ? "Đã Đi Làm ✔" : $"Thuê (${staff.costMoney:0})";
-        CreateText(btnObj.transform, btnLabel, 16f, FontStyles.Bold, Color.white);
-
+        Color btnColor = isHired ? new Color(0.4f, 0.4f, 0.4f) : new Color(0.9f, 0.5f, 0.2f);
+        UnityEngine.UI.Button btn = UIModalBuilder.CreateButton(card.transform, "HireButton", btnLabel, btnColor, new Vector2(220f, 38f), 15f);
+        btn.interactable = !isHired;
         btn.onClick.AddListener(() =>
         {
             StaffManager.Instance.HireStaff(staff.staffId);
         });
     }
 
-    private TextMeshProUGUI CreateText(Transform parent, string content, float size, FontStyles style, Color color)
+    private TextMeshProUGUI CreateText(Transform parent, string content, float size, FontStyles style, Color color, float height)
     {
         GameObject obj = new GameObject("Text");
         obj.transform.SetParent(parent, false);
+        RectTransform rt = obj.AddComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(0f, height);
+
         var tmp = obj.AddComponent<TextMeshProUGUI>();
         tmp.text = content;
         tmp.fontSize = size;
         tmp.fontStyle = style;
         tmp.color = color;
         tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
         return tmp;
     }
 }

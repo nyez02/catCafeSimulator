@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using CatCafe.Social;
+#if !UNITY_WEBGL || UNITY_EDITOR
 using Firebase.Database;
 using Firebase.Extensions;
+#endif
 
 namespace CatCafe.Social
 {
@@ -59,37 +61,74 @@ namespace CatCafe.Social
                 timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
 
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+            string json = JsonUtility.ToJson(gift);
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
             {
-                try
-                {
-                    var db = FirebaseDatabase.DefaultInstance.RootReference;
-                    string json = JsonUtility.ToJson(gift);
-                    db.Child("gifts").Child(friend.userId).Child(gift.giftId).SetRawJsonValueAsync(json).ContinueWithOnMainThread(task =>
-                    {
-                        bool ok = task.IsCompleted && !task.IsFaulted;
-                        onComplete?.Invoke(ok);
-                    });
-                }
-                catch
-                {
-                    onComplete?.Invoke(true);
-                }
+                FirebaseManager.Instance.RestPutJson($"gifts/{Uri.EscapeDataString(friend.userId)}/{gift.giftId}", json, ok => onComplete?.Invoke(ok));
             }
             else
             {
-                onComplete?.Invoke(true);
+#if !UNITY_WEBGL || UNITY_EDITOR
+                if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+                {
+                    try
+                    {
+                        var db = FirebaseDatabase.DefaultInstance.RootReference;
+                        db.Child("gifts").Child(friend.userId).Child(gift.giftId).SetRawJsonValueAsync(json).ContinueWithOnMainThread(task =>
+                        {
+                            bool ok = task.IsCompleted && !task.IsFaulted;
+                            onComplete?.Invoke(ok);
+                        });
+                    }
+                    catch
+                    {
+                        onComplete?.Invoke(false);
+                    }
+                }
+                else
+#endif
+                {
+                    onComplete?.Invoke(false);
+                    ToastManager.Instance?.ShowToast("Cần kết nối Online (Firebase DB) để gửi quà tới người chơi khác!", "🌐");
+                    return;
+                }
             }
 
-            ToastManager.Instance?.ShowToast($"Đã gửi tặng hộp quà đến {friend.playerName}! 🎁", "✨", new Color(0.9f, 0.5f, 0.9f));
+            ToastManager.Instance?.ShowToast($"Đã gửi tặng hộp quà Online đến {friend.playerName}! 🎁", "✨", new Color(0.9f, 0.5f, 0.9f));
             DailyQuestManager.Instance?.AddQuestProgress("quest_gift", 1);
         }
 
         public void FetchCloudGifts()
         {
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+            if (FirebaseManager.Instance == null) return;
+            string myUid = FirebaseManager.Instance.currentUserId;
+
+            if (FirebaseManager.Instance.CanUseCloudRest)
             {
-                string myUid = FirebaseManager.Instance.currentUserId;
+                FirebaseManager.Instance.RestGetJson($"gifts/{Uri.EscapeDataString(myUid)}", raw =>
+                {
+                    var items = FirebaseManager.ParseJsonMapItems<GiftItem>(raw, 50);
+                    bool changed = false;
+                    foreach (var item in items)
+                    {
+                        if (item != null && !inboxGifts.Exists(g => g.giftId == item.giftId))
+                        {
+                            inboxGifts.Add(item);
+                            changed = true;
+                        }
+                    }
+                    if (changed)
+                    {
+                        SaveGiftsCache();
+                        OnMailboxUpdated?.Invoke();
+                    }
+                });
+                return;
+            }
+
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (FirebaseManager.Instance.isInitialized)
+            {
                 var db = FirebaseDatabase.DefaultInstance.RootReference;
                 db.Child("gifts").Child(myUid).GetValueAsync().ContinueWithOnMainThread(task =>
                 {
@@ -113,6 +152,7 @@ namespace CatCafe.Social
                     }
                 });
             }
+#endif
         }
 
         public bool ClaimGift(GiftItem gift)
@@ -196,21 +236,10 @@ namespace CatCafe.Social
                 {
                     giftId = "gift_welcome_1",
                     senderId = "system",
-                    senderName = "Hội Trưởng Cafe Mèo",
+                    senderName = "Hội Trưởng Cafe Mèo Online",
                     giftType = "gems",
                     amount = 10,
-                    message = "Chào mừng bạn đến với cộng đồng Cat Cafe Simulator! Tặng bạn 10 Kim Cương may mắn.",
-                    isClaimed = false,
-                    timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                });
-                inboxGifts.Add(new GiftItem
-                {
-                    giftId = "gift_welcome_2",
-                    senderId = "friend_bot",
-                    senderName = "Sen Mèo Mẫu Mực",
-                    giftType = "money",
-                    amount = 200,
-                    message = "Chúc quán mới khai trương hồng phát! Gửi bạn $200 mua thêm hạt cafe thơm ngon nhé!",
+                    message = "Chào mừng bạn gia nhập cộng đồng Cat Cafe Simulator Online! Tặng bạn 10 Kim Cương khởi nghiệp.",
                     isClaimed = false,
                     timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 });

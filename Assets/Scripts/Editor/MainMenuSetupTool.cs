@@ -10,7 +10,12 @@ public class MainMenuSetupTool : Editor
     private const string SCENE_PATH = "Assets/Scenes/MainMenu.unity";
 
     [MenuItem("Cat Cafe/🎬 Thiết Lập Màn Hình Loading & Menu Đẹp (Fix Màn Hình Đen)", false, 3)]
-    public static void SetupMainMenuScene()
+    public static void SetupMainMenuSceneMenu()
+    {
+        SetupMainMenuScene(true);
+    }
+
+    public static void SetupMainMenuScene(bool showDialog = false)
     {
         // 1. Mở scene MainMenu
         var scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
@@ -39,12 +44,12 @@ public class MainMenuSetupTool : Editor
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cam.transform.rotation = Quaternion.identity;
 
-        // 4. Đảm bảo có EventSystem
+        // 4. Đảm bảo có EventSystem (ưu tiên InputSystemUIInputModule chuẩn Input System 1.20)
         if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
         {
             GameObject esObj = new GameObject("EventSystem");
             esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
-            esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            esObj.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         }
 
         // 5. Tìm hoặc tạo Canvas
@@ -146,7 +151,7 @@ public class MainMenuSetupTool : Editor
         Image barBgImg = barBgObj.AddComponent<Image>();
         barBgImg.color = new Color(0.18f, 0.16f, 0.24f, 1f);
 
-        // Thanh Fill tiến trình
+        // Thanh Fill tiến trình (bắt buộc có Sprite khi dùng Image.Type.Filled)
         GameObject barFillObj = new GameObject("ProgressBar_Fill");
         barFillObj.transform.SetParent(barBgObj.transform, false);
         RectTransform barFillRt = barFillObj.AddComponent<RectTransform>();
@@ -154,11 +159,14 @@ public class MainMenuSetupTool : Editor
         barFillRt.anchorMax = Vector2.one;
         barFillRt.sizeDelta = Vector2.zero;
 
-        Image barFillImg = barFillObj.AddComponent<Image>();
-        barFillImg.type = Image.Type.Filled;
-        barFillImg.fillMethod = Image.FillMethod.Horizontal;
+        UnityEngine.UI.Image barFillImg = barFillObj.AddComponent<UnityEngine.UI.Image>();
+        Sprite whiteSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        if (whiteSprite != null) barFillImg.sprite = whiteSprite;
+        barFillImg.type = UnityEngine.UI.Image.Type.Filled;
+        barFillImg.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
         barFillImg.fillAmount = 0f;
         barFillImg.color = new Color(0.98f, 0.44f, 0.56f, 1f); // Hồng đào nổi bật
+        barFillImg.raycastTarget = false;
 
         // Dòng chữ phần trăm
         GameObject progTxtObj = new GameObject("ProgressText");
@@ -203,9 +211,10 @@ public class MainMenuSetupTool : Editor
         btnRt.anchoredPosition = new Vector2(0f, -170f);
         btnRt.sizeDelta = new Vector2(280f, 65f);
 
-        Image btnImg = btnObj.AddComponent<Image>();
+        UnityEngine.UI.Image btnImg = btnObj.AddComponent<UnityEngine.UI.Image>();
         btnImg.color = new Color(0.98f, 0.44f, 0.56f, 1f);
-        Button playBtn = btnObj.AddComponent<Button>();
+        UnityEngine.UI.Button playBtn = btnObj.AddComponent<UnityEngine.UI.Button>();
+        btnObj.AddComponent<UIButtonMotion>();
 
         GameObject btnTxtObj = new GameObject("Text");
         btnTxtObj.transform.SetParent(btnObj.transform, false);
@@ -215,11 +224,12 @@ public class MainMenuSetupTool : Editor
         btrt.sizeDelta = Vector2.zero;
 
         TextMeshProUGUI btnTxt = btnTxtObj.AddComponent<TextMeshProUGUI>();
-        btnTxt.text = "▶️ VÀO QUÁN CHƠI NGAY";
+        btnTxt.text = "🌐 SẢNH CHƠI ONLINE";
         btnTxt.fontSize = 22f;
         btnTxt.fontStyle = FontStyles.Bold;
         btnTxt.color = Color.white;
         btnTxt.alignment = TextAlignmentOptions.Center;
+        btnTxt.raycastTarget = false;
 
         // Gắn controller
         LoadingScreenController controller = rootPanel.AddComponent<LoadingScreenController>();
@@ -228,8 +238,36 @@ public class MainMenuSetupTool : Editor
         controller.tipText = tipTxt;
         controller.playButton = playBtn;
         controller.canvasGroup = cg;
-        controller.fakeLoadDuration = 2.2f;
-        controller.autoEnterGameWhenReady = true;
+        controller.fakeLoadDuration = 1.1f;
+        controller.autoEnterGameWhenReady = false;
+        controller.showOnlineLobbyWhenReady = true;
+
+        // Bảo đảm MANAGERS + Network_System tồn tại ngay từ MainMenu để kết nối Online-First tức thì
+        GameObject mainManagers = GameObject.Find("MANAGERS");
+        if (mainManagers == null) mainManagers = new GameObject("MANAGERS");
+        if (mainManagers.GetComponent<SoundManager>() == null) mainManagers.AddComponent<SoundManager>();
+        if (mainManagers.GetComponent<CatCafe.Audio.AudioManager>() == null) mainManagers.AddComponent<CatCafe.Audio.AudioManager>();
+        if (mainManagers.GetComponent<SettingsManager>() == null) mainManagers.AddComponent<SettingsManager>();
+        if (mainManagers.GetComponent<FirebaseManager>() == null) mainManagers.AddComponent<FirebaseManager>();
+        if (mainManagers.GetComponent<SaveManager>() == null) mainManagers.AddComponent<SaveManager>();
+        if (mainManagers.GetComponent<ToastManager>() == null) mainManagers.AddComponent<ToastManager>();
+        if (mainManagers.GetComponent<LeaderboardUI>() == null) mainManagers.AddComponent<LeaderboardUI>();
+        if (mainManagers.GetComponent<CatCafe.UI.OnlineLobbyUI>() == null) mainManagers.AddComponent<CatCafe.UI.OnlineLobbyUI>();
+        SettingsUI mmSettingsUI = mainManagers.GetComponent<SettingsUI>();
+        if (mmSettingsUI == null) mmSettingsUI = mainManagers.AddComponent<SettingsUI>();
+        CatCafeSetupTool.EnsureMultiplayerSetup();
+
+        // Nút Cài đặt (Settings) góc trên phải của MainMenu_Canvas (đồng bộ 4 tab Audio/Graphics/Controls/Online)
+        Transform oldSettingsBtn = canvasObj.transform.Find("Btn_MainMenuSettings");
+        if (oldSettingsBtn != null) DestroyImmediate(oldSettingsBtn.gameObject);
+        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "⚙️ Cài Đặt", new Color(0.22f, 0.28f, 0.40f, 0.94f), new Vector2(146f, 44f), 15f);
+        RectTransform mmSetRt = mmSettingsBtn.GetComponent<RectTransform>();
+        mmSetRt.anchorMin = new Vector2(1f, 1f);
+        mmSetRt.anchorMax = new Vector2(1f, 1f);
+        mmSetRt.pivot = new Vector2(1f, 1f);
+        mmSetRt.anchoredPosition = new Vector2(-24f, -20f);
+        mmSettingsBtn.gameObject.AddComponent<UIButtonMotion>();
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(mmSettingsBtn.onClick, mmSettingsUI.OpenSettings);
 
         // Lưu lại Scene
         EditorSceneManager.MarkSceneDirty(scene);
@@ -237,13 +275,16 @@ public class MainMenuSetupTool : Editor
 
         Debug.Log("===> [MainMenuSetupTool] THÀNH CÔNG! Đã tạo Màn hình Loading Screen & Main Menu hoàn chỉnh cho MainMenu.unity!");
 
-        EditorUtility.DisplayDialog("Cat Cafe Simulator", 
-            "Đã thiết lập thành công Màn hình Loading Screen & Menu hoàn chỉnh cho game!\n\n" +
-            "✅ Đã khắc phục triệt để lỗi màn hình đen (bổ sung Camera & UI Canvas chuẩn)\n" +
-            "✅ Đã thêm Logo chú mèo trong ly cafe cực kỳ dễ thương\n" +
-            "✅ Đã thêm Thanh Loading tự động nạp từ 0% -> 100%\n" +
-            "✅ Đã thêm các câu mẹo ngẫu nhiên về mèo và quán cafe\n" +
-            "✅ Tự động chuyển cảnh mượt mà vào CafeScene khi hoàn tất!", "Tuyệt vời!");
+        if (showDialog)
+        {
+            EditorUtility.DisplayDialog("Cat Cafe Simulator",
+                "Đã thiết lập thành công Màn hình Loading Screen & Menu hoàn chỉnh cho game!\n\n" +
+                "✅ Đã khắc phục triệt để lỗi màn hình đen (bổ sung Camera & UI Canvas chuẩn)\n" +
+                "✅ Đã thêm Logo chú mèo trong ly cafe cực kỳ dễ thương\n" +
+                "✅ Đã thêm Thanh Loading tự động nạp từ 0% -> 100%\n" +
+                "✅ Đã thêm các câu mẹo ngẫu nhiên về mèo và quán cafe\n" +
+                "✅ Tự động chuyển cảnh mượt mà vào CafeScene khi hoàn tất!", "Tuyệt vời!");
+        }
     }
 }
 #endif

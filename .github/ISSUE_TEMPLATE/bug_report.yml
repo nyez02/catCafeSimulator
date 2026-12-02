@@ -1,0 +1,35 @@
+name: Bug Report
+description: Báo cáo lỗi trong gameplay, UI, NavMesh, AI hoặc quá trình build Unity
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Lỗi xảy ra là gì?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      value: |
+        1. Mở scene ...
+        2. Thực hiện thao tác ...
+        3. Lỗi xuất hiện
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Phiên bản Unity & Nền tảng
+      placeholder: "Unity 6000.6.0f1 / WebGL / Linux / Windows / Android"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Editor Logs
+      description: Dán đoạn log lỗi (nếu có).
+      render: shell

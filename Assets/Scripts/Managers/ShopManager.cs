@@ -27,6 +27,17 @@ public class ShopManager : MonoBehaviour
     {
         if (data == null) return false;
 
+        if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient && CatManager.Instance != null)
+        {
+            int idx = CatManager.Instance.availableBreeds.IndexOf(data);
+            if (idx >= 0)
+            {
+                string actor = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Partner";
+                CatCafe.Multiplayer.CafeNetworkState.Instance.RequestCoopBuyCatRpc(idx, new Unity.Collections.FixedString64Bytes(actor));
+                return true;
+            }
+        }
+
         if (MoneyManager.Instance != null && MoneyManager.Instance.SpendMoney(data.purchaseCost))
         {
             if (CatManager.Instance != null)
@@ -39,20 +50,15 @@ public class ShopManager : MonoBehaviour
                 SoundManager.Instance.PlayCatMeow();
             }
 
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText($"Đã nhận mèo {data.catName}!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.cyan);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera($"Đã nhận mèo {data.catName}!", Color.cyan, 3f);
 
+            TutorialManager.Instance?.OnShopPurchasedExpansion();
             OnShopPurchased?.Invoke();
             SaveManager.Instance?.SaveGame();
             return true;
         }
 
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatingText("Không đủ tiền!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.red);
-        }
+        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền!", Color.red, 3f);
         return false;
     }
 
@@ -61,6 +67,13 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     public bool BuyTableUnlock()
     {
+        if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient)
+        {
+            string actor = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Partner";
+            CatCafe.Multiplayer.CafeNetworkState.Instance.RequestCoopUnlockTableRpc(new Unity.Collections.FixedString64Bytes(actor));
+            return true;
+        }
+
         if (MoneyManager.Instance != null && MoneyManager.Instance.SpendMoney(tableUnlockCost))
         {
             if (TableManager.Instance != null && TableManager.Instance.UnlockNextTable())
@@ -70,22 +83,21 @@ public class ShopManager : MonoBehaviour
                     SoundManager.Instance.PlayCoin();
                 }
 
-                if (UIManager.Instance != null)
-                {
-                    UIManager.Instance.ShowFloatingText("Mở thêm bàn mới thành công!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.green);
-                }
+                UIManager.Instance?.ShowFloatingTextAtCamera("Mở thêm bàn mới thành công!", Color.green, 3f);
 
                 tableUnlockCost = Mathf.Round(tableUnlockCost * 1.5f); // Tăng giá cho bàn kế tiếp
+                if (CatCafe.Branches.BranchProgressionManager.Instance != null && TableManager.Instance != null)
+                {
+                    CatCafe.Branches.BranchProgressionManager.Instance.SyncCurrentBranchTableCount(TableManager.Instance.GetUnlockedTableCount());
+                }
+                TutorialManager.Instance?.OnShopPurchasedExpansion();
                 OnShopPurchased?.Invoke();
                 SaveManager.Instance?.SaveGame();
                 return true;
             }
         }
 
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatingText("Không đủ tiền hoặc đã hết bàn!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.red);
-        }
+        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền hoặc đã hết bàn!", Color.red, 3f);
         return false;
     }
 
@@ -108,19 +120,14 @@ public class ShopManager : MonoBehaviour
                 }
             }
 
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Tất cả mèo đã được no nê & vui vẻ!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.yellow);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Tất cả mèo đã được no nê & vui vẻ!", Color.yellow, 3f);
 
             OnShopPurchased?.Invoke();
+            SaveManager.Instance?.SaveGame();
             return true;
         }
 
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatingText("Không đủ tiền mua thức ăn!", Camera.main.transform.position + Camera.main.transform.forward * 3f, Color.red);
-        }
+        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền mua thức ăn!", Color.red, 3f);
         return false;
     }
 }

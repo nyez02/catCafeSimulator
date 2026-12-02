@@ -24,6 +24,7 @@ public class LevelManager : MonoBehaviour
     public System.Action<float, float> OnShiftTimeUpdated; // (current, total)
     public System.Action<bool> OnRushHourToggled;
     public System.Action<int, float> OnShiftCompleted; // (stars, revenueEarned)
+    public System.Action<int> OnLevelChanged;
 
     private void Awake()
     {
@@ -37,6 +38,11 @@ public class LevelManager : MonoBehaviour
 
     private void Start()
     {
+        if (currentLevel == null && allLevels != null && allLevels.Count > 0)
+        {
+            currentLevel = allLevels[0];
+        }
+
         if (currentLevel != null)
         {
             StartShift(currentLevel);
@@ -80,12 +86,27 @@ public class LevelManager : MonoBehaviour
                 Vector3 promptPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
                 UIManager.Instance.ShowFloatingText("🔥 GIỜ CAO ĐIỂM! KHÁCH TỚI ĐÔNG!", promptPos, Color.red);
             }
+
+            if (isRushHour)
+            {
+                CatCafe.Branches.BranchProgressionManager.Instance?.OnRushHourStarted();
+            }
         }
 
         // Kết thúc ca làm việc
         if (currentShiftTimer >= currentLevel.shiftDurationSeconds)
         {
             EndShift();
+        }
+    }
+
+    public void ApplyBranchShiftSettings(CatCafe.Branches.BranchDefinition branch)
+    {
+        if (branch == null || CatCafe.Branches.BranchProgressionManager.Instance == null) return;
+        LevelData branchLevel = CatCafe.Branches.BranchProgressionManager.Instance.BuildRuntimeLevelData(branch);
+        if (branchLevel != null)
+        {
+            StartShift(branchLevel);
         }
     }
 
@@ -133,6 +154,9 @@ public class LevelManager : MonoBehaviour
             CatVFXManager.Instance.SpawnConfettiCelebration(vfxPos);
         }
 
+        CatCafe.Branches.BranchProgressionManager.Instance?.RecordShiftCompleted(stars, currentShiftRevenue);
+        CatCafe.Branches.StageChallengeManager.Instance?.EvaluateEndOfShift(stars, currentShiftRevenue);
+
         OnShiftCompleted?.Invoke(stars, currentShiftRevenue);
 
         SaveManager.Instance?.SaveGame();
@@ -148,13 +172,20 @@ public class LevelManager : MonoBehaviour
         return 0;
     }
 
+    public void NotifyLevelChanged()
+    {
+        OnLevelChanged?.Invoke(cafeLevel);
+    }
+
     public void AddExp(int amount)
     {
         currentExp += amount;
+        bool leveledUp = false;
         while (currentExp >= expToNextLevel)
         {
             currentExp -= expToNextLevel;
             cafeLevel++;
+            leveledUp = true;
             expToNextLevel = Mathf.RoundToInt(expToNextLevel * 1.35f);
 
             if (CatVFXManager.Instance != null)
@@ -166,10 +197,13 @@ public class LevelManager : MonoBehaviour
 
             if (UIManager.Instance != null)
             {
-                Camera cam = Camera.main;
-                Vector3 promptPos = cam != null ? cam.transform.position + cam.transform.forward * 2f : Vector3.zero;
-                UIManager.Instance.ShowFloatingText($"🎉 LÊN CẤP QUÁN: LV.{cafeLevel}!", promptPos, Color.cyan);
+                UIManager.Instance.ShowFloatingTextAtCamera($"🎉 LÊN CẤP QUÁN: LV.{cafeLevel}!", Color.cyan, 2f);
             }
+        }
+
+        if (leveledUp)
+        {
+            OnLevelChanged?.Invoke(cafeLevel);
         }
     }
 }

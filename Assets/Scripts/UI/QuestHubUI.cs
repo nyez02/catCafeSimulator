@@ -1,0 +1,439 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using CatCafe.Branches;
+
+namespace CatCafe.UI
+{
+    /// <summary>
+    /// Trung tâm Nhiệm Vụ & Tiến Trình Hợp Nhất 3 Tab (QuestHubUI):
+    /// - Tab 0: Nhiệm vụ Ngày (DailyQuestManager + Đồng hồ reset ngày + Thanh mốc thưởng 25/50/75/100 + Nhận Tất Cả)
+    /// - Tab 1: Thử thách 25 Mốc 3 Sao (StageChallengeManager + Rương Mèo)
+    /// - Tab 2: Thành Tựu phân loại danh mục (Kinh doanh, Mèo cưng, Co-op Online)
+    /// </summary>
+    public class QuestHubUI : MonoBehaviour
+    {
+        public static QuestHubUI Instance { get; private set; }
+
+        private GameObject windowRoot;
+        private int activeTab = 0;
+        private readonly Button[] tabButtons = new Button[3];
+        private Transform listContainer;
+        private TextMeshProUGUI subHeaderText;
+        private TextMeshProUGUI countdownText;
+        private Button headerActionBtn;
+        private TextMeshProUGUI headerActionBtnText;
+        private GameObject milestoneBarRoot;
+        private Image activityFillImage;
+        private readonly Button[] milestoneButtons = new Button[4];
+        private string selectedChallengeBranchId = "branch_1_vintage";
+        private AchievementCategory? filterCategory = null;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        private void OnEnable()
+        {
+            if (DailyQuestManager.Instance != null) DailyQuestManager.Instance.OnQuestsUpdated += RefreshIfOpen;
+            if (StageChallengeManager.Instance != null) StageChallengeManager.Instance.OnChallengesUpdated += RefreshIfOpen;
+            if (AchievementManager.Instance != null) AchievementManager.Instance.OnAchievementsUpdated += RefreshIfOpen;
+        }
+
+        private void OnDisable()
+        {
+            if (DailyQuestManager.Instance != null) DailyQuestManager.Instance.OnQuestsUpdated -= RefreshIfOpen;
+            if (StageChallengeManager.Instance != null) StageChallengeManager.Instance.OnChallengesUpdated -= RefreshIfOpen;
+            if (AchievementManager.Instance != null) AchievementManager.Instance.OnAchievementsUpdated -= RefreshIfOpen;
+        }
+
+        public static void Show(int initialTab = 0)
+        {
+            if (Instance == null)
+            {
+                Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
+                GameObject obj = new GameObject("QuestHub_UI_System");
+                obj.transform.SetParent(canvas.transform, false);
+                Instance = obj.AddComponent<QuestHubUI>();
+            }
+            Instance.OpenWindow(initialTab);
+        }
+
+        public void OpenWindow(int tabIndex = 0)
+        {
+            BuildUIHierarchyIfNeeded();
+            if (windowRoot != null)
+            {
+                activeTab = Mathf.Clamp(tabIndex, 0, 2);
+                UIWindowAnimator.AttachTo(windowRoot, CloseWindow, true);
+                UIAnimationHelper.ShowModal(this, windowRoot, null, 0.22f, 0.90f);
+                SelectTab(activeTab);
+            }
+        }
+
+        public void CloseWindow()
+        {
+            if (windowRoot != null)
+            {
+                UIAnimationHelper.HideModal(this, windowRoot, null, 0.16f, 0.92f);
+            }
+        }
+
+        private void RefreshIfOpen()
+        {
+            if (windowRoot != null && windowRoot.activeSelf)
+            {
+                RefreshCurrentTab();
+            }
+        }
+
+        private void Update()
+        {
+            if (windowRoot != null && windowRoot.activeSelf && activeTab == 0 && countdownText != null)
+            {
+                countdownText.text = $"🔄 Reset ngày sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
+            }
+        }
+
+        private void BuildUIHierarchyIfNeeded()
+        {
+            if (windowRoot != null) return;
+
+            Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
+            var refs = UIModalBuilder.CreateScrollModal(
+                canvas.transform,
+                "QuestHub_WindowRoot",
+                "📜 TRUNG TÂM NHIỆM VỤ & TIẾN TRÌNH ⭐",
+                new Vector2(920f, 640f),
+                out ScrollRect sr,
+                withScrollContent: true);
+
+            windowRoot = refs.root;
+            listContainer = refs.content;
+            refs.closeButton.onClick.RemoveAllListeners();
+            refs.closeButton.onClick.AddListener(CloseWindow);
+
+            Transform dialog = refs.dialog.transform;
+
+            // Tabs
+            GameObject tabsRow = new GameObject("QuestHubTabs");
+            tabsRow.transform.SetParent(dialog, false);
+            RectTransform tRt = tabsRow.AddComponent<RectTransform>();
+            tRt.anchorMin = new Vector2(0f, 1f);
+            tRt.anchorMax = new Vector2(1f, 1f);
+            tRt.pivot = new Vector2(0.5f, 1f);
+            tRt.anchoredPosition = new Vector2(0f, -62f);
+            tRt.sizeDelta = new Vector2(-44f, 44f);
+            HorizontalLayoutGroup thlg = tabsRow.AddComponent<HorizontalLayoutGroup>();
+            thlg.spacing = 8f;
+            thlg.childControlWidth = true;
+            thlg.childControlHeight = true;
+            thlg.childForceExpandWidth = true;
+
+            string[] names = { "📜 Nhiệm Vụ Ngày", "⭐ 25 Thử Thách 3 Sao", "🏅 Thành Tựu Quán" };
+            for (int i = 0; i < 3; i++)
+            {
+                int captured = i;
+                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_" + i, names[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(200f, 42f), 14f);
+                tabButtons[i].onClick.AddListener(() => SelectTab(captured));
+            }
+
+            // Summary / Action Header Bar
+            GameObject sumBar = new GameObject("QuestSummaryBar");
+            sumBar.transform.SetParent(dialog, false);
+            RectTransform sRt = sumBar.AddComponent<RectTransform>();
+            sRt.anchorMin = new Vector2(0f, 1f);
+            sRt.anchorMax = new Vector2(1f, 1f);
+            sRt.pivot = new Vector2(0.5f, 1f);
+            sRt.anchoredPosition = new Vector2(0f, -112f);
+            sRt.sizeDelta = new Vector2(-44f, 46f);
+            sumBar.AddComponent<Image>().color = new Color(0.14f, 0.18f, 0.28f, 0.95f);
+
+            subHeaderText = UIModalBuilder.CreateTMPText(sumBar.transform, "SubHeaderTxt", "", 14f, Color.white, TextAlignmentOptions.MidlineLeft);
+            RectTransform shRt = subHeaderText.GetComponent<RectTransform>();
+            shRt.anchorMin = new Vector2(0f, 0f);
+            shRt.anchorMax = new Vector2(0.52f, 1f);
+            shRt.offsetMin = new Vector2(14f, 2f);
+            shRt.offsetMax = new Vector2(-6f, -2f);
+
+            countdownText = UIModalBuilder.CreateTMPText(sumBar.transform, "CountdownTxt", "", 13f, new Color(0.55f, 0.90f, 1f), TextAlignmentOptions.Center);
+            RectTransform cRt = countdownText.GetComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(0.50f, 0f);
+            cRt.anchorMax = new Vector2(0.76f, 1f);
+            cRt.offsetMin = Vector2.zero;
+            cRt.offsetMax = Vector2.zero;
+
+            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "🎁 Nhận Tất Cả", new Color(0.24f, 0.70f, 0.42f), new Vector2(185f, 36f), 14f);
+            RectTransform haRt = headerActionBtn.GetComponent<RectTransform>();
+            haRt.anchorMin = new Vector2(1f, 0.5f);
+            haRt.anchorMax = new Vector2(1f, 0.5f);
+            haRt.pivot = new Vector2(1f, 0.5f);
+            haRt.anchoredPosition = new Vector2(-8f, 0f);
+            headerActionBtnText = headerActionBtn.GetComponentInChildren<TextMeshProUGUI>();
+            headerActionBtn.onClick.AddListener(OnHeaderActionClicked);
+
+            // Daily Activity Milestone Bar (only shown on Tab 0)
+            milestoneBarRoot = new GameObject("ActivityMilestoneBar");
+            milestoneBarRoot.transform.SetParent(dialog, false);
+            RectTransform mRt = milestoneBarRoot.AddComponent<RectTransform>();
+            mRt.anchorMin = new Vector2(0f, 1f);
+            mRt.anchorMax = new Vector2(1f, 1f);
+            mRt.pivot = new Vector2(0.5f, 1f);
+            mRt.anchoredPosition = new Vector2(0f, -164f);
+            mRt.sizeDelta = new Vector2(-44f, 58f);
+            milestoneBarRoot.AddComponent<Image>().color = new Color(0.12f, 0.16f, 0.24f, 0.92f);
+
+            GameObject barBg = new GameObject("FillTrack");
+            barBg.transform.SetParent(milestoneBarRoot.transform, false);
+            RectTransform trRt = barBg.AddComponent<RectTransform>();
+            trRt.anchorMin = new Vector2(0.02f, 0.18f);
+            trRt.anchorMax = new Vector2(0.45f, 0.82f);
+            trRt.sizeDelta = Vector2.zero;
+            barBg.AddComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f);
+
+            GameObject fillObj = new GameObject("Fill");
+            fillObj.transform.SetParent(barBg.transform, false);
+            RectTransform flRt = fillObj.AddComponent<RectTransform>();
+            flRt.anchorMin = Vector2.zero;
+            flRt.anchorMax = Vector2.one;
+            flRt.sizeDelta = Vector2.zero;
+            activityFillImage = fillObj.AddComponent<Image>();
+            activityFillImage.color = new Color(0.98f, 0.72f, 0.22f);
+            activityFillImage.type = Image.Type.Filled;
+            activityFillImage.fillMethod = Image.FillMethod.Horizontal;
+
+            GameObject chestBtns = new GameObject("MilestoneButtons");
+            chestBtns.transform.SetParent(milestoneBarRoot.transform, false);
+            RectTransform cbRt = chestBtns.AddComponent<RectTransform>();
+            cbRt.anchorMin = new Vector2(0.47f, 0.1f);
+            cbRt.anchorMax = new Vector2(0.99f, 0.9f);
+            cbRt.sizeDelta = Vector2.zero;
+            HorizontalLayoutGroup mhlg = chestBtns.AddComponent<HorizontalLayoutGroup>();
+            mhlg.spacing = 6f;
+            mhlg.childControlWidth = true;
+            mhlg.childControlHeight = true;
+            mhlg.childForceExpandWidth = true;
+
+            for (int i = 0; i < 4; i++)
+            {
+                int threshold = DailyQuestManager.MilestoneThresholds[i];
+                milestoneButtons[i] = UIModalBuilder.CreateButton(chestBtns.transform, $"Milestone_{threshold}", $"🎁 {threshold}", new Color(0.30f, 0.36f, 0.48f), new Vector2(96f, 40f), 13f);
+                milestoneButtons[i].onClick.AddListener(() =>
+                {
+                    DailyQuestManager.Instance?.ClaimActivityMilestone(threshold);
+                    RefreshCurrentTab();
+                });
+            }
+
+            if (sr != null)
+            {
+                RectTransform srRt = sr.GetComponent<RectTransform>();
+                srRt.offsetMin = new Vector2(22f, 20f);
+                srRt.offsetMax = new Vector2(-22f, -230f);
+            }
+
+            windowRoot.SetActive(false);
+        }
+
+        private void SelectTab(int tabIdx)
+        {
+            activeTab = Mathf.Clamp(tabIdx, 0, 2);
+            for (int i = 0; i < 3; i++)
+            {
+                if (tabButtons[i] != null)
+                {
+                    Image img = tabButtons[i].GetComponent<Image>();
+                    if (img != null) img.color = (i == activeTab) ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.20f, 0.25f, 0.36f);
+                }
+            }
+            if (milestoneBarRoot != null) milestoneBarRoot.SetActive(activeTab == 0);
+            RefreshCurrentTab();
+        }
+
+        private void OnHeaderActionClicked()
+        {
+            if (activeTab == 0)
+            {
+                int claimed = DailyQuestManager.Instance != null ? DailyQuestManager.Instance.ClaimAllCompletedQuests() : 0;
+                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "ℹ️");
+            }
+            else if (activeTab == 1)
+            {
+                StageChallengeManager.Instance?.OpenCatChest();
+            }
+            else if (activeTab == 2)
+            {
+                if (!filterCategory.HasValue) filterCategory = AchievementCategory.Business;
+                else if (filterCategory.Value == AchievementCategory.Business) filterCategory = AchievementCategory.Cats;
+                else if (filterCategory.Value == AchievementCategory.Cats) filterCategory = AchievementCategory.CoopOnline;
+                else filterCategory = null;
+            }
+            RefreshCurrentTab();
+        }
+
+        public void RefreshCurrentTab()
+        {
+            if (listContainer == null) return;
+            foreach (Transform child in listContainer) Destroy(child.gameObject);
+
+            if (activeTab == 0) RenderDailyQuestsTab();
+            else if (activeTab == 1) RenderStageChallengesTab();
+            else RenderAchievementsTab();
+        }
+
+        private void RenderDailyQuestsTab()
+        {
+            var dqm = DailyQuestManager.Instance;
+            if (dqm == null) return;
+
+            if (subHeaderText != null) subHeaderText.text = $"🔥 Điểm Năng Động Hôm Nay: <b>{dqm.activityPoints} / 100</b>";
+            if (countdownText != null) countdownText.text = $"🔄 Reset sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
+            if (headerActionBtnText != null) headerActionBtnText.text = "🎁 Nhận Tất Cả";
+            if (activityFillImage != null) activityFillImage.fillAmount = Mathf.Clamp01(dqm.activityPoints / 100f);
+
+            for (int i = 0; i < 4; i++)
+            {
+                int th = DailyQuestManager.MilestoneThresholds[i];
+                bool claimed = dqm.IsMilestoneClaimed(th);
+                bool canClaim = dqm.CanClaimMilestone(th);
+                Button b = milestoneButtons[i];
+                if (b == null) continue;
+                b.interactable = canClaim;
+                b.GetComponent<Image>().color = claimed ? new Color(0.24f, 0.28f, 0.34f) : (canClaim ? new Color(0.22f, 0.72f, 0.42f) : new Color(0.32f, 0.38f, 0.50f));
+                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"✔ {th}" : $"🎁 {th}";
+            }
+
+            foreach (var q in dqm.quests)
+            {
+                if (q == null) continue;
+                CreateRowCard(
+                    listContainer,
+                    $"🎯 {q.title}",
+                    $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems}🐾  •  +{q.activityPointsReward} Năng động",
+                    q.isClaimed ? "✔ Đã Nhận" : (q.IsCompleted ? "Nhận Thưởng" : $"{q.currentCount}/{q.targetCount}"),
+                    q.IsCompleted && !q.isClaimed,
+                    q.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (q.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
+                    () => { dqm.ClaimQuestReward(q.id); RefreshCurrentTab(); });
+            }
+        }
+
+        private void RenderStageChallengesTab()
+        {
+            var scm = StageChallengeManager.Instance;
+            var bpm = BranchProgressionManager.Instance;
+            if (scm == null || bpm == null) return;
+
+            if (!bpm.IsBranchUnlocked(selectedChallengeBranchId)) selectedChallengeBranchId = bpm.currentBranchId;
+            if (subHeaderText != null) subHeaderText.text = $"⭐ Tổng Sao: <b>{bpm.GetTotalStarsEarned()} / 75</b>  •  Lộ Trình 25 Mốc";
+            if (countdownText != null) countdownText.text = $"🎁 Rương: {scm.availableCatChests}";
+            if (headerActionBtnText != null) headerActionBtnText.text = $"🎁 Mở Rương ({scm.availableCatChests})";
+
+            // Branch filter selector strip inside list top
+            GameObject strip = new GameObject("BranchFilterStrip");
+            strip.transform.SetParent(listContainer, false);
+            strip.AddComponent<RectTransform>().sizeDelta = new Vector2(820f, 44f);
+            HorizontalLayoutGroup hlg = strip.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 6f;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = true;
+
+            foreach (var br in bpm.branches)
+            {
+                bool sel = br.branchId == selectedChallengeBranchId;
+                string capturedId = br.branchId;
+                Button b = UIModalBuilder.CreateButton(strip.transform, "F_" + br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.22f, 0.28f, 0.40f), new Vector2(140f, 40f), 13f);
+                b.onClick.AddListener(() => { selectedChallengeBranchId = capturedId; RefreshCurrentTab(); });
+            }
+
+            var list = scm.GetChallengesForBranch(selectedChallengeBranchId);
+            foreach (var def in list)
+            {
+                int stars = scm.GetStageStars(def.branchId, def.stageIndex);
+                string starStr = $"{(stars >= 1 ? "★" : "☆")}{(stars >= 2 ? "★" : "☆")}{(stars >= 3 ? "★" : "☆")}";
+                bool isActive = scm.activeBranchId == def.branchId && scm.activeStageIndex == def.stageIndex;
+                string chestTag = def.grantsCatChest ? " + 🎁Rương" : "";
+                CreateRowCard(
+                    listContainer,
+                    $"{starStr}  {def.title}",
+                    $"{def.description}  <color=#FFD54F>(+{def.rewardPawGems}🐾{chestTag})</color>",
+                    isActive ? "🔥 Đang Chơi" : "Thử Thách",
+                    bpm.IsBranchUnlocked(def.branchId),
+                    isActive ? new Color(0.95f, 0.56f, 0.20f) : new Color(0.24f, 0.58f, 0.85f),
+                    () => { scm.StartChallenge(def.branchId, def.stageIndex); RefreshCurrentTab(); });
+            }
+        }
+
+        private void RenderAchievementsTab()
+        {
+            var am = AchievementManager.Instance;
+            if (am == null) return;
+
+            string catLabel = !filterCategory.HasValue ? "Tất Cả" : filterCategory.Value switch
+            {
+                AchievementCategory.Business => "Kinh Doanh",
+                AchievementCategory.Cats => "Mèo Cưng",
+                AchievementCategory.CoopOnline => "Co-op Online",
+                _ => "Tất Cả"
+            };
+
+            if (subHeaderText != null) subHeaderText.text = $"🏅 Danh Mục Thành Tựu: <b>{catLabel}</b>";
+            if (countdownText != null) countdownText.text = $"{am.achievements.Count} Huy Hiệu";
+            if (headerActionBtnText != null) headerActionBtnText.text = $"🔍 Lọc: {catLabel}";
+
+            foreach (var ach in am.achievements)
+            {
+                if (ach == null) continue;
+                if (filterCategory.HasValue && ach.category != filterCategory.Value) continue;
+
+                string catTag = ach.category switch
+                {
+                    AchievementCategory.Cats => "🐱",
+                    AchievementCategory.CoopOnline => "🌐",
+                    _ => "☕"
+                };
+
+                int cur = Mathf.Min(ach.currentProgress, ach.targetProgress);
+                CreateRowCard(
+                    listContainer,
+                    $"{catTag} {ach.title} ({cur}/{ach.targetProgress})",
+                    $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems}🐾",
+                    ach.isClaimed ? "✔ Đã Nhận" : (ach.IsCompleted ? "Nhận 🎁" : "Đang làm"),
+                    ach.IsCompleted && !ach.isClaimed,
+                    ach.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (ach.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
+                    () => { am.ClaimReward(ach.id); RefreshCurrentTab(); });
+            }
+        }
+
+        private static void CreateRowCard(Transform parent, string title, string subtitle, string btnText, bool interactable, Color btnColor, System.Action onClick)
+        {
+            GameObject card = new GameObject("HubRow");
+            card.transform.SetParent(parent, false);
+            card.AddComponent<RectTransform>().sizeDelta = new Vector2(820f, 74f);
+            card.AddComponent<LayoutElement>().preferredHeight = 74f;
+            card.AddComponent<Image>().color = new Color(0.15f, 0.19f, 0.28f, 0.94f);
+
+            HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(14, 14, 8, 8);
+            hlg.spacing = 10f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = true;
+
+            TextMeshProUGUI info = UIModalBuilder.CreateTMPText(card.transform, "Info",
+                $"<b>{title}</b>\n<size=13><color=#CFD8DC>{subtitle}</color></size>", 14f, Color.white, TextAlignmentOptions.MidlineLeft);
+            info.GetComponent<RectTransform>().sizeDelta = new Vector2(620f, 58f);
+
+            Button btn = UIModalBuilder.CreateButton(card.transform, "ActionBtn", btnText, btnColor, new Vector2(150f, 42f), 14f);
+            btn.interactable = interactable;
+            btn.onClick.AddListener(() => onClick?.Invoke());
+        }
+    }
+}

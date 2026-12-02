@@ -15,6 +15,43 @@ public class CatCafeBuildTool : Editor
     [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Web (WebGL - Chơi Trình Duyệt / Itch.io)", false, 10)]
     public static void BuildWebGLMenu()
     {
+        bool ok = BuildWebGLInternal(true);
+        if (!ok)
+        {
+            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói WebGL. Vui lòng kiểm tra Console/Editor Log.", "Đóng");
+        }
+    }
+
+    public static void BuildWebGLBatch()
+    {
+        bool ok = BuildWebGLInternal(false);
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+    }
+
+    [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Máy Tính (Windows PC .EXE)", false, 11)]
+    public static void BuildWindowsMenu()
+    {
+        bool ok = BuildWindowsInternal(true);
+        if (!ok)
+        {
+            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói Windows. Vui lòng kiểm tra Console.", "Đóng");
+        }
+    }
+
+    public static void BuildWindowsBatch()
+    {
+        bool ok = BuildWindowsInternal(false);
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+    }
+
+    private static bool BuildWebGLInternal(bool interactive)
+    {
         string buildPath = Path.Combine(Directory.GetCurrentDirectory(), "Builds/CatCafe_Web");
         if (!Directory.Exists(buildPath))
         {
@@ -24,8 +61,7 @@ public class CatCafeBuildTool : Editor
         Debug.Log("===> [BuildTool] Đang chuẩn bị đóng gói bản WebGL...");
         EnsureAppIcon();
 
-        // Cấu hình chuẩn WebGL tương thích mọi hosting (Itch.io, GitHub Pages, Vercel)
-        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // Tránh lỗi CORS/Gzip header
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         PlayerSettings.WebGL.decompressionFallback = true;
         PlayerSettings.runInBackground = true;
 
@@ -43,22 +79,23 @@ public class CatCafeBuildTool : Editor
         if (summary.result == BuildResult.Succeeded)
         {
             Debug.Log($"[BuildTool] Đóng gói WebGL thành công! Kích thước: {summary.totalSize / (1024 * 1024)} MB");
-            EditorUtility.RevealInFinder(buildPath);
-            EditorUtility.DisplayDialog("Xuất Bản WebGL Thành Công! 🎉",
-                $"Đã đóng gói thành công bản Web tại:\n{buildPath}\n\n" +
-                "👉 Cách chơi / chia sẻ:\n" +
-                "1. Nén (Zip) toàn bộ nội dung trong thư mục này thành file .zip\n" +
-                "2. Tải lên Itch.io (chọn loại project: HTML) để bạn bè mở link là chơi ngay trên trình duyệt!", "Tuyệt vời!");
+            if (interactive)
+            {
+                EditorUtility.RevealInFinder(buildPath);
+                EditorUtility.DisplayDialog("Xuất Bản WebGL Thành Công! 🎉",
+                    $"Đã đóng gói thành công bản Web tại:\n{buildPath}\n\n" +
+                    "👉 Cách chơi / chia sẻ:\n" +
+                    "1. Nén (Zip) toàn bộ nội dung trong thư mục này thành file .zip\n" +
+                    "2. Tải lên Itch.io (chọn loại project: HTML) để bạn bè mở link là chơi ngay trên trình duyệt!", "Tuyệt vời!");
+            }
+            return true;
         }
-        else
-        {
-            Debug.LogError($"[BuildTool] Đóng gói WebGL thất bại: {summary.result}");
-            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói WebGL. Vui lòng kiểm tra Console/Editor Log.", "Đóng");
-        }
+
+        Debug.LogError($"[BuildTool] Đóng gói WebGL thất bại: {summary.result} (Errors: {summary.totalErrors})");
+        return false;
     }
 
-    [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Máy Tính (Windows PC .EXE)", false, 11)]
-    public static void BuildWindowsMenu()
+    private static bool BuildWindowsInternal(bool interactive)
     {
         string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "Builds/CatCafe_Windows");
         if (!Directory.Exists(folderPath))
@@ -84,16 +121,18 @@ public class CatCafeBuildTool : Editor
         if (summary.result == BuildResult.Succeeded)
         {
             Debug.Log($"[BuildTool] Đóng gói Windows PC thành công! File: {exePath}");
-            EditorUtility.RevealInFinder(exePath);
-            EditorUtility.DisplayDialog("Xuất Bản Windows PC Thành Công! 🎉",
-                $"Đã đóng gói thành công file game .exe tại:\n{exePath}\n\n" +
-                "👉 Bạn có thể nhấp đúp file CatCafeSimulator.exe để chơi ngay hoặc gửi cho bạn bè!", "Tuyệt vời!");
+            if (interactive)
+            {
+                EditorUtility.RevealInFinder(exePath);
+                EditorUtility.DisplayDialog("Xuất Bản Windows PC Thành Công! 🎉",
+                    $"Đã đóng gói thành công file game .exe tại:\n{exePath}\n\n" +
+                    "👉 Bạn có thể nhấp đúp file CatCafeSimulator.exe để chơi ngay hoặc gửi cho bạn bè!", "Tuyệt vời!");
+            }
+            return true;
         }
-        else
-        {
-            Debug.LogError($"[BuildTool] Đóng gói Windows thất bại: {summary.result}");
-            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói Windows. Vui lòng kiểm tra Console.", "Đóng");
-        }
+
+        Debug.LogError($"[BuildTool] Đóng gói Windows thất bại: {summary.result} (Errors: {summary.totalErrors})");
+        return false;
     }
 
     private static void EnsureAppIcon()
@@ -101,8 +140,10 @@ public class CatCafeBuildTool : Editor
         Texture2D iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon/app_icon.png");
         if (iconTex != null)
         {
+#pragma warning disable CS0618
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new Texture2D[] { iconTex });
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Standalone, new Texture2D[] { iconTex });
+#pragma warning restore CS0618
             PlayerSettings.productName = "Cat Cafe Simulator";
             PlayerSettings.companyName = "Cozy Cat Studio";
         }

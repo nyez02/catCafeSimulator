@@ -9,6 +9,7 @@ public class CameraFollow : MonoBehaviour
 
     void LateUpdate()
     {
+        if (CafeCameraController.IsDrivingCinemachine) return;
         if (player == null) return;
 
         Vector3 desiredPosition = player.position + offset;

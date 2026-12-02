@@ -68,6 +68,25 @@ public class DecorationManager : MonoBehaviour
             item4.buffType = DecorationBuffType.HuiBankCapacityBonus;
             item4.buffValue = 100f;
             allDecorations.Add(item4);
+
+            var item5 = ScriptableObject.CreateInstance<DecorationItem>();
+            item5.id = "coconut_umbrella";
+            item5.itemName = "Ô Che Nắng Nhiệt Đới";
+            item5.description = "Che mát cho chi nhánh Bãi Biển (+50% chống nắng nóng), giúp khách đỡ mất kiên nhẫn.";
+            item5.costMoney = 180f;
+            item5.buffType = DecorationBuffType.CoolingProtection;
+            item5.buffValue = 50f;
+            allDecorations.Add(item5);
+
+            var item6 = ScriptableObject.CreateInstance<DecorationItem>();
+            item6.id = "beach_cooling_fan";
+            item6.itemName = "Quạt Phun Sương Biển Xanh";
+            item6.description = "Làm mát hoàn toàn (+100% chống nắng nóng) cho chi nhánh Quán Cà Phê Bãi Biển!";
+            item6.costMoney = 340f;
+            item6.costGems = 5;
+            item6.buffType = DecorationBuffType.CoolingProtection;
+            item6.buffValue = 100f;
+            allDecorations.Add(item6);
         }
     }
 
@@ -83,30 +102,21 @@ public class DecorationManager : MonoBehaviour
 
         if (IsUnlocked(decorId))
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Đã sở hữu vật phẩm này rồi!", Camera.main.transform.position + Camera.main.transform.forward * 2f, Color.yellow);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Đã sở hữu vật phẩm này rồi!", Color.yellow, 2f);
             return false;
         }
 
         // Kiểm tra tiền
         if (MoneyManager.Instance != null && MoneyManager.Instance.CurrentMoney < item.costMoney)
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Không đủ tiền mua nội thất!", Camera.main.transform.position + Camera.main.transform.forward * 2f, Color.red);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền mua nội thất!", Color.red, 2f);
             return false;
         }
 
         // Kiểm tra kim cương (nếu có yêu cầu)
         if (item.costGems > 0 && GameManager.Instance != null && GameManager.Instance.pawGems < item.costGems)
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Không đủ Kim Cương Mèo!", Camera.main.transform.position + Camera.main.transform.forward * 2f, Color.red);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ Kim Cương Mèo!", Color.red, 2f);
             return false;
         }
 
@@ -129,10 +139,7 @@ public class DecorationManager : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatingText($"✨ Mở Khóa: {item.itemName}!", Camera.main.transform.position + Camera.main.transform.forward * 2f, Color.green);
-        }
+        UIManager.Instance?.ShowFloatingTextAtCamera($"✨ Mở Khóa: {item.itemName}!", Color.green, 2f);
 
         // Lưu game ngay lập tức
         SaveManager.Instance?.SaveGame();
@@ -141,59 +148,29 @@ public class DecorationManager : MonoBehaviour
 
     // --- Buff Calculators ---
 
-    public float GetTipBonusMultiplier()
+    private float SumBuff(DecorationBuffType buffType)
     {
-        float bonusPercent = 0f;
+        float total = 0f;
         foreach (var id in unlockedDecorationIds)
         {
-            var item = allDecorations.Find(d => d.id == id);
-            if (item != null && item.buffType == DecorationBuffType.TipBonusPercent)
+            var item = allDecorations.Find(d => d != null && d.id == id);
+            if (item != null && item.buffType == buffType)
             {
-                bonusPercent += item.buffValue;
+                total += item.buffValue;
             }
         }
-        return 1f + (bonusPercent / 100f);
+        return total;
     }
 
-    public float GetOfflineBonusMultiplier()
-    {
-        float bonusPercent = 0f;
-        foreach (var id in unlockedDecorationIds)
-        {
-            var item = allDecorations.Find(d => d.id == id);
-            if (item != null && item.buffType == DecorationBuffType.OfflineEarningsBonus)
-            {
-                bonusPercent += item.buffValue;
-            }
-        }
-        return 1f + (bonusPercent / 100f);
-    }
+    public float GetTipBonusMultiplier() => 1f + (SumBuff(DecorationBuffType.TipBonusPercent) / 100f);
 
-    public float GetCatHappinessBonus()
-    {
-        float bonus = 0f;
-        foreach (var id in unlockedDecorationIds)
-        {
-            var item = allDecorations.Find(d => d.id == id);
-            if (item != null && item.buffType == DecorationBuffType.CatHappinessGainBonus)
-            {
-                bonus += item.buffValue;
-            }
-        }
-        return bonus;
-    }
+    public float GetOfflineBonusMultiplier() => 1f + (SumBuff(DecorationBuffType.OfflineEarningsBonus) / 100f);
 
-    public float GetHuiCapacityBonus()
-    {
-        float bonus = 0f;
-        foreach (var id in unlockedDecorationIds)
-        {
-            var item = allDecorations.Find(d => d.id == id);
-            if (item != null && item.buffType == DecorationBuffType.HuiBankCapacityBonus)
-            {
-                bonus += item.buffValue;
-            }
-        }
-        return bonus;
-    }
+    public float GetCatHappinessBonus() => SumBuff(DecorationBuffType.CatHappinessGainBonus);
+
+    public float GetHuiCapacityBonus() => SumBuff(DecorationBuffType.HuiBankCapacityBonus);
+
+    public float GetCoolingProtectionPercent() => Mathf.Clamp(SumBuff(DecorationBuffType.CoolingProtection), 0f, 100f);
+
+    public bool HasCoolingDecoration() => GetCoolingProtectionPercent() >= 50f;
 }

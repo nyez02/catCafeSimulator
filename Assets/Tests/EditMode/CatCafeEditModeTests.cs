@@ -1,0 +1,461 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace CatCafe.Tests
+{
+    public class CatCafeEditModeTests
+    {
+        private static Type FindType(string fullName)
+        {
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type t = asm.GetType(fullName);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        [Test]
+        public void RequiredScenesExistInAssets()
+        {
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/MainMenu.unity"), "MainMenu.unity missing");
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/CafeScene.unity"), "CafeScene.unity missing");
+        }
+
+        [Test]
+        public void CatAndLevelScriptableObjectsAreValid()
+        {
+            string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets" });
+            string[] levelDataGuids = AssetDatabase.FindAssets("t:LevelData", new[] { "Assets" });
+            Assert.Greater(catDataGuids.Length, 0, "Expected at least one CatData asset.");
+            Assert.Greater(levelDataGuids.Length, 0, "Expected at least one LevelData asset.");
+
+            Type catDataType = FindType("CatData");
+            foreach (string guid in catDataGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath(path, catDataType);
+                Assert.IsNotNull(asset);
+                string catName = (string)catDataType.GetField("catName").GetValue(asset);
+                int cost = (int)catDataType.GetField("purchaseCost").GetValue(asset);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(catName), $"Empty catName in {path}");
+                Assert.Greater(cost, 0, $"Invalid purchaseCost in {path}");
+            }
+        }
+
+        [Test]
+        public void SaveDataJsonRoundTripPreservesFields()
+        {
+            Type saveDataType = FindType("GameSaveData");
+            Assert.IsNotNull(saveDataType, "GameSaveData type should exist in Assembly-CSharp.");
+
+            object instance = Activator.CreateInstance(saveDataType);
+            saveDataType.GetField("currentMoney").SetValue(instance, 425.5f);
+            saveDataType.GetField("pawGems").SetValue(instance, 77);
+            saveDataType.GetField("cafeLevel").SetValue(instance, 4);
+            saveDataType.GetField("tableUnlockCost").SetValue(instance, 225f);
+
+            string json = JsonUtility.ToJson(instance);
+            object restored = JsonUtility.FromJson(json, saveDataType);
+
+            Assert.AreEqual(425.5f, (float)saveDataType.GetField("currentMoney").GetValue(restored), 0.01f);
+            Assert.AreEqual(77, (int)saveDataType.GetField("pawGems").GetValue(restored));
+            Assert.AreEqual(4, (int)saveDataType.GetField("cafeLevel").GetValue(restored));
+            Assert.AreEqual(225f, (float)saveDataType.GetField("tableUnlockCost").GetValue(restored), 0.01f);
+        }
+
+        [Test]
+        public void UIAnimationHelperEasingCurvesAreBounded()
+        {
+            Type helperType = FindType("UIAnimationHelper");
+            Assert.IsNotNull(helperType, "UIAnimationHelper type should exist.");
+
+            MethodInfo outCubic = helperType.GetMethod("EaseOutCubic", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo outBack = helperType.GetMethod("EaseOutBack", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(outCubic);
+            Assert.IsNotNull(outBack);
+
+            Assert.AreEqual(0f, (float)outCubic.Invoke(null, new object[] { 0f }), 0.001f);
+            Assert.AreEqual(1f, (float)outCubic.Invoke(null, new object[] { 1f }), 0.001f);
+            Assert.AreEqual(0f, (float)outBack.Invoke(null, new object[] { 0f }), 0.001f);
+            Assert.AreEqual(1f, (float)outBack.Invoke(null, new object[] { 1f }), 0.001f);
+            Assert.Greater((float)outBack.Invoke(null, new object[] { 0.65f }), 1f, "EaseOutBack should overshoot past 1 mid-curve.");
+        }
+
+        [Test]
+        public void DailyRewardManagerWrapsBeyondDaySeven()
+        {
+            Type rewardMgrType = FindType("DailyRewardManager");
+            Assert.IsNotNull(rewardMgrType);
+
+            GameObject go = new GameObject("TempDailyRewardTest");
+            try
+            {
+                Component mgr = go.AddComponent(rewardMgrType);
+                MethodInfo getReward = rewardMgrType.GetMethod("GetRewardForDay");
+                object day1 = getReward.Invoke(mgr, new object[] { 0 });
+                object day8 = getReward.Invoke(mgr, new object[] { 7 });
+                Assert.IsNotNull(day1);
+                Assert.IsNotNull(day8);
+
+                FieldInfo dayField = day1.GetType().GetField("day");
+                Assert.AreEqual(dayField.GetValue(day1), dayField.GetValue(day8));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void ValidatorPassesOnProjectSetup()
+        {
+            Type validatorType = FindType("CatCafeValidator");
+            Assert.IsNotNull(validatorType, "CatCafeValidator should exist in Assembly-CSharp-Editor.");
+
+            MethodInfo validate = validatorType.GetMethod("ValidateProject", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(validate);
+
+            bool ok = (bool)validate.Invoke(null, new object[] { false });
+            Assert.IsTrue(ok, "CatCafeValidator.ValidateProject should pass after CatCafeBatchSetup.ExecuteFullSceneSetup.");
+        }
+
+        [Test]
+        public void BranchProgressionDefinesFiveSequentialBranchesWithDistinctMenusAndTableCaps()
+        {
+            Type bpmType = FindType("CatCafe.Branches.BranchProgressionManager");
+            Assert.IsNotNull(bpmType, "BranchProgressionManager should exist.");
+
+            GameObject go = new GameObject("TempBranchTest");
+            try
+            {
+                Component bpm = go.AddComponent(bpmType);
+                bpmType.GetMethod("EnsureDefaultBranches").Invoke(bpm, null);
+                bpmType.GetMethod("EnsureProgressRecords").Invoke(bpm, null);
+
+                var branches = bpmType.GetField("branches").GetValue(bpm) as System.Collections.IList;
+                Assert.IsNotNull(branches);
+                Assert.AreEqual(5, branches.Count, "Expected exactly 5 cafe branches.");
+
+                int[] expectedMaxTables = { 4, 6, 8, 10, 12 };
+                for (int i = 0; i < 5; i++)
+                {
+                    object br = branches[i];
+                    int maxT = (int)br.GetType().GetField("maxTables").GetValue(br);
+                    Assert.AreEqual(expectedMaxTables[i], maxT, $"Branch {i + 1} maxTables mismatch.");
+                    var menu = br.GetType().GetField("menuItems").GetValue(br) as System.Collections.IList;
+                    Assert.IsNotNull(menu);
+                    Assert.GreaterOrEqual(menu.Count, 3, $"Branch {i + 1} should have branch-specific menu items.");
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void StageChallengeDefinesTwentyFiveMilestonesAndEvaluatesStars()
+        {
+            Type scmType = FindType("CatCafe.Branches.StageChallengeManager");
+            Type defType = FindType("CatCafe.Branches.StageChallengeDefinition");
+            Assert.IsNotNull(scmType);
+            Assert.IsNotNull(defType);
+
+            GameObject go = new GameObject("TempChallengeTest");
+            try
+            {
+                Component scm = go.AddComponent(scmType);
+                scmType.GetMethod("EnsureDefault25Challenges").Invoke(scm, null);
+                var list = scmType.GetField("challenges").GetValue(scm) as System.Collections.IList;
+                Assert.IsNotNull(list);
+                Assert.AreEqual(25, list.Count, "Expected exactly 25 stage challenges (5 branches x 5 stages).");
+
+                object first = list[0];
+                MethodInfo eval = scmType.GetMethod("EvaluateStarsForValue", BindingFlags.Public | BindingFlags.Static);
+                float t1 = (float)defType.GetField("target1Star").GetValue(first);
+                float t2 = (float)defType.GetField("target2Star").GetValue(first);
+                float t3 = (float)defType.GetField("target3Star").GetValue(first);
+
+                Assert.AreEqual(0, (int)eval.Invoke(null, new object[] { first, 0f }));
+                Assert.AreEqual(1, (int)eval.Invoke(null, new object[] { first, t1 }));
+                Assert.AreEqual(2, (int)eval.Invoke(null, new object[] { first, t2 }));
+                Assert.AreEqual(3, (int)eval.Invoke(null, new object[] { first, t3 }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void PlaygroundStationRewardsRestoreStaminaAndStarExp()
+        {
+            Type roomType = FindType("CatPlaygroundRoom");
+            Type enumType = FindType("PlaygroundStationType");
+            Assert.IsNotNull(roomType);
+            Assert.IsNotNull(enumType);
+
+            MethodInfo getRewards = roomType.GetMethod("GetStationRewards", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(getRewards);
+
+            foreach (object val in Enum.GetValues(enumType))
+            {
+                object[] args = new object[] { val, 0f, 0f, 0f };
+                getRewards.Invoke(null, args);
+                Assert.Greater((float)args[1], 0f, $"Station {val} must restore stamina.");
+                Assert.Greater((float)args[2], 0f, $"Station {val} must boost happiness.");
+                Assert.Greater((float)args[3], 0f, $"Station {val} must grant star EXP.");
+            }
+        }
+
+        [Test]
+        public void SaveDataBackwardCompatHandlesOldJsonWithoutBranchFields()
+        {
+            Type saveDataType = FindType("GameSaveData");
+            Assert.IsNotNull(saveDataType);
+
+            string legacyJson = "{\"currentMoney\":320.0,\"pawGems\":15,\"unlockedTableCount\":3,\"cafeLevel\":2}";
+            object restored = JsonUtility.FromJson(legacyJson, saveDataType);
+            Assert.IsNotNull(restored);
+            Assert.AreEqual(320f, (float)saveDataType.GetField("currentMoney").GetValue(restored), 0.01f);
+            Assert.AreEqual(3, (int)saveDataType.GetField("unlockedTableCount").GetValue(restored));
+            Assert.AreEqual("branch_1_vintage", (string)saveDataType.GetField("currentBranchId").GetValue(restored));
+        }
+
+        [Test]
+        public void MultiplayerScriptsCompileAndExposeCoopApi()
+        {
+            Type stateType = FindType("CatCafe.Multiplayer.CafeNetworkState");
+            Type playerType = FindType("CatCafe.Multiplayer.NetworkPlayerController");
+            Type sessionType = FindType("CatCafe.Multiplayer.OnlineSessionManager");
+            Type uiType = FindType("CatCafe.UI.OnlineCoopUI");
+            Type lobbyUiType = FindType("CatCafe.UI.OnlineLobbyUI");
+
+            Assert.IsNotNull(stateType, "CafeNetworkState must exist.");
+            Assert.IsNotNull(playerType, "NetworkPlayerController must exist.");
+            Assert.IsNotNull(sessionType, "OnlineSessionManager must exist.");
+            Assert.IsNotNull(uiType, "OnlineCoopUI must exist.");
+            Assert.IsNotNull(lobbyUiType, "OnlineLobbyUI must exist for Online-First lobby.");
+
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopPetCatRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopServeCoffeeRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("SendCoopChatRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopRefillBowlRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopUnlockTableRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopBuyCatRpc", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(stateType.GetMethod("RequestCoopSwitchBranchRpc", BindingFlags.Public | BindingFlags.Instance));
+
+            Assert.IsNotNull(sessionType.GetMethod("CreateCoopRoomAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("JoinCoopRoomByCodeAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("QuickJoinCoopAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("HostOnlineCafeAndEnterAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("QuickJoinAndEnterAsync", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("StartDirectHost", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(sessionType.GetMethod("StartDirectClient", BindingFlags.Public | BindingFlags.Instance));
+
+            Assert.IsNotNull(uiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static));
+            Assert.IsNotNull(lobbyUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static));
+        }
+
+        [Test]
+        public void SocialManagersHaveNoFakeBotAutoFriendsOrFakeReplies()
+        {
+            string friendSrc = System.IO.File.ReadAllText("Assets/Scripts/Social/FriendManager.cs");
+            string chatSrc = System.IO.File.ReadAllText("Assets/Scripts/Social/ChatManager.cs");
+            Assert.IsFalse(friendSrc.Contains("bot_1"), "FriendManager must not seed fake bot friends.");
+            Assert.IsFalse(chatSrc.Contains("SimulateFriendlyReply"), "ChatManager must not simulate fake bot replies.");
+        }
+
+        [Test]
+        public void FirebaseRestLeaderboardParserSortsAndLimitsEntries()
+        {
+            Type fbType = FindType("FirebaseManager");
+            Assert.IsNotNull(fbType);
+            MethodInfo parser = fbType.GetMethod("ParseLeaderboardMapJson", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(parser);
+
+            string sampleJson = "{\"u1\":{\"userId\":\"u1\",\"playerName\":\"Alpha\",\"cafeLevel\":2,\"totalMoney\":1200,\"catCount\":3,\"timestamp\":10}," +
+                                "\"u2\":{\"userId\":\"u2\",\"playerName\":\"Beta\",\"cafeLevel\":5,\"totalMoney\":500,\"catCount\":8,\"timestamp\":20}," +
+                                "\"u3\":{\"userId\":\"u3\",\"playerName\":\"Gamma\",\"cafeLevel\":5,\"totalMoney\":9000,\"catCount\":10,\"timestamp\":30}}";
+
+            IList list = parser.Invoke(null, new object[] { sampleJson, 2 }) as IList;
+            Assert.IsNotNull(list);
+            Assert.AreEqual(2, list.Count);
+
+            Type entryType = FindType("LeaderboardEntry");
+            FieldInfo nameField = entryType.GetField("playerName");
+            Assert.AreEqual("Gamma", nameField.GetValue(list[0]));
+            Assert.AreEqual("Beta", nameField.GetValue(list[1]));
+
+            IList empty = parser.Invoke(null, new object[] { "null", 10 }) as IList;
+            Assert.IsNotNull(empty);
+            Assert.AreEqual(0, empty.Count);
+        }
+
+        [Test]
+        public void NetworkingArchitectureDocExistsAndDocumentsProtocol()
+        {
+            Assert.IsTrue(System.IO.File.Exists("NETWORKING.md"), "NETWORKING.md must exist at project root.");
+            string content = System.IO.File.ReadAllText("NETWORKING.md");
+            Assert.IsTrue(content.Contains("Netcode for GameObjects"), "NETWORKING.md should document NGO.");
+            Assert.IsTrue(content.Contains("WebSocket") || content.Contains("WSS"), "NETWORKING.md should document WebSocket/WebGL transport.");
+        }
+
+        [Test]
+        public void SettingsManagerPersistsPrefsAndResetsDefaults()
+        {
+            Type smType = FindType("SettingsManager");
+            Assert.IsNotNull(smType, "SettingsManager must exist.");
+
+            GameObject go = new GameObject("Test_SettingsManager");
+            try
+            {
+                Component sm = go.AddComponent(smType);
+                smType.GetMethod("ResetToDefaults", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm, null);
+                smType.GetMethod("SetMasterVolume", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm, new object[] { 0.42f });
+                smType.GetMethod("SetQualityTier", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm, new object[] { 2 });
+                smType.GetMethod("SetTargetFPS", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm, new object[] { 30 });
+                smType.GetMethod("SetScreenShakeEnabled", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm, new object[] { false });
+
+                object snap = smType.GetProperty("Current", BindingFlags.Public | BindingFlags.Instance)?.GetValue(sm);
+                Assert.IsNotNull(snap);
+                Type snapType = snap.GetType();
+                Assert.AreEqual(0.42f, (float)snapType.GetField("masterVolume").GetValue(snap), 0.01f);
+                Assert.AreEqual(2, (int)snapType.GetField("qualityTier").GetValue(snap));
+                Assert.AreEqual(30, (int)snapType.GetField("targetFPS").GetValue(snap));
+                Assert.IsFalse((bool)snapType.GetField("screenShakeEnabled").GetValue(snap));
+
+                UnityEngine.Object.DestroyImmediate(go);
+                go = new GameObject("Test_SettingsManager_Reload");
+                Component sm2 = go.AddComponent(smType);
+                smType.GetMethod("LoadFromPrefs", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm2, null);
+                object snap2 = smType.GetProperty("Current", BindingFlags.Public | BindingFlags.Instance)?.GetValue(sm2);
+                Assert.AreEqual(0.42f, (float)snapType.GetField("masterVolume").GetValue(snap2), 0.01f);
+                Assert.AreEqual(30, (int)snapType.GetField("targetFPS").GetValue(snap2));
+
+                smType.GetMethod("ResetToDefaults", BindingFlags.Public | BindingFlags.Instance)?.Invoke(sm2, null);
+                object resetSnap = smType.GetProperty("Current", BindingFlags.Public | BindingFlags.Instance)?.GetValue(sm2);
+                Assert.AreEqual(1f, (float)snapType.GetField("masterVolume").GetValue(resetSnap), 0.01f);
+                Assert.AreEqual(60, (int)snapType.GetField("targetFPS").GetValue(resetSnap));
+                Assert.IsTrue((bool)snapType.GetField("screenShakeEnabled").GetValue(resetSnap));
+            }
+            finally
+            {
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void DailyQuestManagerTracksActivityPointsAndMilestones()
+        {
+            Type dqmType = FindType("DailyQuestManager");
+            Assert.IsNotNull(dqmType, "DailyQuestManager must exist.");
+
+            GameObject go = new GameObject("Test_DailyQuestManager");
+            try
+            {
+                Component dqm = go.AddComponent(dqmType);
+                dqmType.GetMethod("CheckAndResetDailyQuests", BindingFlags.Public | BindingFlags.Instance)?.Invoke(dqm, null);
+                dqmType.GetMethod("AddQuestProgress", BindingFlags.Public | BindingFlags.Instance)?.Invoke(dqm, new object[] { "quest_serve", 5 });
+
+                bool claimed = (bool)dqmType.GetMethod("ClaimQuestReward", BindingFlags.Public | BindingFlags.Instance)?.Invoke(dqm, new object[] { "quest_serve" });
+                Assert.IsTrue(claimed);
+
+                int pts = (int)dqmType.GetField("activityPoints", BindingFlags.Public | BindingFlags.Instance).GetValue(dqm);
+                Assert.GreaterOrEqual(pts, 25, "Claiming quest_serve should grant at least 25 activity points.");
+
+                bool can25 = (bool)dqmType.GetMethod("CanClaimMilestone", BindingFlags.Public | BindingFlags.Instance).Invoke(dqm, new object[] { 25 });
+                Assert.IsTrue(can25);
+
+                bool claimedMs = (bool)dqmType.GetMethod("ClaimActivityMilestone", BindingFlags.Public | BindingFlags.Instance).Invoke(dqm, new object[] { 25 });
+                Assert.IsTrue(claimedMs);
+
+                bool duplicateMs = (bool)dqmType.GetMethod("ClaimActivityMilestone", BindingFlags.Public | BindingFlags.Instance).Invoke(dqm, new object[] { 25 });
+                Assert.IsFalse(duplicateMs, "Milestone 25 must not be claimable twice.");
+            }
+            finally
+            {
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void TutorialManagerAdvancesFiveStepsAndSupportsSkip()
+        {
+            Type tutType = FindType("TutorialManager");
+            Type stepEnum = FindType("TutorialStep");
+            Assert.IsNotNull(tutType);
+            Assert.IsNotNull(stepEnum);
+
+            GameObject go = new GameObject("Test_TutorialManager");
+            try
+            {
+                Component tut = go.AddComponent(tutType);
+                FieldInfo stepField = tutType.GetField("currentStep", BindingFlags.Public | BindingFlags.Instance);
+
+                tutType.GetMethod("StartTutorial").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "BrewAtBar"), stepField.GetValue(tut));
+
+                tutType.GetMethod("OnCoffeeBrewed").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "ServeCustomer"), stepField.GetValue(tut));
+
+                tutType.GetMethod("OnCoffeeServed").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "FeedAndPetCat"), stepField.GetValue(tut));
+
+                tutType.GetMethod("OnBowlRefilled").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "FeedAndPetCat"), stepField.GetValue(tut));
+                tutType.GetMethod("OnCatPetted").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "BuyTableOrCat"), stepField.GetValue(tut));
+
+                tutType.GetMethod("OnShopPurchasedExpansion").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "ExploreCoopAndQuests"), stepField.GetValue(tut));
+
+                tutType.GetMethod("OnCoopOrQuestsOpened").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "Completed"), stepField.GetValue(tut));
+
+                stepField.SetValue(tut, Enum.Parse(stepEnum, "NotStarted"));
+                tutType.GetField("isTutorialActive").SetValue(tut, false);
+                tutType.GetMethod("StartTutorial").Invoke(tut, null);
+                tutType.GetMethod("SkipTutorial").Invoke(tut, null);
+                Assert.AreEqual(Enum.Parse(stepEnum, "Completed"), stepField.GetValue(tut));
+                Assert.IsFalse((bool)tutType.GetField("isTutorialActive").GetValue(tut));
+            }
+            finally
+            {
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void CommercialAudioCameraAndThemeSystemsCompileWithRequiredApis()
+        {
+            Type audioType = FindType("CatCafe.Audio.AudioManager");
+            Type camType = FindType("CafeCameraController");
+            Type themeType = FindType("CatCafe.Maps.CafeMapThemeManager");
+            Type bubbleCust = FindType("CatCafe.UI.CustomerStatusBubble");
+            Type bubbleCat = FindType("CatEmotionBubble");
+            Type winAnim = FindType("CatCafe.UI.UIWindowAnimator");
+            Type questHub = FindType("CatCafe.UI.QuestHubUI");
+
+            Assert.IsNotNull(audioType, "AudioManager must exist.");
+            Assert.IsNotNull(camType, "CafeCameraController must exist.");
+            Assert.IsNotNull(themeType, "CafeMapThemeManager must exist.");
+            Assert.IsNotNull(bubbleCust, "CustomerStatusBubble must exist.");
+            Assert.IsNotNull(bubbleCat, "CatEmotionBubble must exist.");
+            Assert.IsNotNull(winAnim, "UIWindowAnimator must exist.");
+            Assert.IsNotNull(questHub, "QuestHubUI must exist.");
+
+            Assert.IsNotNull(audioType.GetMethod("PlayDoorbell", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(audioType.GetMethod("PlayCoffeeMachine", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(camType.GetMethod("EnterFocusMode", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(camType.GetMethod("TriggerShake", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(themeType.GetMethod("ApplyBranchLayout", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(themeType.GetMethod("RebuildNavMeshSafe", BindingFlags.Public | BindingFlags.Instance));
+        }
+    }
+}

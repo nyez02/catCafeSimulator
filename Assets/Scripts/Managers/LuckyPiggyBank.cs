@@ -11,6 +11,8 @@ public class LuckyPiggyBank : MonoBehaviour
     [Range(0.05f, 0.5f)] public float tipCutRate = 0.15f; // Trích 15% tiền tip vào hũ
     public int bonusGemsOnBreak = 15; // Thưởng 15 kim cương khi đập hũ
 
+    public float EffectiveMaxCapacity => maxCapacity + (DecorationManager.Instance != null ? DecorationManager.Instance.GetHuiCapacityBonus() : 0f);
+
     public event Action<float, float> OnHuiBalanceChanged; // (current, max)
     public event Action OnHuiBroken;
 
@@ -26,7 +28,24 @@ public class LuckyPiggyBank : MonoBehaviour
 
     private void Start()
     {
-        OnHuiBalanceChanged?.Invoke(currentBalance, maxCapacity);
+        if (DecorationManager.Instance != null)
+        {
+            DecorationManager.Instance.OnDecorationUnlocked += HandleDecorationUnlocked;
+        }
+        OnHuiBalanceChanged?.Invoke(currentBalance, EffectiveMaxCapacity);
+    }
+
+    private void OnDestroy()
+    {
+        if (DecorationManager.Instance != null)
+        {
+            DecorationManager.Instance.OnDecorationUnlocked -= HandleDecorationUnlocked;
+        }
+    }
+
+    private void HandleDecorationUnlocked(DecorationItem item)
+    {
+        OnHuiBalanceChanged?.Invoke(currentBalance, EffectiveMaxCapacity);
     }
 
     /// <summary>
@@ -36,22 +55,20 @@ public class LuckyPiggyBank : MonoBehaviour
     {
         if (tipAmount <= 0) return;
 
+        float cap = EffectiveMaxCapacity;
         float added = tipAmount * tipCutRate;
-        currentBalance = Mathf.Min(maxCapacity, currentBalance + added);
-        OnHuiBalanceChanged?.Invoke(currentBalance, maxCapacity);
+        currentBalance = Mathf.Min(cap, currentBalance + added);
+        OnHuiBalanceChanged?.Invoke(currentBalance, cap);
 
         DailyQuestManager.Instance?.AddQuestProgress("quest_hui", Mathf.CeilToInt(added));
 
         if (IsFull())
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("🐷 Hũ Hụi Mèo Đã Đầy!", Camera.main.transform.position + Camera.main.transform.forward * 2.5f, Color.magenta);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("🐷 Hũ Hụi Mèo Đã Đầy!", Color.magenta, 2.5f);
         }
     }
 
-    public bool IsFull() => currentBalance >= maxCapacity;
+    public bool IsFull() => currentBalance >= EffectiveMaxCapacity;
 
     /// <summary>
     /// Người chơi đập hũ hụi để nhận Jackpot Tiền Mặt + Kim Cương Mèo
@@ -60,15 +77,13 @@ public class LuckyPiggyBank : MonoBehaviour
     {
         if (currentBalance < 10f)
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Hũ còn ít tiền quá, hãy tích lũy thêm!", Camera.main.transform.position + Camera.main.transform.forward * 2.5f, Color.yellow);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hũ còn ít tiền quá, hãy tích lũy thêm!", Color.yellow, 2.5f);
             return false;
         }
 
+        float cap = Mathf.Max(1f, EffectiveMaxCapacity);
         float jackpotMoney = currentBalance;
-        int rewardedGems = IsFull() ? bonusGemsOnBreak : Mathf.RoundToInt(bonusGemsOnBreak * (currentBalance / maxCapacity));
+        int rewardedGems = IsFull() ? bonusGemsOnBreak : Mathf.RoundToInt(bonusGemsOnBreak * (currentBalance / cap));
 
         if (MoneyManager.Instance != null)
         {
@@ -85,13 +100,7 @@ public class LuckyPiggyBank : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        if (UIManager.Instance != null)
-        {
-            Camera cam = Camera.main;
-            Vector3 promptPos = cam != null ? cam.transform.position + cam.transform.forward * 2f : Vector3.zero;
-            UIManager.Instance.ShowFloatingText($"🎉 ĐẬP HŨ THÀNH CÔNG! +${jackpotMoney:0.0} & +{rewardedGems} 🐾", promptPos, Color.green);
-        }
-
+        UIManager.Instance?.ShowFloatingTextAtCamera($"🎉 ĐẬP HŨ THÀNH CÔNG! +${jackpotMoney:0.0} & +{rewardedGems} 🐾", Color.green, 2f);
         ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +${jackpotMoney:0.0} & +{rewardedGems} 🐾!", "🐷", new Color(0.9f, 0.5f, 0.1f, 0.95f));
 
         if (CatVFXManager.Instance != null)
@@ -101,10 +110,12 @@ public class LuckyPiggyBank : MonoBehaviour
             CatVFXManager.Instance.SpawnConfettiCelebration(vfxPos);
         }
 
+        AchievementManager.Instance?.AddProgress("break_hui_1", 1);
+
         // Reset hũ và nâng cấp sức chứa cho kỳ hụi kế tiếp
         currentBalance = 0f;
         maxCapacity = Mathf.Round(maxCapacity * 1.25f);
-        OnHuiBalanceChanged?.Invoke(currentBalance, maxCapacity);
+        OnHuiBalanceChanged?.Invoke(currentBalance, EffectiveMaxCapacity);
         OnHuiBroken?.Invoke();
 
         SaveManager.Instance?.SaveGame();
@@ -115,6 +126,6 @@ public class LuckyPiggyBank : MonoBehaviour
     {
         currentBalance = balance;
         if (capacity > 0) maxCapacity = capacity;
-        OnHuiBalanceChanged?.Invoke(currentBalance, maxCapacity);
+        OnHuiBalanceChanged?.Invoke(currentBalance, EffectiveMaxCapacity);
     }
 }

@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using CatCafe.Social;
+#if !UNITY_WEBGL || UNITY_EDITOR
 using Firebase.Database;
 using Firebase.Extensions;
+#endif
 
 namespace CatCafe.Social
 {
@@ -17,7 +19,9 @@ namespace CatCafe.Social
 
         public event Action<ChatMessage> OnMessageReceived;
 
+#if !UNITY_WEBGL || UNITY_EDITOR
         private DatabaseReference chatDbRef;
+#endif
         private bool isListening = false;
 
         private void Awake()
@@ -36,11 +40,37 @@ namespace CatCafe.Social
             SetupFirebaseChatListener();
 
             // Tin nhắn chào mừng mặc định
-            AddLocalMessage("Hệ Thống", "Chào mừng bạn đến với Kênh Trò Chuyện Hội Quán Mèo! Hãy chào hỏi và giao lưu cùng các chủ quán khác nhé! 🐱☕", "system");
+            AddLocalMessage("Hệ Thống Online", "Chào mừng đến Kênh Trò Chuyện Online! Hãy vào phòng Co-op hoặc cấu hình Firebase để chat trực tiếp cùng các chủ quán thật! 🌐🐱", "system");
+
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            {
+                PollGlobalChatRest();
+                InvokeRepeating(nameof(PollGlobalChatRest), 4f, 4f);
+            }
+        }
+
+        private void PollGlobalChatRest()
+        {
+            if (FirebaseManager.Instance == null || !FirebaseManager.Instance.CanUseCloudRest) return;
+            FirebaseManager.Instance.RestGetJson("chat/global", raw =>
+            {
+                var remote = FirebaseManager.ParseJsonMapItems<ChatMessage>(raw, 30);
+                remote.Sort((a, b) => a.timestamp.CompareTo(b.timestamp));
+                foreach (var msg in remote)
+                {
+                    if (msg != null && !string.IsNullOrEmpty(msg.messageId) && !messages.Exists(m => m.messageId == msg.messageId))
+                    {
+                        messages.Add(msg);
+                        if (messages.Count > maxHistory) messages.RemoveAt(0);
+                        OnMessageReceived?.Invoke(msg);
+                    }
+                }
+            });
         }
 
         private void SetupFirebaseChatListener()
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && !isListening)
             {
                 try
@@ -54,8 +84,10 @@ namespace CatCafe.Social
                     Debug.LogWarning("[ChatManager] Không thể gắn listener chat Firebase: " + ex.Message);
                 }
             }
+#endif
         }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
         private void HandleFirebaseChildAdded(object sender, ChildChangedEventArgs args)
         {
             if (args.DatabaseError != null) return;
@@ -79,6 +111,7 @@ namespace CatCafe.Social
                 Debug.LogWarning("[ChatManager] Parse chat error: " + ex.Message);
             }
         }
+#endif
 
         public void SendChatMessage(string text)
         {
@@ -98,22 +131,47 @@ namespace CatCafe.Social
                 timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
 
-            // Nếu có kết nối Firebase
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && chatDbRef != null)
+            bool sentOnline = false;
+
+            // 1. Gửi trực tiếp qua NGO Co-op Room nếu đang chơi chung phòng Online
+            if (CatCafe.Multiplayer.CafeNetworkState.Instance != null && CatCafe.Multiplayer.CafeNetworkState.Instance.IsSpawned)
+            {
+                CatCafe.Multiplayer.CafeNetworkState.Instance.SendCoopChatRpc(
+                    new Unity.Collections.FixedString64Bytes(senderName.Length > 28 ? senderName.Substring(0, 28) : senderName),
+                    new Unity.Collections.FixedString128Bytes(text.Length > 60 ? text.Substring(0, 60) : text));
+                sentOnline = true;
+            }
+
+            // 2. Đẩy lên Kênh Thế Giới Online (Firebase REST / Native SDK)
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            {
+                string json = JsonUtility.ToJson(newMsg);
+                FirebaseManager.Instance.RestPutJson($"chat/global/{newMsg.messageId}", json);
+                if (!sentOnline)
+                {
+                    messages.Add(newMsg);
+                    if (messages.Count > maxHistory) messages.RemoveAt(0);
+                    OnMessageReceived?.Invoke(newMsg);
+                    ShowSpeechBubbleForSender(senderName, text);
+                }
+                sentOnline = true;
+            }
+#if !UNITY_WEBGL || UNITY_EDITOR
+            else if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && chatDbRef != null)
             {
                 string json = JsonUtility.ToJson(newMsg);
                 chatDbRef.Child(newMsg.messageId).SetRawJsonValueAsync(json);
+                sentOnline = true;
             }
-            else
+#endif
+
+            if (!sentOnline)
             {
-                // Xử lý cục bộ
                 messages.Add(newMsg);
                 if (messages.Count > maxHistory) messages.RemoveAt(0);
                 OnMessageReceived?.Invoke(newMsg);
                 ShowSpeechBubbleForSender(senderName, text);
-
-                // Giả lập bot phản hồi thân thiện sau 2 giây
-                Invoke(nameof(SimulateFriendlyReply), 2.5f);
+                AddLocalMessage("Hệ Thống Online", "Bạn chưa vào phòng Co-op hoặc cấu hình Firebase Cloud — hãy kết nối Online để người chơi khác nhận được tin nhắn!", "system");
             }
 
             // Ghi nhận nhiệm vụ tương tác
@@ -137,22 +195,6 @@ namespace CatCafe.Social
             OnMessageReceived?.Invoke(localMsg);
         }
 
-        private void SimulateFriendlyReply()
-        {
-            string[] friendlyBots = { "Sen Mèo Mẫu Mực", "Tiệm Trà Miu Miu", "Chủ Quán Bơ Sữa", "Bảo An Barista" };
-            string[] replies = {
-                "Quán bạn trang trí xinh quá! Cho mình xin bí quyết nuôi nhiều mèo nhé! 💕",
-                "Chào chủ quán! Nay khách đông không bạn ơi? ☕",
-                "Bé mèo Anh Lông Ngắn đáng yêu xỉu luôn á! 🥰",
-                "Vừa sang thăm quán bạn nè, mình đã vuốt ve hộ bạn một bé rồi nhé! 🐱✨"
-            };
-
-            string botName = friendlyBots[UnityEngine.Random.Range(0, friendlyBots.Length)];
-            string reply = replies[UnityEngine.Random.Range(0, replies.Length)];
-
-            AddLocalMessage(botName, reply);
-        }
-
         private void ShowSpeechBubbleForSender(string sender, string text)
         {
             // Tìm Player trong scene để hiện bong bóng thoại
@@ -165,10 +207,12 @@ namespace CatCafe.Social
 
         private void OnDestroy()
         {
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (chatDbRef != null && isListening)
             {
                 chatDbRef.ChildAdded -= HandleFirebaseChildAdded;
             }
+#endif
         }
     }
 }

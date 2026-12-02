@@ -31,8 +31,24 @@ public class FoodBowl : MonoBehaviour
 
     public void FillFood()
     {
+        if (CatCafe.Multiplayer.CafeNetworkState.IsConnectedRemoteClient)
+        {
+            int idx = AllBowls.IndexOf(this);
+            if (idx >= 0)
+            {
+                string actor = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Partner";
+                CatCafe.Multiplayer.CafeNetworkState.Instance.RequestCoopRefillBowlRpc(idx, new Unity.Collections.FixedString64Bytes(actor));
+                return;
+            }
+        }
+        ServerForceFillFood();
+    }
+
+    public void ServerForceFillFood()
+    {
         currentFood = maxFood;
         UpdateVisual();
+        TutorialManager.Instance?.OnBowlRefilled();
     }
 
     public float Eat(float amount)

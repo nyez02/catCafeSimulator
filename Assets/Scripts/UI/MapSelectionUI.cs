@@ -53,13 +53,13 @@ namespace CatCafe.UI
 
         public void OpenWindow()
         {
-            if (windowRoot != null) windowRoot.SetActive(true);
+            if (windowRoot != null) UIAnimationHelper.ShowModal(this, windowRoot, null, 0.22f, 0.88f);
             RefreshMapCards();
         }
 
         public void CloseWindow()
         {
-            if (windowRoot != null) windowRoot.SetActive(false);
+            if (windowRoot != null) UIAnimationHelper.HideModal(this, windowRoot, null, 0.16f, 0.92f);
         }
 
         private void RefreshMapCards()
@@ -71,7 +71,7 @@ namespace CatCafe.UI
                 Destroy(child.gameObject);
             }
 
-            int currentLevel = LevelManager.Instance != null ? LevelManager.Instance.currentLevel : 1;
+            int currentLevel = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1;
             string activeMapId = CafeMapThemeManager.Instance.currentMapId;
 
             foreach (var theme in CafeMapThemeManager.Instance.availableThemes)
@@ -124,6 +124,7 @@ namespace CatCafe.UI
 
             var btnImg = btnObj.AddComponent<Image>();
             var btn = btnObj.AddComponent<Button>();
+            btnObj.AddComponent<UIButtonMotion>();
 
             GameObject btnTxtObj = new GameObject("Text");
             btnTxtObj.transform.SetParent(btnObj.transform, false);
@@ -217,6 +218,7 @@ namespace CatCafe.UI
             closeImg.color = new Color(0.8f, 0.2f, 0.2f);
             closeBtn = closeObj.AddComponent<Button>();
             closeBtn.onClick.AddListener(CloseWindow);
+            closeObj.AddComponent<UIButtonMotion>();
 
             GameObject closeTxtObj = new GameObject("Text");
             closeTxtObj.transform.SetParent(closeObj.transform, false);

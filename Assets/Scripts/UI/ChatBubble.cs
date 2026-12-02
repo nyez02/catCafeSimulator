@@ -10,6 +10,8 @@ namespace CatCafe.Social
         private Text messageText;
         private CanvasGroup canvasGroup;
         private float lifeTimer = 3.5f;
+        private float popTimer = 0f;
+        private const float BASE_WORLD_SCALE = 0.012f;
 
         public static void ShowBubble(Transform target, string message)
         {
@@ -83,8 +85,9 @@ namespace CatCafe.Social
                 messageText.text = msg;
             }
             lifeTimer = 4.0f;
+            popTimer = 0f;
             if (canvasGroup != null) canvasGroup.alpha = 1f;
-            transform.localScale = Vector3.one * 0.012f;
+            transform.localScale = Vector3.one * (BASE_WORLD_SCALE * 0.4f);
         }
 
         private void LateUpdate()
@@ -94,6 +97,20 @@ namespace CatCafe.Social
             if (cam != null)
             {
                 transform.rotation = cam.transform.rotation;
+            }
+
+            if (popTimer < 0.22f)
+            {
+                popTimer += Time.unscaledDeltaTime;
+                float t = UIAnimationHelper.EaseOutBack(popTimer / 0.22f);
+                transform.localScale = Vector3.LerpUnclamped(
+                    Vector3.one * (BASE_WORLD_SCALE * 0.4f),
+                    Vector3.one * BASE_WORLD_SCALE,
+                    t);
+            }
+            else
+            {
+                transform.localScale = Vector3.one * BASE_WORLD_SCALE;
             }
 
             lifeTimer -= Time.deltaTime;

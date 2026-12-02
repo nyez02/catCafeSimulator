@@ -24,6 +24,7 @@ public class MainMenuUI : MonoBehaviour
     private void Start()
     {
         CloseAllPanels();
+        UIAnimationHelper.AttachButtonMotion(gameObject);
 
         if (bgmSlider != null && SoundManager.Instance != null && SoundManager.Instance.bgmSource != null)
         {
@@ -48,7 +49,14 @@ public class MainMenuUI : MonoBehaviour
     {
         SoundManager.Instance?.PlayClick();
         CloseAllPanels();
-        if (levelSelectPanel != null) levelSelectPanel.SetActive(true);
+        if (levelSelectPanel != null)
+        {
+            UIAnimationHelper.ShowModal(this, levelSelectPanel);
+        }
+        else
+        {
+            CatCafe.UI.BranchSelectUI.Show();
+        }
     }
 
     public void OnOpenDailyRewardClicked()
@@ -57,7 +65,7 @@ public class MainMenuUI : MonoBehaviour
         CloseAllPanels();
         if (dailyRewardPanel != null)
         {
-            dailyRewardPanel.SetActive(true);
+            UIAnimationHelper.ShowModal(this, dailyRewardPanel);
             RefreshDailyRewardUI();
         }
     }
@@ -97,7 +105,12 @@ public class MainMenuUI : MonoBehaviour
     {
         SoundManager.Instance?.PlayClick();
         CloseAllPanels();
-        if (settingsPanel != null) settingsPanel.SetActive(true);
+        if (SettingsUI.Instance != null)
+        {
+            SettingsUI.Show();
+            return;
+        }
+        if (settingsPanel != null) UIAnimationHelper.ShowModal(this, settingsPanel);
     }
 
     public void OnBGMVolumeChanged(float val)

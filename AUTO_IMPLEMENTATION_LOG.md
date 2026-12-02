@@ -1,0 +1,76 @@
+# AUTO IMPLEMENTATION LOG — Cat Cafe Simulator
+
+Cập nhật lần cuối: `2026-12-02`
+Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-cafe`), `.agent/workflows/expand-cat-cafe-stages.md` (`/expand-cat-cafe-stages`)
+
+---
+
+## Giai đoạn 0 — Workflow tự động
+- [x] Tạo `.agent/workflows/finish-cat-cafe.md` lưu đầy đủ quy trình 5 giai đoạn cho lệnh `/finish-cat-cafe`.
+- [x] Tạo `.agent/workflows/expand-cat-cafe-stages.md` lưu đầy đủ kế hoạch mở rộng màn chơi & chế độ chơi cho lệnh `/expand-cat-cafe-stages`.
+
+## Giai đoạn 1 — Kiểm toán kiến trúc & Lấp đầy tính năng còn thiếu
+- [x] Đọc `Docs/Project_Analysis.md` và rà soát toàn bộ `Assets/Scripts/`.
+- [x] Sửa toàn bộ lỗi biên dịch & lệch API (`VirtualJoystick.SetVisible`, `SoundManager.PlayUpgrade`, `SaveManager.ApplyLoadedData`, `FriendManager` `cafeLevel`/`GetCatCount()`/`GameSaveData`, `MapSelectionUI.cafeLevel`).
+- [x] Gia cố `FirebaseManager`, `FriendManager`, `ChatManager`, `GiftManager` fallback offline an toàn (kiểm tra `google-services*.json`, bọc `#if !UNITY_WEBGL || UNITY_EDITOR` & `Firebase.App.Internal.asmdef` loại trừ `WebGL`).
+- [x] Khép kín vòng lặp gameplay & tránh `NullReferenceException` khi `Camera.main == null` hoặc reload scene với `DontDestroyOnLoad`:
+  - [x] Thêm `UIManager.ShowFloatingTextAtCamera(...)` và thay thế ở `AchievementManager`, `DailyQuestManager`, `DailyRewardManager`, `DecorationManager`, `ShopManager`, `LuckyPiggyBank`, `TutorialManager`, `LevelManager`.
+  - [x] Nối `DecorationManager.GetHuiCapacityBonus()` (`EffectiveMaxCapacity`) và achievement `break_hui_1` vào `LuckyPiggyBank`.
+  - [x] Nối `LevelManager.isRushHour` & `rushHourSpawnInterval` vào `CustomerManager` + fallback `Resources.Load("Prefabs/character_default")`.
+  - [x] Thêm `LevelManager.OnLevelChanged`, cập nhật `UIThemeManager` live lên HUD (`UIManager.ApplyUITheme`), wrap chu kỳ quà 7+ ngày trong `DailyRewardManager.GetRewardForDay`, lưu `tableUnlockCost` trong `SaveManager`.
+  - [x] Bổ sung `SceneManager.sceneLoaded` cho `UIManager` & `BranchProgressionManager`, và dừng `ParticleSystem` trước khi gán `duration` trong `CatVFXManager`.
+- [x] Hoàn thiện hoạt ảnh 3D (`PlayerMove` khớp xương `_L`/`_R` Chibi + settle mượt, `CustomerAI` gắn `char_AC.controller`, `CatStaffAI` dùng state hash `LittleCat.controller`, `CatAI` chống chồng coroutine, `TableSeat` pop-in món ăn, `CatEmotionBubble` bobbing + pop).
+- [x] Hoàn thiện hoạt ảnh UI (`UIAnimationHelper` dùng `GetEntityId()` trên Unity 6000.6+, `UIModalBuilder.CreateText`, `UIButtonMotion`, modal transitions cho toàn bộ panel UI).
+- [x] Tự dựng UI hierarchy mặc định cho toàn bộ màn hình: `UIManager`, `DecorationShopUI`, `DailyQuestUI`, `StaffShopUI`, `LeaderboardUI`, `SettingsUI`, `CatAlbumUI`, `AchievementUI`, `BranchSelectUI`, `BaristaMinigameUI`, `AdoptionEventManager`, `CatPlaygroundRoom`.
+- [x] Sửa dữ liệu `Assets/MeoTamThe.asset` và gắn tracking `AchievementManager` vào `CatAI.Pet()` + `CustomerAI`.
+
+## Giai đoạn 2 — Tự động hóa Setup Tool & Dựng Scene 3D qua Batchmode
+- [x] Bổ sung `NavMeshSurface` + `BuildNavMesh()` vào `CozyCafeMapBuilder.BuildCozyCafeMap()`.
+- [x] Chuẩn hóa `CatCafeSetupTool.SetupActiveScene(bool showDialog)` & `MainMenuSetupTool.SetupMainMenuScene(bool showDialog)` chạy idempotent không GUI dialog, chuẩn `InputSystemUIInputModule`, `CanvasScaler 1920x1080 Match 0.5`, sprite `ProgressBar_Fill`, gán `staffCatPrefab`, `Cat_SpawnPoint`, `Entrance_SpawnPoint`.
+- [x] Tạo `Assets/Scripts/Editor/CatCafeBatchSetup.cs` với `CatCafeBatchSetup.ExecuteFullSceneSetup()`.
+- [x] Cài đặt `unity` CLI `1.1.0` (`~/.local/bin/unity`), Unity Editor `6000.6.0f1` + module `webgl` tại `/home/pnam/App/Unity/6000.6.0f1` + `libxml2-legacy` trong `/home/pnam/App/Unity/lib` + `git-lfs` kéo đủ 30 file nhị phân Firebase/EDM (232 MB).
+- [x] Chạy Unity CLI batchmode thực tế (`CatCafeBatchSetup.ExecuteFullSceneSetup`) -> **`SETUP_EXIT:0` (0 lỗi biên dịch, dựng xong `MainMenu.unity` & `CafeScene.unity`, `Logs/batch_setup.log`)**.
+
+## Giai đoạn 3 — Kiểm thử tự động hóa Scene & Gameplay
+- [x] Tạo `Assets/Scripts/Editor/CatCafeValidator.cs` (`ValidateProjectMenu` & `ValidateProjectBatch`).
+- [x] Tạo & mở rộng EditMode tests (`Assets/Tests/EditMode/CatCafeEditModeTests.cs`) và PlayMode tests (`Assets/Tests/PlayMode/CatCafePlayModeTests.cs`).
+- [x] Chạy `CatCafeValidator.ValidateProjectBatch` -> **`VALIDATOR_EXIT:0`** (`Logs/validator.log`).
+- [x] Chạy Unity Test Runner `EditMode` -> **`EDITMODE_EXIT:0` (`10/10 Passed`, `0 failed`, `Logs/editmode_results.xml`)**.
+- [x] Chạy Unity Test Runner `PlayMode` -> **`PLAYMODE_EXIT:0` (`4/4 Passed`, `0 failed`, `Logs/playmode_results.xml`)**.
+
+## Giai đoạn 4 — Kiểm tra Build đa nền tảng
+- [x] Chuẩn bị `CatCafeBuildTool.BuildWebGLBatch()` và `CatCafeBuildTool.BuildWindowsBatch()` trong `Assets/Scripts/Editor/CatCafeBuildTool.cs`.
+- [x] Chạy `CatCafeBuildTool.BuildWebGLBatch` qua Unity batchmode -> **`BUILD_WEBGL_EXIT:0`** (`Builds/CatCafe_Web/`, `83 MB`, `CatCafe_Web.wasm` + `CatCafe_Web.data`, `Logs/build_webgl.log`).
+
+## Giai đoạn 5 — Hoàn tất & Báo cáo
+- [x] Kiểm tra tĩnh toàn bộ 77 file C# và `git diff --check` sạch sẽ.
+- [x] Cập nhật `Docs/Project_Analysis.md` và `AUTO_IMPLEMENTATION_LOG.md`, giữ nguyên git working tree an toàn (không `reset` / `force-push`).
+
+---
+
+## Giai đoạn 6 — Mở Rộng 5 Chi Nhánh, 25 Thử Thách & Chế Độ Chơi Mới (`/expand-cat-cafe-stages`)
+- [x] Tạo workflow `.agent/workflows/expand-cat-cafe-stages.md` (`/expand-cat-cafe-stages`).
+- [x] Nâng cấp `CafeMapThemeManager.cs` thêm theme `royal_patisserie` (`Tiệm Bánh Hoàng Gia`) và `LevelManager.cs` / `TableManager.cs` / `DecorationManager.cs` (`CoolingProtection`).
+- [x] Tạo `BranchProgressionManager.cs` quản lý 5 chi nhánh tuần tự (`Cozy Vintage` 4 bàn, `Sakura Zen` 6 bàn + Check-in, `Tropical Beach` 8 bàn + Nắng nóng, `Royal Patisserie` 10 bàn + VIP/Critic Ba Tư/Xiêm, `Skyline Penthouse` 12 bàn + Night Gala x3), thực đơn riêng & lưu tương thích ngược trong `SaveManager.cs`.
+- [x] Tạo `StageChallengeManager.cs` (25 thử thách 3 sao + Rương Mèo) và `BranchSelectUI.cs` (bản đồ chọn chi nhánh/màn chơi tự dựng UI).
+- [x] Tạo `AdoptionEventManager.cs` + nâng cấp `CustomerAI.cs` / `CustomerManager.cs` cho sự kiện Ngày Hội Nhận Nuôi (bong bóng yêu cầu giống/độ vui vẻ & tương tác ghép đôi).
+- [x] Tạo `CatPlaygroundRoom.cs` + bổ sung Thể Lực (`Stamina`) & cấp Sao (`1-5★`) vào `CatAI.cs`, `CatStaffAI.cs`, `StaffManager.cs`, `CatEmotionBubble.cs`.
+- [x] Tạo `BaristaMinigameUI.cs` (mini-game 15s căn nhịp pha chế & vẽ Latte Art chân mèo x2 tip & x2 sao cho đơn VIP).
+- [x] Cập nhật `CozyCafeMapBuilder.cs` (`FoodVisual` cho 12 bàn, khu `CatPlayground_Spa_Zone` 3 trạm 3D, 4 khu `BranchProp_*`), `CatCafeSetupTool.cs`, `UIManager.cs` (`LeftBranchBar`), `MainMenuUI.cs`, `CatCafeValidator.cs`, `CatCafeEditModeTests.cs`, `CatCafePlayModeTests.cs`.
+
+---
+
+## Giai đoạn 7 — Nâng Cấp Chuẩn Thương Mại Đa Nền Tảng (Map 5 Chi Nhánh, HUD/UX, Settings 4 Tab, Quest Hub & FTUE, Cinemachine 6.6 & Audio/VFX)
+- [x] Nâng cấp toàn diện Map 3D & Môi trường 5 chi nhánh (`CozyCafeMapBuilder.cs`, `CafeMapThemeManager.cs`, `BranchProgressionManager.cs`, `BranchCheckInSpot.cs`, `BranchCoolingUnit.cs`, `CafeNetworkState.cs`):
+  - [x] Xây dựng 5 khu kiến trúc `BranchEnv_1_Vintage`..`BranchEnv_5_Penthouse` + URP `Volume` (`Assets/Settings/CafeVolumeProfile.asset`) + Skybox/Exponential Fog + Material `enableInstancing` + `MaterialPropertyBlock`.
+  - [x] Bố trí động vị trí 4/6/8/10/12 bàn, `FoodBowl`, `CatPlayground_Spa_Zone`, cờ `isVipTable` (`TableSeat.cs`, `TableManager.cs`), tương tác Co-op Check-in / Quạt làm mát / Spotlight Night Gala, tự động chuyển đổi `MeshCollider` không Read/Write sang `BoxCollider` & rebuild `NavMeshSurface` + warp agent an toàn.
+- [x] Thiết kế lại HUD & UI/UX đa nền tảng (`UIManager.cs`, `UIWindowAnimator.cs`, `UIAnimationHelper.cs`, `CustomerStatusBubble.cs`, `CatEmotionBubble.cs`, `OnlineLobbyUI.cs`):
+  - [x] `TopHUD_Bar`, `Bottom_ActionDock` (8 nút kèm red-dot badge `!`), Responsive PC (phím tắt `[E]`, `[Tab]`, `[B]`, `[J]`, `[Esc]`) & Mobile, World-Space UI trên đầu Khách hàng & Mèo, hiệu ứng chữ bay `+Coin`/`+EXP`/`x2 VIP Tip`, và `UIWindowAnimator` (unscaled scale+fade, ESC & backdrop dismiss).
+- [x] Hệ thống Cài đặt 4 Tab đồng bộ (`SettingsManager.cs`, `SettingsUI.cs`, `SaveManager.cs`, `MainMenuSetupTool.cs`, `MainMenuUI.cs`):
+  - [x] Tab Âm thanh (Master/BGM/SFX + Mute + thử mẫu SFX), Đồ họa URP 17.6 (Low/Med/High, Shadows, Post-Processing, VFX, FPS 30/60/Unlimited), Điều khiển & Camera Cinemachine 6.6 (Sensitivity, Zoom, MoveSpeed, Shake, Hotkeys/Joystick), Tài khoản & Online (Tên, Copy Friend/Room Code, Lời mời, Lưu Cloud, Thoát Menu) + nút Settings góc trên phải tại cả `MainMenu.unity` và `CafeScene.unity`.
+- [x] Trung tâm Nhiệm vụ `QuestHubUI.cs` (3 Tab: Nhiệm vụ Ngày + 4 mốc thưởng 25/50/75/100 + Nhận Tất Cả, 25 Thử thách & Rương Mèo, Thành tựu theo danh mục), `HUD_QuestTracker` nhận thưởng nhanh trên HUD, và Tân thủ 5 bước có nút Bỏ Qua (`TutorialManager.cs`).
+- [x] Camera Cinemachine 6.6 (`CafeCameraController.cs`, `CameraFollow.cs`), Âm thanh đa kênh & Procedural Audio (`AudioManager.cs`, `SoundManager.cs`), VFX Pool (`CatVFXManager.cs`), đồng bộ `CatCafeSetupTool.cs`, `CatCafeValidator.cs`.
+- [x] Kiểm thử toàn diện:
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` + `CatCafeValidator.ValidateProjectBatch` -> **`SETUP_EXIT=0` (`0 errors`, `0 warnings`)**.
+  - [x] `EditMode` tests -> **`EDITMODE_EXIT=0` (`18/18 Passed`, `0 failed`, `0 skipped`)**.
+  - [x] `PlayMode` tests -> **`PLAYMODE_EXIT=0` (`7/7 Passed`, `0 failed`, `0 skipped`)**.

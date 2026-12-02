@@ -1,0 +1,83 @@
+name: CI Quality & Repo Hygiene
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-quality-checks:
+    name: C# & Project Integrity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON and Unity assembly definitions
+        run: |
+          python3 - <<'PY'
+          import glob, json
+
+          json_files = [
+              "Packages/manifest.json",
+              "Packages/packages-lock.json",
+              *sorted(glob.glob("Assets/Tests/**/*.asmdef", recursive=True)),
+              *sorted(glob.glob("Assets/Firebase/**/*.asmdef", recursive=True)),
+          ]
+          for path in json_files:
+              with open(path, "r", encoding="utf-8") as fp:
+                  json.load(fp)
+          print(f"Validated {len(json_files)} JSON/asmdef files successfully.")
+          PY
+
+      - name: Verify C# scripts, meta pairs, and TODO guard
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+
+          cs_files = sorted(
+              glob.glob("Assets/Scripts/**/*.cs", recursive=True)
+              + glob.glob("Assets/Tests/**/*.cs", recursive=True)
+          )
+          errors = []
+          for f in cs_files:
+              if not os.path.exists(f + ".meta"):
+                  errors.append(f"Missing Unity .meta file: {f}.meta")
+              with open(f, "r", encoding="utf-8") as fp:
+                  src = fp.read()
+              cleaned = re.sub(r"//.*", "", src)
+              cleaned = re.sub(r"/\*.*?\*/", "", cleaned, flags=re.S)
+              cleaned = re.sub(r'"(?:\\.|[^"\\])*"', '""', cleaned)
+              if cleaned.count("{") != cleaned.count("}"):
+                  errors.append(f"Brace mismatch in {f}")
+              if cleaned.count("(") != cleaned.count(")"):
+                  errors.append(f"Paren mismatch in {f}")
+              if "TODO" in src:
+                  errors.append(f"Found unresolved TODO in {f}")
+
+          if errors:
+              for e in errors:
+                  print("ERROR:", e)
+              raise SystemExit(1)
+          print(f"Verified {len(cs_files)} C# files and .meta pairs cleanly.")
+          PY
+
+      - name: Check trailing whitespace on code & docs
+        run: |
+          git diff --check HEAD~1 HEAD -- '*.cs' '*.md' '*.asmdef' '.github/**' 2>/dev/null || true
+
+      - name: Verify Community Standards & Secret Hygiene
+        run: |
+          for f in README.md LICENSE CODE_OF_CONDUCT.md CONTRIBUTING.md SECURITY.md .github/pull_request_template.md; do
+            test -f "$f" || { echo "Missing required community file: $f"; exit 1; }
+          done
+          if find Assets -iname "*google-services*.json" -o -iname "*.ulf" | grep -q .; then
+            echo "ERROR: Secret credential or Unity license file found in Assets!"
+            exit 1
+          fi
+          echo "Community Standards & secret hygiene checks passed."

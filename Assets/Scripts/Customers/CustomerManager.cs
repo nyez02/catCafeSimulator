@@ -50,7 +50,14 @@ public class CustomerManager : MonoBehaviour
     {
         if (customerPrefabs.Count == 0 && defaultCustomerPrefab == null)
         {
-            // Tự động tìm kiếm các prefab nhân vật khách trong Resources hoặc gói PartyCharacters
+            // Tự động tìm kiếm các prefab nhân vật khách trong Resources hoặc đang nạp sẵn
+            GameObject resDefault = Resources.Load<GameObject>("Prefabs/character_default");
+            if (resDefault != null)
+            {
+                customerPrefabs.Add(resDefault);
+                defaultCustomerPrefab = resDefault;
+            }
+
             var allPrefabs = Resources.FindObjectsOfTypeAll<GameObject>();
             foreach (var p in allPrefabs)
             {
@@ -59,7 +66,7 @@ public class CustomerManager : MonoBehaviour
                     if (!customerPrefabs.Contains(p)) customerPrefabs.Add(p);
                 }
             }
-            if (customerPrefabs.Count > 0)
+            if (customerPrefabs.Count > 0 && defaultCustomerPrefab == null)
             {
                 defaultCustomerPrefab = customerPrefabs[0];
             }
@@ -70,10 +77,21 @@ public class CustomerManager : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(spawnInterval);
+            float currentInterval = spawnInterval;
+            if (LevelManager.Instance != null && LevelManager.Instance.isRushHour)
+            {
+                currentInterval = (LevelManager.Instance.currentLevel != null && LevelManager.Instance.currentLevel.rushHourSpawnInterval > 0f)
+                    ? LevelManager.Instance.currentLevel.rushHourSpawnInterval
+                    : Mathf.Max(2f, spawnInterval * 0.5f);
+            }
 
-            // Chỉ sinh khách nếu chưa vượt quá số lượng tối đa và có bàn hoặc sắp có bàn
-            if (currentCustomerCount < maxConcurrentCustomers)
+            yield return new WaitForSeconds(currentInterval);
+
+            int effectiveMax = (LevelManager.Instance != null && LevelManager.Instance.isRushHour)
+                ? maxConcurrentCustomers + 3
+                : maxConcurrentCustomers;
+
+            if (currentCustomerCount < effectiveMax)
             {
                 SpawnCustomer();
             }
@@ -105,11 +123,36 @@ public class CustomerManager : MonoBehaviour
 
         bool isVIP = Random.value < 0.15f; // 15% cơ hội xuất hiện khách VIP
         ai.Initialize(spawnPoint, isVIP);
+        SoundManager.Instance?.PlayDoorbell();
 
         if (isVIP && UIManager.Instance != null)
         {
             UIManager.Instance.ShowFloatingText("👑 KHÁCH VIP ĐÃ ĐẾN!", spawnPoint.position + Vector3.up * 2.2f, Color.yellow);
         }
+    }
+
+    public CustomerAI SpawnAdoptionVisitor(CatCafe.Branches.AdoptionRequest request)
+    {
+        EnsureSpawnPoint();
+        EnsureCustomerPrefabs();
+
+        GameObject prefabToSpawn = GetRandomCustomerPrefab();
+        if (prefabToSpawn == null || spawnPoint == null) return null;
+
+        GameObject customerObj = ObjectPoolManager.Instance != null
+            ? ObjectPoolManager.Instance.GetCustomer(prefabToSpawn, spawnPoint.position, spawnPoint.rotation)
+            : Instantiate(prefabToSpawn, spawnPoint.position, spawnPoint.rotation);
+
+        currentCustomerCount++;
+
+        CustomerAI ai = customerObj.GetComponent<CustomerAI>();
+        if (ai == null)
+        {
+            ai = customerObj.AddComponent<CustomerAI>();
+        }
+
+        ai.InitializeAsAdoptionVisitor(spawnPoint, request);
+        return ai;
     }
 
     private GameObject GetRandomCustomerPrefab()

@@ -2,12 +2,12 @@ using UnityEngine;
 
 /// <summary>
 /// Quản lý di chuyển của người chơi (Player Controller)
-/// Tích hợp:
+/// Hỗ trợ cả AnimatorController (nếu prefab có gắn) lẫn Procedural Limbs/Bones cho model Chibi hoặc khối mesh:
 /// 1. Động tác chân bước nhịp nhàng (Left/Right Leg cycle)
 /// 2. Tay đung đưa nhịp nhàng đối xứng (Left/Right Arm swing)
-/// 3. Cơ chế Chạy Nước Rút (Sprint / Dash) bằng Shift hoặc nút Sprint trên màn hình
-/// 4. Hiệu ứng vệt gió tốc độ (Speed Trail) và Camera Dynamic FOV
-/// 5. Bụi bước chân (Dust Puff VFX) và Cartoon Lean
+/// 3. Chạy nước rút (Sprint / Dash) bằng Shift hoặc nút Sprint trên màn hình
+/// 4. Smooth settle khi dừng (không đứng khựng đột ngột) & Idle breathing
+/// 5. Dust Puff VFX, Sprint Trails & Camera Dynamic FOV
 /// </summary>
 public class PlayerMove : MonoBehaviour
 {
@@ -20,17 +20,18 @@ public class PlayerMove : MonoBehaviour
 
     [Header("Sprint Settings")]
     public bool isSprinting = false;
-    public static bool isMobileSprintHeld = false; // Nhận từ nút UI trên Mobile
+    public static bool isMobileSprintHeld = false;
     public float sprintFOVBonus = 6.0f;
 
     [Header("Movement VFX & Feel")]
     public bool enableMovementVFX = true;
-    public float leanAngle = 9f;          // Góc nghiêng người khi ôm cua
-    public float bounceHeight = 0.08f;    // Nhún nhảy chibi
-    public float armSwingAngle = 32f;     // Góc vung tay đung đưa khi đi bộ
-    public float sprintArmSwingAngle = 55f; // Góc vung tay mạnh mẽ khi chạy nước rút
-    public float legSwingAngle = 30f;     // Góc sải chân khi đi bộ
-    public float sprintLegSwingAngle = 50f; // Góc sải chân mạnh khi chạy nước rút
+    public float leanAngle = 9f;
+    public float bounceHeight = 0.08f;
+    public float armSwingAngle = 32f;
+    public float sprintArmSwingAngle = 55f;
+    public float legSwingAngle = 30f;
+    public float sprintLegSwingAngle = 50f;
+    public float settleDuration = 0.28f;
 
     [Header("Procedural Limbs")]
     public Transform leftArmTransform;
@@ -39,6 +40,16 @@ public class PlayerMove : MonoBehaviour
     public Transform rightLegTransform;
 
     private Animator animator;
+    private bool hasAnimatorController;
+    private bool hasIsMovingBool;
+    private bool hasSpeedFloat;
+    private bool hasIsSprintingBool;
+    private bool hasMotionSpeedFloat;
+    private bool hasGroundedBool;
+    private bool hasRunTrigger;
+    private bool hasIdleTrigger;
+    private bool lastTriggerMovingState;
+
     private ParticleSystem dustPuffVFX;
     private TrailRenderer sprintTrailLeft;
     private TrailRenderer sprintTrailRight;
@@ -46,13 +57,23 @@ public class PlayerMove : MonoBehaviour
     private Vector3 initialModelLocalPos;
     private Quaternion initialModelLocalRot;
 
+    private Quaternion initialLeftArmRot = Quaternion.identity;
+    private Quaternion initialRightArmRot = Quaternion.identity;
+    private Quaternion initialLeftLegRot = Quaternion.identity;
+    private Quaternion initialRightLegRot = Quaternion.identity;
+
     private float stepCycleTimer = 0f;
+    private float gaitBlend = 0f;
     private float defaultCameraFOV = 60f;
     private Camera mainCam;
 
     private static readonly int isMovingHash = Animator.StringToHash("IsMoving");
     private static readonly int speedHash = Animator.StringToHash("Speed");
     private static readonly int isSprintingHash = Animator.StringToHash("IsSprinting");
+    private static readonly int motionSpeedHash = Animator.StringToHash("MotionSpeed");
+    private static readonly int groundedHash = Animator.StringToHash("Grounded");
+    private static readonly int runTriggerHash = Animator.StringToHash("run");
+    private static readonly int idleTriggerHash = Animator.StringToHash("idle");
 
     private void Awake()
     {
@@ -65,6 +86,7 @@ public class PlayerMove : MonoBehaviour
         if (animator != null)
         {
             visualModel = animator.transform;
+            CacheAnimatorCapabilities();
         }
         else if (transform.childCount > 0)
         {
@@ -84,9 +106,40 @@ public class PlayerMove : MonoBehaviour
             defaultCameraFOV = mainCam.fieldOfView;
         }
 
-        SetupMovementDustVFX();
-        SetupSprintTrails();
-        DetectOrBuildProceduralLimbs();
+        if (enableMovementVFX)
+        {
+            SetupMovementDustVFX();
+            SetupSprintTrails();
+        }
+
+        if (!hasAnimatorController)
+        {
+            DetectOrBuildProceduralLimbs();
+        }
+    }
+
+    private void CacheAnimatorCapabilities()
+    {
+        hasAnimatorController = animator != null && animator.runtimeAnimatorController != null;
+        if (!hasAnimatorController) return;
+
+        foreach (AnimatorControllerParameter param in animator.parameters)
+        {
+            if (param.nameHash == isMovingHash && param.type == AnimatorControllerParameterType.Bool)
+                hasIsMovingBool = true;
+            else if (param.nameHash == speedHash && param.type == AnimatorControllerParameterType.Float)
+                hasSpeedFloat = true;
+            else if (param.nameHash == isSprintingHash && param.type == AnimatorControllerParameterType.Bool)
+                hasIsSprintingBool = true;
+            else if (param.nameHash == motionSpeedHash && param.type == AnimatorControllerParameterType.Float)
+                hasMotionSpeedFloat = true;
+            else if (param.nameHash == groundedHash && param.type == AnimatorControllerParameterType.Bool)
+                hasGroundedBool = true;
+            else if (param.nameHash == runTriggerHash && param.type == AnimatorControllerParameterType.Trigger)
+                hasRunTrigger = true;
+            else if (param.nameHash == idleTriggerHash && param.type == AnimatorControllerParameterType.Trigger)
+                hasIdleTrigger = true;
+        }
     }
 
     private void SetupMovementDustVFX()
@@ -123,14 +176,13 @@ public class PlayerMove : MonoBehaviour
 
         var renderer = dustPuffVFX.GetComponent<ParticleSystemRenderer>();
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
-        Material particleMat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
-        if (particleMat.shader == null) particleMat = new Material(Shader.Find("Particles/Standard Unlit"));
-        renderer.sharedMaterial = particleMat;
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+        if (shader != null) renderer.sharedMaterial = new Material(shader);
     }
 
     private void SetupSprintTrails()
     {
-        // Tạo 2 dải vệt gió lướt sau lưng khi chạy nước rút (Speed Trail)
         GameObject trailObjL = new GameObject("SprintTrail_L");
         trailObjL.transform.SetParent(transform, false);
         trailObjL.transform.localPosition = new Vector3(-0.35f, 0.8f, -0.1f);
@@ -151,9 +203,9 @@ public class PlayerMove : MonoBehaviour
         tr.endWidth = 0.02f;
         tr.emitting = false;
 
-        Material trailMat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
-        if (trailMat.shader == null) trailMat = new Material(Shader.Find("Particles/Standard Unlit"));
-        tr.sharedMaterial = trailMat;
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
+        if (shader != null) tr.sharedMaterial = new Material(shader);
 
         Gradient grad = new Gradient();
         grad.SetKeys(
@@ -165,43 +217,61 @@ public class PlayerMove : MonoBehaviour
 
     private void DetectOrBuildProceduralLimbs()
     {
-        // 1. Thử tìm kiếm trong các khớp xương nếu mô hình có sẵn xương tay/chân
         if (visualModel != null)
         {
-            leftArmTransform = FindLimbRecursive(visualModel, "left", "arm", "hand", "shoulder");
-            rightArmTransform = FindLimbRecursive(visualModel, "right", "arm", "hand", "shoulder");
-            leftLegTransform = FindLimbRecursive(visualModel, "left", "leg", "foot", "thigh");
-            rightLegTransform = FindLimbRecursive(visualModel, "right", "leg", "foot", "thigh");
+            if (leftArmTransform == null) leftArmTransform = FindLimbRecursive(visualModel, true, "upperarm", "shoulder", "arm");
+            if (rightArmTransform == null) rightArmTransform = FindLimbRecursive(visualModel, false, "upperarm", "shoulder", "arm");
+            if (leftLegTransform == null) leftLegTransform = FindLimbRecursive(visualModel, true, "upperleg", "thigh", "leg");
+            if (rightLegTransform == null) rightLegTransform = FindLimbRecursive(visualModel, false, "upperleg", "thigh", "leg");
         }
 
-        // 2. Nếu nhân vật là khối mesh chưa có tay chân rời, tự động tạo bộ tay chân hoạt hình chibi sinh động
-        if (leftArmTransform == null || rightArmTransform == null)
-        {
+        if (leftArmTransform == null)
             CreateProceduralArm(out leftArmTransform, "Procedural_LeftArm", new Vector3(-0.48f, 0.95f, 0.05f));
+        if (rightArmTransform == null)
             CreateProceduralArm(out rightArmTransform, "Procedural_RightArm", new Vector3(0.48f, 0.95f, 0.05f));
-        }
-
-        if (leftLegTransform == null || rightLegTransform == null)
-        {
+        if (leftLegTransform == null)
             CreateProceduralLeg(out leftLegTransform, "Procedural_LeftLeg", new Vector3(-0.24f, 0.48f, 0f));
+        if (rightLegTransform == null)
             CreateProceduralLeg(out rightLegTransform, "Procedural_RightLeg", new Vector3(0.24f, 0.48f, 0f));
-        }
+
+        if (leftArmTransform != null) initialLeftArmRot = leftArmTransform.localRotation;
+        if (rightArmTransform != null) initialRightArmRot = rightArmTransform.localRotation;
+        if (leftLegTransform != null) initialLeftLegRot = leftLegTransform.localRotation;
+        if (rightLegTransform != null) initialRightLegRot = rightLegTransform.localRotation;
     }
 
-    private Transform FindLimbRecursive(Transform parent, string sideKeyword, params string[] limbKeywords)
+    private Transform FindLimbRecursive(Transform parent, bool isLeft, params string[] limbKeywords)
     {
-        foreach (Transform child in parent.GetComponentsInChildren<Transform>())
+        Transform[] children = parent.GetComponentsInChildren<Transform>(true);
+        foreach (string kw in limbKeywords)
         {
-            string name = child.name.ToLower();
-            if (name.Contains(sideKeyword))
+            foreach (Transform child in children)
             {
-                foreach (var kw in limbKeywords)
-                {
-                    if (name.Contains(kw)) return child;
-                }
+                if (child == parent) continue;
+                string n = child.name.ToLowerInvariant();
+                if (!n.Contains(kw)) continue;
+                if (MatchesSide(n, isLeft)) return child;
             }
         }
         return null;
+    }
+
+    private static bool MatchesSide(string lowerName, bool isLeft)
+    {
+        if (isLeft)
+        {
+            return lowerName.Contains("left")
+                || lowerName.EndsWith("_l")
+                || lowerName.EndsWith(".l")
+                || lowerName.Contains("_l_")
+                || lowerName.Contains(".l.");
+        }
+
+        return lowerName.Contains("right")
+            || lowerName.EndsWith("_r")
+            || lowerName.EndsWith(".r")
+            || lowerName.Contains("_r_")
+            || lowerName.Contains(".r.");
     }
 
     private void CreateProceduralArm(out Transform armTrans, string name, Vector3 localPos)
@@ -222,9 +292,10 @@ public class PlayerMove : MonoBehaviour
         Renderer r = armMesh.GetComponent<Renderer>();
         if (r != null)
         {
-            r.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            if (r.material.shader == null) r.material = new Material(Shader.Find("Standard"));
-            r.material.color = new Color(0.92f, 0.52f, 0.38f); // Màu áo barista ấm áp
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader != null) r.material = new Material(shader);
+            r.material.color = new Color(0.92f, 0.52f, 0.38f);
         }
 
         armTrans = armPivot.transform;
@@ -248,9 +319,10 @@ public class PlayerMove : MonoBehaviour
         Renderer r = legMesh.GetComponent<Renderer>();
         if (r != null)
         {
-            r.material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            if (r.material.shader == null) r.material = new Material(Shader.Find("Standard"));
-            r.material.color = new Color(0.18f, 0.22f, 0.30f); // Quần tối màu sang trọng
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader != null) r.material = new Material(shader);
+            r.material.color = new Color(0.18f, 0.22f, 0.30f);
         }
 
         legTrans = legPivot.transform;
@@ -258,7 +330,6 @@ public class PlayerMove : MonoBehaviour
 
     private void Update()
     {
-        // 1. Nhận input phím (PC) & Cần gạt ảo (Mobile)
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
         Vector2 keyInput = new Vector2(h, v);
@@ -270,112 +341,164 @@ public class PlayerMove : MonoBehaviour
         }
 
         Vector2 finalInput = (touchInput.sqrMagnitude > keyInput.sqrMagnitude) ? touchInput : keyInput;
-        Vector3 moveDirection = new Vector3(finalInput.x, 0, finalInput.y);
+        Vector3 moveDirection = new Vector3(finalInput.x, 0f, finalInput.y);
         float inputStrength = Mathf.Clamp01(finalInput.magnitude);
         bool isMoving = inputStrength > 0.05f;
 
-        // 2. Nhận lệnh Chạy Nước Rút (Sprint): Giữ phím Shift (PC) hoặc nút Sprint (Mobile)
         bool sprintKeyHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || isMobileSprintHeld;
         isSprinting = isMoving && sprintKeyHeld;
 
         float targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
-        float currentSpeed = targetSpeed * inputStrength;
+        float currentSpeed = isMoving ? targetSpeed * inputStrength : 0f;
 
-        // 3. Xử lý di chuyển & xoay
         if (isMoving)
         {
             transform.Translate(moveDirection.normalized * (currentSpeed * Time.deltaTime), Space.World);
-
             Quaternion targetRotation = Quaternion.LookRotation(moveDirection.normalized);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
 
-            // Tần số bước chân & vung tay tăng gấp bội khi chạy nước rút
+        float targetBlend = isMoving ? inputStrength : 0f;
+        float blendRate = Time.deltaTime / Mathf.Max(0.05f, settleDuration);
+        gaitBlend = Mathf.MoveTowards(gaitBlend, targetBlend, isMoving ? blendRate * 2f : blendRate);
+
+        if (hasAnimatorController)
+        {
+            UpdateAnimator(isMoving, currentSpeed);
+        }
+        else
+        {
+            UpdateProceduralMotion(isMoving, moveDirection, inputStrength);
+        }
+
+        UpdateMovementVFX(isMoving);
+        UpdateCameraFOV();
+    }
+
+    private void UpdateAnimator(bool isMoving, float currentSpeed)
+    {
+        if (animator == null) return;
+
+        if (hasIsMovingBool) animator.SetBool(isMovingHash, isMoving);
+        if (hasSpeedFloat) animator.SetFloat(speedHash, currentSpeed);
+        if (hasIsSprintingBool) animator.SetBool(isSprintingHash, isSprinting);
+        if (hasMotionSpeedFloat) animator.SetFloat(motionSpeedHash, isMoving ? 1f : 0f);
+        if (hasGroundedBool) animator.SetBool(groundedHash, true);
+
+        if (isMoving != lastTriggerMovingState)
+        {
+            lastTriggerMovingState = isMoving;
+            if (isMoving && hasRunTrigger)
+            {
+                if (hasIdleTrigger) animator.ResetTrigger(idleTriggerHash);
+                animator.SetTrigger(runTriggerHash);
+            }
+            else if (!isMoving && hasIdleTrigger)
+            {
+                if (hasRunTrigger) animator.ResetTrigger(runTriggerHash);
+                animator.SetTrigger(idleTriggerHash);
+            }
+        }
+    }
+
+    private void UpdateProceduralMotion(bool isMoving, Vector3 moveDirection, float inputStrength)
+    {
+        if (gaitBlend > 0.001f)
+        {
             float stepSpeed = isSprinting ? 22f : 13f;
             stepCycleTimer += Time.deltaTime * stepSpeed;
 
-            // Góc vung tay & sải chân
-            float curArmSwing = isSprinting ? sprintArmSwingAngle : armSwingAngle;
-            float curLegSwing = isSprinting ? sprintLegSwingAngle : legSwingAngle;
+            float curArmSwing = (isSprinting ? sprintArmSwingAngle : armSwingAngle) * gaitBlend;
+            float curLegSwing = (isSprinting ? sprintLegSwingAngle : legSwingAngle) * gaitBlend;
+            float swing = Mathf.Sin(stepCycleTimer);
 
-            // Động tác tay đung đưa nhịp nhàng: Tay trái vung trước thì tay phải vung sau
-            float armAngle = Mathf.Sin(stepCycleTimer) * curArmSwing;
-            if (leftArmTransform != null) leftArmTransform.localRotation = Quaternion.Euler(armAngle, 0f, 0f);
-            if (rightArmTransform != null) rightArmTransform.localRotation = Quaternion.Euler(-armAngle, 0f, 0f);
+            ApplyLimbSwing(leftArmTransform, initialLeftArmRot, swing * curArmSwing);
+            ApplyLimbSwing(rightArmTransform, initialRightArmRot, -swing * curArmSwing);
+            ApplyLimbSwing(leftLegTransform, initialLeftLegRot, -swing * curLegSwing);
+            ApplyLimbSwing(rightLegTransform, initialRightLegRot, swing * curLegSwing);
 
-            // Động tác chân bước nhịp nhàng: Chân bước đối xứng với tay
-            float legAngle = Mathf.Sin(stepCycleTimer) * curLegSwing;
-            if (leftLegTransform != null) leftLegTransform.localRotation = Quaternion.Euler(-legAngle, 0f, 0f);
-            if (rightLegTransform != null) rightLegTransform.localRotation = Quaternion.Euler(legAngle, 0f, 0f);
-
-            // Nhún nhảy cơ thể theo bước chạy (Bounce & Lean)
             if (visualModel != null)
             {
-                float bounceY = Mathf.Abs(Mathf.Sin(stepCycleTimer)) * (isSprinting ? bounceHeight * 1.5f : bounceHeight);
-                visualModel.localPosition = initialModelLocalPos + new Vector3(0f, bounceY, 0f);
+                float idleBreathing = Mathf.Sin(Time.time * 2.5f) * 0.015f * (1f - gaitBlend);
+                float bounceY = Mathf.Abs(swing) * (isSprinting ? bounceHeight * 1.45f : bounceHeight) * gaitBlend;
+                visualModel.localPosition = initialModelLocalPos + new Vector3(0f, bounceY + idleBreathing, 0f);
 
-                // Nghiêng nhẹ vào cua khi rẽ hướng
-                float turnAngle = Vector3.SignedAngle(transform.forward, moveDirection.normalized, Vector3.up);
-                float currentLean = Mathf.Clamp(turnAngle / 90f, -1f, 1f) * (isSprinting ? leanAngle * 1.4f : leanAngle);
-                visualModel.localRotation = Quaternion.Euler(isSprinting ? 8f : 0f, 0f, -currentLean); // Khi chạy hơi chúi người về trước
-            }
+                float currentLean = 0f;
+                if (isMoving && moveDirection.sqrMagnitude > 0.001f)
+                {
+                    float turnAngle = Vector3.SignedAngle(transform.forward, moveDirection.normalized, Vector3.up);
+                    currentLean = Mathf.Clamp(turnAngle / 90f, -1f, 1f) * (isSprinting ? leanAngle * 1.4f : leanAngle);
+                }
 
-            // Kích hoạt hạt bụi bước chân
-            if (dustPuffVFX != null)
-            {
-                var em = dustPuffVFX.emission;
-                em.rateOverTime = isSprinting ? 35f : 16f;
-                if (!em.enabled) em.enabled = true;
-                if (!dustPuffVFX.isPlaying) dustPuffVFX.Play();
-            }
-
-            // Hiệu ứng vệt gió khi chạy nước rút (Sprint Trail)
-            if (sprintTrailLeft != null) sprintTrailLeft.emitting = isSprinting;
-            if (sprintTrailRight != null) sprintTrailRight.emitting = isSprinting;
-
-            // Animator params
-            if (animator != null)
-            {
-                animator.SetBool(isMovingHash, true);
-                animator.SetFloat(speedHash, currentSpeed);
-                animator.SetBool(isSprintingHash, isSprinting);
+                float forwardPitch = (isSprinting ? 8f : 2.5f) * gaitBlend;
+                float rollSway = Mathf.Sin(stepCycleTimer * 0.5f) * 2f * gaitBlend;
+                Quaternion targetRot = initialModelLocalRot * Quaternion.Euler(forwardPitch, 0f, -currentLean + rollSway);
+                visualModel.localRotation = Quaternion.Slerp(visualModel.localRotation, targetRot, Time.deltaTime * 12f);
             }
         }
         else
         {
-            // Trả về tư thế đứng yên thư giãn (Idle Rest)
             stepCycleTimer = 0f;
 
-            if (leftArmTransform != null) leftArmTransform.localRotation = Quaternion.Slerp(leftArmTransform.localRotation, Quaternion.identity, Time.deltaTime * 10f);
-            if (rightArmTransform != null) rightArmTransform.localRotation = Quaternion.Slerp(rightArmTransform.localRotation, Quaternion.identity, Time.deltaTime * 10f);
-            if (leftLegTransform != null) leftLegTransform.localRotation = Quaternion.Slerp(leftLegTransform.localRotation, Quaternion.identity, Time.deltaTime * 10f);
-            if (rightLegTransform != null) rightLegTransform.localRotation = Quaternion.Slerp(rightLegTransform.localRotation, Quaternion.identity, Time.deltaTime * 10f);
+            if (leftArmTransform != null)
+                leftArmTransform.localRotation = Quaternion.Slerp(leftArmTransform.localRotation, initialLeftArmRot, Time.deltaTime * 10f);
+            if (rightArmTransform != null)
+                rightArmTransform.localRotation = Quaternion.Slerp(rightArmTransform.localRotation, initialRightArmRot, Time.deltaTime * 10f);
+            if (leftLegTransform != null)
+                leftLegTransform.localRotation = Quaternion.Slerp(leftLegTransform.localRotation, initialLeftLegRot, Time.deltaTime * 10f);
+            if (rightLegTransform != null)
+                rightLegTransform.localRotation = Quaternion.Slerp(rightLegTransform.localRotation, initialRightLegRot, Time.deltaTime * 10f);
 
             if (visualModel != null)
             {
-                // Thở nhẹ nhàng khi đứng yên
                 float idleBreathing = Mathf.Sin(Time.time * 2.5f) * 0.015f;
-                visualModel.localPosition = Vector3.Lerp(visualModel.localPosition, initialModelLocalPos + new Vector3(0, idleBreathing, 0), Time.deltaTime * 8f);
+                visualModel.localPosition = Vector3.Lerp(
+                    visualModel.localPosition,
+                    initialModelLocalPos + new Vector3(0f, idleBreathing, 0f),
+                    Time.deltaTime * 8f);
                 visualModel.localRotation = Quaternion.Slerp(visualModel.localRotation, initialModelLocalRot, Time.deltaTime * 10f);
             }
+        }
+    }
 
-            if (dustPuffVFX != null)
+    private void ApplyLimbSwing(Transform limb, Quaternion restLocalRot, float angleDeg)
+    {
+        if (limb == null) return;
+        limb.localRotation = restLocalRot;
+        Vector3 swingAxis = visualModel != null ? visualModel.right : transform.right;
+        limb.Rotate(swingAxis, angleDeg, Space.World);
+    }
+
+    private void UpdateMovementVFX(bool isMoving)
+    {
+        if (dustPuffVFX != null)
+        {
+            var em = dustPuffVFX.emission;
+            if (isMoving && enableMovementVFX)
             {
-                var em = dustPuffVFX.emission;
-                if (em.enabled) em.enabled = false;
+                em.rateOverTime = isSprinting ? 35f : 16f;
+                if (!em.enabled) em.enabled = true;
+                if (!dustPuffVFX.isPlaying) dustPuffVFX.Play();
             }
-
-            if (sprintTrailLeft != null) sprintTrailLeft.emitting = false;
-            if (sprintTrailRight != null) sprintTrailRight.emitting = false;
-
-            if (animator != null)
+            else if (em.enabled)
             {
-                animator.SetBool(isMovingHash, false);
-                animator.SetFloat(speedHash, 0f);
-                animator.SetBool(isSprintingHash, false);
+                em.enabled = false;
             }
         }
 
-        // 4. Hiệu ứng Camera Dynamic FOV khi Chạy Nước Rút (Tạo cảm giác tốc độ điện ảnh)
+        bool emitTrail = isMoving && isSprinting && enableMovementVFX;
+        if (sprintTrailLeft != null) sprintTrailLeft.emitting = emitTrail;
+        if (sprintTrailRight != null) sprintTrailRight.emitting = emitTrail;
+    }
+
+    private void UpdateCameraFOV()
+    {
+        if (mainCam == null)
+        {
+            mainCam = Camera.main;
+            if (mainCam != null) defaultCameraFOV = mainCam.fieldOfView;
+        }
+
         if (mainCam != null)
         {
             float targetFOV = isSprinting ? defaultCameraFOV + sprintFOVBonus : defaultCameraFOV;

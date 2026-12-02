@@ -10,6 +10,10 @@ public class CatVFXManager : MonoBehaviour
     private readonly Queue<ParticleSystem> coinPool = new Queue<ParticleSystem>();
     private readonly Queue<ParticleSystem> confettiPool = new Queue<ParticleSystem>();
     private readonly Queue<ParticleSystem> steamPool = new Queue<ParticleSystem>();
+    private readonly Queue<ParticleSystem> starPool = new Queue<ParticleSystem>();
+    private readonly Queue<ParticleSystem> mistPool = new Queue<ParticleSystem>();
+
+    private Material sharedParticleMat;
 
     private void Awake()
     {
@@ -24,46 +28,72 @@ public class CatVFXManager : MonoBehaviour
         PrewarmPools();
     }
 
+    private Material GetSharedParticleMaterial()
+    {
+        if (sharedParticleMat != null) return sharedParticleMat;
+        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
+        if (sh != null)
+        {
+            sharedParticleMat = new Material(sh) { enableInstancing = true, name = "CatVFX_SharedParticleMat" };
+        }
+        return sharedParticleMat;
+    }
+
     private void PrewarmPools()
     {
         for (int i = 0; i < 6; i++)
         {
-            var psHeart = CreateHeartParticleInstance();
-            psHeart.gameObject.SetActive(false);
-            heartPool.Enqueue(psHeart);
-
-            var psCoin = CreateCoinParticleInstance();
-            psCoin.gameObject.SetActive(false);
-            coinPool.Enqueue(psCoin);
-
-            var psConfetti = CreateConfettiParticleInstance();
-            psConfetti.gameObject.SetActive(false);
-            confettiPool.Enqueue(psConfetti);
-
-            var psSteam = CreateSteamParticleInstance();
-            psSteam.gameObject.SetActive(false);
-            steamPool.Enqueue(psSteam);
+            EnqueuePrewarmed(CreateHeartParticleInstance(), heartPool);
+            EnqueuePrewarmed(CreateCoinParticleInstance(), coinPool);
+            EnqueuePrewarmed(CreateConfettiParticleInstance(), confettiPool);
+            EnqueuePrewarmed(CreateSteamParticleInstance(), steamPool);
+            EnqueuePrewarmed(CreateStarParticleInstance(), starPool);
+            EnqueuePrewarmed(CreateMistParticleInstance(), mistPool);
         }
+    }
+
+    private static void EnqueuePrewarmed(ParticleSystem ps, Queue<ParticleSystem> target)
+    {
+        if (ps == null) return;
+        ps.gameObject.SetActive(false);
+        target.Enqueue(ps);
+    }
+
+    private ParticleSystem CreateStoppedParticleInstance(string objName, Color startColor, float startSize, float startSpeed, float startLifetime, float duration, float gravityModifier, int burstCount)
+    {
+        GameObject vfxObj = new GameObject(objName);
+        vfxObj.transform.SetParent(transform);
+        vfxObj.SetActive(false);
+
+        ParticleSystem ps = vfxObj.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = duration;
+        main.startColor = startColor;
+        main.startSize = startSize;
+        main.startSpeed = startSpeed;
+        main.startLifetime = startLifetime;
+        main.gravityModifier = gravityModifier;
+
+        var emission = ps.emission;
+        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, (short)burstCount) });
+
+        var psr = vfxObj.GetComponent<ParticleSystemRenderer>();
+        if (psr != null && GetSharedParticleMaterial() != null)
+        {
+            psr.sharedMaterial = GetSharedParticleMaterial();
+        }
+
+        return ps;
     }
 
     private ParticleSystem CreateHeartParticleInstance()
     {
-        GameObject vfxObj = new GameObject("PooledHeartBurstVFX");
-        vfxObj.transform.SetParent(transform);
-
-        ParticleSystem ps = vfxObj.AddComponent<ParticleSystem>();
-        var main = ps.main;
-        main.startColor = new Color(1f, 0.4f, 0.7f, 1f); // Màu hồng đào
-        main.startSize = 0.35f;
-        main.startSpeed = 1.8f;
-        main.startLifetime = 1.2f;
-        main.duration = 0.8f;
-        main.loop = false;
-        main.gravityModifier = -0.2f;
-        main.playOnAwake = false;
-
-        var emission = ps.emission;
-        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 12) });
+        ParticleSystem ps = CreateStoppedParticleInstance(
+            "PooledHeartBurstVFX", new Color(1f, 0.4f, 0.7f, 1f), 0.35f, 1.8f, 1.2f, 0.8f, -0.2f, 12);
 
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
@@ -75,47 +105,20 @@ public class CatVFXManager : MonoBehaviour
 
     private ParticleSystem CreateCoinParticleInstance()
     {
-        GameObject vfxObj = new GameObject("PooledCoinSparkleVFX");
-        vfxObj.transform.SetParent(transform);
-
-        ParticleSystem ps = vfxObj.AddComponent<ParticleSystem>();
-        var main = ps.main;
-        main.startColor = new Color(1f, 0.85f, 0.1f, 1f); // Màu vàng kim
-        main.startSize = 0.25f;
-        main.startSpeed = 2.5f;
-        main.startLifetime = 0.8f;
-        main.duration = 0.5f;
-        main.loop = false;
-        main.gravityModifier = 0.4f;
-        main.playOnAwake = false;
-
-        var emission = ps.emission;
-        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 16) });
-
-        return ps;
+        return CreateStoppedParticleInstance(
+            "PooledCoinSparkleVFX", new Color(1f, 0.85f, 0.1f, 1f), 0.25f, 2.5f, 0.8f, 0.5f, 0.4f, 16);
     }
 
     private ParticleSystem CreateConfettiParticleInstance()
     {
-        GameObject vfxObj = new GameObject("PooledConfettiVFX");
-        vfxObj.transform.SetParent(transform);
+        ParticleSystem ps = CreateStoppedParticleInstance(
+            "PooledConfettiVFX", new Color(1f, 0.45f, 0.55f, 1f), 0.2f, 3.5f, 1.5f, 0.8f, 0.6f, 30);
 
-        ParticleSystem ps = vfxObj.AddComponent<ParticleSystem>();
         var main = ps.main;
         main.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(1f, 0.3f, 0.3f), // Đỏ
-            new Color(0.3f, 0.8f, 1f)  // Xanh dương
+            new Color(1f, 0.3f, 0.3f),
+            new Color(0.3f, 0.8f, 1f)
         );
-        main.startSize = 0.2f;
-        main.startSpeed = 3.5f;
-        main.startLifetime = 1.5f;
-        main.duration = 0.8f;
-        main.loop = false;
-        main.gravityModifier = 0.6f;
-        main.playOnAwake = false;
-
-        var emission = ps.emission;
-        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 30) });
 
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Hemisphere;
@@ -126,23 +129,28 @@ public class CatVFXManager : MonoBehaviour
 
     private ParticleSystem CreateSteamParticleInstance()
     {
-        GameObject vfxObj = new GameObject("PooledSteamVFX");
-        vfxObj.transform.SetParent(transform);
+        return CreateStoppedParticleInstance(
+            "PooledSteamVFX", new Color(1f, 1f, 1f, 0.35f), 0.2f, 0.5f, 1.2f, 0.6f, -0.1f, 8);
+    }
 
-        ParticleSystem ps = vfxObj.AddComponent<ParticleSystem>();
-        var main = ps.main;
-        main.startColor = new Color(1f, 1f, 1f, 0.35f); // Khói trắng mờ
-        main.startSize = 0.2f;
-        main.startSpeed = 0.5f;
-        main.startLifetime = 1.2f;
-        main.duration = 0.6f;
-        main.loop = false;
-        main.gravityModifier = -0.1f;
-        main.playOnAwake = false;
+    private ParticleSystem CreateStarParticleInstance()
+    {
+        ParticleSystem ps = CreateStoppedParticleInstance(
+            "PooledStarSparkleVFX", new Color(1f, 0.92f, 0.35f, 1f), 0.30f, 2.2f, 1.1f, 0.6f, -0.15f, 18);
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.35f;
+        return ps;
+    }
 
-        var emission = ps.emission;
-        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, 8) });
-
+    private ParticleSystem CreateMistParticleInstance()
+    {
+        ParticleSystem ps = CreateStoppedParticleInstance(
+            "PooledCoolingMistVFX", new Color(0.55f, 0.92f, 1f, 0.55f), 0.38f, 1.1f, 1.3f, 0.8f, 0.05f, 16);
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 38f;
+        shape.radius = 0.3f;
         return ps;
     }
 
@@ -170,8 +178,25 @@ public class CatVFXManager : MonoBehaviour
     }
     public void PlayCoffeeSteam(Vector3 position) => SpawnCoffeeSteam(position);
 
+    public void SpawnStarSparkleBurst(Vector3 position)
+    {
+        SpawnFromPool(starPool, CreateStarParticleInstance, position, 1.3f);
+    }
+
+    public void SpawnMistCooling(Vector3 position)
+    {
+        SpawnFromPool(mistPool, CreateMistParticleInstance, position, 1.5f);
+    }
+
+    public void SpawnFlashBurst(Vector3 position)
+    {
+        SpawnFromPool(starPool, CreateStarParticleInstance, position, 1.2f);
+    }
+
     private void SpawnFromPool(Queue<ParticleSystem> pool, System.Func<ParticleSystem> createFunc, Vector3 position, float delay)
     {
+        if (SettingsManager.Instance != null && !SettingsManager.Instance.VfxParticlesEnabled) return;
+
         ParticleSystem ps = null;
         while (pool.Count > 0 && ps == null)
         {

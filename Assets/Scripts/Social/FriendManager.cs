@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using CatCafe.Social;
+#if !UNITY_WEBGL || UNITY_EDITOR
 using Firebase.Database;
 using Firebase.Extensions;
+#endif
 
 namespace CatCafe.Social
 {
@@ -74,8 +76,8 @@ namespace CatCafe.Social
             string uid = FirebaseManager.Instance != null ? FirebaseManager.Instance.currentUserId : "guest_" + myFriendCode;
             string pName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán Mèo";
 
-            int lvl = LevelManager.Instance != null ? LevelManager.Instance.currentLevel : 1;
-            int catCount = CatManager.Instance != null ? CatManager.Instance.spawnedCats.Count : 3;
+            int lvl = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1;
+            int catCount = CatManager.Instance != null ? CatManager.Instance.GetCatCount() : 3;
             float money = MoneyManager.Instance != null ? MoneyManager.Instance.CurrentMoney : 100f;
 
             FriendProfile myProfile = new FriendProfile
@@ -90,13 +92,13 @@ namespace CatCafe.Social
                 lastActiveTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
 
-            // Nếu có Firebase Realtime Database
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+            string json = JsonUtility.ToJson(myProfile);
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && !FirebaseManager.Instance.CanUseCloudRest)
             {
                 try
                 {
                     var db = FirebaseDatabase.DefaultInstance.RootReference;
-                    string json = JsonUtility.ToJson(myProfile);
                     db.Child("profiles").Child(uid).SetRawJsonValueAsync(json);
                     db.Child("friend_codes").Child(myFriendCode).SetValueAsync(uid);
                 }
@@ -105,10 +107,105 @@ namespace CatCafe.Social
                     Debug.LogWarning("[FriendManager] Publish profile error: " + ex.Message);
                 }
             }
+#endif
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            {
+                FirebaseManager.Instance.RestPutJson($"profiles/{Uri.EscapeDataString(uid)}", json);
+                FirebaseManager.Instance.RestPutJson($"friend_codes/{Uri.EscapeDataString(myFriendCode)}", $"\"{uid}\"");
+            }
+        }
+
+        public void SyncRoomPeersAsOnlineFriends()
+        {
+            var osm = CatCafe.Multiplayer.OnlineSessionManager.Instance;
+            if (osm == null || osm.CurrentSession == null || osm.CurrentSession.Players == null) return;
+
+            string myId = Unity.Services.Authentication.AuthenticationService.Instance != null &&
+                          Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn
+                ? Unity.Services.Authentication.AuthenticationService.Instance.PlayerId
+                : "";
+
+            bool changed = false;
+            foreach (var p in osm.CurrentSession.Players)
+            {
+                if (p == null || string.IsNullOrEmpty(p.Id) || p.Id == myId) continue;
+                var existing = friendsList.Find(f => f.userId == p.Id);
+                string shortTag = p.Id.Length > 6 ? p.Id.Substring(0, 6).ToUpperInvariant() : p.Id;
+                if (existing == null)
+                {
+                    friendsList.Add(new FriendProfile
+                    {
+                        userId = p.Id,
+                        friendCode = "ROOM-" + shortTag,
+                        playerName = $"Bạn Co-op #{shortTag}",
+                        cafeLevel = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1,
+                        catCount = CatManager.Instance != null ? CatManager.Instance.GetCatCount() : 3,
+                        isOnline = true,
+                        lastActiveTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                    });
+                    changed = true;
+                }
+                else
+                {
+                    existing.isOnline = true;
+                    existing.lastActiveTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                SaveFriendsCache();
+                OnFriendsUpdated?.Invoke();
+            }
+        }
+
+        public void RefreshOnlineDirectoryFromLeaderboard(Action<int> onLoaded = null)
+        {
+            if (FirebaseManager.Instance == null || !FirebaseManager.Instance.isInitialized)
+            {
+                SyncRoomPeersAsOnlineFriends();
+                onLoaded?.Invoke(friendsList.Count);
+                return;
+            }
+
+            string myUid = FirebaseManager.Instance.currentUserId;
+            FirebaseManager.Instance.FetchLeaderboard(20, entries =>
+            {
+                int added = 0;
+                if (entries != null)
+                {
+                    foreach (var e in entries)
+                    {
+                        if (e == null || string.IsNullOrEmpty(e.userId) || e.userId == myUid) continue;
+                        if (!friendsList.Exists(f => f.userId == e.userId))
+                        {
+                            friendsList.Add(new FriendProfile
+                            {
+                                userId = e.userId,
+                                friendCode = "ONL-" + (e.userId.Length > 4 ? e.userId.Substring(0, 4).ToUpperInvariant() : "USER"),
+                                playerName = e.playerName,
+                                cafeLevel = e.cafeLevel,
+                                catCount = e.catCount,
+                                totalMoney = e.totalMoney,
+                                isOnline = true,
+                                lastActiveTimestamp = e.timestamp
+                            });
+                            added++;
+                        }
+                    }
+                }
+                if (added > 0)
+                {
+                    SaveFriendsCache();
+                    OnFriendsUpdated?.Invoke();
+                }
+                onLoaded?.Invoke(added);
+            });
         }
 
         /// <summary>
-        /// Kết bạn bằng Mã Bạn Bè (Friend Code)
+        /// Kết bạn bằng Mã Bạn Bè (Friend Code) trên máy chủ Online
         /// </summary>
         public void AddFriendByCode(string targetCode, Action<bool, string> onComplete)
         {
@@ -125,13 +222,42 @@ namespace CatCafe.Social
                 return;
             }
 
-            // Kiểm tra xem đã kết bạn chưa
             if (friendsList.Exists(f => f.friendCode == targetCode))
             {
                 onComplete?.Invoke(false, "Bạn đã có người này trong danh sách bạn bè rồi!");
                 return;
             }
 
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            {
+                FirebaseManager.Instance.RestGetJson($"friend_codes/{Uri.EscapeDataString(targetCode)}", uidRaw =>
+                {
+                    string targetUid = uidRaw != null ? uidRaw.Trim().Trim('"') : "";
+                    if (string.IsNullOrEmpty(targetUid) || targetUid == "null")
+                    {
+                        onComplete?.Invoke(false, "Không tìm thấy Mã Bạn Bè này trên máy chủ Online!");
+                        return;
+                    }
+                    FirebaseManager.Instance.RestGetJson($"profiles/{Uri.EscapeDataString(targetUid)}", profJson =>
+                    {
+                        FriendProfile newFriend = !string.IsNullOrWhiteSpace(profJson) && profJson.Trim() != "null"
+                            ? JsonUtility.FromJson<FriendProfile>(profJson)
+                            : null;
+                        if (newFriend != null)
+                        {
+                            AddFriendToList(newFriend);
+                            onComplete?.Invoke(true, $"Đã kết bạn Online với {newFriend.playerName}!");
+                        }
+                        else
+                        {
+                            onComplete?.Invoke(false, "Không thể tải hồ sơ người chơi!");
+                        }
+                    });
+                });
+                return;
+            }
+
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
             {
                 var db = FirebaseDatabase.DefaultInstance.RootReference;
@@ -140,7 +266,6 @@ namespace CatCafe.Social
                     if (task.IsCompleted && !task.IsFaulted && task.Result.Exists)
                     {
                         string targetUid = task.Result.Value.ToString();
-                        // Lấy thông tin profile
                         db.Child("profiles").Child(targetUid).GetValueAsync().ContinueWithOnMainThread(profTask =>
                         {
                             if (profTask.IsCompleted && !profTask.IsFaulted && profTask.Result.Exists)
@@ -150,7 +275,7 @@ namespace CatCafe.Social
                                 if (newFriend != null)
                                 {
                                     AddFriendToList(newFriend);
-                                    onComplete?.Invoke(true, $"Đã kết bạn thành công với {newFriend.playerName}!");
+                                    onComplete?.Invoke(true, $"Đã kết bạn Online với {newFriend.playerName}!");
                                     return;
                                 }
                             }
@@ -162,24 +287,10 @@ namespace CatCafe.Social
                         onComplete?.Invoke(false, "Không tìm thấy Mã Bạn Bè này trên hệ thống!");
                     }
                 });
+                return;
             }
-            else
-            {
-                // Giả lập kết bạn khi offline/chưa cấu hình Firebase
-                FriendProfile mockFriend = new FriendProfile
-                {
-                    userId = "mock_" + targetCode,
-                    friendCode = targetCode,
-                    playerName = "Bạn Mới (" + targetCode + ")",
-                    cafeLevel = UnityEngine.Random.Range(2, 6),
-                    catCount = UnityEngine.Random.Range(3, 8),
-                    totalMoney = UnityEngine.Random.Range(300, 1500),
-                    isOnline = true,
-                    lastActiveTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                };
-                AddFriendToList(mockFriend);
-                onComplete?.Invoke(true, $"Đã kết bạn thành công với {mockFriend.playerName}!");
-            }
+#endif
+            onComplete?.Invoke(false, "Cần kết nối Online (Firebase DB / Phòng Co-op) để tra cứu Mã Bạn Bè!");
         }
 
         private void AddFriendToList(FriendProfile friend)
@@ -220,43 +331,58 @@ namespace CatCafe.Social
 
             ToastManager.Instance?.ShowToast($"Đang dịch chuyển sang quán của {friend.playerName}...", "🚀", new Color(0.3f, 0.7f, 1f));
 
-            // 2. Tải dữ liệu quán của bạn (nếu có Firebase) hoặc áp dụng quán mẫu của bạn bè
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+            // 2. Tải dữ liệu quán Online của bạn (REST / Firebase SDK)
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
             {
-                var db = FirebaseDatabase.DefaultInstance.RootReference;
-                db.Child("users").Child(friend.userId).Child("saveData").GetValueAsync().ContinueWithOnMainThread(task =>
+                FirebaseManager.Instance.RestGetJson($"users/{Uri.EscapeDataString(friend.userId)}/saveData", friendSaveJson =>
                 {
-                    if (task.IsCompleted && !task.IsFaulted && task.Result.Exists)
+                    if (!string.IsNullOrWhiteSpace(friendSaveJson) && friendSaveJson.Trim() != "null")
                     {
-                        string friendSaveJson = task.Result.GetRawJsonValue();
                         ApplyFriendCafeData(friendSaveJson);
                     }
                     else
                     {
-                        // Dùng dữ liệu mô phỏng dựa trên level của bạn
-                        ApplyMockFriendCafe(friend);
+                        ApplySnapshotFriendCafe(friend);
                     }
                 });
             }
             else
             {
-                ApplyMockFriendCafe(friend);
+#if !UNITY_WEBGL || UNITY_EDITOR
+                if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+                {
+                    var db = FirebaseDatabase.DefaultInstance.RootReference;
+                    db.Child("users").Child(friend.userId).Child("saveData").GetValueAsync().ContinueWithOnMainThread(task =>
+                    {
+                        if (task.IsCompleted && !task.IsFaulted && task.Result.Exists)
+                        {
+                            string friendSaveJson = task.Result.GetRawJsonValue();
+                            ApplyFriendCafeData(friendSaveJson);
+                        }
+                        else
+                        {
+                            ApplySnapshotFriendCafe(friend);
+                        }
+                    });
+                }
+                else
+#endif
+                {
+                    ApplySnapshotFriendCafe(friend);
+                }
             }
 
             OnCafeVisitStarted?.Invoke(friend.playerName);
-
-            // Ghi nhận nhiệm vụ "Ghé thăm quán bạn bè"
             DailyQuestManager.Instance?.AddQuestProgress("quest_visit_friend", 1);
         }
 
-        private void ApplyMockFriendCafe(FriendProfile friend)
+        private void ApplySnapshotFriendCafe(FriendProfile friend)
         {
-            // Tạm thời điều chỉnh tiền và level hiển thị sang thông số của bạn
             if (LevelManager.Instance != null)
             {
-                LevelManager.Instance.currentLevel = friend.cafeLevel;
+                LevelManager.Instance.cafeLevel = friend.cafeLevel;
             }
-            ToastManager.Instance?.ShowToast($"Chào mừng bạn đến với Quán Cafe của {friend.playerName}! ☕🐾", "🐱", new Color(1f, 0.6f, 0.8f));
+            ToastManager.Instance?.ShowToast($"Chào mừng bạn ghé thăm Quán Online của {friend.playerName}! ☕🐾", "🐱", new Color(1f, 0.6f, 0.8f));
         }
 
         private void ApplyFriendCafeData(string json)
@@ -265,7 +391,7 @@ namespace CatCafe.Social
             {
                 if (SaveManager.Instance != null && !string.IsNullOrEmpty(json))
                 {
-                    SaveData friendData = JsonUtility.FromJson<SaveData>(json);
+                    GameSaveData friendData = JsonUtility.FromJson<GameSaveData>(json);
                     SaveManager.Instance.ApplyLoadedData(friendData);
                 }
             }
@@ -291,7 +417,7 @@ namespace CatCafe.Social
             {
                 try
                 {
-                    SaveData myData = JsonUtility.FromJson<SaveData>(myCafeDataBackup);
+                    GameSaveData myData = JsonUtility.FromJson<GameSaveData>(myCafeDataBackup);
                     SaveManager.Instance.ApplyLoadedData(myData);
                 }
                 catch (Exception ex)
@@ -352,17 +478,10 @@ namespace CatCafe.Social
                     if (arr != null)
                     {
                         friendsList = new List<FriendProfile>(arr);
+                        friendsList.RemoveAll(f => f == null || (!string.IsNullOrEmpty(f.userId) && f.userId.StartsWith("bot_")));
                     }
                 }
                 catch {}
-            }
-
-            // Nếu danh sách trống, tặng sẵn 3 người bạn mẫu để trải nghiệm ngay
-            if (friendsList.Count == 0)
-            {
-                friendsList.Add(new FriendProfile { userId = "bot_1", friendCode = "CAT-1024", playerName = "Sen Mèo Mẫu Mực", cafeLevel = 4, catCount = 6, isOnline = true });
-                friendsList.Add(new FriendProfile { userId = "bot_2", friendCode = "CAT-2048", playerName = "Tiệm Trà & Mèo Miu", cafeLevel = 3, catCount = 4, isOnline = true });
-                friendsList.Add(new FriendProfile { userId = "bot_3", friendCode = "CAT-4096", playerName = "Chủ Quán Bơ Sữa", cafeLevel = 5, catCount = 8, isOnline = false });
             }
         }
     }

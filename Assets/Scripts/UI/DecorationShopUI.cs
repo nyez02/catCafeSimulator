@@ -11,7 +11,7 @@ public class DecorationShopUI : MonoBehaviour
     public GameObject decorPanel;
     public Transform itemsContainer;
     public GameObject itemCardTemplate;
-    public Button closeButton;
+    public UnityEngine.UI.Button closeButton;
 
     private readonly List<GameObject> spawnedCards = new List<GameObject>();
 
@@ -29,6 +29,8 @@ public class DecorationShopUI : MonoBehaviour
             itemCardTemplate.SetActive(false);
         }
 
+        BuildUIHierarchyIfNeeded();
+
         if (decorPanel != null)
         {
             decorPanel.SetActive(false);
@@ -36,15 +38,40 @@ public class DecorationShopUI : MonoBehaviour
 
         if (closeButton != null)
         {
+            closeButton.onClick.RemoveListener(CloseShop);
             closeButton.onClick.AddListener(CloseShop);
         }
     }
 
+    private void BuildUIHierarchyIfNeeded()
+    {
+        if (decorPanel != null && itemsContainer != null) return;
+
+        Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
+        var refs = UIModalBuilder.CreateScrollModal(
+            canvas.transform,
+            "DecorationShop_WindowRoot",
+            "🛋️ CỬA HÀNG NỘI THẤT & BUFF",
+            new Vector2(680f, 520f),
+            out _);
+
+        decorPanel = refs.root;
+        itemsContainer = refs.content;
+        closeButton = refs.closeButton;
+    }
+
     public void OpenShop()
     {
+        BuildUIHierarchyIfNeeded();
         if (decorPanel != null)
         {
-            decorPanel.SetActive(true);
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveListener(CloseShop);
+                closeButton.onClick.AddListener(CloseShop);
+            }
+            UIAnimationHelper.ShowModal(this, decorPanel);
+            UIAnimationHelper.AttachButtonMotion(decorPanel);
         }
 
         RefreshItems();
@@ -54,7 +81,7 @@ public class DecorationShopUI : MonoBehaviour
     {
         if (decorPanel != null)
         {
-            decorPanel.SetActive(false);
+            UIAnimationHelper.HideModal(this, decorPanel);
         }
     }
 
@@ -83,36 +110,61 @@ public class DecorationShopUI : MonoBehaviour
     {
         if (decor == null) return;
 
+        bool isUnlocked = DecorationManager.Instance.IsUnlocked(decor.id);
+        string costStr = decor.costGems > 0
+            ? $"${decor.costMoney:0} & {decor.costGems}🐾"
+            : $"${decor.costMoney:0}";
+
         GameObject card;
         if (itemCardTemplate != null)
         {
             card = Instantiate(itemCardTemplate, itemsContainer);
             card.SetActive(true);
+            var tmPro = card.GetComponentInChildren<TextMeshProUGUI>();
+            if (tmPro != null)
+            {
+                string statusStr = isUnlocked ? "<color=green>✓ ĐÃ SỞ HỮU</color>" : $"<color=yellow>{costStr}</color>";
+                tmPro.text = $"<b>{decor.itemName}</b>\n{decor.description}\nTrạng thái: {statusStr}";
+            }
         }
         else
         {
             card = new GameObject($"DecorCard_{decor.id}");
             card.transform.SetParent(itemsContainer, false);
-            var text = card.AddComponent<TextMeshProUGUI>();
-            text.fontSize = 18;
+            RectTransform rt = card.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(580f, 88f);
+
+            UnityEngine.UI.Image bg = card.AddComponent<UnityEngine.UI.Image>();
+            bg.color = isUnlocked ? new Color(0.16f, 0.25f, 0.22f, 0.9f) : new Color(0.16f, 0.19f, 0.28f, 0.92f);
+
+            HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(16, 16, 10, 10);
+            hlg.spacing = 12f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = true;
+
+            TextMeshProUGUI infoTxt = UIModalBuilder.CreateTMPText(
+                card.transform,
+                "Info",
+                $"<b>{decor.itemName}</b>\n<color=#CFD8DC>{decor.description}</color>",
+                15f,
+                Color.white);
+            infoTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(400f, 68f);
+
+            UIModalBuilder.CreateButton(
+                card.transform,
+                "BuyBtn",
+                isUnlocked ? "✓ Đã có" : costStr,
+                isUnlocked ? new Color(0.35f, 0.45f, 0.40f) : new Color(0.72f, 0.42f, 0.88f),
+                new Vector2(140f, 46f),
+                15f);
         }
 
-        bool isUnlocked = DecorationManager.Instance.IsUnlocked(decor.id);
-
-        var tmPro = card.GetComponentInChildren<TextMeshProUGUI>();
-        if (tmPro != null)
-        {
-            string costStr = decor.costGems > 0 
-                ? $"${decor.costMoney:0} & {decor.costGems}🐾" 
-                : $"${decor.costMoney:0}";
-            string statusStr = isUnlocked ? "<color=green>✓ ĐÃ SỞ HỮU</color>" : $"<color=yellow>{costStr}</color>";
-
-            tmPro.text = $"<b>{decor.itemName}</b>\n{decor.description}\nTrạng thái: {statusStr}";
-        }
-
-        var btn = card.GetComponentInChildren<Button>();
+        var btn = card.GetComponentInChildren<UnityEngine.UI.Button>();
         if (btn != null)
         {
+            if (btn.GetComponent<UIButtonMotion>() == null) btn.gameObject.AddComponent<UIButtonMotion>();
             btn.interactable = !isUnlocked;
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() =>

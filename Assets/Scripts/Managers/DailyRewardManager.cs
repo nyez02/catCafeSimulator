@@ -50,14 +50,11 @@ public class DailyRewardManager : MonoBehaviour
     {
         if (!CanClaimToday())
         {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ShowFloatingText("Hôm nay bạn đã nhận quà rồi!", Camera.main.transform.position + Camera.main.transform.forward * 2.5f, Color.yellow);
-            }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hôm nay bạn đã nhận quà rồi!", Color.yellow, 2.5f);
             return false;
         }
 
-        int rewardIndex = currentStreak % 7;
+        int rewardIndex = currentStreak % rewards.Length;
         DailyRewardItem reward = rewards[rewardIndex];
 
         if (MoneyManager.Instance != null && reward.rewardMoney > 0)
@@ -78,10 +75,7 @@ public class DailyRewardManager : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatingText($"🎁 Nhận Quà Ngày {reward.day}: +${reward.rewardMoney} & +{reward.rewardGems} 🐾!", Camera.main.transform.position + Camera.main.transform.forward * 2f, Color.green);
-        }
+        UIManager.Instance?.ShowFloatingTextAtCamera($"🎁 Nhận Quà Ngày {reward.day}: +${reward.rewardMoney} & +{reward.rewardGems} 🐾!", Color.green, 2f);
 
         OnDailyRewardUpdated?.Invoke();
         SaveManager.Instance?.SaveGame();
@@ -90,7 +84,7 @@ public class DailyRewardManager : MonoBehaviour
 
     public DailyRewardItem GetRewardForDay(int dayIndex)
     {
-        int idx = Mathf.Clamp(dayIndex, 0, rewards.Length - 1);
+        int idx = Mathf.Abs(dayIndex) % rewards.Length;
         return rewards[idx];
     }
 }

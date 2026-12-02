@@ -62,7 +62,8 @@ public class UIThemeManager : MonoBehaviour
                 panelBackgroundColor = new Color(0.12f, 0.11f, 0.18f, 0.95f),
                 primaryAccentColor = new Color(0.72f, 0.45f, 0.95f, 1f),
                 buttonNormalColor = new Color(0.45f, 0.35f, 0.75f, 1f),
-                textHeaderColor = new Color(0.92f, 0.88f, 1f, 1f)
+                textHeaderColor = new Color(0.92f, 0.88f, 1f, 1f),
+                textBodyColor = new Color(0.88f, 0.88f, 0.94f, 1f)
             });
 
             // 3. Pastel Sakura (Hoa Anh Đào: Hồng phấn ngọt ngào)

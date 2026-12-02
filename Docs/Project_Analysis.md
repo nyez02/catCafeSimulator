@@ -184,3 +184,41 @@ graph TD
 3. **Giai đoạn 3 (Cộng đồng & LiveOps):**
    - Tính năng ghé thăm quán của người chơi khác dựa trên UID Firebase.
    - Sự kiện lễ hội hàng tuần trên Bảng Xếp Hạng Toàn Cầu với phần quà danh hiệu độc quyền.
+
+---
+
+## 7. NHẬT KÝ HOÀN THIỆN KỸ THUẬT (CẬP NHẬT 2026-12-01)
+
+- **Hoạt ảnh 3D & AI (`PlayerMove`, `CustomerAI`, `CatAI`, `CatStaffAI`, `TableSeat`, `CatEmotionBubble`):**
+  - Sửa nhận diện xương Chibi (`_L`/`_R`) và xoay trục local-world để không sinh Capsule giả đè lên model Chibi, bổ sung settle `0.28s` và tương thích mọi `AnimatorController`.
+  - Kết nối `CustomerAI` với `char_AC.controller` (`run`, `idle`, `feel`) + reset state khi tái sử dụng từ Pool.
+  - Sửa `CatStaffAI` dùng state hash chuẩn của `LittleCat.controller` và gán fallback prefab từ `CatManager`.
+  - Sửa chồng chéo coroutine khi vuốt mèo (`CatAI`), thêm hiệu ứng pop-in đồ ăn (`TableSeat`) và nhún nhảy bong bóng cảm xúc (`CatEmotionBubble`).
+- **Hoạt ảnh UI & Phản hồi (`UIAnimationHelper`, `UIManager`, `ToastManager`, `LoadingScreenController`, các Modal UI):**
+  - Tạo `UIAnimationHelper` + `UIButtonMotion` chạy trên `Time.unscaledDeltaTime` cho toàn bộ modal/popup, nút bấm, HUD tiền/kim cương/Hũ Hụi/Giờ cao điểm.
+  - Chuẩn hóa `CanvasScaler` (`1920x1080`, `Match 0.5`), gắn Sprite cho `ProgressBar_Fill`, dùng `InputSystemUIInputModule`, tắt `raycastTarget` trên nhãn tĩnh.
+- **Vòng lặp Gameplay & Offline Resilience:**
+  - Sửa 6 lỗi biên dịch/API (`VirtualJoystick.SetVisible`, `SoundManager.PlayUpgrade`, `SaveManager.ApplyLoadedData`, `FriendManager`, `MapSelectionUI`).
+  - Bảo vệ fallback offline của `FirebaseManager` (tránh `AggregateException` trên task lỗi), nối `DecorationManager.GetHuiCapacityBonus()` + achievement `break_hui_1` vào `LuckyPiggyBank`, nối Rush Hour vào `CustomerManager`, nối `LevelManager.OnLevelChanged` + `UIThemeManager` vào `UIManager`, thêm `ShowFloatingTextAtCamera` tránh null `Camera.main`.
+- **Batchmode Automation & Kiểm thử (`Assets/Scripts/Editor/`, `Assets/Tests/`):**
+  - Bổ sung `CatCafeBatchSetup.ExecuteFullSceneSetup`, `CatCafeValidator.ValidateProjectBatch`, `CatCafeBuildTool.BuildWebGLBatch` / `BuildWindowsBatch`, `NavMeshSurface.BuildNavMesh()` trong `CozyCafeMapBuilder`, cùng bộ EditMode & PlayMode tests (`Assets/Tests/`).
+  - Trạng thái thực thi xem tại [AUTO_IMPLEMENTATION_LOG.md](../AUTO_IMPLEMENTATION_LOG.md).
+
+---
+
+## 8. MỞ RỘNG HỆ THỐNG MÀN CHƠI & CHẾ ĐỘ CHƠI (CẬP NHẬT 2026-12-02)
+
+1. **Hệ thống 5 Chi nhánh Tiến triển (`BranchProgressionManager`, `CafeMapThemeManager`, `TableManager`, `SaveManager`):**
+   - Mở khóa tuần tự theo Sao & Doanh thu tích lũy gồm: Màn 1 Tiệm Nhỏ Đầu Ngõ (`Cozy Vintage`, 4 bàn), Màn 2 Vườn Trà Anh Đào (`Sakura Zen`, 6 bàn + Góc Check-in thưởng `pawGems`), Màn 3 Quán Cà Phê Bãi Biển (`Tropical Beach`, 8 bàn + Nắng nóng cần `CoolingProtection` trong `DecorationManager`), Màn 4 Tiệm Bánh Hoàng Gia (`Royal Patisserie` theme mới, 10 bàn + VIP/Nhà phê bình yêu cầu Mèo Ba Tư/Xiêm vui >= 75%), Màn 5 Penthouse Trên Mây (`Skyline Penthouse`, 12 bàn + sự kiện Tiệc Đêm `Night Gala` x3 doanh thu).
+   - Mỗi chi nhánh có thực đơn, giá món, giới hạn bàn (`maxTables`) và `BranchProgressRecord` lưu tương thích ngược hoàn toàn trong `GameSaveData`.
+2. **25 Mốc Thử Thách 3 Sao & Bản đồ Chọn Chi Nhánh (`StageChallengeManager`, `BranchSelectUI`):**
+   - Chia đều 5 mốc/chi nhánh (phục vụ khách, tiền tip, độ vui vẻ mèo, chuỗi không khách giận, điểm VIP/doanh thu) + Rương Mèo (`OpenCatChest`) + HUD `LeftBranchBar`.
+3. **Sự Kiện Ngày Hội Nhận Nuôi (`AdoptionEventManager`, `CustomerAI`, `CustomerManager`):**
+   - Khách đặc biệt hiển thị bong bóng yêu cầu giống mèo & độ vui vẻ tối thiểu; người chơi chạm/kết nối mèo phù hợp để nhận thưởng Coins, `pawGems` và Star EXP.
+4. **Phòng Chơi & Spa Mèo + Hệ Thống Thể Lực (`CatPlaygroundRoom`, `CatAI`, `CatStaffAI`, `StaffManager`):**
+   - Bổ sung Thể lực (`Stamina`) cho mèo & nhân viên mèo + 3 trạm tương tác 3D (`Station_ScratchPost`, `Station_SpaTub`, `Station_Toy`) hồi phục thể lực, độ vui vẻ và thăng cấp Sao `1★ -> 5★`.
+5. **Mini-game Pha Chế VIP 15 giây (`BaristaMinigameUI`, `CustomerAI`):**
+   - Mini-game căn nhịp rót Espresso + vẽ Latte Art hình chân mèo (5 đốm bọt sữa) kích hoạt ở đơn VIP để nhân đôi Tiền Tip (x2) và Điểm Sao (x2).
+6. **Map Builder 3D & Kiểm chứng Môi trường Unity CLI:**
+   - Cập nhật `CozyCafeMapBuilder.cs` (bộ tách/đĩa `FoodVisual` cho 12 bàn, khu `CatPlayground_Spa_Zone`, 4 khu `BranchProp_*`), `CatCafeSetupTool.cs`, `CatCafeValidator.cs` và EditMode/PlayMode tests.
+   - Đã cài đặt Unity `6000.6.0f1-x86_64` + `webgl` tại `/home/pnam/App/Unity/6000.6.0f1` kèm `libxml2-legacy` tại `/home/pnam/App/Unity/lib` và hoàn tất toàn bộ batchmode: `CatCafeBatchSetup.ExecuteFullSceneSetup` (`0` errors), `CatCafeValidator.ValidateProjectBatch` (`EXIT:0`), EditMode (`10/10 PASS`), PlayMode (`4/4 PASS`), và đóng gói WebGL tại `Builds/CatCafe_Web/` (`83 MB`, `EXIT:0`).

@@ -90,14 +90,20 @@ namespace CatCafe.Social
 
         public void OpenWindow(string tabName = "friends")
         {
-            if (windowRoot != null) windowRoot.SetActive(true);
+            if (windowRoot != null)
+            {
+                UIAnimationHelper.ShowModal(this, windowRoot, null, 0.22f, 0.88f);
+            }
             SwitchTab(tabName);
             RefreshAllTabs();
         }
 
         public void CloseWindow()
         {
-            if (windowRoot != null) windowRoot.SetActive(false);
+            if (windowRoot != null)
+            {
+                UIAnimationHelper.HideModal(this, windowRoot, null, 0.16f, 0.92f);
+            }
         }
 
         private void SwitchTab(string tabName)
@@ -107,6 +113,19 @@ namespace CatCafe.Social
             if (panelChat) panelChat.SetActive(tabName == "chat");
             if (panelMailbox) panelMailbox.SetActive(tabName == "mailbox");
             if (panelCoop) panelCoop.SetActive(tabName == "coop");
+
+            GameObject activePanel = tabName switch
+            {
+                "friends" => panelFriends,
+                "chat" => panelChat,
+                "mailbox" => panelMailbox,
+                "coop" => panelCoop,
+                _ => null
+            };
+            if (activePanel != null && windowRoot != null && windowRoot.activeInHierarchy)
+            {
+                UIAnimationHelper.PunchScale(this, activePanel.transform, 1.02f, 0.16f, true);
+            }
 
             // Đổi màu highlight cho các nút tab
             HighlightTabButton(tabFriendsBtn, tabName == "friends");
@@ -725,6 +744,7 @@ namespace CatCafe.Social
             colors.highlightedColor = color * 1.15f;
             colors.pressedColor = color * 0.85f;
             btn.colors = colors;
+            btnObj.AddComponent<UIButtonMotion>();
 
             GameObject txtObj = new GameObject("Text");
             txtObj.transform.SetParent(btnObj.transform, false);

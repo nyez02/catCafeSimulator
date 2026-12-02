@@ -3,6 +3,23 @@ using System.IO;
 using UnityEngine;
 
 [System.Serializable]
+public class CatRuntimeProgressRecord
+{
+    public string catName;
+    public float stamina = 100f;
+    public int starLevel = 1;
+    public float starExp = 0f;
+}
+
+[System.Serializable]
+public class StaffStaminaRecord
+{
+    public string staffId;
+    public float stamina = 100f;
+    public int starLevel = 1;
+}
+
+[System.Serializable]
 public class GameSaveData
 {
     public float currentMoney = 50f;
@@ -18,7 +35,20 @@ public class GameSaveData
     public bool tutorialCompleted = false;
     public List<string> unlockedDecorations = new List<string>();
     public List<string> hiredStaffIds = new List<string>();
+    public float tableUnlockCost = 100f;
     public long lastSaveTimestamp;
+
+    // Mở rộng 5 Chi nhánh, 25 Thử thách, Rương Mèo & Thể lực/Sao (Tương thích ngược với save cũ)
+    public string currentBranchId = "branch_1_vintage";
+    public float lifetimeRevenue = 0f;
+    public List<CatCafe.Branches.BranchProgressRecord> branchProgressList = new List<CatCafe.Branches.BranchProgressRecord>();
+    public List<CatRuntimeProgressRecord> catProgressList = new List<CatRuntimeProgressRecord>();
+    public List<StaffStaminaRecord> staffStaminaList = new List<StaffStaminaRecord>();
+    public int availableCatChests = 0;
+    public int openedCatChests = 0;
+
+    // Cài đặt cơ bản đồng bộ Cloud/Local (tương thích ngược với save cũ)
+    public SettingsManager.SettingsSnapshot userSettings;
 }
 
 public class SaveManager : MonoBehaviour
@@ -33,6 +63,13 @@ public class SaveManager : MonoBehaviour
     private GameSaveData currentLocalData;
 
     public GameSaveData GetCurrentSaveData() => currentLocalData;
+
+    public void ApplyLoadedData(GameSaveData data)
+    {
+        if (data == null) return;
+        currentLocalData = data;
+        RestoreDataToManagers(data);
+    }
 
     private void Awake()
     {
@@ -156,10 +193,62 @@ public class SaveManager : MonoBehaviour
             data.unlockedDecorations = DecorationManager.Instance.unlockedDecorationIds;
         }
 
-        // 9. Nhân viên mèo đã thuê
+        // 9. Nhân viên mèo đã thuê & Giá bàn
         if (StaffManager.Instance != null)
         {
             data.hiredStaffIds = StaffManager.Instance.hiredStaffIds;
+            data.staffStaminaList.Clear();
+            foreach (var st in StaffManager.Instance.GetActiveStaffInstances())
+            {
+                if (st != null && !string.IsNullOrEmpty(st.staffId))
+                {
+                    data.staffStaminaList.Add(new StaffStaminaRecord
+                    {
+                        staffId = st.staffId,
+                        stamina = st.stamina,
+                        starLevel = st.starLevel
+                    });
+                }
+            }
+        }
+        if (ShopManager.Instance != null)
+        {
+            data.tableUnlockCost = ShopManager.Instance.tableUnlockCost;
+        }
+
+        // 10. Tiến trình 5 Chi nhánh, Rương Mèo & Thể lực/Sao của Mèo
+        if (CatCafe.Branches.BranchProgressionManager.Instance != null)
+        {
+            CatCafe.Branches.BranchProgressionManager.Instance.SyncCurrentBranchTableCount(data.unlockedTableCount);
+            data.currentBranchId = CatCafe.Branches.BranchProgressionManager.Instance.currentBranchId;
+            data.lifetimeRevenue = CatCafe.Branches.BranchProgressionManager.Instance.totalLifetimeRevenue;
+            data.branchProgressList = CatCafe.Branches.BranchProgressionManager.Instance.ExportProgressList();
+        }
+        if (CatCafe.Branches.StageChallengeManager.Instance != null)
+        {
+            data.availableCatChests = CatCafe.Branches.StageChallengeManager.Instance.availableCatChests;
+            data.openedCatChests = CatCafe.Branches.StageChallengeManager.Instance.openedCatChests;
+        }
+        if (SettingsManager.Instance != null)
+        {
+            data.userSettings = SettingsManager.Instance.ExportSnapshot();
+        }
+        if (CatManager.Instance != null)
+        {
+            data.catProgressList.Clear();
+            foreach (var cat in CatManager.Instance.GetAllCats())
+            {
+                if (cat != null)
+                {
+                    data.catProgressList.Add(new CatRuntimeProgressRecord
+                    {
+                        catName = cat.catName,
+                        stamina = cat.stamina,
+                        starLevel = cat.starLevel,
+                        starExp = cat.starExp
+                    });
+                }
+            }
         }
 
         data.lastSaveTimestamp = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -198,7 +287,7 @@ public class SaveManager : MonoBehaviour
         SyncWithCloud();
     }
 
-    private void SyncWithCloud()
+    public void SyncWithCloud()
     {
         if (FirebaseManager.Instance == null || !FirebaseManager.Instance.isInitialized) return;
 
@@ -316,6 +405,12 @@ public class SaveManager : MonoBehaviour
         {
             LevelManager.Instance.cafeLevel = Mathf.Max(1, data.cafeLevel);
             LevelManager.Instance.currentExp = data.currentExp;
+            LevelManager.Instance.NotifyLevelChanged();
+        }
+
+        if (ShopManager.Instance != null && data.tableUnlockCost > 0f)
+        {
+            ShopManager.Instance.tableUnlockCost = data.tableUnlockCost;
         }
 
         if (DailyRewardManager.Instance != null)
@@ -346,6 +441,63 @@ public class SaveManager : MonoBehaviour
         if (StaffManager.Instance != null && data.hiredStaffIds != null)
         {
             StaffManager.Instance.hiredStaffIds = data.hiredStaffIds;
+            if (data.staffStaminaList != null)
+            {
+                foreach (var stRec in data.staffStaminaList)
+                {
+                    var stComp = StaffManager.Instance.GetActiveStaffInstances().Find(s => s != null && s.staffId == stRec.staffId);
+                    if (stComp != null)
+                    {
+                        stComp.stamina = Mathf.Clamp(stRec.stamina, 0f, 100f);
+                        stComp.starLevel = Mathf.Clamp(stRec.starLevel, 1, 5);
+                    }
+                }
+            }
+        }
+
+        // Khôi phục thể lực & cấp sao mèo (nếu có trong save)
+        if (CatManager.Instance != null && data.catProgressList != null)
+        {
+            foreach (var cRec in data.catProgressList)
+            {
+                var cat = CatManager.Instance.GetAllCats().Find(c => c != null && c.catName == cRec.catName);
+                if (cat != null)
+                {
+                    cat.stamina = Mathf.Clamp(cRec.stamina, 0f, 100f);
+                    cat.starLevel = Mathf.Clamp(cRec.starLevel, 1, 5);
+                    cat.starExp = Mathf.Max(0f, cRec.starExp);
+                }
+            }
+        }
+
+        // Khôi phục 5 chi nhánh & 25 màn thử thách (tương thích ngược với save cũ)
+        if (CatCafe.Branches.BranchProgressionManager.Instance != null)
+        {
+            if (data.branchProgressList != null && data.branchProgressList.Count > 0)
+            {
+                CatCafe.Branches.BranchProgressionManager.Instance.ImportProgressList(data.currentBranchId, data.lifetimeRevenue, data.branchProgressList);
+            }
+            else if (data.unlockedTableCount > 0)
+            {
+                // Save cũ: giữ nguyên số bàn đã mở cho Chi Nhánh 1
+                var branch1Rec = CatCafe.Branches.BranchProgressionManager.Instance.GetProgress("branch_1_vintage");
+                if (branch1Rec != null)
+                {
+                    branch1Rec.unlockedTableCount = Mathf.Clamp(data.unlockedTableCount, 1, 4);
+                }
+                CatCafe.Branches.BranchProgressionManager.Instance.ApplyCurrentBranchToScene(false);
+            }
+        }
+
+        if (CatCafe.Branches.StageChallengeManager.Instance != null)
+        {
+            CatCafe.Branches.StageChallengeManager.Instance.availableCatChests = Mathf.Max(0, data.availableCatChests);
+            CatCafe.Branches.StageChallengeManager.Instance.openedCatChests = Mathf.Max(0, data.openedCatChests);
+        }
+
+        if (SettingsManager.Instance != null && data.userSettings != null && data.userSettings.cameraSensitivity > 0.01f)
+        {
+            SettingsManager.Instance.ImportSnapshot(data.userSettings);
         }
 
         // Tính toán thu nhập nhàn rỗi khi vắng nhà (Offline Idle Earnings)
