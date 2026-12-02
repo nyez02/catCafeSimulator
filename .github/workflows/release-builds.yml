@@ -83,7 +83,7 @@ jobs:
           printf '%s' "$FIREBASE_WEB_CONFIG_JSON" > Assets/Resources/firebase-web-config.json
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
           key: Library-Release-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**') }}
