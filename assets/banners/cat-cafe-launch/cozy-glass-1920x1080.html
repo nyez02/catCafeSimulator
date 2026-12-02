@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, initial-scale=1.0">
+<title>Cat Cafe Simulator — Golden Hour Glassmorphism (1920x1080)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #161B26;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: #F5F7FA;
+  }
+  .banner {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  .bg-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(105deg, rgba(22, 27, 38, 0.72) 0%, rgba(22, 27, 38, 0.22) 48%, rgba(22, 27, 38, 0.08) 100%),
+      linear-gradient(0deg, rgba(22, 27, 38, 0.68) 0%, transparent 28%);
+  }
+  .content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 108px 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Frosted glass hero card aligned with design-tokens.json surface + warm amber glow */
+  .glass-card {
+    width: 780px;
+    padding: 58px 60px;
+    border-radius: 32px;
+    background: rgba(22, 27, 38, 0.74);
+    border: 1.5px solid rgba(255, 217, 102, 0.32);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 30px 80px rgba(10, 12, 18, 0.55), 0 0 60px rgba(230, 138, 57, 0.14);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(38, 140, 107, 0.24);
+    border: 1px solid rgba(47, 168, 128, 0.55);
+    color: #8CF0CD;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 80px;
+    font-weight: 800;
+    line-height: 1.04;
+    color: #F5F7FA;
+    margin-bottom: 14px;
+  }
+  .subtitle {
+    font-size: 34px;
+    font-weight: 700;
+    color: #FFD966;
+    margin-bottom: 24px;
+  }
+  .desc {
+    font-size: 21px;
+    line-height: 1.6;
+    color: #D2DCEB;
+    margin-bottom: 36px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .stat {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(35, 45, 64, 0.72);
+    border: 1px solid rgba(184, 199, 220, 0.18);
+  }
+  .stat-val {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #FFD966;
+    line-height: 1.1;
+  }
+  .stat-lbl {
+    font-size: 15px;
+    font-weight: 600;
+    color: #B8C7DC;
+    margin-top: 6px;
+  }
+  .bottom-right {
+    align-self: flex-end;
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 48px;
+    min-height: 70px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2FA880 0%, #268C6B 100%);
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    box-shadow: 0 20px 50px rgba(38, 140, 107, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.25) inset;
+  }
+  .cta-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke: #FFFFFF;
+    stroke-width: 2.8;
+    fill: none;
+  }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <img class="bg-art" src="key-art-cozy-cafe.jpg" alt="Cat Cafe Simulator Golden Hour">
+    <div class="vignette"></div>
+    <div class="content">
+      <div class="glass-card">
+        <div class="badge">Phiên Bản Đa Nền Tảng · Online Co-op</div>
+        <h1>Cat Cafe Simulator</h1>
+        <div class="subtitle">Mở Quán Mèo Trong Mơ</div>
+        <p class="desc">
+          Xây dựng chuỗi quán cà phê mèo 3D ấm áp, phục vụ thực khách VIP, mở khóa Giờ Cao Điểm &amp; Tiệc Đêm cùng bạn bè trên WebGL, PC và Mobile.
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-val">5</div>
+            <div class="stat-lbl">Chi nhánh 3D</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">16+</div>
+            <div class="stat-lbl">Phụ kiện mèo</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">4P</div>
+            <div class="stat-lbl">Co-op trực tuyến</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-right">
+        <div class="cta-btn">
+          <span>Chơi Ngay</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

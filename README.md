@@ -1,3 +1,5 @@
+![Cat Cafe Simulator — Mở Quán Mèo Trong Mơ](assets/banners/cat-cafe-launch/cozy-3d-hero-1920x1080.png)
+
 # Cat Cafe Simulator
 
 Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, Mobile) được xây dựng trên **Unity `6000.6.0f1` (URP)**.
