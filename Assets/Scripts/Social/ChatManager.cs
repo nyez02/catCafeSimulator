@@ -40,7 +40,7 @@ namespace CatCafe.Social
             SetupFirebaseChatListener();
 
             // Tin nhắn chào mừng mặc định
-            AddLocalMessage("Hệ Thống Online", "Chào mừng đến Kênh Trò Chuyện Online! Hãy vào phòng Co-op hoặc cấu hình Firebase để chat trực tiếp cùng các chủ quán thật! 🌐🐱", "system");
+            AddLocalMessage("Hệ Thống Online", "Chào mừng đến Kênh Trò Chuyện Online! Hãy vào phòng Co-op hoặc cấu hình Firebase để chat trực tiếp cùng các chủ quán thật! ", "system");
 
             if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
             {
@@ -81,7 +81,7 @@ namespace CatCafe.Social
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("[ChatManager] Không thể gắn listener chat Firebase: " + ex.Message);
+                    Debug.LogWarning("[ChatManager] Không thể gắn listener chat Firebase: "+ ex.Message);
                 }
             }
 #endif
@@ -108,7 +108,7 @@ namespace CatCafe.Social
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[ChatManager] Parse chat error: " + ex.Message);
+                Debug.LogWarning("[ChatManager] Parse chat error: "+ ex.Message);
             }
         }
 #endif

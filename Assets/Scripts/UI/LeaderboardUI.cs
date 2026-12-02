@@ -84,7 +84,7 @@ public class LeaderboardUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "Leaderboard_WindowRoot",
-            "🏆 BẢNG XẾP HẠNG CHỦ QUÁN MÈO",
+            "BẢNG XẾP HẠNG CHỦ QUÁN MÈO",
             new Vector2(680f, 540f),
             out ScrollRect scrollRect);
 
@@ -136,8 +136,8 @@ public class LeaderboardUI : MonoBehaviour
         nameInputField = inputObj.AddComponent<TMP_InputField>();
         nameInputField.textComponent = inputTxt;
 
-        updateNameButton = UIModalBuilder.CreateButton(topBar.transform, "UpdateNameBtn", "✏️ Lưu Tên", new Color(0.24f, 0.62f, 0.88f), new Vector2(120f, 42f), 14f);
-        refreshButton = UIModalBuilder.CreateButton(topBar.transform, "RefreshBtn", "🔄 Tải Lại", new Color(0.92f, 0.58f, 0.20f), new Vector2(115f, 42f), 14f);
+        updateNameButton = UIModalBuilder.CreateButton(topBar.transform, "UpdateNameBtn", "Lưu Tên", new Color(0.24f, 0.62f, 0.88f), new Vector2(120f, 42f), 14f);
+        refreshButton = UIModalBuilder.CreateButton(topBar.transform, "RefreshBtn", "Tải Lại", new Color(0.92f, 0.58f, 0.20f), new Vector2(115f, 42f), 14f);
 
         // Status text ở dưới
         statusText = UIModalBuilder.CreateTMPText(refs.dialog.transform, "StatusText", "", 15f, new Color(0.85f, 0.88f, 0.95f), TextAlignmentOptions.Center);
@@ -231,7 +231,7 @@ public class LeaderboardUI : MonoBehaviour
         {
             if (statusText != null)
             {
-                statusText.text = (entries == null || entries.Count == 0) ? "Chưa có dữ liệu bảng xếp hạng." : "";
+                statusText.text = (entries == null || entries.Count == 0) ? "Chưa có dữ liệu bảng xếp hạng.": "";
             }
 
             if (entries != null)
@@ -290,13 +290,13 @@ public class LeaderboardUI : MonoBehaviour
         {
             string medal = rank switch
             {
-                1 => "🥇",
-                2 => "🥈",
-                3 => "🥉",
+                1 => "",
+                2 => "",
+                3 => "",
                 _ => $"#{rank}"
             };
 
-            tmPro.text = $"{medal} {entry.playerName} | Cấp: Lv.{entry.cafeLevel} | Tài sản: ${entry.totalMoney:0} | Mèo: {entry.catCount} 🐾";
+            tmPro.text = $"{medal} {entry.playerName} | Cấp: Lv.{entry.cafeLevel} | Tài sản: ${entry.totalMoney:0} | Mèo: {entry.catCount} ";
         }
 
         spawnedEntries.Add(row);

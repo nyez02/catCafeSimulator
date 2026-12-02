@@ -78,6 +78,29 @@ Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-c
 
 ---
 
+## Giai đoạn 8 — Song Ngữ VI/EN, Tủ Đồ Mèo 3D, Nâng Cấp Thực Đơn, Pooling VFX, Stress Test & Build Đa Nền Tảng
+- [x] **Âm thanh, Song ngữ & Cài đặt 4 Tab:**
+  - [x] Tạo `Assets/Scripts/Managers/LocalizationManager.cs` (`LocalizationManager` + `LocalizedText` hot-reload không cần tải lại scene) cùng từ điển `Assets/Resources/Localization/vi.json` & `en.json`.
+  - [x] Nâng cấp `AudioManager.cs` (nhạc nền Rush Hour + SFX procedural `PlayLatteArtStroke`, `PlayPiggyBreak`), `SettingsManager.cs` (`languageCode` + `SetLanguage`) và `SettingsUI.cs` (chuyển VI/EN, phím tắt PC, mở lại Hướng dẫn tân thủ, Đổi Theme UI).
+  - [x] Gắn đồng bộ `LocalizationManager`, `AudioManager`, `SettingsManager`, `SettingsUI` và nút `⚙️ Cài Đặt` góc trên phải ở cả `MainMenu.unity` & `CafeScene.unity`.
+- [x] **Mở Rộng Chiều Sâu Gameplay (Tủ Đồ Mèo & Nâng Cấp Thực Đơn):**
+  - [x] Tạo `CatWardrobeManager.cs` (16 phụ kiện 3D gắn đầu/cổ `CatAI` mang buff Tip / giảm tụt vui vẻ / điểm Hội Nhận Nuôi / VIP) + `CatWardrobeUI.cs`, gắn nút `🎀 Tủ Đồ` trực tiếp trong `CatAlbumUI.cs`, lưu/tải qua `SaveManager.cs` và đồng bộ hiển thị Co-op qua `CafeNetworkState.RequestCoopEquipAccessoryRpc`.
+  - [x] Tạo `RecipeUpgradeManager.cs` (11 công thức món `1★–5★` + 3 thiết bị quầy bar: Máy Espresso, Quầy Bánh, Máy Làm Mát) + `MenuUpgradeUI.cs` và lưu/tải trong `SaveManager.cs`.
+- [x] **Visual Polish, Pooling, Tối Ưu GC & Stress Test:**
+  - [x] Tạo `FloatingFeedbackPool.cs` (tái sử dụng Floating Text `+tiền`, `+Tip!`, `x2 VIP!`, `x3 NIGHT GALA!` và hạt VFX URP Heart/StarUp/Confetti không `Instantiate`/`Destroy`).
+  - [x] Tái sử dụng buffer `CatNetSnapshot[]` & `CustomerNetSnapshot[]` trong `CafeNetworkState.cs` (đồng bộ 10 Hz Mèo & Khách giảm GC) và Auto-Reconnect 3 lần + Host Recovery trong `OnlineSessionManager.cs`.
+  - [x] Kích hoạt **Firebase Realtime Database (`pnam-it309-default-rtdb`, `asia-southeast1`)**, deploy `firebase/database.rules.json`, xác thực live Anonymous Auth REST (`HTTP 200`), và liên kết đúng Unity Cloud Project ID `4c440ade-5495-4f8f-a266-6f012af5fdff`.
+- [x] **Tái Cấu Trúc Không Hardcode, Không Emoji & Design Tokens (`design-system`):**
+  - [x] Tách `Assets/Scripts/UI/UIManager.cs` (2.312 dòng) thành 3 file partial module gọn gàng: `UIManager.cs`, `UIManager.Actions.cs`, `UIManager.HUDBuilder.cs`.
+  - [x] Chuyển dữ liệu bảng màu/kích thước UI, phụ kiện mèo, công thức món và hằng số cân bằng game sang JSON ngoài (`Assets/Resources/UI/design-tokens.json`, `Assets/Resources/Data/wardrobe.json`, `recipes.json`, `game-balance.json`) kết hợp `UIDesignTokens.cs`, `GameBalanceConfig.cs`, `GameConstants.cs`.
+  - [x] Loại bỏ 100% raw Unicode emoji khỏi toàn bộ 66 file C# (khắc phục hoàn toàn lỗi ký tự `□` trên TextMeshPro SDF), bảo vệ bằng EditMode test `UiScriptsContainNoRawUnicodeEmojisAndLoadExternalDesignTokens`.
+- [x] **Kiểm chứng & Đóng gói Đa Nền Tảng (`CatCafeBuildTool.cs`):**
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`**, `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`**.
+  - [x] `EditMode` -> **`23/23 Passed`** (`0 failed`), `PlayMode` (gồm `CafeSceneFiveBranchRushHourNightGalaStressTest`) -> **`8/8 Passed`** (`0 failed`).
+  - [x] Đóng gói thành công cả 4 nền tảng: **WebGL** (`Builds/CatCafe_Web/` & `Builds/CatCafeSimulator-WebGL.zip`), **Windows 64-bit** (`Builds/CatCafe_Windows/CatCafeSimulator.exe` & `Builds/CatCafeSimulator-Windows-x64.zip`), **macOS** (`Builds/CatCafe_macOS/CatCafeSimulator.app` & `Builds/CatCafeSimulator-macOS.zip`), và **Android ARM64 APK** (`Builds/CatCafe_Android/CatCafeSimulator.apk`, `80 MB`).
+
+---
+
 ## Giai đoạn 7 — Nâng Cấp Chuẩn Thương Mại Đa Nền Tảng (Map 5 Chi Nhánh, HUD/UX, Settings 4 Tab, Quest Hub & FTUE, Cinemachine 6.6 & Audio/VFX)
 - [x] Nâng cấp toàn diện Map 3D & Môi trường 5 chi nhánh (`CozyCafeMapBuilder.cs`, `CafeMapThemeManager.cs`, `BranchProgressionManager.cs`, `BranchCheckInSpot.cs`, `BranchCoolingUnit.cs`, `CafeNetworkState.cs`):
   - [x] Xây dựng 5 khu kiến trúc `BranchEnv_1_Vintage`..`BranchEnv_5_Penthouse` + URP `Volume` (`Assets/Settings/CafeVolumeProfile.asset`) + Skybox/Exponential Fog + Material `enableInstancing` + `MaterialPropertyBlock`.

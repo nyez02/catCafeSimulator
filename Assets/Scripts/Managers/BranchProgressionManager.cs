@@ -161,7 +161,7 @@ namespace CatCafe.Branches
                     branchNumber = 1,
                     branchName = "Màn 1: Tiệm Nhỏ Đầu Ngõ",
                     themeId = "cozy_vintage",
-                    badgeEmoji = "☕",
+                    badgeEmoji = "",
                     description = "Quán cà phê gỗ sồi ấm cúng đầu tiên trong con hẻm yên bình.",
                     specialMechanicDesc = "Không gian khởi nghiệp tiêu chuẩn • Tối đa 4 bàn.",
                     requiredStars = 0,
@@ -179,9 +179,9 @@ namespace CatCafe.Branches
                     completionBonusMoney = 50f,
                     menuItems = new List<BranchMenuItem>
                     {
-                        new BranchMenuItem { itemId = "v_den", displayName = "Cà Phê Đen Đá", iconEmoji = "☕", price = 14f },
-                        new BranchMenuItem { itemId = "v_bacxiu", displayName = "Bạc Xỉu Mèo", iconEmoji = "🥛", price = 18f },
-                        new BranchMenuItem { itemId = "v_cookie", displayName = "Bánh Quy Bơ", iconEmoji = "🍪", price = 12f }
+                        new BranchMenuItem { itemId = "v_den", displayName = "Cà Phê Đen Đá", iconEmoji = "", price = 14f },
+                        new BranchMenuItem { itemId = "v_bacxiu", displayName = "Bạc Xỉu Mèo", iconEmoji = "", price = 18f },
+                        new BranchMenuItem { itemId = "v_cookie", displayName = "Bánh Quy Bơ", iconEmoji = "", price = 12f }
                     }
                 },
                 new BranchDefinition
@@ -190,7 +190,7 @@ namespace CatCafe.Branches
                     branchNumber = 2,
                     branchName = "Màn 2: Vườn Trà Anh Đào",
                     themeId = "sakura_zen",
-                    badgeEmoji = "🌸",
+                    badgeEmoji = "",
                     description = "Không gian Nhật Bản dịu mát cùng hoa anh đào rơi và trà đạo.",
                     specialMechanicDesc = "Góc Check-in chụp ảnh cùng mèo thưởng trực tiếp pawGems!",
                     requiredStars = 3,
@@ -209,9 +209,9 @@ namespace CatCafe.Branches
                     hasCheckInCorner = true,
                     menuItems = new List<BranchMenuItem>
                     {
-                        new BranchMenuItem { itemId = "s_matcha", displayName = "Matcha Latte", iconEmoji = "🍵", price = 24f },
-                        new BranchMenuItem { itemId = "s_sakura", displayName = "Trà Hoa Anh Đào", iconEmoji = "🌸", price = 28f },
-                        new BranchMenuItem { itemId = "s_mochi", displayName = "Mochi Dâu Mèo", iconEmoji = "🍡", price = 20f }
+                        new BranchMenuItem { itemId = "s_matcha", displayName = "Matcha Latte", iconEmoji = "", price = 24f },
+                        new BranchMenuItem { itemId = "s_sakura", displayName = "Trà Hoa Anh Đào", iconEmoji = "", price = 28f },
+                        new BranchMenuItem { itemId = "s_mochi", displayName = "Mochi Dâu Mèo", iconEmoji = "", price = 20f }
                     }
                 },
                 new BranchDefinition
@@ -220,7 +220,7 @@ namespace CatCafe.Branches
                     branchNumber = 3,
                     branchName = "Màn 3: Quán Cà Phê Bãi Biển",
                     themeId = "tropical_beach",
-                    badgeEmoji = "🏖️",
+                    badgeEmoji = "",
                     description = "Quán ven biển ngập nắng vàng nhiệt đới, đông đúc du khách.",
                     specialMechanicDesc = "Nắng nóng làm khách mất kiên nhẫn nếu thiếu Ô/Quạt làm mát trong Shop Decor!",
                     requiredStars = 8,
@@ -239,9 +239,9 @@ namespace CatCafe.Branches
                     hasHeatwaveMechanic = true,
                     menuItems = new List<BranchMenuItem>
                     {
-                        new BranchMenuItem { itemId = "b_coconut", displayName = "Sinh Tố Dừa Mèo", iconEmoji = "🥥", price = 32f },
-                        new BranchMenuItem { itemId = "b_coldbrew", displayName = "Cold Brew Cam", iconEmoji = "🍊", price = 30f },
-                        new BranchMenuItem { itemId = "b_icecream", displayName = "Kem Dừa Nhiệt Đới", iconEmoji = "🍨", price = 26f }
+                        new BranchMenuItem { itemId = "b_coconut", displayName = "Sinh Tố Dừa Mèo", iconEmoji = "", price = 32f },
+                        new BranchMenuItem { itemId = "b_coldbrew", displayName = "Cold Brew Cam", iconEmoji = "", price = 30f },
+                        new BranchMenuItem { itemId = "b_icecream", displayName = "Kem Dừa Nhiệt Đới", iconEmoji = "", price = 26f }
                     }
                 },
                 new BranchDefinition
@@ -250,7 +250,7 @@ namespace CatCafe.Branches
                     branchNumber = 4,
                     branchName = "Màn 4: Tiệm Bánh Hoàng Gia",
                     themeId = "royal_patisserie",
-                    badgeEmoji = "👑",
+                    badgeEmoji = "",
                     description = "Cung điện trà chiều sang trọng đón tiếp giới quý tộc và Nhà Phê Bình.",
                     specialMechanicDesc = "Khách VIP & Nhà Phê Bình ưu ái Mèo Ba Tư / Mèo Xiêm có độ vui vẻ >= 75%!",
                     requiredStars = 14,
@@ -269,9 +269,9 @@ namespace CatCafe.Branches
                     hasRoyalCriticVIP = true,
                     menuItems = new List<BranchMenuItem>
                     {
-                        new BranchMenuItem { itemId = "r_earlgrey", displayName = "Trà Bá Tước Vàng", iconEmoji = "🫖", price = 44f },
-                        new BranchMenuItem { itemId = "r_macaron", displayName = "Macaron Hoàng Gia", iconEmoji = "🥐", price = 50f },
-                        new BranchMenuItem { itemId = "r_creme", displayName = "Bánh Crème Brûlée", iconEmoji = "🍮", price = 40f }
+                        new BranchMenuItem { itemId = "r_earlgrey", displayName = "Trà Bá Tước Vàng", iconEmoji = "", price = 44f },
+                        new BranchMenuItem { itemId = "r_macaron", displayName = "Macaron Hoàng Gia", iconEmoji = "", price = 50f },
+                        new BranchMenuItem { itemId = "r_creme", displayName = "Bánh Crème Brûlée", iconEmoji = "", price = 40f }
                     }
                 },
                 new BranchDefinition
@@ -280,7 +280,7 @@ namespace CatCafe.Branches
                     branchNumber = 5,
                     branchName = "Màn 5: Penthouse Trên Mây",
                     themeId = "skyline_penthouse",
-                    badgeEmoji = "🏙️",
+                    badgeEmoji = "",
                     description = "Skyline Lounge đỉnh cao tầng thượng 5 sao ngắm sao đêm toàn thành phố.",
                     specialMechanicDesc = "Sự kiện Tiệc Đêm Night Gala kích hoạt x3 toàn bộ doanh thu & tiền tip!",
                     requiredStars = 22,
@@ -299,9 +299,9 @@ namespace CatCafe.Branches
                     hasNightGalaEvent = true,
                     menuItems = new List<BranchMenuItem>
                     {
-                        new BranchMenuItem { itemId = "p_espresso", displayName = "Skyline Gold Espresso", iconEmoji = "✨", price = 68f },
-                        new BranchMenuItem { itemId = "p_sparkling", displayName = "Mocktail Ánh Sao", iconEmoji = "🥂", price = 82f },
-                        new BranchMenuItem { itemId = "p_tiramisu", displayName = "Tiramisu Mây Trắng", iconEmoji = "🍰", price = 62f }
+                        new BranchMenuItem { itemId = "p_espresso", displayName = "Skyline Gold Espresso", iconEmoji = "", price = 68f },
+                        new BranchMenuItem { itemId = "p_sparkling", displayName = "Mocktail Ánh Sao", iconEmoji = "", price = 82f },
+                        new BranchMenuItem { itemId = "p_tiramisu", displayName = "Tiramisu Mây Trắng", iconEmoji = "", price = 62f }
                     }
                 }
             };
@@ -469,7 +469,7 @@ namespace CatCafe.Branches
                     {
                         ToastManager.Instance?.ShowToast(
                             $"Cần {target.requiredStars}⭐ & ${target.requiredRevenue:0} doanh thu để mở {target.branchName}!",
-                            "🔒",
+                            "",
                             new Color(0.75f, 0.35f, 0.25f, 0.95f));
                     }
                     return false;
@@ -596,7 +596,7 @@ namespace CatCafe.Branches
             BranchDefinition branch = GetCurrentBranch();
             if (branch.menuItems == null || branch.menuItems.Count == 0)
             {
-                return new BranchMenuItem { itemId = "default_coffee", displayName = "Cà Phê Mèo", iconEmoji = "☕", price = 15f };
+                return new BranchMenuItem { itemId = "default_coffee", displayName = "Cà Phê Mèo", iconEmoji = "", price = 15f };
             }
             return branch.menuItems[UnityEngine.Random.Range(0, branch.menuItems.Count)];
         }
@@ -648,13 +648,13 @@ namespace CatCafe.Branches
             BranchDefinition branch = GetCurrentBranch();
             if (branch == null || !branch.hasCheckInCorner)
             {
-                ToastManager.Instance?.ShowToast("Góc Check-in hoạt động tại Màn 2: Vườn Trà Anh Đào!", "🌸");
+                ToastManager.Instance?.ShowToast("Góc Check-in hoạt động tại Màn 2: Vườn Trà Anh Đào!", "");
                 return 0;
             }
 
             if (GetCheckInCooldownRemaining() > 0f)
             {
-                ToastManager.Instance?.ShowToast($"Chờ {GetCheckInCooldownRemaining():0}s để chụp tấm ảnh mới!", "📸");
+                ToastManager.Instance?.ShowToast($"Chờ {GetCheckInCooldownRemaining():0}s để chụp tấm ảnh mới!", "");
                 return 0;
             }
 
@@ -679,8 +679,8 @@ namespace CatCafe.Branches
             Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;
             CatVFXManager.Instance?.SpawnHeartBurst(pos);
             CatVFXManager.Instance?.SpawnConfettiCelebration(pos);
-            UIManager.Instance?.ShowFloatingTextAtCamera($"📸 Check-in cùng mèo! +{gemsReward} 🐾Gems", new Color(1f, 0.55f, 0.85f), 2.5f);
-            ToastManager.Instance?.ShowToast($"Ảnh Check-in Anh Đào tuyệt đẹp! +{gemsReward} pawGems!", "📸", new Color(0.92f, 0.45f, 0.68f, 0.96f));
+            UIManager.Instance?.ShowFloatingTextAtCamera($"Check-in cùng mèo! +{gemsReward} Gems", new Color(1f, 0.55f, 0.85f), 2.5f);
+            ToastManager.Instance?.ShowToast($"Ảnh Check-in Anh Đào tuyệt đẹp! +{gemsReward} pawGems!", "", new Color(0.92f, 0.45f, 0.68f, 0.96f));
             SaveManager.Instance?.SaveGame();
             return gemsReward;
         }
@@ -719,7 +719,7 @@ namespace CatCafe.Branches
             if (Time.time - lastHeatwaveToastTime > 20f)
             {
                 lastHeatwaveToastTime = Time.time;
-                ToastManager.Instance?.ShowToast("Quán Bãi Biển đang nắng gắt! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "☀️", new Color(0.95f, 0.50f, 0.20f, 0.96f));
+                ToastManager.Instance?.ShowToast("Quán Bãi Biển đang nắng gắt! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "", new Color(0.95f, 0.50f, 0.20f, 0.96f));
             }
             return 0.7f;
         }
@@ -744,13 +744,13 @@ namespace CatCafe.Branches
                     bool isRare = breed.Contains("Ba Tư") || breed.Contains("Xiêm") || cname.Contains("Ba Tư") || cname.Contains("Xiêm");
                     if (isRare && cat.happiness >= 75f)
                     {
-                        feedbackMessage = $"👑 Nhà phê bình hài lòng với {cname} (Vui {cat.happiness:0}%)!";
+                        feedbackMessage = $"Nhà phê bình hài lòng với {cname} (Vui {cat.happiness:0}%)!";
                         return true;
                     }
                 }
             }
 
-            feedbackMessage = "🧐 Nhà phê bình Hoàng Gia đang tìm Mèo Ba Tư / Xiêm có độ vui vẻ >= 75%!";
+            feedbackMessage = "Nhà phê bình Hoàng Gia đang tìm Mèo Ba Tư / Xiêm có độ vui vẻ >= 75%!";
             return false;
         }
 
@@ -775,7 +775,7 @@ namespace CatCafe.Branches
             nightGalaUsedInCurrentShift = true;
             nightGalaRemainingSeconds = Mathf.Max(5f, durationSeconds);
             SetNightGalaActive(true);
-            ToastManager.Instance?.ShowToast("TIỆC ĐÊM NIGHT GALA BẮT ĐẦU! Toàn bộ doanh thu & tip x3!", "🥂", new Color(0.55f, 0.30f, 0.90f, 0.98f));
+            ToastManager.Instance?.ShowToast("TIỆC ĐÊM NIGHT GALA BẮT ĐẦU! Toàn bộ doanh thu & tip x3!", "", new Color(0.55f, 0.30f, 0.90f, 0.98f));
             SoundManager.Instance?.PlayUpgrade();
             Camera cam = Camera.main;
             Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;

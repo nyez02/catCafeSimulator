@@ -51,16 +51,16 @@ public class AchievementManager : MonoBehaviour
     {
         if (achievements.Count == 0)
         {
-            achievements.Add(new Achievement { id = "serve_10", title = "Phục Vụ Siêu Cấp", description = "Phục vụ thành công 10 khách hàng", category = AchievementCategory.Business, targetProgress = 10, rewardGems = 10, titleRewardBadge = "Barista Tập Sự" });
-            achievements.Add(new Achievement { id = "serve_50", title = "Chủ Quán Bận Rộn", description = "Phục vụ 50 lượt khách hàng", category = AchievementCategory.Business, targetProgress = 50, rewardGems = 25, titleRewardBadge = "Ông Chủ Vàng" });
-            achievements.Add(new Achievement { id = "tables_4", title = "Mở Rộng Không Gian", description = "Mở khóa thêm 4 bàn cafe", category = AchievementCategory.Business, targetProgress = 4, rewardGems = 20, titleRewardBadge = "Kiến Trúc Sư" });
-            achievements.Add(new Achievement { id = "break_hui_1", title = "Đập Hũ Đầu Tiên", description = "Đập Hũ Hụi Mèo Tài Lộc lần đầu", category = AchievementCategory.Business, targetProgress = 1, rewardGems = 15, titleRewardBadge = "Thần Tài Mèo" });
+            achievements.Add(new Achievement { id = "serve_10", title = "Phục Vụ Siêu Cấp", description = "Phục vụ thành công 10 khách hàng", category = AchievementCategory.Business, targetProgress = 10, rewardGems = 10, titleRewardBadge = "Barista Tập Sự"});
+            achievements.Add(new Achievement { id = "serve_50", title = "Chủ Quán Bận Rộn", description = "Phục vụ 50 lượt khách hàng", category = AchievementCategory.Business, targetProgress = 50, rewardGems = 25, titleRewardBadge = "Ông Chủ Vàng"});
+            achievements.Add(new Achievement { id = "tables_4", title = "Mở Rộng Không Gian", description = "Mở khóa thêm 4 bàn cafe", category = AchievementCategory.Business, targetProgress = 4, rewardGems = 20, titleRewardBadge = "Kiến Trúc Sư"});
+            achievements.Add(new Achievement { id = "break_hui_1", title = "Đập Hũ Đầu Tiên", description = "Đập Hũ Hụi Mèo Tài Lộc lần đầu", category = AchievementCategory.Business, targetProgress = 1, rewardGems = 15, titleRewardBadge = "Thần Tài Mèo"});
 
-            achievements.Add(new Achievement { id = "pet_10", title = "Tín Đồ Mèo", description = "Vuốt ve các chú mèo 10 lần", category = AchievementCategory.Cats, targetProgress = 10, rewardGems = 5, titleRewardBadge = "Sen Yêu Mèo" });
-            achievements.Add(new Achievement { id = "pet_50", title = "Bàn Tay Thần Kỳ", description = "Vuốt ve mèo 50 lần", category = AchievementCategory.Cats, targetProgress = 50, rewardGems = 15, titleRewardBadge = "Bậc Thầy Nựng Mèo" });
+            achievements.Add(new Achievement { id = "pet_10", title = "Tín Đồ Mèo", description = "Vuốt ve các chú mèo 10 lần", category = AchievementCategory.Cats, targetProgress = 10, rewardGems = 5, titleRewardBadge = "Sen Yêu Mèo"});
+            achievements.Add(new Achievement { id = "pet_50", title = "Bàn Tay Thần Kỳ", description = "Vuốt ve mèo 50 lần", category = AchievementCategory.Cats, targetProgress = 50, rewardGems = 15, titleRewardBadge = "Bậc Thầy Nựng Mèo"});
 
-            achievements.Add(new Achievement { id = "coop_host_1", title = "Chủ Quán Hiếu Khách", description = "Mở hoặc tham gia phòng Co-op Online", category = AchievementCategory.CoopOnline, targetProgress = 1, rewardGems = 15, titleRewardBadge = "Bạn Thân Co-op" });
-            achievements.Add(new Achievement { id = "coop_serve_5", title = "Đồng Đội Ăn Ý", description = "Phục vụ / vuốt mèo 5 lần trong Co-op", category = AchievementCategory.CoopOnline, targetProgress = 5, rewardGems = 20, titleRewardBadge = "Chiến Hữu 5 Sao" });
+            achievements.Add(new Achievement { id = "coop_host_1", title = "Chủ Quán Hiếu Khách", description = "Mở hoặc tham gia phòng Co-op Online", category = AchievementCategory.CoopOnline, targetProgress = 1, rewardGems = 15, titleRewardBadge = "Bạn Thân Co-op"});
+            achievements.Add(new Achievement { id = "coop_serve_5", title = "Đồng Đội Ăn Ý", description = "Phục vụ / vuốt mèo 5 lần trong Co-op", category = AchievementCategory.CoopOnline, targetProgress = 5, rewardGems = 20, titleRewardBadge = "Chiến Hữu 5 Sao"});
         }
     }
 
@@ -76,7 +76,7 @@ public class AchievementManager : MonoBehaviour
             if (!wasCompleted && ach.IsCompleted)
             {
                 OnAchievementCompleted?.Invoke(ach);
-                UIManager.Instance?.ShowFloatingTextAtCamera($"🏆 Thành Tựu: {ach.title}!", Color.yellow, 2.5f);
+                UIManager.Instance?.ShowFloatingTextAtCamera($"Thành Tựu: {ach.title}!", Color.yellow, 2.5f);
             }
         }
     }
@@ -93,7 +93,7 @@ public class AchievementManager : MonoBehaviour
             }
 
             SoundManager.Instance?.PlayCoin();
-            ToastManager.Instance?.ShowToast($"Nhận danh hiệu '{ach.titleRewardBadge}' (+{ach.rewardGems}🐾)!", "🏅", new Color(0.95f, 0.72f, 0.2f));
+            ToastManager.Instance?.ShowToast($"Nhận danh hiệu '{ach.titleRewardBadge}' (+{ach.rewardGems})!", "", new Color(0.95f, 0.72f, 0.2f));
             OnAchievementsUpdated?.Invoke();
             SaveManager.Instance?.SaveGame();
             return true;

@@ -9,7 +9,7 @@ public class MainMenuSetupTool : Editor
 {
     private const string SCENE_PATH = "Assets/Scenes/MainMenu.unity";
 
-    [MenuItem("Cat Cafe/🎬 Thiết Lập Màn Hình Loading & Menu Đẹp (Fix Màn Hình Đen)", false, 3)]
+    [MenuItem("Cat Cafe/ Thiết Lập Màn Hình Loading & Menu Đẹp (Fix Màn Hình Đen)", false, 3)]
     public static void SetupMainMenuSceneMenu()
     {
         SetupMainMenuScene(true);
@@ -116,7 +116,7 @@ public class MainMenuSetupTool : Editor
         titleRt.sizeDelta = new Vector2(900f, 65f);
 
         TextMeshProUGUI titleTxt = titleObj.AddComponent<TextMeshProUGUI>();
-        titleTxt.text = "🐱 TIỆM CÀ PHÊ MÈO COZY ☕";
+        titleTxt.text = "TIỆM CÀ PHÊ MÈO COZY ";
         titleTxt.fontSize = 46f;
         titleTxt.fontStyle = FontStyles.Bold;
         titleTxt.color = new Color(1f, 0.85f, 0.42f); // Vàng mật ong
@@ -196,7 +196,7 @@ public class MainMenuSetupTool : Editor
         tipRt.sizeDelta = new Vector2(800f, 45f);
 
         TextMeshProUGUI tipTxt = tipObj.AddComponent<TextMeshProUGUI>();
-        tipTxt.text = "🐾 Mẹo: Cho mèo ăn no sẽ giúp khách vui vẻ và tip tiền gấp đôi!";
+        tipTxt.text = "Mẹo: Cho mèo ăn no sẽ giúp khách vui vẻ và tip tiền gấp đôi!";
         tipTxt.fontSize = 16f;
         tipTxt.color = new Color(0.78f, 0.75f, 0.85f);
         tipTxt.alignment = TextAlignmentOptions.Center;
@@ -224,7 +224,7 @@ public class MainMenuSetupTool : Editor
         btrt.sizeDelta = Vector2.zero;
 
         TextMeshProUGUI btnTxt = btnTxtObj.AddComponent<TextMeshProUGUI>();
-        btnTxt.text = "🌐 SẢNH CHƠI ONLINE";
+        btnTxt.text = "SẢNH CHƠI ONLINE";
         btnTxt.fontSize = 22f;
         btnTxt.fontStyle = FontStyles.Bold;
         btnTxt.color = Color.white;
@@ -248,6 +248,7 @@ public class MainMenuSetupTool : Editor
         if (mainManagers.GetComponent<SoundManager>() == null) mainManagers.AddComponent<SoundManager>();
         if (mainManagers.GetComponent<CatCafe.Audio.AudioManager>() == null) mainManagers.AddComponent<CatCafe.Audio.AudioManager>();
         if (mainManagers.GetComponent<SettingsManager>() == null) mainManagers.AddComponent<SettingsManager>();
+        if (mainManagers.GetComponent<CatCafe.Localization.LocalizationManager>() == null) mainManagers.AddComponent<CatCafe.Localization.LocalizationManager>();
         if (mainManagers.GetComponent<FirebaseManager>() == null) mainManagers.AddComponent<FirebaseManager>();
         if (mainManagers.GetComponent<SaveManager>() == null) mainManagers.AddComponent<SaveManager>();
         if (mainManagers.GetComponent<ToastManager>() == null) mainManagers.AddComponent<ToastManager>();
@@ -260,7 +261,7 @@ public class MainMenuSetupTool : Editor
         // Nút Cài đặt (Settings) góc trên phải của MainMenu_Canvas (đồng bộ 4 tab Audio/Graphics/Controls/Online)
         Transform oldSettingsBtn = canvasObj.transform.Find("Btn_MainMenuSettings");
         if (oldSettingsBtn != null) DestroyImmediate(oldSettingsBtn.gameObject);
-        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "⚙️ Cài Đặt", new Color(0.22f, 0.28f, 0.40f, 0.94f), new Vector2(146f, 44f), 15f);
+        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "Cài Đặt", new Color(0.22f, 0.28f, 0.40f, 0.94f), new Vector2(146f, 44f), 15f);
         RectTransform mmSetRt = mmSettingsBtn.GetComponent<RectTransform>();
         mmSetRt.anchorMin = new Vector2(1f, 1f);
         mmSetRt.anchorMax = new Vector2(1f, 1f);
@@ -278,12 +279,12 @@ public class MainMenuSetupTool : Editor
         if (showDialog)
         {
             EditorUtility.DisplayDialog("Cat Cafe Simulator",
-                "Đã thiết lập thành công Màn hình Loading Screen & Menu hoàn chỉnh cho game!\n\n" +
-                "✅ Đã khắc phục triệt để lỗi màn hình đen (bổ sung Camera & UI Canvas chuẩn)\n" +
-                "✅ Đã thêm Logo chú mèo trong ly cafe cực kỳ dễ thương\n" +
-                "✅ Đã thêm Thanh Loading tự động nạp từ 0% -> 100%\n" +
-                "✅ Đã thêm các câu mẹo ngẫu nhiên về mèo và quán cafe\n" +
-                "✅ Tự động chuyển cảnh mượt mà vào CafeScene khi hoàn tất!", "Tuyệt vời!");
+                "Đã thiết lập thành công Màn hình Loading Screen & Menu hoàn chỉnh cho game!\n\n"+
+                "Đã khắc phục triệt để lỗi màn hình đen (bổ sung Camera & UI Canvas chuẩn)\n"+
+                "Đã thêm Logo chú mèo trong ly cafe cực kỳ dễ thương\n"+
+                "Đã thêm Thanh Loading tự động nạp từ 0% -> 100%\n"+
+                "Đã thêm các câu mẹo ngẫu nhiên về mèo và quán cafe\n"+
+                "Tự động chuyển cảnh mượt mà vào CafeScene khi hoàn tất!", "Tuyệt vời!");
         }
     }
 }

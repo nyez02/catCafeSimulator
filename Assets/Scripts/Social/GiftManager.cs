@@ -56,7 +56,7 @@ namespace CatCafe.Social
                 senderName = myName,
                 giftType = giftType,
                 amount = amount,
-                message = string.IsNullOrWhiteSpace(message) ? "Tặng bạn món quà ấm áp! Chúc quán bạn luôn đông khách nhé! ☕🐾" : message,
+                message = string.IsNullOrWhiteSpace(message) ? "Tặng bạn món quà ấm áp! Chúc quán bạn luôn đông khách nhé! ": message,
                 isClaimed = false,
                 timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
@@ -89,12 +89,12 @@ namespace CatCafe.Social
 #endif
                 {
                     onComplete?.Invoke(false);
-                    ToastManager.Instance?.ShowToast("Cần kết nối Online (Firebase DB) để gửi quà tới người chơi khác!", "🌐");
+                    ToastManager.Instance?.ShowToast("Cần kết nối Online (Firebase DB) để gửi quà tới người chơi khác!", "");
                     return;
                 }
             }
 
-            ToastManager.Instance?.ShowToast($"Đã gửi tặng hộp quà Online đến {friend.playerName}! 🎁", "✨", new Color(0.9f, 0.5f, 0.9f));
+            ToastManager.Instance?.ShowToast($"Đã gửi tặng hộp quà Online đến {friend.playerName}! ", "", new Color(0.9f, 0.5f, 0.9f));
             DailyQuestManager.Instance?.AddQuestProgress("quest_gift", 1);
         }
 
@@ -177,7 +177,7 @@ namespace CatCafe.Social
             }
 
             SoundManager.Instance?.PlayCoin();
-            ToastManager.Instance?.ShowToast($"Đã nhận quà từ {gift.senderName}: +{gift.amount} {gift.giftType}! 🎁", "💖");
+            ToastManager.Instance?.ShowToast($"Đã nhận quà từ {gift.senderName}: +{gift.amount} {gift.giftType}! ", "");
 
             SaveGiftsCache();
             OnMailboxUpdated?.Invoke();
@@ -198,7 +198,7 @@ namespace CatCafe.Social
 
             if (claimedCount > 0)
             {
-                ToastManager.Instance?.ShowToast($"Đã nhận tất cả {claimedCount} hộp quà từ bạn bè!", "🎉", Color.green);
+                ToastManager.Instance?.ShowToast($"Đã nhận tất cả {claimedCount} hộp quà từ bạn bè!", "", Color.green);
             }
         }
 

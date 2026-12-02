@@ -11,7 +11,7 @@ using CatCafe.Multiplayer;
 
 public class CatCafeSetupTool : Editor
 {
-    [MenuItem("Cat Cafe/🚀 1-Click Auto Setup Scene", false, 1)]
+    [MenuItem("Cat Cafe/ 1-Click Auto Setup Scene", false, 1)]
     public static void AutoSetupActiveScene()
     {
         SetupActiveScene(true);
@@ -79,6 +79,14 @@ public class CatCafeSetupTool : Editor
         CatCafe.Branches.StageChallengeManager challengeMgr = GetOrAddComponent<CatCafe.Branches.StageChallengeManager>(managersObj);
         CatCafe.Branches.AdoptionEventManager adoptionMgr = GetOrAddComponent<CatCafe.Branches.AdoptionEventManager>(managersObj);
         CatPlaygroundRoom playgroundRoom = GetOrAddComponent<CatPlaygroundRoom>(managersObj);
+        CatCafe.Localization.LocalizationManager locMgr = GetOrAddComponent<CatCafe.Localization.LocalizationManager>(managersObj);
+        CatCafe.Wardrobe.CatWardrobeManager wardrobeMgr = GetOrAddComponent<CatCafe.Wardrobe.CatWardrobeManager>(managersObj);
+        CatCafe.Upgrades.RecipeUpgradeManager recipeMgr = GetOrAddComponent<CatCafe.Upgrades.RecipeUpgradeManager>(managersObj);
+        CatCafe.VFX.FloatingFeedbackPool feedbackPool = GetOrAddComponent<CatCafe.VFX.FloatingFeedbackPool>(managersObj);
+        GetOrAddComponent<CatCafe.UI.CatWardrobeUI>(managersObj);
+        GetOrAddComponent<CatCafe.UI.MenuUpgradeUI>(managersObj);
+        wardrobeMgr.EnsureDefaultCatalog();
+        recipeMgr.EnsureDefaults();
         CatCafe.Audio.AudioManager audioMgr = GetOrAddComponent<CatCafe.Audio.AudioManager>(managersObj);
         SettingsManager settingsMgr = GetOrAddComponent<SettingsManager>(managersObj);
 
@@ -121,7 +129,7 @@ public class CatCafeSetupTool : Editor
         }
 
         catMgr.availableBreeds.Clear();
-        string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets" });
+        string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets"});
         foreach (string guid in catDataGuids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -133,7 +141,7 @@ public class CatCafeSetupTool : Editor
         }
 
         // 6. Tự động nạp Khách Hàng (Customer Prefabs)
-        string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/FREE/Pack_FREE_PartyCharacters/Prefabs" });
+        string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/FREE/Pack_FREE_PartyCharacters/Prefabs"});
         customerMgr.customerPrefabs.Clear();
         foreach (string guid in customerGuids)
         {
@@ -151,7 +159,7 @@ public class CatCafeSetupTool : Editor
 
         // 7. Tự động nạp các Màn chơi (LevelData)
         levelMgr.allLevels.Clear();
-        string[] levelGuids = AssetDatabase.FindAssets("Level t:LevelData", new[] { "Assets" });
+        string[] levelGuids = AssetDatabase.FindAssets("Level t:LevelData", new[] { "Assets"});
         foreach (string guid in levelGuids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -262,7 +270,7 @@ public class CatCafeSetupTool : Editor
     public static void EnsureBuildScenes()
     {
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        string[] requiredPaths = new string[] { "Assets/Scenes/MainMenu.unity", "Assets/CafeScene.unity" };
+        string[] requiredPaths = new string[] { "Assets/Scenes/MainMenu.unity", "Assets/CafeScene.unity"};
 
         bool changed = false;
         foreach (string path in requiredPaths)

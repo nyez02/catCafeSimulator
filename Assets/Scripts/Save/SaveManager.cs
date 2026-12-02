@@ -49,6 +49,8 @@ public class GameSaveData
 
     // Cài đặt cơ bản đồng bộ Cloud/Local (tương thích ngược với save cũ)
     public SettingsManager.SettingsSnapshot userSettings;
+    public CatCafe.Wardrobe.WardrobeSaveState wardrobeState;
+    public CatCafe.Upgrades.UpgradeSaveState upgradeState;
 }
 
 public class SaveManager : MonoBehaviour
@@ -233,6 +235,14 @@ public class SaveManager : MonoBehaviour
         {
             data.userSettings = SettingsManager.Instance.ExportSnapshot();
         }
+        if (CatCafe.Wardrobe.CatWardrobeManager.Instance != null)
+        {
+            data.wardrobeState = CatCafe.Wardrobe.CatWardrobeManager.Instance.ExportState();
+        }
+        if (CatCafe.Upgrades.RecipeUpgradeManager.Instance != null)
+        {
+            data.upgradeState = CatCafe.Upgrades.RecipeUpgradeManager.Instance.ExportState();
+        }
         if (CatManager.Instance != null)
         {
             data.catProgressList.Clear();
@@ -260,11 +270,11 @@ public class SaveManager : MonoBehaviour
         try
         {
             File.WriteAllText(saveFilePath, json);
-            Debug.Log("[SaveManager] Đã lưu game nội bộ vào: " + saveFilePath);
+            Debug.Log("[SaveManager] Đã lưu game nội bộ vào: "+ saveFilePath);
         }
         catch (System.Exception ex)
         {
-            Debug.LogError("[SaveManager] Lỗi lưu game nội bộ: " + ex.Message);
+            Debug.LogError("[SaveManager] Lỗi lưu game nội bộ: "+ ex.Message);
         }
 
         // Đồng bộ Cloud Firebase nếu sẵn sàng
@@ -333,7 +343,7 @@ public class SaveManager : MonoBehaviour
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning("[SaveManager] Lỗi xử lý dữ liệu từ Cloud: " + ex.Message);
+                Debug.LogWarning("[SaveManager] Lỗi xử lý dữ liệu từ Cloud: "+ ex.Message);
             }
         });
     }
@@ -352,7 +362,7 @@ public class SaveManager : MonoBehaviour
             }
             catch (System.Exception ex)
             {
-                Debug.LogError("[SaveManager] Lỗi đọc file save local: " + ex.Message);
+                Debug.LogError("[SaveManager] Lỗi đọc file save local: "+ ex.Message);
             }
         }
         else
@@ -499,6 +509,14 @@ public class SaveManager : MonoBehaviour
         {
             SettingsManager.Instance.ImportSnapshot(data.userSettings);
         }
+        if (CatCafe.Wardrobe.CatWardrobeManager.Instance != null && data.wardrobeState != null)
+        {
+            CatCafe.Wardrobe.CatWardrobeManager.Instance.ImportState(data.wardrobeState);
+        }
+        if (CatCafe.Upgrades.RecipeUpgradeManager.Instance != null && data.upgradeState != null)
+        {
+            CatCafe.Upgrades.RecipeUpgradeManager.Instance.ImportState(data.upgradeState);
+        }
 
         // Tính toán thu nhập nhàn rỗi khi vắng nhà (Offline Idle Earnings)
         CheckOfflineEarnings(data);
@@ -529,7 +547,7 @@ public class SaveManager : MonoBehaviour
             {
                 int hours = (int)(cappedSeconds / 3600);
                 int minutes = (int)((cappedSeconds % 3600) / 60);
-                string timeStr = hours > 0 ? $"{hours} giờ {minutes} phút" : $"{minutes} phút";
+                string timeStr = hours > 0 ? $"{hours} giờ {minutes} phút": $"{minutes} phút";
 
                 UIManager.Instance.ShowOfflineEarningsPopup(offlineRevenue, timeStr);
             }

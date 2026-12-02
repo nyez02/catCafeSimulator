@@ -48,31 +48,34 @@ namespace CatCafe.Multiplayer
         private float lastPetRpcServerTime = -10f;
         private float lastServeRpcServerTime = -10f;
         private float nextActorSnapshotTime = 0f;
+        private CatNetSnapshot[] reusableCatSnapshots = new CatNetSnapshot[0];
+        private CustomerNetSnapshot[] reusableCustomerSnapshots = new CustomerNetSnapshot[0];
 
         private void Update()
         {
             if (!IsSpawned || !IsServer || NetworkManager == null) return;
             if (NetworkManager.ConnectedClientsIds.Count <= 1) return;
             if (Time.unscaledTime < nextActorSnapshotTime) return;
-            nextActorSnapshotTime = Time.unscaledTime + 0.1f; // 10 Hz
+            nextActorSnapshotTime = Time.unscaledTime + CatCafe.Data.GameBalanceConfig.Data.NetworkSnapshotIntervalSec;
 
             BroadcastLiveCatsAndCustomers();
         }
 
         private void BroadcastLiveCatsAndCustomers()
         {
+            var cfg = CatCafe.Data.GameBalanceConfig.Data;
             if (CatManager.Instance != null)
             {
                 var cats = CatManager.Instance.GetAllCats();
-                int count = Mathf.Min(cats.Count, 24);
+                int count = Mathf.Min(cats.Count, cfg.maxSyncedCats);
                 if (count > 0)
                 {
-                    var snaps = new CatNetSnapshot[count];
+                    if (reusableCatSnapshots.Length != count) reusableCatSnapshots = new CatNetSnapshot[count];
                     for (int i = 0; i < count; i++)
                     {
                         CatAI c = cats[i];
                         if (c == null) continue;
-                        snaps[i] = new CatNetSnapshot
+                        reusableCatSnapshots[i] = new CatNetSnapshot
                         {
                             Position = c.transform.position,
                             RotY = c.transform.eulerAngles.y,
@@ -82,19 +85,19 @@ namespace CatCafe.Multiplayer
                             Stamina = (byte)Mathf.Clamp(Mathf.RoundToInt(c.stamina), 0, 100)
                         };
                     }
-                    SyncCatSnapshotsClientRpc(snaps);
+                    SyncCatSnapshotsClientRpc(reusableCatSnapshots);
                 }
             }
 
-            int custCount = Mathf.Min(CustomerAI.ActiveCustomers.Count, 16);
+            int custCount = Mathf.Min(CustomerAI.ActiveCustomers.Count, cfg.maxSyncedCustomers);
             if (custCount > 0)
             {
-                var custSnaps = new CustomerNetSnapshot[custCount];
+                if (reusableCustomerSnapshots.Length != custCount) reusableCustomerSnapshots = new CustomerNetSnapshot[custCount];
                 for (int i = 0; i < custCount; i++)
                 {
                     CustomerAI cust = CustomerAI.ActiveCustomers[i];
                     if (cust == null) continue;
-                    custSnaps[i] = new CustomerNetSnapshot
+                    reusableCustomerSnapshots[i] = new CustomerNetSnapshot
                     {
                         Position = cust.transform.position,
                         RotY = cust.transform.eulerAngles.y,
@@ -102,7 +105,7 @@ namespace CatCafe.Multiplayer
                         IsVIP = (byte)(cust.isVIP ? 1 : 0)
                     };
                 }
-                SyncCustomerSnapshotsClientRpc(custSnaps);
+                SyncCustomerSnapshotsClientRpc(reusableCustomerSnapshots);
             }
         }
 
@@ -401,7 +404,7 @@ namespace CatCafe.Multiplayer
                 }
             }
 
-            BroadcastCoopEffectRpc($"{actorName} vuốt mèo Co-op! +${bonus:0} +1💎", worldPos, 0);
+            BroadcastCoopEffectRpc($"{actorName} vuốt mèo Co-op! +${bonus:0} +1", worldPos, 0);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -468,13 +471,28 @@ namespace CatCafe.Multiplayer
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void RequestCoopEquipAccessoryRpc(FixedString64Bytes catName, FixedString64Bytes accessoryId)
+        {
+            BroadcastCatAccessoryRpc(catName, accessoryId);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void BroadcastCatAccessoryRpc(FixedString64Bytes catName, FixedString64Bytes accessoryId)
+        {
+            if (CatCafe.Wardrobe.CatWardrobeManager.Instance != null)
+            {
+                CatCafe.Wardrobe.CatWardrobeManager.Instance.ApplyAccessoryVisualToNamedCat(catName.ToString(), accessoryId.ToString());
+            }
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RequestCoopCheckInPhotoRpc(FixedString64Bytes actorName, Vector3 spotPos)
         {
             if (CatCafe.Branches.BranchProgressionManager.Instance == null) return;
             int gems = CatCafe.Branches.BranchProgressionManager.Instance.PerformCheckInPhoto();
             if (gems > 0)
             {
-                BroadcastCoopEffectRpc($"{actorName} Check-in Anh Đào! +{gems}💎", spotPos, 0);
+                BroadcastCoopEffectRpc($"{actorName} Check-in Anh Đào! +{gems}", spotPos, 0);
             }
         }
 
@@ -506,7 +524,7 @@ namespace CatCafe.Multiplayer
             }
             CatVFXManager.Instance?.SpawnMistCooling(unitPos + Vector3.up * 1.4f);
             SoundManager.Instance?.PlayClick();
-            ToastManager.Instance?.ShowToast($"{actorName} bật Quạt Phun Sương Bãi Biển! ❄️", "💨", Color.cyan);
+            ToastManager.Instance?.ShowToast($"{actorName} bật Quạt Phun Sương Bãi Biển! ", "", Color.cyan);
         }
 
         [Rpc(SendTo.Everyone)]
@@ -529,7 +547,7 @@ namespace CatCafe.Multiplayer
             }
 
             UIManager.Instance?.ShowFloatingText(msg, targetPos + Vector3.up * 1.5f, effectType == 0 ? Color.magenta : Color.yellow);
-            ToastManager.Instance?.ShowToast(msg, effectType == 0 ? "🐾" : "☕");
+            ToastManager.Instance?.ShowToast(msg, effectType == 0 ? "": "");
         }
 
         [Rpc(SendTo.Everyone)]
@@ -541,7 +559,7 @@ namespace CatCafe.Multiplayer
             {
                 CatCafe.Social.ChatManager.Instance.AddLocalMessage($"[Co-op] {s}", m, "coop");
             }
-            ToastManager.Instance?.ShowToast($"{s}: {m}", "💬", new Color(0.22f, 0.65f, 0.88f, 0.96f));
+            ToastManager.Instance?.ShowToast($"{s}: {m}", "", new Color(0.22f, 0.65f, 0.88f, 0.96f));
         }
     }
 }

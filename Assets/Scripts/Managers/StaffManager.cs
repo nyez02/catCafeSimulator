@@ -50,7 +50,7 @@ public class StaffManager : MonoBehaviour
             staff1.role = StaffRole.Waiter;
             staff1.costMoney = 200f;
             staff1.passiveIncomePerSec = 2f;
-            staff1.iconEmoji = "☕";
+            staff1.iconEmoji = "";
             staff1.description = "Bưng bê cà phê nhanh nhẹn, mang lại $2/giây thu nhập tự động.";
             allStaff.Add(staff1);
 
@@ -60,7 +60,7 @@ public class StaffManager : MonoBehaviour
             staff2.role = StaffRole.Barista;
             staff2.costMoney = 450f;
             staff2.passiveIncomePerSec = 5f;
-            staff2.iconEmoji = "🍳";
+            staff2.iconEmoji = "";
             staff2.description = "Tay nghề pha latte nghệ thuật tuyệt đỉnh, mang lại $5/giây tự động.";
             allStaff.Add(staff2);
 
@@ -70,7 +70,7 @@ public class StaffManager : MonoBehaviour
             staff3.role = StaffRole.Cleaner;
             staff3.costMoney = 750f;
             staff3.passiveIncomePerSec = 10f;
-            staff3.iconEmoji = "🧹";
+            staff3.iconEmoji = "";
             staff3.description = "Dọn dẹp quán sạch bong kin kít, thu hút khách VIP và mang lại $10/giây.";
             allStaff.Add(staff3);
         }
@@ -88,13 +88,13 @@ public class StaffManager : MonoBehaviour
 
         if (IsHired(staffId))
         {
-            ToastManager.Instance?.ShowToast($"Bạn đã thuê nhân viên {data.staffName} rồi!", "ℹ️");
+            ToastManager.Instance?.ShowToast($"Bạn đã thuê nhân viên {data.staffName} rồi!", "ℹ");
             return false;
         }
 
         if (MoneyManager.Instance != null && MoneyManager.Instance.CurrentMoney < data.costMoney)
         {
-            ToastManager.Instance?.ShowToast($"Không đủ tiền thuê nhân viên! Cần ${data.costMoney}", "❌", new Color(0.8f, 0.2f, 0.2f, 0.95f));
+            ToastManager.Instance?.ShowToast($"Không đủ tiền thuê nhân viên! Cần ${data.costMoney}", "", new Color(0.8f, 0.2f, 0.2f, 0.95f));
             return false;
         }
 
@@ -108,7 +108,7 @@ public class StaffManager : MonoBehaviour
         SpawnStaffCat(data);
 
         OnStaffHired?.Invoke(data);
-        ToastManager.Instance?.ShowToast($"Đã thuê thành công {data.staffName}! {data.iconEmoji}", "🎉", new Color(0.2f, 0.6f, 0.3f, 0.95f));
+        ToastManager.Instance?.ShowToast($"Đã thuê thành công {data.staffName}! {data.iconEmoji}", "", new Color(0.2f, 0.6f, 0.3f, 0.95f));
         SoundManager.Instance?.PlayCoin();
 
         return true;

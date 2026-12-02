@@ -49,7 +49,7 @@ public static class CatCafeBatchSetup
         }
         catch (Exception ex)
         {
-            Debug.LogError("[CatCafeBatchSetup] Lỗi nghiêm trọng trong quá trình setup: " + ex);
+            Debug.LogError("[CatCafeBatchSetup] Lỗi nghiêm trọng trong quá trình setup: "+ ex);
             if (Application.isBatchMode) EditorApplication.Exit(1);
         }
     }

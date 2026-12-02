@@ -85,7 +85,7 @@ public class ShopManager : MonoBehaviour
 
                 UIManager.Instance?.ShowFloatingTextAtCamera("Mở thêm bàn mới thành công!", Color.green, 3f);
 
-                tableUnlockCost = Mathf.Round(tableUnlockCost * 1.5f); // Tăng giá cho bàn kế tiếp
+                tableUnlockCost = Mathf.Round(tableUnlockCost * CatCafe.Data.GameBalanceConfig.Data.tableUnlockCostMultiplier);
                 if (CatCafe.Branches.BranchProgressionManager.Instance != null && TableManager.Instance != null)
                 {
                     CatCafe.Branches.BranchProgressionManager.Instance.SyncCurrentBranchTableCount(TableManager.Instance.GetUnlockedTableCount());

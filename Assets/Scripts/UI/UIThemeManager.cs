@@ -105,7 +105,7 @@ public class UIThemeManager : MonoBehaviour
         {
             Camera cam = Camera.main;
             Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 2f : Vector3.zero;
-            UIManager.Instance.ShowFloatingText($"🎨 Giao Diện: {GetCurrentTheme().themeName}!", pos, Color.cyan);
+            UIManager.Instance.ShowFloatingText($"Giao Diện: {GetCurrentTheme().themeName}!", pos, Color.cyan);
         }
     }
 }

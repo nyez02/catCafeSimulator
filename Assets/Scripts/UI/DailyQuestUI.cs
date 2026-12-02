@@ -67,7 +67,7 @@ public class DailyQuestUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "DailyQuest_WindowRoot",
-            "📜 NHIỆM VỤ HÀNG NGÀY",
+            "NHIỆM VỤ HÀNG NGÀY",
             new Vector2(680f, 520f),
             out _);
 
@@ -135,10 +135,10 @@ public class DailyQuestUI : MonoBehaviour
             if (tmPro != null)
             {
                 string status = quest.isClaimed
-                    ? "<color=grey>✓ ĐÃ NHẬN</color>"
-                    : (quest.IsCompleted ? "<color=green>NHẬN THƯỞNG</color>" : $"<color=yellow>{quest.currentCount}/{quest.targetCount}</color>");
+                    ? "<color=grey> ĐÃ NHẬN</color>"
+                    : (quest.IsCompleted ? "<color=green>NHẬN THƯỞNG</color>": $"<color=yellow>{quest.currentCount}/{quest.targetCount}</color>");
 
-                tmPro.text = $"<b>{quest.title}</b>\nTiến độ: {status}\nThưởng: +${quest.rewardMoney:0} & +{quest.rewardGems}🐾";
+                tmPro.text = $"<b>{quest.title}</b>\nTiến độ: {status}\nThưởng: +${quest.rewardMoney:0} & +{quest.rewardGems}";
             }
         }
         else
@@ -161,12 +161,12 @@ public class DailyQuestUI : MonoBehaviour
             TextMeshProUGUI infoTxt = UIModalBuilder.CreateTMPText(
                 card.transform,
                 "Info",
-                $"<b>{quest.title}</b>\n<color=#81D4FA>Tiến độ: {quest.currentCount}/{quest.targetCount}</color> | <color=#FFD54F>+${quest.rewardMoney:0} & +{quest.rewardGems}🐾</color>",
+                $"<b>{quest.title}</b>\n<color=#81D4FA>Tiến độ: {quest.currentCount}/{quest.targetCount}</color> | <color=#FFD54F>+${quest.rewardMoney:0} & +{quest.rewardGems}</color>",
                 15f,
                 Color.white);
             infoTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(400f, 64f);
 
-            string btnLabel = quest.isClaimed ? "✓ Đã nhận" : (quest.IsCompleted ? "Nhận 🎁" : "Đang làm");
+            string btnLabel = quest.isClaimed ? "Đã nhận": (quest.IsCompleted ? "Nhận ": "Đang làm");
             Color btnColor = quest.isClaimed
                 ? new Color(0.35f, 0.38f, 0.42f)
                 : (quest.IsCompleted ? new Color(0.22f, 0.72f, 0.35f) : new Color(0.30f, 0.36f, 0.48f));

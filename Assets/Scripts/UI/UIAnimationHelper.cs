@@ -550,7 +550,7 @@ public static class UIModalBuilder
         titleTxt.raycastTarget = false;
 
         // Close Button
-        UnityEngine.UI.Button closeBtn = CreateButton(dialog.transform, "CloseBtn", "✖", new Color(0.82f, 0.24f, 0.26f), new Vector2(44f, 44f), 18f);
+        UnityEngine.UI.Button closeBtn = CreateButton(dialog.transform, "CloseBtn", "", new Color(0.82f, 0.24f, 0.26f), new Vector2(44f, 44f), 18f);
         RectTransform closeRt = closeBtn.GetComponent<RectTransform>();
         closeRt.anchorMin = new Vector2(1f, 1f);
         closeRt.anchorMax = new Vector2(1f, 1f);

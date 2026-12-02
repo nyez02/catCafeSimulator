@@ -98,7 +98,7 @@ namespace CatCafe.UI
         {
             if (windowRoot != null && windowRoot.activeSelf && activeTab == 0 && countdownText != null)
             {
-                countdownText.text = $"🔄 Reset ngày sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
+                countdownText.text = $"Reset ngày sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
             }
         }
 
@@ -110,7 +110,7 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "QuestHub_WindowRoot",
-                "📜 TRUNG TÂM NHIỆM VỤ & TIẾN TRÌNH ⭐",
+                "TRUNG TÂM NHIỆM VỤ & TIẾN TRÌNH ⭐",
                 new Vector2(920f, 640f),
                 out ScrollRect sr,
                 withScrollContent: true);
@@ -137,11 +137,11 @@ namespace CatCafe.UI
             thlg.childControlHeight = true;
             thlg.childForceExpandWidth = true;
 
-            string[] names = { "📜 Nhiệm Vụ Ngày", "⭐ 25 Thử Thách 3 Sao", "🏅 Thành Tựu Quán" };
+            string[] names = { "Nhiệm Vụ Ngày", "⭐ 25 Thử Thách 3 Sao", "Thành Tựu Quán"};
             for (int i = 0; i < 3; i++)
             {
                 int captured = i;
-                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_" + i, names[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(200f, 42f), 14f);
+                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_"+ i, names[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(200f, 42f), 14f);
                 tabButtons[i].onClick.AddListener(() => SelectTab(captured));
             }
 
@@ -170,7 +170,7 @@ namespace CatCafe.UI
             cRt.offsetMin = Vector2.zero;
             cRt.offsetMax = Vector2.zero;
 
-            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "🎁 Nhận Tất Cả", new Color(0.24f, 0.70f, 0.42f), new Vector2(185f, 36f), 14f);
+            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", new Color(0.24f, 0.70f, 0.42f), new Vector2(185f, 36f), 14f);
             RectTransform haRt = headerActionBtn.GetComponent<RectTransform>();
             haRt.anchorMin = new Vector2(1f, 0.5f);
             haRt.anchorMax = new Vector2(1f, 0.5f);
@@ -224,7 +224,7 @@ namespace CatCafe.UI
             for (int i = 0; i < 4; i++)
             {
                 int threshold = DailyQuestManager.MilestoneThresholds[i];
-                milestoneButtons[i] = UIModalBuilder.CreateButton(chestBtns.transform, $"Milestone_{threshold}", $"🎁 {threshold}", new Color(0.30f, 0.36f, 0.48f), new Vector2(96f, 40f), 13f);
+                milestoneButtons[i] = UIModalBuilder.CreateButton(chestBtns.transform, $"Milestone_{threshold}", $"{threshold}", new Color(0.30f, 0.36f, 0.48f), new Vector2(96f, 40f), 13f);
                 milestoneButtons[i].onClick.AddListener(() =>
                 {
                     DailyQuestManager.Instance?.ClaimActivityMilestone(threshold);
@@ -262,7 +262,7 @@ namespace CatCafe.UI
             if (activeTab == 0)
             {
                 int claimed = DailyQuestManager.Instance != null ? DailyQuestManager.Instance.ClaimAllCompletedQuests() : 0;
-                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "ℹ️");
+                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "ℹ");
             }
             else if (activeTab == 1)
             {
@@ -293,9 +293,9 @@ namespace CatCafe.UI
             var dqm = DailyQuestManager.Instance;
             if (dqm == null) return;
 
-            if (subHeaderText != null) subHeaderText.text = $"🔥 Điểm Năng Động Hôm Nay: <b>{dqm.activityPoints} / 100</b>";
-            if (countdownText != null) countdownText.text = $"🔄 Reset sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
-            if (headerActionBtnText != null) headerActionBtnText.text = "🎁 Nhận Tất Cả";
+            if (subHeaderText != null) subHeaderText.text = $"Điểm Năng Động Hôm Nay: <b>{dqm.activityPoints} / 100</b>";
+            if (countdownText != null) countdownText.text = $"Reset sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
+            if (headerActionBtnText != null) headerActionBtnText.text = "Nhận Tất Cả";
             if (activityFillImage != null) activityFillImage.fillAmount = Mathf.Clamp01(dqm.activityPoints / 100f);
 
             for (int i = 0; i < 4; i++)
@@ -307,7 +307,7 @@ namespace CatCafe.UI
                 if (b == null) continue;
                 b.interactable = canClaim;
                 b.GetComponent<Image>().color = claimed ? new Color(0.24f, 0.28f, 0.34f) : (canClaim ? new Color(0.22f, 0.72f, 0.42f) : new Color(0.32f, 0.38f, 0.50f));
-                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"✔ {th}" : $"🎁 {th}";
+                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"{th}": $"{th}";
             }
 
             foreach (var q in dqm.quests)
@@ -315,9 +315,9 @@ namespace CatCafe.UI
                 if (q == null) continue;
                 CreateRowCard(
                     listContainer,
-                    $"🎯 {q.title}",
-                    $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems}🐾  •  +{q.activityPointsReward} Năng động",
-                    q.isClaimed ? "✔ Đã Nhận" : (q.IsCompleted ? "Nhận Thưởng" : $"{q.currentCount}/{q.targetCount}"),
+                    $"{q.title}",
+                    $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems}  •  +{q.activityPointsReward} Năng động",
+                    q.isClaimed ? "Đã Nhận": (q.IsCompleted ? "Nhận Thưởng": $"{q.currentCount}/{q.targetCount}"),
                     q.IsCompleted && !q.isClaimed,
                     q.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (q.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
                     () => { dqm.ClaimQuestReward(q.id); RefreshCurrentTab(); });
@@ -332,8 +332,8 @@ namespace CatCafe.UI
 
             if (!bpm.IsBranchUnlocked(selectedChallengeBranchId)) selectedChallengeBranchId = bpm.currentBranchId;
             if (subHeaderText != null) subHeaderText.text = $"⭐ Tổng Sao: <b>{bpm.GetTotalStarsEarned()} / 75</b>  •  Lộ Trình 25 Mốc";
-            if (countdownText != null) countdownText.text = $"🎁 Rương: {scm.availableCatChests}";
-            if (headerActionBtnText != null) headerActionBtnText.text = $"🎁 Mở Rương ({scm.availableCatChests})";
+            if (countdownText != null) countdownText.text = $"Rương: {scm.availableCatChests}";
+            if (headerActionBtnText != null) headerActionBtnText.text = $"Mở Rương ({scm.availableCatChests})";
 
             // Branch filter selector strip inside list top
             GameObject strip = new GameObject("BranchFilterStrip");
@@ -349,7 +349,7 @@ namespace CatCafe.UI
             {
                 bool sel = br.branchId == selectedChallengeBranchId;
                 string capturedId = br.branchId;
-                Button b = UIModalBuilder.CreateButton(strip.transform, "F_" + br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.22f, 0.28f, 0.40f), new Vector2(140f, 40f), 13f);
+                Button b = UIModalBuilder.CreateButton(strip.transform, "F_"+ br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.22f, 0.28f, 0.40f), new Vector2(140f, 40f), 13f);
                 b.onClick.AddListener(() => { selectedChallengeBranchId = capturedId; RefreshCurrentTab(); });
             }
 
@@ -357,14 +357,14 @@ namespace CatCafe.UI
             foreach (var def in list)
             {
                 int stars = scm.GetStageStars(def.branchId, def.stageIndex);
-                string starStr = $"{(stars >= 1 ? "★" : "☆")}{(stars >= 2 ? "★" : "☆")}{(stars >= 3 ? "★" : "☆")}";
+                string starStr = $"{(stars >= 1 ? "": "")}{(stars >= 2 ? "": "")}{(stars >= 3 ? "": "")}";
                 bool isActive = scm.activeBranchId == def.branchId && scm.activeStageIndex == def.stageIndex;
-                string chestTag = def.grantsCatChest ? " + 🎁Rương" : "";
+                string chestTag = def.grantsCatChest ? "+ Rương": "";
                 CreateRowCard(
                     listContainer,
                     $"{starStr}  {def.title}",
-                    $"{def.description}  <color=#FFD54F>(+{def.rewardPawGems}🐾{chestTag})</color>",
-                    isActive ? "🔥 Đang Chơi" : "Thử Thách",
+                    $"{def.description}  <color=#FFD54F>(+{def.rewardPawGems}{chestTag})</color>",
+                    isActive ? "Đang Chơi": "Thử Thách",
                     bpm.IsBranchUnlocked(def.branchId),
                     isActive ? new Color(0.95f, 0.56f, 0.20f) : new Color(0.24f, 0.58f, 0.85f),
                     () => { scm.StartChallenge(def.branchId, def.stageIndex); RefreshCurrentTab(); });
@@ -376,7 +376,7 @@ namespace CatCafe.UI
             var am = AchievementManager.Instance;
             if (am == null) return;
 
-            string catLabel = !filterCategory.HasValue ? "Tất Cả" : filterCategory.Value switch
+            string catLabel = !filterCategory.HasValue ? "Tất Cả": filterCategory.Value switch
             {
                 AchievementCategory.Business => "Kinh Doanh",
                 AchievementCategory.Cats => "Mèo Cưng",
@@ -384,9 +384,9 @@ namespace CatCafe.UI
                 _ => "Tất Cả"
             };
 
-            if (subHeaderText != null) subHeaderText.text = $"🏅 Danh Mục Thành Tựu: <b>{catLabel}</b>";
+            if (subHeaderText != null) subHeaderText.text = $"Danh Mục Thành Tựu: <b>{catLabel}</b>";
             if (countdownText != null) countdownText.text = $"{am.achievements.Count} Huy Hiệu";
-            if (headerActionBtnText != null) headerActionBtnText.text = $"🔍 Lọc: {catLabel}";
+            if (headerActionBtnText != null) headerActionBtnText.text = $"Lọc: {catLabel}";
 
             foreach (var ach in am.achievements)
             {
@@ -395,17 +395,17 @@ namespace CatCafe.UI
 
                 string catTag = ach.category switch
                 {
-                    AchievementCategory.Cats => "🐱",
-                    AchievementCategory.CoopOnline => "🌐",
-                    _ => "☕"
+                    AchievementCategory.Cats => "",
+                    AchievementCategory.CoopOnline => "",
+                    _ => ""
                 };
 
                 int cur = Mathf.Min(ach.currentProgress, ach.targetProgress);
                 CreateRowCard(
                     listContainer,
                     $"{catTag} {ach.title} ({cur}/{ach.targetProgress})",
-                    $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems}🐾",
-                    ach.isClaimed ? "✔ Đã Nhận" : (ach.IsCompleted ? "Nhận 🎁" : "Đang làm"),
+                    $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems}",
+                    ach.isClaimed ? "Đã Nhận": (ach.IsCompleted ? "Nhận ": "Đang làm"),
                     ach.IsCompleted && !ach.isClaimed,
                     ach.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (ach.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
                     () => { am.ClaimReward(ach.id); RefreshCurrentTab(); });

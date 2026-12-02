@@ -52,7 +52,7 @@ public class AdsManager : MonoBehaviour
         {
             Camera cam = Camera.main;
             Vector3 promptPos = cam != null ? cam.transform.position + cam.transform.forward * 2f : Vector3.zero;
-            UIManager.Instance.ShowFloatingText("🎬 Đang xem quảng cáo...", promptPos, Color.yellow);
+            UIManager.Instance.ShowFloatingText("Đang xem quảng cáo...", promptPos, Color.yellow);
         }
 
         // Kích hoạt nhận thưởng sau khi quảng cáo kết thúc

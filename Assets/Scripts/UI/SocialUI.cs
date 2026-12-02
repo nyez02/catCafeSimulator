@@ -116,10 +116,10 @@ namespace CatCafe.Social
 
             GameObject activePanel = tabName switch
             {
-                "friends" => panelFriends,
-                "chat" => panelChat,
-                "mailbox" => panelMailbox,
-                "coop" => panelCoop,
+                "friends"=> panelFriends,
+                "chat"=> panelChat,
+                "mailbox"=> panelMailbox,
+                "coop"=> panelCoop,
                 _ => null
             };
             if (activePanel != null && windowRoot != null && windowRoot.activeInHierarchy)
@@ -157,7 +157,7 @@ namespace CatCafe.Social
         {
             if (myCodeText != null && FriendManager.Instance != null)
             {
-                myCodeText.text = "Mã của bạn: " + FriendManager.Instance.myFriendCode;
+                myCodeText.text = "Mã của bạn: "+ FriendManager.Instance.myFriendCode;
             }
 
             if (friendsContent == null || FriendManager.Instance == null) return;
@@ -176,7 +176,7 @@ namespace CatCafe.Social
 
         private void CreateFriendCard(FriendProfile friend, Transform parent)
         {
-            GameObject card = new GameObject("FriendCard_" + friend.friendCode);
+            GameObject card = new GameObject("FriendCard_"+ friend.friendCode);
             card.transform.SetParent(parent, false);
 
             var rt = card.AddComponent<RectTransform>();
@@ -203,10 +203,10 @@ namespace CatCafe.Social
             infoTxt.fontSize = 15;
             infoTxt.color = Color.white;
             infoTxt.alignment = TextAnchor.MiddleLeft;
-            infoTxt.text = $"<b>{friend.playerName}</b> ({friend.friendCode})\n<color=#FFD54F>Cấp {friend.cafeLevel} ☕</color> | <color=#81C784>{friend.catCount} Bé Mèo 🐱</color> | {friend.DisplayStatus}";
+            infoTxt.text = $"<b>{friend.playerName}</b> ({friend.friendCode})\n<color=#FFD54F>Cấp {friend.cafeLevel} </color> | <color=#81C784>{friend.catCount} Bé Mèo </color> | {friend.DisplayStatus}";
 
             // Nút Ghé Thăm
-            GameObject visitBtnObj = CreateButton(card.transform, "🚀 Ghé Thăm", new Color(0.2f, 0.6f, 0.9f), 110, 42);
+            GameObject visitBtnObj = CreateButton(card.transform, "Ghé Thăm", new Color(0.2f, 0.6f, 0.9f), 110, 42);
             visitBtnObj.GetComponent<Button>().onClick.AddListener(() =>
             {
                 CloseWindow();
@@ -214,10 +214,10 @@ namespace CatCafe.Social
             });
 
             // Nút Tặng Quà
-            GameObject giftBtnObj = CreateButton(card.transform, "🎁 Tặng Quà", new Color(0.9f, 0.45f, 0.2f), 110, 42);
+            GameObject giftBtnObj = CreateButton(card.transform, "Tặng Quà", new Color(0.9f, 0.45f, 0.2f), 110, 42);
             giftBtnObj.GetComponent<Button>().onClick.AddListener(() =>
             {
-                GiftManager.Instance?.SendGift(friend, "treat", 5, "Tặng bạn hộp cá ngừ cho mèo! 🐟", null);
+                GiftManager.Instance?.SendGift(friend, "treat", 5, "Tặng bạn hộp cá ngừ cho mèo! ", null);
             });
         }
 
@@ -228,7 +228,7 @@ namespace CatCafe.Social
 
             FriendManager.Instance?.AddFriendByCode(code, (success, msg) =>
             {
-                ToastManager.Instance?.ShowToast(msg, success ? "✅" : "⚠️");
+                ToastManager.Instance?.ShowToast(msg, success ? "": "");
                 if (success)
                 {
                     addFriendInput.text = "";
@@ -242,7 +242,7 @@ namespace CatCafe.Social
             if (FriendManager.Instance != null)
             {
                 GUIUtility.systemCopyBuffer = FriendManager.Instance.myFriendCode;
-                ToastManager.Instance?.ShowToast($"Đã sao chép mã {FriendManager.Instance.myFriendCode} vào bộ nhớ tạm!", "📋", Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã sao chép mã {FriendManager.Instance.myFriendCode} vào bộ nhớ tạm!", "", Color.cyan);
             }
         }
         #endregion
@@ -289,7 +289,7 @@ namespace CatCafe.Social
             txt.color = Color.white;
             txt.alignment = TextAnchor.MiddleLeft;
 
-            string colorName = (msg.senderId == "system") ? "#FFD54F" : "#80D8FF";
+            string colorName = (msg.senderId == "system") ? "#FFD54F": "#80D8FF";
             txt.text = $"<color={colorName}><b>[{msg.senderName}]</b></color> <color=#9E9E9E>({msg.FormattedTime}):</color> {msg.content}";
         }
 
@@ -321,7 +321,7 @@ namespace CatCafe.Social
 
         private void CreateMailCard(GiftItem gift, Transform parent)
         {
-            GameObject card = new GameObject("MailCard_" + gift.giftId);
+            GameObject card = new GameObject("MailCard_"+ gift.giftId);
             card.transform.SetParent(parent, false);
 
             var rt = card.AddComponent<RectTransform>();
@@ -349,13 +349,13 @@ namespace CatCafe.Social
             infoTxt.color = Color.white;
             infoTxt.alignment = TextAnchor.MiddleLeft;
 
-            string status = gift.isClaimed ? "<color=#9E9E9E>[Đã nhận]</color>" : "<color=#FFD54F>[Chưa nhận]</color>";
+            string status = gift.isClaimed ? "<color=#9E9E9E>[Đã nhận]</color>": "<color=#FFD54F>[Chưa nhận]</color>";
             infoTxt.text = $"<b>Từ {gift.senderName}:</b> {gift.message}\n{status} Thưởng: +{gift.amount} {gift.giftType}";
 
             // Button
             if (!gift.isClaimed)
             {
-                GameObject claimBtnObj = CreateButton(card.transform, "Nhận 🎁", new Color(0.2f, 0.7f, 0.3f), 100, 40);
+                GameObject claimBtnObj = CreateButton(card.transform, "Nhận ", new Color(0.2f, 0.7f, 0.3f), 100, 40);
                 claimBtnObj.GetComponent<Button>().onClick.AddListener(() =>
                 {
                     GiftManager.Instance?.ClaimGift(gift);
@@ -374,7 +374,7 @@ namespace CatCafe.Social
                 lblTxt.fontSize = 13;
                 lblTxt.color = Color.gray;
                 lblTxt.alignment = TextAnchor.MiddleCenter;
-                lblTxt.text = "Đã nhận ✓";
+                lblTxt.text = "Đã nhận ";
             }
         }
         #endregion
@@ -427,16 +427,16 @@ namespace CatCafe.Social
             infoTxt.alignment = TextAnchor.MiddleLeft;
 
             float pct = Mathf.Clamp01((float)cur / target) * 100f;
-            infoTxt.text = $"<b>{title}</b>\nTiến độ: <color=#64B5F6>{cur}/{target} ({pct:F0}%)</color> | Thưởng: <color=#FFD54F>+{rewardGems} 💎</color> & <color=#81C784>+${rewardMoney}</color>";
+            infoTxt.text = $"<b>{title}</b>\nTiến độ: <color=#64B5F6>{cur}/{target} ({pct:F0}%)</color> | Thưởng: <color=#FFD54F>+{rewardGems} </color> & <color=#81C784>+${rewardMoney}</color>";
 
             // Button
             bool canClaim = cur >= target;
-            GameObject btnObj = CreateButton(card.transform, canClaim ? "Nhận 🎁" : "Chưa xong", canClaim ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.3f, 0.35f, 0.45f), 100, 40);
+            GameObject btnObj = CreateButton(card.transform, canClaim ? "Nhận ": "Chưa xong", canClaim ? new Color(0.2f, 0.7f, 0.3f) : new Color(0.3f, 0.35f, 0.45f), 100, 40);
             if (canClaim)
             {
                 btnObj.GetComponent<Button>().onClick.AddListener(() =>
                 {
-                    ToastManager.Instance?.ShowToast($"Đã nhận thưởng đồng đội: +{rewardGems} 💎!", "🎉", Color.green);
+                    ToastManager.Instance?.ShowToast($"Đã nhận thưởng đồng đội: +{rewardGems} !", "", Color.green);
                     GameManager.Instance?.AddGems(rewardGems);
                     MoneyManager.Instance?.AddMoney(rewardMoney);
                 });
@@ -488,10 +488,10 @@ namespace CatCafe.Social
             titleTxt.fontSize = 20;
             titleTxt.color = new Color(1f, 0.85f, 0.4f);
             titleTxt.alignment = TextAnchor.MiddleCenter;
-            titleTxt.text = "🐱 HỘI QUÁN BẠN BÈ & TRÒ CHUYỆN ☕";
+            titleTxt.text = "HỘI QUÁN BẠN BÈ & TRÒ CHUYỆN ";
 
             // Close Button
-            GameObject closeObj = CreateButton(panelObj.transform, "✖", new Color(0.8f, 0.2f, 0.2f), 44, 44);
+            GameObject closeObj = CreateButton(panelObj.transform, "", new Color(0.8f, 0.2f, 0.2f), 44, 44);
             RectTransform closeRt = closeObj.GetComponent<RectTransform>();
             closeRt.anchorMin = new Vector2(1, 1);
             closeRt.anchorMax = new Vector2(1, 1);
@@ -514,10 +514,10 @@ namespace CatCafe.Social
             tabHlg.childControlWidth = true;
             tabHlg.childControlHeight = true;
 
-            tabFriendsBtn = CreateButton(tabBarObj.transform, "👥 Bạn Bè", Color.gray, 0, 42).GetComponent<Button>();
-            tabChatBtn = CreateButton(tabBarObj.transform, "💬 Trò Chuyện", Color.gray, 0, 42).GetComponent<Button>();
-            tabMailboxBtn = CreateButton(tabBarObj.transform, "📫 Hòm Thư", Color.gray, 0, 42).GetComponent<Button>();
-            tabCoopBtn = CreateButton(tabBarObj.transform, "🤝 Đồng Đội", Color.gray, 0, 42).GetComponent<Button>();
+            tabFriendsBtn = CreateButton(tabBarObj.transform, "Bạn Bè", Color.gray, 0, 42).GetComponent<Button>();
+            tabChatBtn = CreateButton(tabBarObj.transform, "Trò Chuyện", Color.gray, 0, 42).GetComponent<Button>();
+            tabMailboxBtn = CreateButton(tabBarObj.transform, "Hòm Thư", Color.gray, 0, 42).GetComponent<Button>();
+            tabCoopBtn = CreateButton(tabBarObj.transform, "Đồng Đội", Color.gray, 0, 42).GetComponent<Button>();
 
             tabFriendsBtn.onClick.AddListener(() => SwitchTab("friends"));
             tabChatBtn.onClick.AddListener(() => SwitchTab("chat"));
@@ -624,7 +624,7 @@ namespace CatCafe.Social
             myCodeText.alignment = TextAnchor.MiddleLeft;
 
             // Copy button
-            GameObject copyObj = CreateButton(headerObj.transform, "📋 Chép", new Color(0.2f, 0.5f, 0.8f), 75, 42);
+            GameObject copyObj = CreateButton(headerObj.transform, "Chép", new Color(0.2f, 0.5f, 0.8f), 75, 42);
             copyCodeBtn = copyObj.GetComponent<Button>();
             copyCodeBtn.onClick.AddListener(OnCopyCodeClicked);
 
@@ -654,7 +654,7 @@ namespace CatCafe.Social
             addFriendInput.textComponent = inTxt;
 
             // Add Button
-            GameObject addObj = CreateButton(headerObj.transform, "➕ Kết Bạn", new Color(0.25f, 0.65f, 0.35f), 100, 42);
+            GameObject addObj = CreateButton(headerObj.transform, "Kết Bạn", new Color(0.25f, 0.65f, 0.35f), 100, 42);
             addFriendBtn = addObj.GetComponent<Button>();
             addFriendBtn.onClick.AddListener(OnAddFriendClicked);
         }
@@ -701,7 +701,7 @@ namespace CatCafe.Social
             chatInputField.textComponent = inTxt;
 
             // Send Button
-            GameObject sendObj = CreateButton(botObj.transform, "Gửi 🚀", new Color(0.95f, 0.45f, 0.3f), 100, 42);
+            GameObject sendObj = CreateButton(botObj.transform, "Gửi ", new Color(0.95f, 0.45f, 0.3f), 100, 42);
             sendChatBtn = sendObj.GetComponent<Button>();
             sendChatBtn.onClick.AddListener(OnSendChatClicked);
         }
@@ -719,7 +719,7 @@ namespace CatCafe.Social
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            GameObject claimAllObj = CreateButton(topObj.transform, "🎁 Nhận Tất Cả Quà", new Color(0.2f, 0.7f, 0.3f), 180, 40);
+            GameObject claimAllObj = CreateButton(topObj.transform, "Nhận Tất Cả Quà", new Color(0.2f, 0.7f, 0.3f), 180, 40);
             claimAllBtn = claimAllObj.GetComponent<Button>();
             claimAllBtn.onClick.AddListener(() =>
             {
@@ -730,7 +730,7 @@ namespace CatCafe.Social
 
         private GameObject CreateButton(Transform parent, string label, Color color, float width, float height)
         {
-            GameObject btnObj = new GameObject("Btn_" + label);
+            GameObject btnObj = new GameObject("Btn_"+ label);
             btnObj.transform.SetParent(parent, false);
 
             var rt = btnObj.AddComponent<RectTransform>();

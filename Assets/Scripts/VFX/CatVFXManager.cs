@@ -34,7 +34,7 @@ public class CatVFXManager : MonoBehaviour
         Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
         if (sh != null)
         {
-            sharedParticleMat = new Material(sh) { enableInstancing = true, name = "CatVFX_SharedParticleMat" };
+            sharedParticleMat = new Material(sh) { enableInstancing = true, name = "CatVFX_SharedParticleMat"};
         }
         return sharedParticleMat;
     }

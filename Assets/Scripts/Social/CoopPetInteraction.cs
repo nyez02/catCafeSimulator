@@ -39,7 +39,7 @@ namespace CatCafe.Social
             // Kiểm tra khoảng cách người chơi tới mèo
             if (playerTransform != null && Vector3.Distance(transform.position, playerTransform.position) > 4.5f)
             {
-                ToastManager.Instance?.ShowToast("Hãy lại gần bé mèo hơn để vuốt ve nhé! 🐾", "🐱");
+                ToastManager.Instance?.ShowToast("Hãy lại gần bé mèo hơn để vuốt ve nhé! ", "");
                 return;
             }
 
@@ -49,11 +49,11 @@ namespace CatCafe.Social
             {
                 // Vuốt ve mèo quán bạn bè
                 FriendManager.Instance.RecordVisitorInteraction(catName, "pet");
-                ChatBubble.ShowBubble(transform, "Meo meo~ Cảm ơn bạn đã vuốt ve mình! 💕");
+                ChatBubble.ShowBubble(transform, "Meo meo~ Cảm ơn bạn đã vuốt ve mình! ");
                 
                 if (UIManager.Instance != null)
                 {
-                    UIManager.Instance.ShowFloatingText("💖 +1 Tình Bạn!", transform.position + Vector3.up * 1.5f, Color.magenta);
+                    UIManager.Instance.ShowFloatingText("+1 Tình Bạn!", transform.position + Vector3.up * 1.5f, Color.magenta);
                 }
             }
             else
@@ -67,11 +67,11 @@ namespace CatCafe.Social
                 else
                 {
                     DailyQuestManager.Instance?.AddQuestProgress("quest_pet", 1);
-                    ChatBubble.ShowBubble(transform, "Purrr~ Mèo thích lắm! 💖");
+                    ChatBubble.ShowBubble(transform, "Purrr~ Mèo thích lắm! ");
 
                     if (UIManager.Instance != null)
                     {
-                        UIManager.Instance.ShowFloatingText("💕 Hạnh phúc +10!", transform.position + Vector3.up * 1.5f, Color.yellow);
+                        UIManager.Instance.ShowFloatingText("Hạnh phúc +10!", transform.position + Vector3.up * 1.5f, Color.yellow);
                     }
                 }
             }

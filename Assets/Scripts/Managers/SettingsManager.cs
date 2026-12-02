@@ -36,6 +36,7 @@ public class SettingsManager : MonoBehaviour
         public int joystickPreset = 0; // 0=Mặc định trái, 1=Thấp gọn, 2=Phải thuận tay
 
         public bool allowRoomInvites = true;
+        public string languageCode = "vi"; // "vi"hoặc "en"
     }
 
     private const string PREF_KEY_PREFIX = "CatCafe_Settings_";
@@ -62,6 +63,17 @@ public class SettingsManager : MonoBehaviour
     public int JoystickPreset => Current.joystickPreset;
 
     public bool AllowRoomInvites => Current.allowRoomInvites;
+    public string LanguageCode => string.IsNullOrEmpty(Current.languageCode) ? "vi": Current.languageCode;
+
+    public void SetLanguage(string code)
+    {
+        string normalized = (!string.IsNullOrWhiteSpace(code) && code.Trim().ToLowerInvariant().StartsWith("en")) ? "en": "vi";
+        Current.languageCode = normalized;
+        PlayerPrefs.SetString(PREF_KEY_PREFIX + "Language", normalized);
+        PlayerPrefs.Save();
+        CatCafe.Localization.LocalizationManager.Instance?.SetLanguage(normalized);
+        OnSettingsChanged?.Invoke();
+    }
 
     public event Action OnSettingsChanged;
 
@@ -121,7 +133,8 @@ public class SettingsManager : MonoBehaviour
             screenShakeEnabled = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "Shake", 1) == 1,
             joystickPreset = Mathf.Clamp(PlayerPrefs.GetInt(PREF_KEY_PREFIX + "JoystickPreset", 0), 0, 2),
 
-            allowRoomInvites = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "AllowInvites", 1) == 1
+            allowRoomInvites = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "AllowInvites", 1) == 1,
+            languageCode = PlayerPrefs.GetString(PREF_KEY_PREFIX + "Language", PlayerPrefs.GetString("CatCafe_LanguageCode", "vi"))
         };
     }
 
@@ -151,6 +164,7 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "JoystickPreset", Current.joystickPreset);
 
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "AllowInvites", Current.allowRoomInvites ? 1 : 0);
+        PlayerPrefs.SetString(PREF_KEY_PREFIX + "Language", LanguageCode);
         PlayerPrefs.Save();
     }
 
@@ -349,7 +363,7 @@ public class SettingsManager : MonoBehaviour
     {
         var osm = CatCafe.Multiplayer.OnlineSessionManager.Instance;
         if (osm != null && osm.IsOnlineActive)
-            return string.IsNullOrEmpty(osm.currentJoinCode) ? "LAN" : osm.currentJoinCode;
+            return string.IsNullOrEmpty(osm.currentJoinCode) ? "LAN": osm.currentJoinCode;
         return "";
     }
 

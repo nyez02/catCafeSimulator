@@ -43,7 +43,7 @@ public class CatAlbumUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "CatAlbum_WindowRoot",
-            "🐱 BỘ SƯU TẬP MÈO CƯNG",
+            "BỘ SƯU TẬP MÈO CƯNG",
             new Vector2(680f, 520f),
             out ScrollRect scrollRect);
 
@@ -136,12 +136,12 @@ public class CatAlbumUI : MonoBehaviour
                 TextMeshProUGUI info = UIModalBuilder.CreateTMPText(
                     card.transform,
                     "Info",
-                    $"<b>🐾 {cat.catName}</b> <color=#FFD54F>({breedStr})</color>\nĐói: {cat.hunger:0}% | Hạnh phúc: {cat.happiness:0}% | Trạng thái: {cat.currentState}",
+                    $"<b> {cat.catName}</b> <color=#FFD54F>({breedStr})</color>\nĐói: {cat.hunger:0}% | Hạnh phúc: {cat.happiness:0}% | Trạng thái: {cat.currentState}",
                     15f,
                     Color.white);
-                info.GetComponent<RectTransform>().sizeDelta = new Vector2(410f, 58f);
+                info.GetComponent<RectTransform>().sizeDelta = new Vector2(315f, 58f);
 
-                UnityEngine.UI.Button petBtn = UIModalBuilder.CreateButton(card.transform, "PetBtn", "💕 Vuốt ve", new Color(0.92f, 0.44f, 0.62f), new Vector2(125f, 42f), 14f);
+                UnityEngine.UI.Button petBtn = UIModalBuilder.CreateButton(card.transform, "PetBtn", "Vuốt", new Color(0.92f, 0.44f, 0.62f), new Vector2(105f, 42f), 14f);
                 CatAI capturedCat = cat;
                 petBtn.onClick.AddListener(() =>
                 {
@@ -149,6 +149,15 @@ public class CatAlbumUI : MonoBehaviour
                     {
                         capturedCat.Pet();
                         RefreshAlbumView();
+                    }
+                });
+
+                UnityEngine.UI.Button wardrobeBtn = UIModalBuilder.CreateButton(card.transform, "WardrobeBtn", "Tủ Đồ", new Color(0.55f, 0.42f, 0.86f), new Vector2(105f, 42f), 14f);
+                wardrobeBtn.onClick.AddListener(() =>
+                {
+                    if (capturedCat != null)
+                    {
+                        CatCafe.UI.CatWardrobeUI.Show(capturedCat.catName);
                     }
                 });
             }

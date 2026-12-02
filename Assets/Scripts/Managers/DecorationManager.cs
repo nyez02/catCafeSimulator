@@ -139,7 +139,7 @@ public class DecorationManager : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera($"✨ Mở Khóa: {item.itemName}!", Color.green, 2f);
+        UIManager.Instance?.ShowFloatingTextAtCamera($"Mở Khóa: {item.itemName}!", Color.green, 2f);
 
         // Lưu game ngay lập tức
         SaveManager.Instance?.SaveGame();

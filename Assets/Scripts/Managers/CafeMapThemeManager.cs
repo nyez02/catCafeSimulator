@@ -99,7 +99,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "cozy_vintage",
-                displayName = "☕ Tiệm Nhỏ Đầu Ngõ (Cozy Vintage)",
+                displayName = "Tiệm Nhỏ Đầu Ngõ (Cozy Vintage)",
                 description = "Không gian gỗ sồi ấm, đèn tường vàng mật ong, kệ sách & cửa sổ nhìn ra phố nhỏ.",
                 requiredLevel = 1,
                 floorColor = new Color(0.72f, 0.50f, 0.33f),
@@ -129,7 +129,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "sakura_zen",
-                displayName = "🌸 Vườn Trà Anh Đào (Sakura Zen)",
+                displayName = "Vườn Trà Anh Đào (Sakura Zen)",
                 description = "Chiếu tatami Nhật Bản, cây anh đào hồng, đèn lồng đá và Góc Check-in nhận pawGems.",
                 requiredLevel = 2,
                 floorColor = new Color(0.84f, 0.78f, 0.58f),
@@ -159,7 +159,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "tropical_beach",
-                displayName = "🏖️ Quán Cà Phê Bãi Biển (Tropical Beach)",
+                displayName = "Quán Cà Phê Bãi Biển (Tropical Beach)",
                 description = "Sàn gỗ ngoài trời, dù che nắng, sóng biển cát vàng và Quạt phun sương chống Nắng nóng.",
                 requiredLevel = 3,
                 floorColor = new Color(0.89f, 0.83f, 0.70f),
@@ -189,7 +189,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "royal_patisserie",
-                displayName = "👑 Tiệm Bánh Hoàng Gia (Royal Patisserie)",
+                displayName = "Tiệm Bánh Hoàng Gia (Royal Patisserie)",
                 description = "Đá cẩm thạch vàng son, đèn chùm pha lê, quầy bánh ngọt & Khu Bàn VIP Quý Tộc.",
                 requiredLevel = 4,
                 floorColor = new Color(0.92f, 0.89f, 0.82f),
@@ -219,7 +219,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "skyline_penthouse",
-                displayName = "🏙️ Penthouse Trên Mây (Skyline Penthouse)",
+                displayName = "Penthouse Trên Mây (Skyline Penthouse)",
                 description = "Kính toàn cảnh đêm thành phố, ánh đèn neon & Sân khấu Spotlight Night Gala x3.",
                 requiredLevel = 5,
                 floorColor = new Color(0.16f, 0.18f, 0.26f),
@@ -275,7 +275,7 @@ namespace CatCafe.Maps
 
             if (showToast)
             {
-                ToastManager.Instance?.ShowToast($"Đã chuyển sang Không Gian: {theme.displayName}!", "✨", new Color(0.3f, 0.7f, 1f));
+                ToastManager.Instance?.ShowToast($"Đã chuyển sang Không Gian: {theme.displayName}!", "", new Color(0.3f, 0.7f, 1f));
                 SoundManager.Instance?.PlayUpgrade();
             }
 
@@ -404,7 +404,7 @@ namespace CatCafe.Maps
                 else if (l.gameObject.name.StartsWith("Light_"))
                 {
                     l.color = theme.ambientLightColor;
-                    l.intensity = theme.id == "skyline_penthouse" ? 1.45f : theme.lightIntensity * 1.45f;
+                    l.intensity = theme.id == "skyline_penthouse"? 1.45f : theme.lightIntensity * 1.45f;
                 }
             }
         }
@@ -522,7 +522,7 @@ namespace CatCafe.Maps
                 int idx = Mathf.Clamp(seat.tableId - 1, 0, tablePositions.Length - 1);
                 Vector3 pos = tablePositions[idx];
                 seat.transform.position = pos;
-                seat.isVipTable = (themeId == "royal_patisserie" && seat.tableId >= 9);
+                seat.isVipTable = (themeId == "royal_patisserie"&& seat.tableId >= 9);
 
                 if (seat.sitPoint != null) seat.sitPoint.position = pos + new Vector3(-1.15f, 0.4f, 0f);
                 if (seat.foodPoint != null) seat.foodPoint.position = pos + new Vector3(0f, 0.85f, 0f);
@@ -532,7 +532,7 @@ namespace CatCafe.Maps
             Vector3[] bowlPositions = GetBowlPositionsForTheme(themeId);
             for (int i = 0; i < bowlPositions.Length; i++)
             {
-                GameObject bowlObj = GameObject.Find("FoodBowl_" + (i + 1));
+                GameObject bowlObj = GameObject.Find("FoodBowl_"+ (i + 1));
                 if (bowlObj != null)
                 {
                     bowlObj.transform.position = bowlPositions[i] + new Vector3(0f, 0.08f, 0f);
@@ -776,7 +776,7 @@ namespace CatCafe.Maps
             if (SettingsManager.Instance != null && !SettingsManager.Instance.VfxParticlesEnabled) return;
             if (string.IsNullOrEmpty(vfxType) || vfxType == "none") return;
 
-            GameObject vfxObj = new GameObject("AmbientMapVFX_" + vfxType);
+            GameObject vfxObj = new GameObject("AmbientMapVFX_"+ vfxType);
             ambientVFXInstance = vfxObj.AddComponent<ParticleSystem>();
 
             var main = ambientVFXInstance.main;
@@ -797,7 +797,7 @@ namespace CatCafe.Maps
             if (sharedParticleMat == null)
             {
                 Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
-                if (sh != null) sharedParticleMat = new Material(sh) { enableInstancing = true, name = "AmbientMapVFX_Mat" };
+                if (sh != null) sharedParticleMat = new Material(sh) { enableInstancing = true, name = "AmbientMapVFX_Mat"};
             }
 
             if (vfxType == "sakura")

@@ -52,8 +52,11 @@ namespace CatCafe.Audio
         private AudioClip cachedMeow;
         private AudioClip cachedChest;
         private AudioClip cachedClick;
+        private AudioClip cachedLatteArt;
+        private AudioClip cachedPiggyBreak;
         private readonly Dictionary<string, AudioClip> cachedBranchBgm = new Dictionary<string, AudioClip>();
         private float lastSfxPreviewTime = -10f;
+        public bool IsRushHourMusic { get; private set; }
 
         public event Action OnAudioSettingsChanged;
 
@@ -87,14 +90,34 @@ namespace CatCafe.Audio
         private void HookBranchProgression(bool bind)
         {
             var bpm = CatCafe.Branches.BranchProgressionManager.Instance;
-            if (bpm == null) return;
-
-            bpm.OnBranchChanged -= HandleBranchChanged;
-            bpm.OnNightGalaChanged -= HandleNightGalaChanged;
-            if (bind)
+            if (bpm != null)
             {
-                bpm.OnBranchChanged += HandleBranchChanged;
-                bpm.OnNightGalaChanged += HandleNightGalaChanged;
+                bpm.OnBranchChanged -= HandleBranchChanged;
+                bpm.OnNightGalaChanged -= HandleNightGalaChanged;
+                if (bind)
+                {
+                    bpm.OnBranchChanged += HandleBranchChanged;
+                    bpm.OnNightGalaChanged += HandleNightGalaChanged;
+                }
+            }
+
+            if (LevelManager.Instance != null)
+            {
+                LevelManager.Instance.OnRushHourToggled -= HandleRushHourChanged;
+                if (bind) LevelManager.Instance.OnRushHourToggled += HandleRushHourChanged;
+            }
+        }
+
+        private void HandleRushHourChanged(bool active)
+        {
+            IsRushHourMusic = active;
+            if (active && !IsNightGalaMusic)
+            {
+                PlayMoodTrack("rush_hour");
+            }
+            else if (!active && !IsNightGalaMusic)
+            {
+                SyncMoodFromCurrentBranch();
             }
         }
 
@@ -172,6 +195,8 @@ namespace CatCafe.Audio
             if (meowClip == null && cachedMeow == null) cachedMeow = GenerateCatMeowClip();
             if (chestOpenClip == null && cachedChest == null) cachedChest = GenerateChestOpenClip();
             if (clickClip == null && cachedClick == null) cachedClick = GenerateClickClip();
+            if (cachedLatteArt == null) cachedLatteArt = GenerateLatteArtStrokeClip();
+            if (cachedPiggyBreak == null) cachedPiggyBreak = GeneratePiggyBreakClip();
         }
 
         public void SetMasterVolume(float vol)
@@ -257,7 +282,7 @@ namespace CatCafe.Audio
 
         public void PlayBranchMusic(string themeId)
         {
-            CurrentMood = string.IsNullOrEmpty(themeId) ? "cozy_vintage" : themeId;
+            CurrentMood = string.IsNullOrEmpty(themeId) ? "cozy_vintage": themeId;
             if (IsNightGalaMusic)
             {
                 PlayMoodTrack("night_gala");
@@ -270,8 +295,8 @@ namespace CatCafe.Audio
         {
             EnsureAudioSources();
             AudioClip target = null;
-            if (moodKey == "night_gala" && nightGalaBgmClip != null) target = nightGalaBgmClip;
-            else if (moodKey == "cozy_vintage" && defaultBgmClip != null) target = defaultBgmClip;
+            if (moodKey == "night_gala"&& nightGalaBgmClip != null) target = nightGalaBgmClip;
+            else if (moodKey == "cozy_vintage"&& defaultBgmClip != null) target = defaultBgmClip;
 
             if (target == null)
             {
@@ -297,6 +322,45 @@ namespace CatCafe.Audio
         public void PlayChestOpen() => PlayOneShotSafe(chestOpenClip ?? cachedChest);
         public void PlayClick() => PlayOneShotSafe(clickClip ?? cachedClick);
         public void PlayUpgrade() => PlayChestOpen();
+        public void PlayLatteArtStroke() => PlayOneShotSafe(cachedLatteArt);
+        public void PlayPiggyBreak() => PlayOneShotSafe(cachedPiggyBreak);
+
+        private static AudioClip GenerateLatteArtStrokeClip()
+        {
+            const int sr = 44100;
+            const float dur = 0.14f;
+            int count = (int)(sr * dur);
+            float[] samples = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = (float)i / sr;
+                float freq = Mathf.Lerp(520f, 880f, t / dur);
+                float env = Mathf.Sin(Mathf.PI * (t / dur));
+                samples[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * env * 0.22f;
+            }
+            AudioClip clip = AudioClip.Create("Proc_LatteStroke", count, 1, sr, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private static AudioClip GeneratePiggyBreakClip()
+        {
+            const int sr = 44100;
+            const float dur = 0.45f;
+            int count = (int)(sr * dur);
+            float[] samples = new float[count];
+            float[] notes = { 783.99f, 987.77f, 1174.66f, 1567.98f };
+            for (int i = 0; i < count; i++)
+            {
+                float t = (float)i / sr;
+                int idx = Mathf.Clamp((int)(t / (dur / notes.Length)), 0, notes.Length - 1);
+                float env = Mathf.Exp(-5.5f * t);
+                samples[i] = (Mathf.Sin(2f * Mathf.PI * notes[idx] * t) + 0.35f * Mathf.Sin(4f * Mathf.PI * notes[idx] * t)) * env * 0.25f;
+            }
+            AudioClip clip = AudioClip.Create("Proc_PiggyBreak", count, 1, sr, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
 
         private void PlayOneShotSafe(AudioClip clip)
         {
@@ -431,42 +495,42 @@ namespace CatCafe.Audio
         private static AudioClip GenerateMoodBgmClip(string moodKey)
         {
             const int sr = 22050;
-            float chordDur = moodKey == "night_gala" ? 1.25f : 2.5f;
+            float chordDur = moodKey == "night_gala"? 1.25f : 2.5f;
             float totalDur = chordDur * 4f;
             int count = (int)(sr * totalDur);
             float[] samples = new float[count];
 
             float[][] chords = moodKey switch
             {
-                "sakura_zen" => new[]
+                "sakura_zen"=> new[]
                 {
                     new[] { 293.66f, 349.23f, 440.00f, 523.25f }, // Pentatonic zen
                     new[] { 261.63f, 329.63f, 392.00f, 523.25f },
                     new[] { 220.00f, 293.66f, 349.23f, 440.00f },
                     new[] { 196.00f, 293.66f, 392.00f, 440.00f }
                 },
-                "tropical_beach" => new[]
+                "tropical_beach"=> new[]
                 {
                     new[] { 261.63f, 329.63f, 392.00f, 440.00f },
                     new[] { 349.23f, 440.00f, 523.25f, 587.33f },
                     new[] { 293.66f, 392.00f, 493.88f, 587.33f },
                     new[] { 261.63f, 329.63f, 392.00f, 523.25f }
                 },
-                "royal_patisserie" => new[]
+                "royal_patisserie"=> new[]
                 {
                     new[] { 261.63f, 329.63f, 392.00f, 493.88f },
                     new[] { 246.94f, 293.66f, 392.00f, 493.88f },
                     new[] { 220.00f, 261.63f, 329.63f, 440.00f },
                     new[] { 196.00f, 246.94f, 293.66f, 392.00f }
                 },
-                "skyline_penthouse" => new[]
+                "skyline_penthouse"=> new[]
                 {
                     new[] { 220.00f, 261.63f, 329.63f, 415.30f },
                     new[] { 196.00f, 246.94f, 293.66f, 392.00f },
                     new[] { 174.61f, 220.00f, 261.63f, 349.23f },
                     new[] { 164.81f, 207.65f, 246.94f, 329.63f }
                 },
-                "night_gala" => new[]
+                "night_gala"=> new[]
                 {
                     new[] { 293.66f, 369.99f, 440.00f, 587.33f },
                     new[] { 329.63f, 415.30f, 493.88f, 659.25f },
@@ -482,7 +546,7 @@ namespace CatCafe.Audio
                 }
             };
 
-            float pulseFreq = moodKey == "night_gala" ? 3.2f : 1.0f;
+            float pulseFreq = moodKey == "night_gala"? 3.2f : 1.0f;
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / sr;
@@ -490,7 +554,7 @@ namespace CatCafe.Audio
                 float cTime = t % chordDur;
                 float cProg = cTime / chordDur;
                 float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(cProg));
-                float pulse = moodKey == "night_gala" ? (0.72f + 0.28f * Mathf.Sin(2f * Mathf.PI * pulseFreq * t)) : 1f;
+                float pulse = moodKey == "night_gala"? (0.72f + 0.28f * Mathf.Sin(2f * Mathf.PI * pulseFreq * t)) : 1f;
 
                 float sum = 0f;
                 float[] chord = chords[cIdx];

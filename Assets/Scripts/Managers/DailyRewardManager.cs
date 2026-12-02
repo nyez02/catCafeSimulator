@@ -27,7 +27,7 @@ public class DailyRewardManager : MonoBehaviour
         new DailyRewardItem { day = 4, rewardName = "$250 Doanh Thu", rewardMoney = 250f, rewardGems = 15 },
         new DailyRewardItem { day = 5, rewardName = "30 Kim Cương Mèo", rewardMoney = 100f, rewardGems = 30 },
         new DailyRewardItem { day = 6, rewardName = "$500 Quỹ Mở Quán", rewardMoney = 500f, rewardGems = 25 },
-        new DailyRewardItem { day = 7, rewardName = "JACKPOT: $1000 & 50 🐾", rewardMoney = 1000f, rewardGems = 50 }
+        new DailyRewardItem { day = 7, rewardName = "JACKPOT: $1000 & 50 ", rewardMoney = 1000f, rewardGems = 50 }
     };
 
     private void Awake()
@@ -75,7 +75,7 @@ public class DailyRewardManager : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera($"🎁 Nhận Quà Ngày {reward.day}: +${reward.rewardMoney} & +{reward.rewardGems} 🐾!", Color.green, 2f);
+        UIManager.Instance?.ShowFloatingTextAtCamera($"Nhận Quà Ngày {reward.day}: +${reward.rewardMoney} & +{reward.rewardGems} !", Color.green, 2f);
 
         OnDailyRewardUpdated?.Invoke();
         SaveManager.Instance?.SaveGame();

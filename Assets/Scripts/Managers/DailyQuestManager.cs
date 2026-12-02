@@ -81,8 +81,8 @@ public class DailyQuestManager : MonoBehaviour
 
             if (quest.IsCompleted)
             {
-                ToastManager.Instance?.ShowToast($"Nhiệm vụ hoàn thành: {quest.title}!", "🎯", new Color(0.2f, 0.6f, 0.3f, 0.95f));
-                UIManager.Instance?.ShowFloatingTextAtCamera($"🎯 Hoàn thành: {quest.title}!", Color.green, 2.5f);
+                ToastManager.Instance?.ShowToast($"Nhiệm vụ hoàn thành: {quest.title}!", "", new Color(0.2f, 0.6f, 0.3f, 0.95f));
+                UIManager.Instance?.ShowFloatingTextAtCamera($"Hoàn thành: {quest.title}!", Color.green, 2.5f);
             }
         }
     }
@@ -106,7 +106,7 @@ public class DailyQuestManager : MonoBehaviour
             }
 
             SoundManager.Instance?.PlayCoin();
-            UIManager.Instance?.ShowFloatingTextAtCamera($"🎁 +${quest.rewardMoney:0} & +{quest.rewardGems}🐾!", Color.yellow, 2f);
+            UIManager.Instance?.ShowFloatingTextAtCamera($"+${quest.rewardMoney:0} & +{quest.rewardGems}!", Color.yellow, 2f);
 
             OnQuestsUpdated?.Invoke();
             SaveManager.Instance?.SaveGame();
@@ -147,7 +147,7 @@ public class DailyQuestManager : MonoBehaviour
         Camera cam = Camera.main;
         Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
         CatVFXManager.Instance?.SpawnConfettiCelebration(vfxPos);
-        ToastManager.Instance?.ShowToast($"Mở Mốc Năng Động {threshold}: +${money:0} & +{gems}🐾!", "🎁", new Color(0.95f, 0.62f, 0.18f));
+        ToastManager.Instance?.ShowToast($"Mở Mốc Năng Động {threshold}: +${money:0} & +{gems}!", "", new Color(0.95f, 0.62f, 0.18f));
 
         OnQuestsUpdated?.Invoke();
         SaveManager.Instance?.SaveGame();

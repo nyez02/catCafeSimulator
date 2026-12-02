@@ -13,18 +13,18 @@ public class CozyCafeMapBuilder : Editor
     private const string VOLUME_PROFILE_PATH = "Assets/Settings/CafeVolumeProfile.asset";
     private static readonly Dictionary<string, Material> sharedMaterialCache = new Dictionary<string, Material>();
 
-    [MenuItem("Cat Cafe/🏰 1-Click Xây Dựng Map Quán Cafe Hoàn Chỉnh (Full Cozy Map)", false, 2)]
+    [MenuItem("Cat Cafe/ 1-Click Xây Dựng Map Quán Cafe Hoàn Chỉnh (Full Cozy Map)", false, 2)]
     public static void BuildCozyCafeMapMenu()
     {
         BuildCozyCafeMap();
         EditorUtility.DisplayDialog("Cat Cafe Simulator",
-            "Đã nâng cấp & xây dựng thành công hệ thống Đại Bản Đồ 3D cho 5 Chi Nhánh!\n\n" +
-            "☕ CN 1: Tiệm Nhỏ Đầu Ngõ (Cozy Vintage - 4 bàn, cửa sổ phố nhỏ)\n" +
-            "🌸 CN 2: Vườn Trà Anh Đào (Sakura Zen - 6 bàn, chiếu tatami, đèn lồng đá & Góc Check-in)\n" +
-            "🏖️ CN 3: Quán Cà Phê Bãi Biển (Tropical Beach - 8 bàn, dù nắng, cát biển & Quạt phun sương)\n" +
-            "👑 CN 4: Tiệm Bánh Hoàng Gia (Royal Patisserie - 10 bàn, cẩm thạch, đèn chùm, tủ bánh & Bàn VIP)\n" +
-            "🏙️ CN 5: Penthouse Trên Mây (Skyline Penthouse - 12 bàn, thành phố đêm neon & Sân khấu Night Gala)\n" +
-            "🧭 NavMeshSurface AI Navigation 2.0.14 & URP 17.6 Post-Processing Volume đã đồng bộ!", "Tuyệt vời!");
+            "Đã nâng cấp & xây dựng thành công hệ thống Đại Bản Đồ 3D cho 5 Chi Nhánh!\n\n"+
+            "CN 1: Tiệm Nhỏ Đầu Ngõ (Cozy Vintage - 4 bàn, cửa sổ phố nhỏ)\n"+
+            "CN 2: Vườn Trà Anh Đào (Sakura Zen - 6 bàn, chiếu tatami, đèn lồng đá & Góc Check-in)\n"+
+            "CN 3: Quán Cà Phê Bãi Biển (Tropical Beach - 8 bàn, dù nắng, cát biển & Quạt phun sương)\n"+
+            "CN 4: Tiệm Bánh Hoàng Gia (Royal Patisserie - 10 bàn, cẩm thạch, đèn chùm, tủ bánh & Bàn VIP)\n"+
+            "CN 5: Penthouse Trên Mây (Skyline Penthouse - 12 bàn, thành phố đêm neon & Sân khấu Night Gala)\n"+
+            "NavMeshSurface AI Navigation 2.0.14 & URP 17.6 Post-Processing Volume đã đồng bộ!", "Tuyệt vời!");
     }
 
     public static GameObject BuildCozyCafeMap()
@@ -124,7 +124,7 @@ public class CozyCafeMapBuilder : Editor
 
             if (tableObj != null)
             {
-                tableObj.name = "Table_" + tableIndex;
+                tableObj.name = "Table_"+ tableIndex;
 
                 SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(-1.15f, 0f, 0f), Quaternion.Euler(0, 90, 0));
                 SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(1.15f, 0f, 0f), Quaternion.Euler(0, -90, 0));

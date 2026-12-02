@@ -18,13 +18,13 @@ public class LoadingScreenUI : MonoBehaviour
 
     private readonly List<string> cozyTips = new List<string>()
     {
-        "🐾 Mẹo: Cho mèo ăn no sẽ giúp khách tip nhiều tiền gấp đôi!",
-        "🐷 Mẹo: Nhớ đập Hũ Hụi Mèo Tài Lộc khi hũ đầy ắp tiền nhé!",
-        "☕ Mẹo: Thuê Mèo Nhân Viên để tự động hoá việc phục vụ và pha chế.",
-        "👑 Mẹo: Khách VIP hào phóng chi trả gấp 3 lần và mang lại nhiều EXP.",
-        "🛋️ Mẹo: Mua nội thất Decor trong shop để nhận các buff nội tại vĩnh viễn.",
-        "☁️ Mẹo: Nhấn 'Đồng bộ đám mây' trong Cài Đặt để không bao giờ mất dữ liệu!",
-        "🎨 Mẹo: Nhấn nút Theme để đổi không gian quán: Cozy Cafe, Lofi Đêm, Pastel Hoa Anh Đào!"
+        "Mẹo: Cho mèo ăn no sẽ giúp khách tip nhiều tiền gấp đôi!",
+        "Mẹo: Nhớ đập Hũ Hụi Mèo Tài Lộc khi hũ đầy ắp tiền nhé!",
+        "Mẹo: Thuê Mèo Nhân Viên để tự động hoá việc phục vụ và pha chế.",
+        "Mẹo: Khách VIP hào phóng chi trả gấp 3 lần và mang lại nhiều EXP.",
+        "Mẹo: Mua nội thất Decor trong shop để nhận các buff nội tại vĩnh viễn.",
+        "Mẹo: Nhấn 'Đồng bộ đám mây' trong Cài Đặt để không bao giờ mất dữ liệu!",
+        "Mẹo: Nhấn nút Theme để đổi không gian quán: Cozy Cafe, Lofi Đêm, Pastel Hoa Anh Đào!"
     };
 
     private void Awake()
@@ -78,7 +78,7 @@ public class LoadingScreenUI : MonoBehaviour
             GameObject titleObj = new GameObject("LoadingTitle");
             titleObj.transform.SetParent(panel.transform, false);
             var titleText = titleObj.AddComponent<TextMeshProUGUI>();
-            titleText.text = "🐱 TIỆM CÀ PHÊ MÈO COZY";
+            titleText.text = "TIỆM CÀ PHÊ MÈO COZY";
             titleText.fontSize = 32f;
             titleText.fontStyle = FontStyles.Bold;
             titleText.color = new Color(1f, 0.85f, 0.5f);

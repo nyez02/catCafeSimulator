@@ -108,7 +108,7 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "BranchSelect_WindowRoot",
-                "🏢 BẢN ĐỒ 5 CHI NHÁNH & 25 THỬ THÁCH 3 SAO ⭐",
+                "BẢN ĐỒ 5 CHI NHÁNH & 25 THỬ THÁCH 3 SAO ⭐",
                 new Vector2(900f, 620f),
                 out _,
                 withScrollContent: false);
@@ -131,14 +131,14 @@ namespace CatCafe.UI
             Image hImg = headerBar.AddComponent<Image>();
             hImg.color = new Color(0.15f, 0.19f, 0.29f, 0.95f);
 
-            summaryHeaderText = UIModalBuilder.CreateText(headerBar.transform, "SummaryTxt", "⭐ 0 / 75 Sao   •   💰 Tổng doanh thu: $0", 16f, Color.white, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            summaryHeaderText = UIModalBuilder.CreateText(headerBar.transform, "SummaryTxt", "⭐ 0 / 75 Sao   •    Tổng doanh thu: $0", 16f, Color.white, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             RectTransform shRt = summaryHeaderText.GetComponent<RectTransform>();
             shRt.anchorMin = new Vector2(0f, 0f);
             shRt.anchorMax = new Vector2(0.66f, 1f);
             shRt.offsetMin = new Vector2(14f, 0f);
             shRt.offsetMax = Vector2.zero;
 
-            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", "🎁 Rương Mèo (0)", new Color(0.88f, 0.56f, 0.14f), new Vector2(210f, 34f), 14f);
+            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", "Rương Mèo (0)", new Color(0.88f, 0.56f, 0.14f), new Vector2(210f, 34f), 14f);
             RectTransform ocRt = openChestBtn.GetComponent<RectTransform>();
             ocRt.anchorMin = new Vector2(1f, 0.5f);
             ocRt.anchorMax = new Vector2(1f, 0.5f);
@@ -258,12 +258,12 @@ namespace CatCafe.UI
             float totalRev = bpm.GetTotalLifetimeRevenue();
             if (summaryHeaderText != null)
             {
-                summaryHeaderText.text = $"⭐ Tổng Sao: {totalStars} / 75   •   💰 Doanh thu tích lũy: ${totalRev:0}";
+                summaryHeaderText.text = $"⭐ Tổng Sao: {totalStars} / 75   •    Doanh thu tích lũy: ${totalRev:0}";
             }
 
             if (chestBtnText != null && scm != null)
             {
-                chestBtnText.text = $"🎁 Mở Rương ({scm.availableCatChests})";
+                chestBtnText.text = $"Mở Rương ({scm.availableCatChests})";
                 if (openChestBtn != null) openChestBtn.interactable = scm.availableCatChests > 0;
             }
 
@@ -277,8 +277,8 @@ namespace CatCafe.UI
                     ? new Color(0.95f, 0.56f, 0.22f)
                     : (unlocked ? new Color(0.22f, 0.30f, 0.44f) : new Color(0.18f, 0.18f, 0.22f));
 
-                string label = $"{br.badgeEmoji} CN {br.branchNumber}" + (unlocked ? "" : " 🔒");
-                Button tabBtn = UIModalBuilder.CreateButton(branchTabsContainer, "Tab_" + br.branchId, label, tabColor, new Vector2(150f, 46f), 14f);
+                string label = $"{br.badgeEmoji} CN {br.branchNumber}"+ (unlocked ? "": " ");
+                Button tabBtn = UIModalBuilder.CreateButton(branchTabsContainer, "Tab_"+ br.branchId, label, tabColor, new Vector2(150f, 46f), 14f);
                 string capturedId = br.branchId;
                 tabBtn.onClick.AddListener(() =>
                 {
@@ -297,14 +297,14 @@ namespace CatCafe.UI
                 bool canUnlock = bpm.MeetsUnlockRequirements(selBranch.branchId);
 
                 string reqLine = isUnlocked
-                    ? $"<color=#81C784>✓ Đã mở khóa</color> • Bàn: {selRec.unlockedTableCount}/{selBranch.maxTables} • Sao chi nhánh: {selRec.GetTotalBranchStars()}/15"
-                    : $"<color=#FF8A65>🔒 Yêu cầu: {selBranch.requiredStars}⭐ & ${selBranch.requiredRevenue:0} tổng doanh thu</color>";
+                    ? $"<color=#81C784> Đã mở khóa</color> • Bàn: {selRec.unlockedTableCount}/{selBranch.maxTables} • Sao chi nhánh: {selRec.GetTotalBranchStars()}/15"
+                    : $"<color=#FF8A65> Yêu cầu: {selBranch.requiredStars}⭐ & ${selBranch.requiredRevenue:0} tổng doanh thu</color>";
 
                 if (branchDetailText != null)
                 {
                     branchDetailText.text =
-                        $"<b>{selBranch.badgeEmoji} {selBranch.branchName}</b>  —  {reqLine}\n" +
-                        $"<color=#CFD8DC><size=13>{selBranch.specialMechanicDesc}</size></color>\n" +
+                        $"<b>{selBranch.badgeEmoji} {selBranch.branchName}</b>  —  {reqLine}\n"+
+                        $"<color=#CFD8DC><size=13>{selBranch.specialMechanicDesc}</size></color>\n"+
                         $"<color=#FFE082><size=12>Thực đơn: {FormatMenuSummary(selBranch)}</size></color>";
                 }
 
@@ -312,22 +312,22 @@ namespace CatCafe.UI
                 {
                     if (isCurrent)
                     {
-                        activateBranchBtnText.text = "✓ Đang Hoạt Động";
+                        activateBranchBtnText.text = "Đang Hoạt Động";
                         activateBranchBtn.interactable = false;
                     }
                     else if (isUnlocked)
                     {
-                        activateBranchBtnText.text = "🚀 Chuyển Chi Nhánh";
+                        activateBranchBtnText.text = "Chuyển Chi Nhánh";
                         activateBranchBtn.interactable = true;
                     }
                     else if (canUnlock)
                     {
-                        activateBranchBtnText.text = "🔓 Mở Khóa Ngay";
+                        activateBranchBtnText.text = "Mở Khóa Ngay";
                         activateBranchBtn.interactable = true;
                     }
                     else
                     {
-                        activateBranchBtnText.text = "🔒 Chưa Đủ Điều Kiện";
+                        activateBranchBtnText.text = "Chưa Đủ Điều Kiện";
                         activateBranchBtn.interactable = false;
                     }
                 }
@@ -355,12 +355,12 @@ namespace CatCafe.UI
             {
                 parts.Add($"{m.iconEmoji} {m.displayName} (${m.price:0})");
             }
-            return string.Join("  |  ", parts);
+            return string.Join("|  ", parts);
         }
 
         private void CreateStageRow(StageChallengeDefinition ch, StageChallengeManager scm, bool branchUnlocked)
         {
-            GameObject row = new GameObject("StageRow_" + ch.challengeId);
+            GameObject row = new GameObject("StageRow_"+ ch.challengeId);
             row.transform.SetParent(stageListContainer, false);
 
             RectTransform rRt = row.AddComponent<RectTransform>();
@@ -373,8 +373,8 @@ namespace CatCafe.UI
             bg.color = isActiveChallenge ? new Color(0.18f, 0.30f, 0.46f, 0.95f) : new Color(0.13f, 0.16f, 0.24f, 0.92f);
 
             int stars = scm.GetStageStars(ch.branchId, ch.stageIndex);
-            string starsStr = new string('★', stars) + new string('☆', 3 - stars);
-            string chestTag = ch.grantsCatChest ? " + 🎁Rương" : "";
+            string starsStr = new string('*', stars) + new string('-', 3 - stars);
+            string chestTag = ch.grantsCatChest ? "+ Rương": "";
             float currentVal = (BranchProgressionManager.Instance != null && BranchProgressionManager.Instance.currentBranchId == ch.branchId)
                 ? scm.GetCurrentMetricValue(ch.objectiveType)
                 : 0f;
@@ -382,7 +382,7 @@ namespace CatCafe.UI
             TextMeshProUGUI info = UIModalBuilder.CreateText(
                 row.transform,
                 "StageInfo",
-                $"<color=#FFD54F><b>{starsStr}</b></color>  <b>{ch.title}</b> <size=12><color=#80CBC4>(Thưởng: +{ch.rewardPawGems}🐾{chestTag})</color></size>\n" +
+                $"<color=#FFD54F><b>{starsStr}</b></color>  <b>{ch.title}</b> <size=12><color=#80CBC4>(Thưởng: +{ch.rewardPawGems}{chestTag})</color></size>\n"+
                 $"<size=12><color=#CFD8DC>{ch.description}  [Hiện tại: {currentVal:0}/{ch.target3Star:0}]</color></size>",
                 14f,
                 Color.white,
@@ -398,7 +398,7 @@ namespace CatCafe.UI
             Button playBtn = UIModalBuilder.CreateButton(
                 row.transform,
                 "PlayStageBtn",
-                isActiveChallenge ? "Đang Chơi" : (branchUnlocked ? "Chơi Màn" : "Khóa"),
+                isActiveChallenge ? "Đang Chơi": (branchUnlocked ? "Chơi Màn": "Khóa"),
                 isActiveChallenge ? new Color(0.25f, 0.65f, 0.35f) : new Color(0.92f, 0.50f, 0.25f),
                 new Vector2(130f, 42f),
                 14f);

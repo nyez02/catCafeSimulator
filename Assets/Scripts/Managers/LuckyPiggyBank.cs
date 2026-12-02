@@ -64,7 +64,7 @@ public class LuckyPiggyBank : MonoBehaviour
 
         if (IsFull())
         {
-            UIManager.Instance?.ShowFloatingTextAtCamera("🐷 Hũ Hụi Mèo Đã Đầy!", Color.magenta, 2.5f);
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hũ Hụi Mèo Đã Đầy!", Color.magenta, 2.5f);
         }
     }
 
@@ -100,8 +100,8 @@ public class LuckyPiggyBank : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera($"🎉 ĐẬP HŨ THÀNH CÔNG! +${jackpotMoney:0.0} & +{rewardedGems} 🐾", Color.green, 2f);
-        ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +${jackpotMoney:0.0} & +{rewardedGems} 🐾!", "🐷", new Color(0.9f, 0.5f, 0.1f, 0.95f));
+        UIManager.Instance?.ShowFloatingTextAtCamera($"ĐẬP HŨ THÀNH CÔNG! +${jackpotMoney:0.0} & +{rewardedGems} ", Color.green, 2f);
+        ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +${jackpotMoney:0.0} & +{rewardedGems} !", "", new Color(0.9f, 0.5f, 0.1f, 0.95f));
 
         if (CatVFXManager.Instance != null)
         {

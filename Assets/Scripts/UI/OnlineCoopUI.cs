@@ -105,7 +105,7 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "OnlineCoop_WindowRoot",
-                "🌐 PHÒNG CHƠI ONLINE CO-OP (2–4 NGƯỜI)",
+                "PHÒNG CHƠI ONLINE CO-OP (2–4 NGƯỜI)",
                 new Vector2(820f, 600f),
                 out _,
                 withScrollContent: false);
@@ -139,7 +139,7 @@ namespace CatCafe.UI
             piRt.offsetMin = new Vector2(14f, 8f);
             piRt.offsetMax = new Vector2(-8f, 0f);
 
-            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", "📋 Copy Mã", new Color(0.28f, 0.55f, 0.85f), new Vector2(140f, 38f), 14f);
+            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", "Copy Mã", new Color(0.28f, 0.55f, 0.85f), new Vector2(140f, 38f), 14f);
             RectTransform ccRt = copyCodeBtn.GetComponent<RectTransform>();
             ccRt.anchorMin = new Vector2(1f, 0.5f);
             ccRt.anchorMax = new Vector2(1f, 0.5f);
@@ -150,7 +150,7 @@ namespace CatCafe.UI
                 if (OnlineSessionManager.Instance != null && !string.IsNullOrEmpty(OnlineSessionManager.Instance.currentJoinCode))
                 {
                     GUIUtility.systemCopyBuffer = OnlineSessionManager.Instance.currentJoinCode;
-                    ToastManager.Instance?.ShowToast($"Đã sao chép mã: {OnlineSessionManager.Instance.currentJoinCode}", "📋");
+                    ToastManager.Instance?.ShowToast($"Đã sao chép mã: {OnlineSessionManager.Instance.currentJoinCode}", "");
                 }
             });
 
@@ -158,7 +158,7 @@ namespace CatCafe.UI
             playerNameInput = CreateInputRow(dialog, "NameRow", -154f, "Tên Chủ Quán:", "Lưu Tên", FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán Mèo", nameVal =>
             {
                 FirebaseManager.Instance?.SetPlayerName(nameVal);
-                ToastManager.Instance?.ShowToast($"Đã cập nhật tên: {nameVal}", "✅");
+                ToastManager.Instance?.ShowToast($"Đã cập nhật tên: {nameVal}", "");
             });
 
             // Row 2: Cloud Relay Host & Quick Match
@@ -178,7 +178,7 @@ namespace CatCafe.UI
             rHlg.childForceExpandWidth = true;
             rHlg.childForceExpandHeight = true;
 
-            createRoomBtn = UIModalBuilder.CreateButton(relayBar.transform, "CreateRoomBtn", "🏠 Tạo Phòng Online (Relay)", new Color(0.22f, 0.68f, 0.45f), new Vector2(220f, 44f), 14f);
+            createRoomBtn = UIModalBuilder.CreateButton(relayBar.transform, "CreateRoomBtn", "Tạo Phòng Online (Relay)", new Color(0.22f, 0.68f, 0.45f), new Vector2(220f, 44f), 14f);
             createRoomBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -188,7 +188,7 @@ namespace CatCafe.UI
                 }
             });
 
-            quickJoinBtn = UIModalBuilder.CreateButton(relayBar.transform, "QuickJoinBtn", "⚡ Ghép Nhanh Online", new Color(0.92f, 0.54f, 0.20f), new Vector2(210f, 44f), 14f);
+            quickJoinBtn = UIModalBuilder.CreateButton(relayBar.transform, "QuickJoinBtn", "Ghép Nhanh Online", new Color(0.92f, 0.54f, 0.20f), new Vector2(210f, 44f), 14f);
             quickJoinBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -198,7 +198,7 @@ namespace CatCafe.UI
                 }
             });
 
-            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", "🚪 Rời Phòng", new Color(0.75f, 0.25f, 0.28f), new Vector2(150f, 44f), 14f);
+            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", "Rời Phòng", new Color(0.75f, 0.25f, 0.28f), new Vector2(150f, 44f), 14f);
             leaveBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -209,7 +209,7 @@ namespace CatCafe.UI
             });
 
             // Row 3: Join by Code
-            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, "Mã phòng Online:", "🔑 Vào Bằng Mã", "", async code =>
+            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, "Mã phòng Online:", "Vào Bằng Mã", "", async code =>
             {
                 if (OnlineSessionManager.Instance != null)
                 {
@@ -236,14 +236,14 @@ namespace CatCafe.UI
             lanHlg.childForceExpandHeight = true;
 
             lanIpInput = CreateCompactInput(lanRow.transform, "LanIpInput", "127.0.0.1");
-            Button lanHostBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanHostBtn", "📡 Mở LAN Host :7777", new Color(0.32f, 0.48f, 0.72f), new Vector2(190f, 42f), 13f);
+            Button lanHostBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanHostBtn", "Mở LAN Host :7777", new Color(0.32f, 0.48f, 0.72f), new Vector2(190f, 42f), 13f);
             lanHostBtn.onClick.AddListener(() =>
             {
                 OnlineSessionManager.Instance?.StartDirectHost(7777);
                 RefreshUI();
             });
 
-            Button lanJoinBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanJoinBtn", "🔌 Vào LAN IP", new Color(0.28f, 0.56f, 0.78f), new Vector2(160f, 42f), 13f);
+            Button lanJoinBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanJoinBtn", "Vào LAN IP", new Color(0.28f, 0.56f, 0.78f), new Vector2(160f, 42f), 13f);
             lanJoinBtn.onClick.AddListener(() =>
             {
                 string ip = lanIpInput != null ? lanIpInput.text : "127.0.0.1";
@@ -268,7 +268,7 @@ namespace CatCafe.UI
             cHlg.childForceExpandWidth = true;
             cHlg.childForceExpandHeight = true;
 
-            coopPetBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopPetBtn", "🐾 Vuốt Mèo Co-op (+8$ +1💎)", new Color(0.90f, 0.42f, 0.65f), new Vector2(260f, 44f), 14f);
+            coopPetBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopPetBtn", "Vuốt Mèo Co-op (+8$ +1)", new Color(0.90f, 0.42f, 0.65f), new Vector2(260f, 44f), 14f);
             coopPetBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -278,11 +278,11 @@ namespace CatCafe.UI
                 }
                 else
                 {
-                    ToastManager.Instance?.ShowToast("Hãy Tạo Phòng hoặc Vào Phòng Online trước để dùng Co-op!", "🌐");
+                    ToastManager.Instance?.ShowToast("Hãy Tạo Phòng hoặc Vào Phòng Online trước để dùng Co-op!", "");
                 }
             });
 
-            coopServeBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopServeBtn", "☕ Phụ Pha Cafe Co-op (+15$)", new Color(0.84f, 0.56f, 0.24f), new Vector2(260f, 44f), 14f);
+            coopServeBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopServeBtn", "Phụ Pha Cafe Co-op (+15$)", new Color(0.84f, 0.56f, 0.24f), new Vector2(260f, 44f), 14f);
             coopServeBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -292,12 +292,12 @@ namespace CatCafe.UI
                 }
                 else
                 {
-                    ToastManager.Instance?.ShowToast("Hãy Tạo Phòng hoặc Vào Phòng Online trước để dùng Co-op!", "🌐");
+                    ToastManager.Instance?.ShowToast("Hãy Tạo Phòng hoặc Vào Phòng Online trước để dùng Co-op!", "");
                 }
             });
 
             // Row 6: Live Co-op Chat RPC
-            coopChatInput = CreateInputRow(dialog, "CoopChatRow", -460f, "Chat Co-op trực tiếp:", "💬 Gửi Chat", "", msg =>
+            coopChatInput = CreateInputRow(dialog, "CoopChatRow", -460f, "Chat Co-op trực tiếp:", "Gửi Chat", "", msg =>
             {
                 if (string.IsNullOrWhiteSpace(msg)) return;
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -308,7 +308,7 @@ namespace CatCafe.UI
                 }
                 else
                 {
-                    ToastManager.Instance?.ShowToast("Hãy vào phòng Online để nhắn tin Co-op thời gian thực!", "💬");
+                    ToastManager.Instance?.ShowToast("Hãy vào phòng Online để nhắn tin Co-op thời gian thực!", "");
                 }
             });
 
@@ -394,9 +394,9 @@ namespace CatCafe.UI
             {
                 string modeBadge = osm.connectionMode switch
                 {
-                    OnlineConnectionMode.CloudRelaySession => osm.IsSessionHost ? "🌐 Cloud Relay (Chủ Phòng)" : "🌐 Cloud Relay (Khách)",
-                    OnlineConnectionMode.DirectLAN => osm.IsSessionHost ? "📡 LAN Direct (Chủ Phòng)" : "📡 LAN Direct (Khách)",
-                    _ => "📴 Đang Offline (Chơi Đơn)"
+                    OnlineConnectionMode.CloudRelaySession => osm.IsSessionHost ? "Cloud Relay (Chủ Phòng)": "Cloud Relay (Khách)",
+                    OnlineConnectionMode.DirectLAN => osm.IsSessionHost ? "LAN Direct (Chủ Phòng)": "LAN Direct (Khách)",
+                    _ => "Đang Offline (Chơi Đơn)"
                 };
                 statusText.text = $"{modeBadge}\n<size=13><color=#CFD8DC>{osm.lastStatusMessage}</color></size>";
             }
@@ -406,8 +406,8 @@ namespace CatCafe.UI
                 int count = CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned
                     ? CafeNetworkState.Instance.ConnectedPlayerCount.Value
                     : 1;
-                string codeDisplay = string.IsNullOrEmpty(osm.currentJoinCode) ? "---" : osm.currentJoinCode;
-                playersInfoText.text = $"👥 Người chơi trong quán: <b>{count}/4</b>   •   🔑 Mã phòng: <b>{codeDisplay}</b>";
+                string codeDisplay = string.IsNullOrEmpty(osm.currentJoinCode) ? "---": osm.currentJoinCode;
+                playersInfoText.text = $"Người chơi trong quán: <b>{count}/4</b>   •    Mã phòng: <b>{codeDisplay}</b>";
             }
 
             if (createRoomBtn != null) createRoomBtn.interactable = !busy && !active;

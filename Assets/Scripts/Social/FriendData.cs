@@ -16,7 +16,7 @@ namespace CatCafe.Social
         public bool isOnline;
         public long lastActiveTimestamp;
 
-        public string DisplayStatus => isOnline ? "🟢 Đang mở quán" : "⚪ Vắng mặt";
+        public string DisplayStatus => isOnline ? "Đang mở quán": "Vắng mặt";
     }
 
     [Serializable]
@@ -26,7 +26,7 @@ namespace CatCafe.Social
         public string senderId;
         public string senderName;
         public string content;
-        public string channel; // "global" hoặc "friend_uid"
+        public string channel; // "global"hoặc "friend_uid"
         public long timestamp;
 
         public string FormattedTime

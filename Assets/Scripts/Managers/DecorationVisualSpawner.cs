@@ -72,7 +72,7 @@ public class DecorationVisualSpawner : MonoBehaviour
         }
 
         // Thông báo Toast & hiệu ứng
-        ToastManager.Instance?.ShowToast($"Nội thất mới: {item.itemName} đã được bày biện trong quán! ✨", "🛋️", new Color(0.3f, 0.6f, 0.2f, 0.95f));
+        ToastManager.Instance?.ShowToast($"Nội thất mới: {item.itemName} đã được bày biện trong quán! ", "", new Color(0.3f, 0.6f, 0.2f, 0.95f));
     }
 
     private void SetDecorationVisible(DecorationVisualMapping mapping, bool visible, bool playVfx)

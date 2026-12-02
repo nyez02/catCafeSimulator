@@ -46,7 +46,7 @@ public class SettingsUI : MonoBehaviour
     // Tab 3: Controls & Camera
     private Slider camSensSlider, camZoomSlider, moveSpeedSlider;
     private TextMeshProUGUI camSensValTxt, camZoomValTxt, moveSpeedValTxt;
-    private Button shakeToggleBtn, joystickPresetBtn;
+    private Button shakeToggleBtn, joystickPresetBtn, languageToggleBtn;
 
     // Tab 4: Account & Online
     private TMP_InputField displayNameInput;
@@ -123,7 +123,7 @@ public class SettingsUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "Settings_WindowRoot",
-            "⚙️ CÀI ĐẶT HỆ THỐNG TOÀN DIỆN",
+            "CÀI ĐẶT HỆ THỐNG TOÀN DIỆN",
             new Vector2(820f, 610f),
             out _,
             withScrollContent: false);
@@ -152,11 +152,11 @@ public class SettingsUI : MonoBehaviour
         hlg.childForceExpandWidth = true;
         hlg.childForceExpandHeight = true;
 
-        string[] tabNames = { "🔊 Âm Thanh", "🎨 Đồ Họa URP", "🎮 Điều Khiển", "🌐 Tài Khoản" };
+        string[] tabNames = { "Âm Thanh", "Đồ Họa URP", "Điều Khiển", "Tài Khoản"};
         for (int i = 0; i < 4; i++)
         {
             int captured = i;
-            tabButtons[i] = UIModalBuilder.CreateButton(tabBar.transform, "TabBtn_" + i, tabNames[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(160f, 44f), 14f);
+            tabButtons[i] = UIModalBuilder.CreateButton(tabBar.transform, "TabBtn_"+ i, tabNames[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(160f, 44f), 14f);
             tabButtons[i].onClick.AddListener(() => SelectTab(captured));
         }
 
@@ -193,7 +193,7 @@ public class SettingsUI : MonoBehaviour
         Button resetBtn = UIModalBuilder.CreateButton(footer.transform, "ResetDefaultBtn", "↺ Khôi Phục Mặc Định", new Color(0.62f, 0.42f, 0.22f), new Vector2(220f, 44f), 15f);
         resetBtn.onClick.AddListener(OnResetDefaultsClicked);
 
-        Button footerCloseBtn = UIModalBuilder.CreateButton(footer.transform, "FooterCloseBtn", "✔ Đóng & Áp Dụng", new Color(0.22f, 0.66f, 0.42f), new Vector2(220f, 44f), 15f);
+        Button footerCloseBtn = UIModalBuilder.CreateButton(footer.transform, "FooterCloseBtn", "Đóng & Áp Dụng", new Color(0.22f, 0.66f, 0.42f), new Vector2(220f, 44f), 15f);
         footerCloseBtn.onClick.AddListener(CloseSettings);
 
         SelectTab(0);
@@ -223,20 +223,20 @@ public class SettingsUI : MonoBehaviour
         GameObject tab = CreateTabRoot(parent, 0, "Tab_Audio");
         var sm = EnsureSettingsManager();
 
-        masterSlider = CreateSliderWithMuteRow(tab.transform, "🔈 Âm Lượng Tổng (Master)", out masterValueText, out masterMuteBtn);
+        masterSlider = CreateSliderWithMuteRow(tab.transform, "Âm Lượng Tổng (Master)", out masterValueText, out masterMuteBtn);
         masterSlider.onValueChanged.AddListener(val => { EnsureSettingsManager().SetMasterVolume(val); RefreshAllValues(); });
         masterMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetMasterMuted(!m.MasterMuted); RefreshAllValues(); });
 
-        bgmSlider = CreateSliderWithMuteRow(tab.transform, "🎵 Nhạc Nền (BGM)", out bgmValueText, out bgmMuteBtn);
+        bgmSlider = CreateSliderWithMuteRow(tab.transform, "Nhạc Nền (BGM)", out bgmValueText, out bgmMuteBtn);
         bgmSlider.onValueChanged.AddListener(OnBGMChanged);
         bgmMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetBgmMuted(!m.BgmMuted); RefreshAllValues(); });
 
-        sfxSlider = CreateSliderWithMuteRow(tab.transform, "🔔 Hiệu Ứng (SFX)", out sfxValueText, out sfxMuteBtn);
+        sfxSlider = CreateSliderWithMuteRow(tab.transform, "Hiệu Ứng (SFX)", out sfxValueText, out sfxMuteBtn);
         sfxSlider.onValueChanged.AddListener(OnSFXChanged);
         sfxMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetSfxMuted(!m.SfxMuted); RefreshAllValues(); });
 
         TextMeshProUGUI hint = UIModalBuilder.CreateTMPText(tab.transform, "AudioHint",
-            "💡 Mẹo: Kéo thanh Hiệu Ứng (SFX) sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Night Gala!",
+            "Mẹo: Kéo thanh Hiệu Ứng (SFX) sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Night Gala!",
             13f, new Color(0.75f, 0.85f, 0.96f), TextAlignmentOptions.MidlineLeft);
         hint.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
     }
@@ -245,15 +245,15 @@ public class SettingsUI : MonoBehaviour
     {
         GameObject tab = CreateTabRoot(parent, 1, "Tab_Graphics");
 
-        qualityToggleBtn = CreateOptionButtonRow(tab.transform, "🎨 Chất Lượng Đồ Họa (URP)", "Trung Bình", new Color(0.32f, 0.50f, 0.80f));
+        qualityToggleBtn = CreateOptionButtonRow(tab.transform, "Chất Lượng Đồ Họa (URP)", "Trung Bình", new Color(0.32f, 0.50f, 0.80f));
         qualityBtnText = qualityToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
         qualityToggleBtn.onClick.AddListener(OnToggleQuality);
 
-        fpsToggleBtn = CreateOptionButtonRow(tab.transform, "⚡ Giới Hạn Khung Hình (FPS)", "60 FPS", new Color(0.24f, 0.58f, 0.78f));
+        fpsToggleBtn = CreateOptionButtonRow(tab.transform, "Giới Hạn Khung Hình (FPS)", "60 FPS", new Color(0.24f, 0.58f, 0.78f));
         fpsBtnText = fpsToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
         fpsToggleBtn.onClick.AddListener(OnToggleFPS);
 
-        shadowsToggleBtn = CreateOptionButtonRow(tab.transform, "☀️ Bóng Đổ Thực (URP Shadows)", "Đang BẬT", new Color(0.25f, 0.65f, 0.45f));
+        shadowsToggleBtn = CreateOptionButtonRow(tab.transform, "Bóng Đổ Thực (URP Shadows)", "Đang BẬT", new Color(0.25f, 0.65f, 0.45f));
         shadowsToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -261,7 +261,7 @@ public class SettingsUI : MonoBehaviour
             RefreshAllValues();
         });
 
-        postProcToggleBtn = CreateOptionButtonRow(tab.transform, "✨ Hậu Kỳ Bloom / Ánh Sáng URP", "Đang BẬT", new Color(0.58f, 0.40f, 0.85f));
+        postProcToggleBtn = CreateOptionButtonRow(tab.transform, "Hậu Kỳ Bloom / Ánh Sáng URP", "Đang BẬT", new Color(0.58f, 0.40f, 0.85f));
         postProcToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -269,7 +269,7 @@ public class SettingsUI : MonoBehaviour
             RefreshAllValues();
         });
 
-        vfxToggleBtn = CreateOptionButtonRow(tab.transform, "🌸 Hạt Hiệu Ứng Môi Trường & VFX", "Đang BẬT", new Color(0.85f, 0.45f, 0.65f));
+        vfxToggleBtn = CreateOptionButtonRow(tab.transform, "Hạt Hiệu Ứng Môi Trường & VFX", "Đang BẬT", new Color(0.85f, 0.45f, 0.65f));
         vfxToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -282,16 +282,16 @@ public class SettingsUI : MonoBehaviour
     {
         GameObject tab = CreateTabRoot(parent, 2, "Tab_Controls");
 
-        camSensSlider = CreateSimpleSliderRow(tab.transform, "🎥 Độ Nhạy Xoay Camera", 0.4f, 2.5f, out camSensValTxt);
+        camSensSlider = CreateSimpleSliderRow(tab.transform, "Độ Nhạy Xoay Camera", 0.4f, 2.5f, out camSensValTxt);
         camSensSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCameraSensitivity(v); RefreshAllValues(); });
 
-        camZoomSlider = CreateSimpleSliderRow(tab.transform, "🔍 Tốc Độ Zoom Camera", 0.5f, 2.5f, out camZoomValTxt);
+        camZoomSlider = CreateSimpleSliderRow(tab.transform, "Tốc Độ Zoom Camera", 0.5f, 2.5f, out camZoomValTxt);
         camZoomSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCameraZoomSpeed(v); RefreshAllValues(); });
 
-        moveSpeedSlider = CreateSimpleSliderRow(tab.transform, "🏃 Tốc Độ Nhân Vật", 4f, 10f, out moveSpeedValTxt);
+        moveSpeedSlider = CreateSimpleSliderRow(tab.transform, "Tốc Độ Nhân Vật", 4f, 10f, out moveSpeedValTxt);
         moveSpeedSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCharacterMoveSpeed(v); RefreshAllValues(); });
 
-        shakeToggleBtn = CreateOptionButtonRow(tab.transform, "📳 Rung Màn Hình (Screen Shake)", "Đang BẬT", new Color(0.28f, 0.62f, 0.52f));
+        shakeToggleBtn = CreateOptionButtonRow(tab.transform, "Rung Màn Hình (Screen Shake)", "Đang BẬT", new Color(0.28f, 0.62f, 0.52f));
         shakeToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -299,12 +299,52 @@ public class SettingsUI : MonoBehaviour
             RefreshAllValues();
         });
 
-        joystickPresetBtn = CreateOptionButtonRow(tab.transform, "🕹️ Vị Trí Joystick (Mobile)", "Mặc Định Trái", new Color(0.42f, 0.52f, 0.72f));
+        joystickPresetBtn = CreateOptionButtonRow(tab.transform, "Vị Trí Joystick (Mobile)", "Mặc Định Trái", new Color(0.42f, 0.52f, 0.72f));
         joystickPresetBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
             sm.SetJoystickPreset((sm.JoystickPreset + 1) % 3);
             RefreshAllValues();
+        });
+
+        languageToggleBtn = CreateOptionButtonRow(tab.transform, "Ngôn Ngữ / Language", "Tiếng Việt (VI)", new Color(0.22f, 0.58f, 0.85f));
+        languageToggleBtn.onClick.AddListener(() =>
+        {
+            var sm = EnsureSettingsManager();
+            string next = sm.LanguageCode == "vi"? "en": "vi";
+            sm.SetLanguage(next);
+            RefreshAllValues();
+            ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("sys.lang_changed", next == "en"? "Language switched to English!": "Đã chuyển sang Tiếng Việt!"), "", Color.cyan);
+        });
+
+        // Hàng nút nhanh: Hướng dẫn tân thủ & Đổi Theme UI
+        GameObject quickToolsRow = new GameObject("QuickToolsRow");
+        quickToolsRow.transform.SetParent(tab.transform, false);
+        quickToolsRow.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
+        HorizontalLayoutGroup qhlg = quickToolsRow.AddComponent<HorizontalLayoutGroup>();
+        qhlg.spacing = 10f;
+        qhlg.childControlWidth = true;
+        qhlg.childControlHeight = true;
+        qhlg.childForceExpandWidth = true;
+
+        Button replayTutBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "ReplayTutorialBtn", "Mở lại Hướng Dẫn Tân Thủ", new Color(0.32f, 0.56f, 0.78f), new Vector2(220f, 42f), 14f);
+        replayTutBtn.onClick.AddListener(() =>
+        {
+            if (TutorialManager.Instance != null)
+            {
+                TutorialManager.Instance.isTutorialActive = true;
+                TutorialManager.Instance.currentStep = 0;
+                PlayerPrefs.SetInt("Tutorial_Completed", 0);
+                PlayerPrefs.Save();
+                CloseSettings();
+                ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("tutorial.step1", "Đã mở lại Hướng dẫn tân thủ!"), "");
+            }
+        });
+
+        Button themeBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "SwitchThemeBtn", "Đổi Giao Diện (Theme)", new Color(0.76f, 0.42f, 0.68f), new Vector2(220f, 42f), 14f);
+        themeBtn.onClick.AddListener(() =>
+        {
+            UIThemeManager.Instance?.CycleNextTheme();
         });
 
         // Bảng xem nhanh phím tắt PC
@@ -313,7 +353,7 @@ public class SettingsUI : MonoBehaviour
         keyCard.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 84f);
         keyCard.AddComponent<Image>().color = new Color(0.14f, 0.18f, 0.28f, 0.94f);
         TextMeshProUGUI keyTxt = UIModalBuilder.CreateTMPText(keyCard.transform, "KeysTxt",
-            "⌨️ <b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [Shift] Chạy nhanh  •  [E] Pha/Phục vụ Cafe\n" +
+            "⌨ <b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [Shift] Chạy nhanh  •  [E] Pha/Phục vụ Cafe\n"+
             "[Tab] Mở Cửa hàng  •  [B] Bản đồ 5 Chi nhánh  •  [J] Trung tâm Nhiệm vụ  •  [Chuột phải / Q-E] Xoay & [Cuộn] Zoom Camera  •  [Esc] Đóng/Tạm dừng",
             13f, new Color(0.88f, 0.94f, 1f), TextAlignmentOptions.Center);
         RectTransform ktRt = keyTxt.GetComponent<RectTransform>();
@@ -337,44 +377,44 @@ public class SettingsUI : MonoBehaviour
         nhlg.childControlHeight = true;
         nhlg.childAlignment = TextAnchor.MiddleLeft;
 
-        TextMeshProUGUI nLbl = UIModalBuilder.CreateTMPText(nameRow.transform, "Lbl", "👤 Tên Chủ Quán:", 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI nLbl = UIModalBuilder.CreateTMPText(nameRow.transform, "Lbl", "Tên Chủ Quán:", 15f, Color.white, TextAlignmentOptions.MidlineLeft);
         nLbl.GetComponent<RectTransform>().sizeDelta = new Vector2(180f, 44f);
 
         displayNameInput = CreateInputField(nameRow.transform, "NameInput", "Nhập tên hiển thị...", new Vector2(340f, 42f));
-        Button saveNameBtn = UIModalBuilder.CreateButton(nameRow.transform, "SaveNameBtn", "✔ Lưu Tên", new Color(0.24f, 0.65f, 0.45f), new Vector2(150f, 42f), 14f);
+        Button saveNameBtn = UIModalBuilder.CreateButton(nameRow.transform, "SaveNameBtn", "Lưu Tên", new Color(0.24f, 0.65f, 0.45f), new Vector2(150f, 42f), 14f);
         saveNameBtn.onClick.AddListener(() =>
         {
             if (displayNameInput != null)
             {
                 EnsureSettingsManager().SetPlayerDisplayName(displayNameInput.text);
-                ToastManager.Instance?.ShowToast("Đã cập nhật tên hiển thị Co-op & BXH!", "👤", new Color(0.22f, 0.68f, 0.45f));
+                ToastManager.Instance?.ShowToast("Đã cập nhật tên hiển thị Co-op & BXH!", "", new Color(0.22f, 0.68f, 0.45f));
             }
         });
 
         // Friend Code Row
-        friendCodeValueText = CreateCopyCodeRow(tab.transform, "🎫 Mã Kết Bạn (Friend Code):", "CAT-8888", () =>
+        friendCodeValueText = CreateCopyCodeRow(tab.transform, "Mã Kết Bạn (Friend Code):", "CAT-8888", () =>
         {
             string fc = EnsureSettingsManager().GetFriendCode();
             GUIUtility.systemCopyBuffer = fc;
-            ToastManager.Instance?.ShowToast($"Đã sao chép Mã Kết Bạn: {fc}", "📋", Color.cyan);
+            ToastManager.Instance?.ShowToast($"Đã sao chép Mã Kết Bạn: {fc}", "", Color.cyan);
         });
 
         // Room Code Row
-        roomCodeValueText = CreateCopyCodeRow(tab.transform, "🌐 Mã Phòng Co-op Hiện Tại:", "Đang Offline", () =>
+        roomCodeValueText = CreateCopyCodeRow(tab.transform, "Mã Phòng Co-op Hiện Tại:", "Đang Offline", () =>
         {
             string rc = EnsureSettingsManager().GetRoomCode();
             if (string.IsNullOrEmpty(rc))
             {
-                ToastManager.Instance?.ShowToast("Bạn chưa tham gia phòng Co-op Online.", "ℹ️");
+                ToastManager.Instance?.ShowToast("Bạn chưa tham gia phòng Co-op Online.", "ℹ");
             }
             else
             {
                 GUIUtility.systemCopyBuffer = rc;
-                ToastManager.Instance?.ShowToast($"Đã sao chép Mã Phòng: {rc}", "📋", Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã sao chép Mã Phòng: {rc}", "", Color.cyan);
             }
         });
 
-        allowInvitesBtn = CreateOptionButtonRow(tab.transform, "📩 Lời Mời Thăm Quán & Quà Tặng", "Đang BẬT", new Color(0.25f, 0.62f, 0.85f));
+        allowInvitesBtn = CreateOptionButtonRow(tab.transform, "Lời Mời Thăm Quán & Quà Tặng", "Đang BẬT", new Color(0.25f, 0.62f, 0.85f));
         allowInvitesBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -392,10 +432,10 @@ public class SettingsUI : MonoBehaviour
         ahlg.childControlHeight = true;
         ahlg.childForceExpandWidth = true;
 
-        syncCloudBtn = UIModalBuilder.CreateButton(actionsRow.transform, "SyncCloudNowBtn", "☁️ Lưu Cloud Ngay", new Color(0.22f, 0.68f, 0.42f), new Vector2(220f, 48f), 15f);
+        syncCloudBtn = UIModalBuilder.CreateButton(actionsRow.transform, "SyncCloudNowBtn", "Lưu Cloud Ngay", new Color(0.22f, 0.68f, 0.42f), new Vector2(220f, 48f), 15f);
         syncCloudBtn.onClick.AddListener(OnSyncCloudClicked);
 
-        leaveToMenuBtn = UIModalBuilder.CreateButton(actionsRow.transform, "LeaveToMenuBtn", "🚪 Rời Phòng / Về Menu Chính", new Color(0.78f, 0.30f, 0.32f), new Vector2(240f, 48f), 15f);
+        leaveToMenuBtn = UIModalBuilder.CreateButton(actionsRow.transform, "LeaveToMenuBtn", "Rời Phòng / Về Menu Chính", new Color(0.78f, 0.30f, 0.32f), new Vector2(240f, 48f), 15f);
         leaveToMenuBtn.onClick.AddListener(OnLeaveRoomAndReturnMenuClicked);
     }
 
@@ -435,13 +475,13 @@ public class SettingsUI : MonoBehaviour
 
         if (qualityBtnText != null)
         {
-            string[] qNames = { "Thấp (WebGL/Mobile)", "Trung Bình", "Cao (PC)" };
+            string[] qNames = { "Thấp (WebGL/Mobile)", "Trung Bình", "Cao (PC)"};
             qualityBtnText.text = qNames[Mathf.Clamp(s.qualityTier, 0, 2)];
         }
 
         if (fpsBtnText != null)
         {
-            fpsBtnText.text = s.targetFPS <= 0 ? "Không Giới Hạn" : $"{s.targetFPS} FPS";
+            fpsBtnText.text = s.targetFPS <= 0 ? "Không Giới Hạn": $"{s.targetFPS} FPS";
         }
 
         UpdateToggleBtnVisual(shadowsToggleBtn, s.shadowsEnabled, "Đang BẬT", "Đang TẮT");
@@ -452,9 +492,15 @@ public class SettingsUI : MonoBehaviour
 
         if (joystickPresetBtn != null)
         {
-            string[] presets = { "Mặc Định Trái", "Thấp Gọn", "Gần Giữa Trái" };
+            string[] presets = { "Mặc Định Trái", "Thấp Gọn", "Gần Giữa Trái"};
             var txt = joystickPresetBtn.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = presets[Mathf.Clamp(s.joystickPreset, 0, 2)];
+        }
+
+        if (languageToggleBtn != null)
+        {
+            var txt = languageToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
+            if (txt != null) txt.text = sm.LanguageCode == "en"? "English (EN)": "Tiếng Việt (VI)";
         }
 
         if (camSensSlider != null) camSensSlider.SetValueWithoutNotify(s.cameraSensitivity);
@@ -470,7 +516,7 @@ public class SettingsUI : MonoBehaviour
         if (roomCodeValueText != null)
         {
             string rc = sm.GetRoomCode();
-            roomCodeValueText.text = string.IsNullOrEmpty(rc) ? "Offline (Solo)" : $"Phòng #{rc}";
+            roomCodeValueText.text = string.IsNullOrEmpty(rc) ? "Offline (Solo)": $"Phòng #{rc}";
         }
 
         if (leaveToMenuBtn != null)
@@ -500,8 +546,8 @@ public class SettingsUI : MonoBehaviour
         int next = sm.TargetFPS == 30 ? 60 : (sm.TargetFPS == 60 ? -1 : 30);
         sm.SetTargetFPS(next);
         RefreshAllValues();
-        string lbl = next <= 0 ? "Không giới hạn" : $"{next} FPS";
-        ToastManager.Instance?.ShowToast($"Giới hạn khung hình: {lbl}", "⚡");
+        string lbl = next <= 0 ? "Không giới hạn": $"{next} FPS";
+        ToastManager.Instance?.ShowToast($"Giới hạn khung hình: {lbl}", "");
     }
 
     public void OnToggleQuality()
@@ -509,7 +555,7 @@ public class SettingsUI : MonoBehaviour
         var sm = EnsureSettingsManager();
         sm.SetQualityTier((sm.QualityTier + 1) % 3);
         RefreshAllValues();
-        ToastManager.Instance?.ShowToast("Đã cập nhật chất lượng đồ họa URP!", "🎨");
+        ToastManager.Instance?.ShowToast("Đã cập nhật chất lượng đồ họa URP!", "");
     }
 
     public void OnSyncCloudClicked()
@@ -518,11 +564,11 @@ public class SettingsUI : MonoBehaviour
         if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
         {
             SaveManager.Instance?.SyncWithCloud();
-            ToastManager.Instance?.ShowToast("Đã lưu & đồng bộ đám mây Firebase thành công!", "☁️", new Color(0.18f, 0.55f, 0.85f, 0.96f));
+            ToastManager.Instance?.ShowToast("Đã lưu & đồng bộ đám mây Firebase thành công!", "", new Color(0.18f, 0.55f, 0.85f, 0.96f));
         }
         else
         {
-            ToastManager.Instance?.ShowToast("Đã lưu cục bộ (Chưa cấu hình Cloud REST URL)!", "💾");
+            ToastManager.Instance?.ShowToast("Đã lưu cục bộ (Chưa cấu hình Cloud REST URL)!", "");
         }
     }
 
@@ -557,7 +603,7 @@ public class SettingsUI : MonoBehaviour
 
     private Slider CreateSliderWithMuteRow(Transform parent, string label, out TextMeshProUGUI valueTmp, out Button muteBtn)
     {
-        GameObject row = new GameObject("AudioRow_" + label);
+        GameObject row = new GameObject("AudioRow_"+ label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 54f);
         row.AddComponent<Image>().color = new Color(0.14f, 0.17f, 0.25f, 0.90f);
@@ -577,13 +623,13 @@ public class SettingsUI : MonoBehaviour
         valueTmp = UIModalBuilder.CreateTMPText(row.transform, "Value", "100%", 14f, new Color(1f, 0.85f, 0.42f), TextAlignmentOptions.MidlineRight);
         valueTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(54f, 40f);
 
-        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", "🔊", new Color(0.25f, 0.56f, 0.42f), new Vector2(76f, 36f), 14f);
+        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", "", new Color(0.25f, 0.56f, 0.42f), new Vector2(76f, 36f), 14f);
         return slider;
     }
 
     private Slider CreateSimpleSliderRow(Transform parent, string label, float min, float max, out TextMeshProUGUI valueTmp)
     {
-        GameObject row = new GameObject("CtrlRow_" + label);
+        GameObject row = new GameObject("CtrlRow_"+ label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 50f);
         row.AddComponent<Image>().color = new Color(0.14f, 0.17f, 0.25f, 0.90f);
@@ -654,7 +700,7 @@ public class SettingsUI : MonoBehaviour
 
     private static Button CreateOptionButtonRow(Transform parent, string label, string btnLabel, Color btnColor)
     {
-        GameObject row = new GameObject("OptionRow_" + label);
+        GameObject row = new GameObject("OptionRow_"+ label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 52f);
         row.AddComponent<Image>().color = new Color(0.14f, 0.17f, 0.25f, 0.90f);
@@ -674,7 +720,7 @@ public class SettingsUI : MonoBehaviour
 
     private static TextMeshProUGUI CreateCopyCodeRow(Transform parent, string label, string defaultVal, System.Action onCopy)
     {
-        GameObject row = new GameObject("CodeRow_" + label);
+        GameObject row = new GameObject("CodeRow_"+ label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 50f);
         row.AddComponent<Image>().color = new Color(0.14f, 0.17f, 0.25f, 0.90f);
@@ -693,7 +739,7 @@ public class SettingsUI : MonoBehaviour
         valTmp.fontStyle = FontStyles.Bold;
         valTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(260f, 38f);
 
-        Button copyBtn = UIModalBuilder.CreateButton(row.transform, "CopyBtn", "📋 Sao Chép", new Color(0.28f, 0.56f, 0.86f), new Vector2(150f, 36f), 14f);
+        Button copyBtn = UIModalBuilder.CreateButton(row.transform, "CopyBtn", "Sao Chép", new Color(0.28f, 0.56f, 0.86f), new Vector2(150f, 36f), 14f);
         copyBtn.onClick.AddListener(() => onCopy?.Invoke());
         return valTmp;
     }
@@ -734,7 +780,7 @@ public class SettingsUI : MonoBehaviour
         Image img = btn.GetComponent<Image>();
         TextMeshProUGUI txt = btn.GetComponentInChildren<TextMeshProUGUI>();
         if (img != null) img.color = muted ? new Color(0.76f, 0.25f, 0.25f) : new Color(0.24f, 0.64f, 0.42f);
-        if (txt != null) txt.text = muted ? "🔇 Tắt" : "🔊 Bật";
+        if (txt != null) txt.text = muted ? "Tắt": "Bật";
     }
 
     private static void UpdateToggleBtnVisual(Button btn, bool state, string onLabel, string offLabel)

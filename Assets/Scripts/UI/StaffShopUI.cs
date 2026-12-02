@@ -59,7 +59,7 @@ public class StaffShopUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "StaffShop_WindowRoot",
-            "👔 TUYỂN DỤNG MÈO NHÂN VIÊN",
+            "TUYỂN DỤNG MÈO NHÂN VIÊN",
             new Vector2(680f, 520f),
             out _);
 
@@ -132,7 +132,7 @@ public class StaffShopUI : MonoBehaviour
         CreateText(card.transform, $"{staff.iconEmoji} {staff.staffName}", 19f, FontStyles.Bold, Color.white, 28f);
         CreateText(card.transform, $"{staff.description} <color=#FFD700>(+${staff.passiveIncomePerSec}/giây)</color>", 14f, FontStyles.Normal, new Color(0.88f, 0.88f, 0.92f), 40f);
 
-        string btnLabel = isHired ? "Đã Đi Làm ✔" : $"Thuê (${staff.costMoney:0})";
+        string btnLabel = isHired ? "Đã Đi Làm ": $"Thuê (${staff.costMoney:0})";
         Color btnColor = isHired ? new Color(0.4f, 0.4f, 0.4f) : new Color(0.9f, 0.5f, 0.2f);
         UnityEngine.UI.Button btn = UIModalBuilder.CreateButton(card.transform, "HireButton", btnLabel, btnColor, new Vector2(220f, 38f), 15f);
         btn.interactable = !isHired;

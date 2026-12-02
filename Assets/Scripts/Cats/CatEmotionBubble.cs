@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Bong bóng trạng thái World-Space Canvas mượt mà trên đầu Mèo:
-/// - Hiển thị trạng thái đói (🐟), buồn ngủ/cần Spa (🛁/💤), tim khi được vuốt (❤️), và cấp sao (★).
+/// - Hiển thị trạng thái đói (), buồn ngủ/cần Spa (/), tim khi được vuốt (), và cấp sao ().
 /// </summary>
 public class CatEmotionBubble : MonoBehaviour
 {
@@ -132,19 +132,19 @@ public class CatEmotionBubble : MonoBehaviour
         switch (catAI.currentState)
         {
             case CatState.Sleeping:
-                nextText = "💤 Ngủ";
+                nextText = "Ngủ";
                 nextColor = new Color(0.72f, 0.85f, 1f);
                 barRatio = Mathf.Clamp01(catAI.stamina / 100f);
                 break;
 
             case CatState.Eating:
-                nextText = "🍖 Ăn";
+                nextText = "Ăn";
                 nextColor = Color.yellow;
                 barRatio = Mathf.Clamp01(catAI.hunger / 100f);
                 break;
 
             case CatState.Greeting:
-                nextText = "❤️ Yêu!";
+                nextText = "Yêu!";
                 nextColor = new Color(1f, 0.55f, 0.82f);
                 barRatio = 1f;
                 break;
@@ -152,19 +152,19 @@ public class CatEmotionBubble : MonoBehaviour
             default:
                 if (catAI.stamina < 25f)
                 {
-                    nextText = "🛁 Cần Spa";
+                    nextText = "Cần Spa";
                     nextColor = new Color(0.65f, 0.90f, 1f);
                     barRatio = Mathf.Clamp01(catAI.stamina / 100f);
                 }
                 else if (catAI.hunger < 30f)
                 {
-                    nextText = "🐟 Đói!";
+                    nextText = "Đói!";
                     nextColor = new Color(1f, 0.60f, 0.22f);
                     barRatio = Mathf.Clamp01(catAI.hunger / 100f);
                 }
                 else if (catAI.happiness >= 75f)
                 {
-                    nextText = catAI.starLevel > 1 ? $"✨ {catAI.starLevel}★" : "✨ Vui";
+                    nextText = catAI.starLevel > 1 ? $"{catAI.starLevel}": "Vui";
                     nextColor = new Color(0.55f, 0.96f, 0.62f);
                 }
                 break;

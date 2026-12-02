@@ -82,8 +82,8 @@ public class FirebaseManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         // Nạp tên người chơi đã lưu hoặc tên mặc định
-        playerName = PlayerPrefs.GetString(PREF_PLAYER_NAME, "Chủ Quán Mèo " + UnityEngine.Random.Range(100, 999));
-        currentUserId = PlayerPrefs.GetString(PREF_CACHED_UID, "cafe_guest_" + Guid.NewGuid().ToString().Substring(0, 8));
+        playerName = PlayerPrefs.GetString(PREF_PLAYER_NAME, "Chủ Quán Mèo "+ UnityEngine.Random.Range(100, 999));
+        currentUserId = PlayerPrefs.GetString(PREF_CACHED_UID, "cafe_guest_"+ Guid.NewGuid().ToString().Substring(0, 8));
 
         InitializeFirebase();
     }
@@ -121,7 +121,7 @@ public class FirebaseManager : MonoBehaviour
     private string AppendRestAuthQuery(string url)
     {
         if (string.IsNullOrEmpty(restIdToken)) return url;
-        string sep = url.Contains("?") ? "&" : "?";
+        string sep = url.Contains("?") ? "&": "?";
         return $"{url}{sep}auth={UnityWebRequest.EscapeURL(restIdToken)}";
     }
 
@@ -343,7 +343,7 @@ public class FirebaseManager : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning("[FirebaseManager] Lưu Cloud thất bại: " + task.Exception?.Message);
+                Debug.LogWarning("[FirebaseManager] Lưu Cloud thất bại: "+ task.Exception?.Message);
                 OnCloudSyncStatusChanged?.Invoke(false);
             }
             callback?.Invoke(success);
@@ -361,7 +361,7 @@ public class FirebaseManager : MonoBehaviour
         {
             StartCoroutine(RestGetRoutine($"{GetNormalizedRestUrl()}/users/{UnityWebRequest.EscapeURL(currentUserId)}/saveData.json", body =>
             {
-                onComplete?.Invoke(string.IsNullOrWhiteSpace(body) || body.Trim() == "null" ? null : body);
+                onComplete?.Invoke(string.IsNullOrWhiteSpace(body) || body.Trim() == "null"? null : body);
             }));
             return;
         }
@@ -373,7 +373,7 @@ public class FirebaseManager : MonoBehaviour
             {
                 StartCoroutine(RestGetRoutine($"{GetNormalizedRestUrl()}/users/{UnityWebRequest.EscapeURL(currentUserId)}/saveData.json", body =>
                 {
-                    onComplete?.Invoke(string.IsNullOrWhiteSpace(body) || body.Trim() == "null" ? null : body);
+                    onComplete?.Invoke(string.IsNullOrWhiteSpace(body) || body.Trim() == "null"? null : body);
                 }));
                 return;
             }
@@ -486,7 +486,7 @@ public class FirebaseManager : MonoBehaviour
                     }
                     catch (Exception ex)
                     {
-                        Debug.LogWarning("[FirebaseManager] Lỗi phân tích entry leaderboard: " + ex.Message);
+                        Debug.LogWarning("[FirebaseManager] Lỗi phân tích entry leaderboard: "+ ex.Message);
                     }
                 }
                 SortLeaderboardDescending(list);

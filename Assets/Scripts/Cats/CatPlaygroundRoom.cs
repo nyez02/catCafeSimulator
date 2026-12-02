@@ -90,7 +90,7 @@ public class CatPlaygroundRoom : MonoBehaviour
             if (showFeedback)
             {
                 float remain = Mathf.Max(0f, nextAvailableTimes[stationType] - Time.time);
-                ToastManager.Instance?.ShowToast($"Khu {GetStationLabel(stationType)} đang hồi phục ({remain:0.0}s)!", "🛁");
+                ToastManager.Instance?.ShowToast($"Khu {GetStationLabel(stationType)} đang hồi phục ({remain:0.0}s)!", "");
             }
             return false;
         }
@@ -164,7 +164,7 @@ public class CatPlaygroundRoom : MonoBehaviour
         {
             ToastManager.Instance?.ShowToast(
                 $"{GetStationLabel(stationType)}: +{staminaGain:0} Thể Lực, +{happinessGain:0}% Vui, +{starExpGain:0} Star EXP!",
-                "🛁",
+                "",
                 new Color(0.28f, 0.72f, 0.85f, 0.96f));
         }
 
@@ -240,7 +240,7 @@ public class CatPlaygroundRoom : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "CatPlaygroundSpa_WindowRoot",
-            "🛁 PHÒNG CHƠI & SPA MÈO (THỂ LỰC & CẤP SAO) ⭐",
+            "PHÒNG CHƠI & SPA MÈO (THỂ LỰC & CẤP SAO) ⭐",
             new Vector2(760f, 540f),
             out _,
             withScrollContent: false);
@@ -267,13 +267,13 @@ public class CatPlaygroundRoom : MonoBehaviour
         hlg.childForceExpandWidth = true;
         hlg.childForceExpandHeight = true;
 
-        Button b1 = UIModalBuilder.CreateButton(stationBar.transform, "ScratchBtn", "🪵 Trụ Cào Móng (+35⚡)", new Color(0.76f, 0.48f, 0.24f), new Vector2(200f, 46f), 14f);
+        Button b1 = UIModalBuilder.CreateButton(stationBar.transform, "ScratchBtn", "Trụ Cào Móng (+35)", new Color(0.76f, 0.48f, 0.24f), new Vector2(200f, 46f), 14f);
         b1.onClick.AddListener(() => { UseStation(PlaygroundStationType.ScratchingPost); RefreshUI(); });
 
-        Button b2 = UIModalBuilder.CreateButton(stationBar.transform, "SpaBtn", "🛁 Bồn Tắm Spa (+60⚡ +⭐)", new Color(0.20f, 0.65f, 0.85f), new Vector2(210f, 46f), 14f);
+        Button b2 = UIModalBuilder.CreateButton(stationBar.transform, "SpaBtn", "Bồn Tắm Spa (+60 +⭐)", new Color(0.20f, 0.65f, 0.85f), new Vector2(210f, 46f), 14f);
         b2.onClick.AddListener(() => { UseStation(PlaygroundStationType.SpaBathtub); RefreshUI(); });
 
-        Button b3 = UIModalBuilder.CreateButton(stationBar.transform, "ToyBtn", "🧶 Đồ Chơi Mèo (+30% Vui)", new Color(0.88f, 0.40f, 0.65f), new Vector2(200f, 46f), 14f);
+        Button b3 = UIModalBuilder.CreateButton(stationBar.transform, "ToyBtn", "Đồ Chơi Mèo (+30% Vui)", new Color(0.88f, 0.40f, 0.65f), new Vector2(200f, 46f), 14f);
         b3.onClick.AddListener(() => { UseStation(PlaygroundStationType.InteractiveToy); RefreshUI(); });
 
         statusText = UIModalBuilder.CreateText(dialog, "SpaStatusTxt", "", 13f, new Color(0.85f, 0.92f, 1f), FontStyles.Normal, TextAlignmentOptions.Center);
@@ -349,7 +349,7 @@ public class CatPlaygroundRoom : MonoBehaviour
             {
                 if (cat == null) continue;
                 CreateUnitRow(
-                    $"🐱 {cat.catName} ({cat.GetBreedDisplayName()})",
+                    $"{cat.catName} ({cat.GetBreedDisplayName()})",
                     cat.starLevel,
                     cat.stamina,
                     cat.happiness,
@@ -363,7 +363,7 @@ public class CatPlaygroundRoom : MonoBehaviour
             {
                 if (st == null) continue;
                 CreateUnitRow(
-                    $"👔 NV: {st.staffName} ({st.role})",
+                    $"NV: {st.staffName} ({st.role})",
                     st.starLevel,
                     st.stamina,
                     100f,
@@ -384,8 +384,8 @@ public class CatPlaygroundRoom : MonoBehaviour
         TextMeshProUGUI txt = UIModalBuilder.CreateText(
             row.transform,
             "UnitTxt",
-            $"<b>{title}</b>   <color=#FFD54F>{starLevel}★</color>\n" +
-            $"<size=12><color=#81D4FA>⚡ Thể lực: {stamina:0}%</color>   •   <color=#F48FB1>❤️ Vui vẻ: {happiness:0}%</color></size>",
+            $"<b>{title}</b>   <color=#FFD54F>{starLevel}</color>\n"+
+            $"<size=12><color=#81D4FA> Thể lực: {stamina:0}%</color>   •   <color=#F48FB1> Vui vẻ: {happiness:0}%</color></size>",
             14f,
             Color.white,
             FontStyles.Normal,
@@ -397,7 +397,7 @@ public class CatPlaygroundRoom : MonoBehaviour
         tRt.offsetMin = new Vector2(14f, 4f);
         tRt.offsetMax = new Vector2(-6f, -4f);
 
-        Button btn = UIModalBuilder.CreateButton(row.transform, "SpaSingleBtn", "🛁 Spa Riêng", new Color(0.24f, 0.65f, 0.85f), new Vector2(130f, 38f), 13f);
+        Button btn = UIModalBuilder.CreateButton(row.transform, "SpaSingleBtn", "Spa Riêng", new Color(0.24f, 0.65f, 0.85f), new Vector2(130f, 38f), 13f);
         RectTransform bRt = btn.GetComponent<RectTransform>();
         bRt.anchorMin = new Vector2(1f, 0.5f);
         bRt.anchorMax = new Vector2(1f, 0.5f);

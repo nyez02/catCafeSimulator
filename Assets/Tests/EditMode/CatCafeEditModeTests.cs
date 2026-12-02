@@ -464,10 +464,140 @@ namespace CatCafe.Tests
 
             Assert.IsNotNull(audioType.GetMethod("PlayDoorbell", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(audioType.GetMethod("PlayCoffeeMachine", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(audioType.GetMethod("PlayLatteArtStroke", BindingFlags.Public | BindingFlags.Instance));
+            Assert.IsNotNull(audioType.GetMethod("PlayPiggyBreak", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(camType.GetMethod("EnterFocusMode", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(camType.GetMethod("TriggerShake", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(themeType.GetMethod("ApplyBranchLayout", BindingFlags.Public | BindingFlags.Instance));
             Assert.IsNotNull(themeType.GetMethod("RebuildNavMeshSafe", BindingFlags.Public | BindingFlags.Instance));
+        }
+
+        [Test]
+        public void LocalizationManagerHotReloadsVietnameseAndEnglish()
+        {
+            Type locType = FindType("CatCafe.Localization.LocalizationManager");
+            Assert.IsNotNull(locType, "LocalizationManager must exist.");
+
+            GameObject go = new GameObject("Test_Localization");
+            try
+            {
+                Component loc = go.AddComponent(locType);
+                MethodInfo loadLang = locType.GetMethod("LoadLanguage");
+                MethodInfo getFn = locType.GetMethod("Get");
+
+                loadLang.Invoke(loc, new object[] { "vi", false });
+                string viTitle = (string)getFn.Invoke(loc, new object[] { "app.title", "" });
+                Assert.IsTrue(viTitle.Contains("MÈO"), $"Expected Vietnamese title, got: {viTitle}");
+
+                loadLang.Invoke(loc, new object[] { "en", false });
+                string enTitle = (string)getFn.Invoke(loc, new object[] { "app.title", "" });
+                Assert.IsTrue(enTitle.Contains("CAT CAFE"), $"Expected English title, got: {enTitle}");
+                Assert.Greater((int)locType.GetProperty("EntryCount").GetValue(loc), 30);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void CatWardrobeManagerCalculatesBuffsAndRoundtripsSave()
+        {
+            Type wmType = FindType("CatCafe.Wardrobe.CatWardrobeManager");
+            Assert.IsNotNull(wmType, "CatWardrobeManager must exist.");
+
+            GameObject go = new GameObject("Test_Wardrobe");
+            try
+            {
+                Component wm = go.AddComponent(wmType);
+                wmType.GetMethod("EnsureDefaultCatalog").Invoke(wm, null);
+                IList catalog = wmType.GetField("catalog").GetValue(wm) as IList;
+                Assert.IsNotNull(catalog);
+                Assert.GreaterOrEqual(catalog.Count, 15, "Wardrobe must ship at least 15 accessories.");
+
+                wmType.GetMethod("EquipAccessory").Invoke(wm, new object[] { "Miu Miu", "red_bow", false });
+                float tipBonus = (float)wmType.GetMethod("GetTotalTipMultiplierBonus").Invoke(wm, null);
+                float decayMult = (float)wmType.GetMethod("GetHappinessDecayMultiplier").Invoke(wm, new object[] { "Miu Miu" });
+                Assert.Greater(tipBonus, 0f, "Equipped accessory must increase tip multiplier.");
+                Assert.Less(decayMult, 1f, "Equipped accessory must reduce happiness decay.");
+
+                object exported = wmType.GetMethod("ExportState").Invoke(wm, null);
+                Assert.IsNotNull(exported);
+                wmType.GetMethod("ImportState").Invoke(wm, new object[] { exported });
+                Assert.AreEqual("red_bow", wmType.GetMethod("GetEquippedAccessoryId").Invoke(wm, new object[] { "Miu Miu" }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void RecipeUpgradeManagerScalesPricesSpeedAndRoundtripsSave()
+        {
+            Type rmType = FindType("CatCafe.Upgrades.RecipeUpgradeManager");
+            Assert.IsNotNull(rmType, "RecipeUpgradeManager must exist.");
+
+            GameObject go = new GameObject("Test_RecipeUpgrades");
+            try
+            {
+                Component rm = go.AddComponent(rmType);
+                rmType.GetMethod("EnsureDefaults").Invoke(rm, null);
+                IList recipes = rmType.GetField("recipes").GetValue(rm) as IList;
+                IList equip = rmType.GetField("equipmentList").GetValue(rm) as IList;
+                Assert.GreaterOrEqual(recipes.Count, 10);
+                Assert.AreEqual(3, equip.Count);
+
+                float baseSpeed = (float)rmType.GetMethod("GetWorkSpeedMultiplier").Invoke(rm, null);
+                float baseMult = (float)rmType.GetMethod("GetBranchPriceMultiplier").Invoke(rm, new object[] { "branch_1_vintage" });
+                Assert.AreEqual(1f, baseSpeed, 0.001f);
+                Assert.AreEqual(1f, baseMult, 0.001f);
+
+                // Nâng cấp không cần MoneyManager trong EditMode (MoneyManager.Instance == null -> cho phép test trực tiếp)
+                Assert.IsTrue((bool)rmType.GetMethod("UpgradeRecipe").Invoke(rm, new object[] { "espresso_classic" }));
+                Assert.IsTrue((bool)rmType.GetMethod("UpgradeEquipment").Invoke(rm, new object[] { "espresso_machine" }));
+                Assert.Greater((float)rmType.GetMethod("GetWorkSpeedMultiplier").Invoke(rm, null), baseSpeed);
+                Assert.Greater((float)rmType.GetMethod("GetBranchPriceMultiplier").Invoke(rm, new object[] { "branch_1_vintage" }), baseMult);
+
+                object state = rmType.GetMethod("ExportState").Invoke(rm, null);
+                Assert.IsNotNull(state);
+                rmType.GetMethod("ImportState").Invoke(rm, new object[] { state });
+                Assert.AreEqual(2, (int)rmType.GetMethod("GetEquipmentLevel").Invoke(rm, new object[] { "espresso_machine" }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void UiScriptsContainNoRawUnicodeEmojisAndLoadExternalDesignTokens()
+        {
+            var emojiRe = new System.Text.RegularExpressions.Regex(@"[\u2600-\u27BF]|[\uD83C-\uD83E][\uDC00-\uDFFF]");
+            string[] scripts = System.IO.Directory.GetFiles("Assets/Scripts", "*.cs", System.IO.SearchOption.AllDirectories);
+            foreach (string path in scripts)
+            {
+                string text = System.IO.File.ReadAllText(path);
+                Assert.IsFalse(emojiRe.IsMatch(text), $"Raw Unicode emoji found in {path} — use UIDesignTokens / clean typography instead.");
+            }
+
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/UI/design-tokens.json"));
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/Data/wardrobe.json"));
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/Data/recipes.json"));
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/Data/game-balance.json"));
+
+            Type tokensType = FindType("CatCafe.UI.UIDesignTokens");
+            Assert.IsNotNull(tokensType, "UIDesignTokens must exist.");
+            tokensType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            Color primary = (Color)tokensType.GetProperty("Primary", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            Assert.Greater(primary.a, 0.5f);
+
+            Type balanceType = FindType("CatCafe.Data.GameBalanceConfig");
+            Assert.IsNotNull(balanceType, "GameBalanceConfig must exist.");
+            balanceType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            object balanceData = balanceType.GetProperty("Data", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            Assert.IsNotNull(balanceData);
+            Assert.Greater((float)balanceData.GetType().GetField("networkSnapshotHz").GetValue(balanceData), 0f);
         }
     }
 }

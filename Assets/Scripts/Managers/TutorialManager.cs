@@ -58,7 +58,7 @@ public class TutorialManager : MonoBehaviour
         OnTutorialStepChanged?.Invoke(currentStep, "");
         OnTutorialFinished?.Invoke();
         SaveManager.Instance?.SaveGame();
-        ToastManager.Instance?.ShowToast("Đã bỏ qua hướng dẫn tân thủ. Chúc bạn kinh doanh phát đạt!", "🐾");
+        ToastManager.Instance?.ShowToast("Đã bỏ qua hướng dẫn tân thủ. Chúc bạn kinh doanh phát đạt!", "");
     }
 
     public void SetStep(TutorialStep step)
@@ -83,15 +83,15 @@ public class TutorialManager : MonoBehaviour
             case TutorialStep.ServeCustomer:
                 return "Bước 2/5: Tuyệt! Hãy phục vụ cà phê cho khách đang ngồi bàn!";
             case TutorialStep.FeedAndPetCat:
-                string bTag = step3BowlDone ? "✔" : "chưa";
-                string pTag = step3PetDone ? "✔" : "chưa";
+                string bTag = step3BowlDone ? "": "chưa";
+                string pTag = step3PetDone ? "": "chưa";
                 return $"Bước 3/5: Cho mèo ăn ({bTag}) & vuốt ve 1 bé mèo ({pTag})!";
             case TutorialStep.BuyTableOrCat:
                 return "Bước 4/5: Mở Cửa Hàng [Tab] để mua thêm 1 bàn hoặc đón bé mèo mới!";
             case TutorialStep.ExploreCoopAndQuests:
                 return "Bước 5/5: Mở Bảng Nhiệm Vụ [J] hoặc Phòng Co-op Online để nhận quà khởi nghiệp!";
             case TutorialStep.Completed:
-                return "🎉 Hoàn tất Tân Thủ! Quán Cà Phê Mèo của bạn chính thức khởi hành!";
+                return "Hoàn tất Tân Thủ! Quán Cà Phê Mèo của bạn chính thức khởi hành!";
             default:
                 return "";
         }
@@ -177,8 +177,8 @@ public class TutorialManager : MonoBehaviour
         GameManager.Instance?.AddGems(15);
         SoundManager.Instance?.PlayUpgrade();
 
-        UIManager.Instance?.ShowFloatingTextAtCamera("🎁 Quà Khởi Nghiệp Tân Thủ: +$80 & +15 🐾!", Color.green, 2.5f);
-        ToastManager.Instance?.ShowToast("Hoàn tất Tân Thủ 5 bước! Nhận thưởng +$80 & +15 pawGems!", "🎉", new Color(0.22f, 0.72f, 0.45f));
+        UIManager.Instance?.ShowFloatingTextAtCamera("Quà Khởi Nghiệp Tân Thủ: +$80 & +15 !", Color.green, 2.5f);
+        ToastManager.Instance?.ShowToast("Hoàn tất Tân Thủ 5 bước! Nhận thưởng +$80 & +15 pawGems!", "", new Color(0.22f, 0.72f, 0.45f));
 
         OnTutorialFinished?.Invoke();
         SaveManager.Instance?.SaveGame();

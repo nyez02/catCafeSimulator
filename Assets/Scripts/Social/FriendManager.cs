@@ -62,7 +62,7 @@ namespace CatCafe.Social
             else
             {
                 int codeNum = UnityEngine.Random.Range(1000, 9999);
-                myFriendCode = "CAT-" + codeNum;
+                myFriendCode = "CAT-"+ codeNum;
                 PlayerPrefs.SetString(PREF_FRIEND_CODE, myFriendCode);
                 PlayerPrefs.Save();
             }
@@ -73,7 +73,7 @@ namespace CatCafe.Social
         /// </summary>
         public void PublishMyProfile()
         {
-            string uid = FirebaseManager.Instance != null ? FirebaseManager.Instance.currentUserId : "guest_" + myFriendCode;
+            string uid = FirebaseManager.Instance != null ? FirebaseManager.Instance.currentUserId : "guest_"+ myFriendCode;
             string pName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán Mèo";
 
             int lvl = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1;
@@ -104,7 +104,7 @@ namespace CatCafe.Social
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("[FriendManager] Publish profile error: " + ex.Message);
+                    Debug.LogWarning("[FriendManager] Publish profile error: "+ ex.Message);
                 }
             }
 #endif
@@ -136,7 +136,7 @@ namespace CatCafe.Social
                     friendsList.Add(new FriendProfile
                     {
                         userId = p.Id,
-                        friendCode = "ROOM-" + shortTag,
+                        friendCode = "ROOM-"+ shortTag,
                         playerName = $"Bạn Co-op #{shortTag}",
                         cafeLevel = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1,
                         catCount = CatManager.Instance != null ? CatManager.Instance.GetCatCount() : 3,
@@ -183,7 +183,7 @@ namespace CatCafe.Social
                             friendsList.Add(new FriendProfile
                             {
                                 userId = e.userId,
-                                friendCode = "ONL-" + (e.userId.Length > 4 ? e.userId.Substring(0, 4).ToUpperInvariant() : "USER"),
+                                friendCode = "ONL-"+ (e.userId.Length > 4 ? e.userId.Substring(0, 4).ToUpperInvariant() : "USER"),
                                 playerName = e.playerName,
                                 cafeLevel = e.cafeLevel,
                                 catCount = e.catCount,
@@ -314,7 +314,7 @@ namespace CatCafe.Social
             if (friend == null) return;
             if (isVisitingFriend)
             {
-                ToastManager.Instance?.ShowToast("Bạn đang ở quán của một người bạn khác!", "⚠️");
+                ToastManager.Instance?.ShowToast("Bạn đang ở quán của một người bạn khác!", "");
                 return;
             }
 
@@ -329,7 +329,7 @@ namespace CatCafe.Social
                 myCafeDataBackup = JsonUtility.ToJson(curSave);
             }
 
-            ToastManager.Instance?.ShowToast($"Đang dịch chuyển sang quán của {friend.playerName}...", "🚀", new Color(0.3f, 0.7f, 1f));
+            ToastManager.Instance?.ShowToast($"Đang dịch chuyển sang quán của {friend.playerName}...", "", new Color(0.3f, 0.7f, 1f));
 
             // 2. Tải dữ liệu quán Online của bạn (REST / Firebase SDK)
             if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
@@ -382,7 +382,7 @@ namespace CatCafe.Social
             {
                 LevelManager.Instance.cafeLevel = friend.cafeLevel;
             }
-            ToastManager.Instance?.ShowToast($"Chào mừng bạn ghé thăm Quán Online của {friend.playerName}! ☕🐾", "🐱", new Color(1f, 0.6f, 0.8f));
+            ToastManager.Instance?.ShowToast($"Chào mừng bạn ghé thăm Quán Online của {friend.playerName}! ", "", new Color(1f, 0.6f, 0.8f));
         }
 
         private void ApplyFriendCafeData(string json)
@@ -397,9 +397,9 @@ namespace CatCafe.Social
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[FriendManager] Lỗi nạp quán bạn: " + ex.Message);
+                Debug.LogWarning("[FriendManager] Lỗi nạp quán bạn: "+ ex.Message);
             }
-            ToastManager.Instance?.ShowToast($"Đã đến quán của {currentVisitingFriendName}!", "✨");
+            ToastManager.Instance?.ShowToast($"Đã đến quán của {currentVisitingFriendName}!", "");
         }
 
         /// <summary>
@@ -422,11 +422,11 @@ namespace CatCafe.Social
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("[FriendManager] Lỗi khôi phục quán: " + ex.Message);
+                    Debug.LogWarning("[FriendManager] Lỗi khôi phục quán: "+ ex.Message);
                 }
             }
 
-            ToastManager.Instance?.ShowToast("Đã quay trở lại Quán Cafe của bạn! 🏠", "🏡", new Color(0.4f, 0.8f, 0.4f));
+            ToastManager.Instance?.ShowToast("Đã quay trở lại Quán Cafe của bạn! ", "", new Color(0.4f, 0.8f, 0.4f));
             OnCafeVisitEnded?.Invoke();
         }
 
@@ -453,7 +453,7 @@ namespace CatCafe.Social
             }
 
             DailyQuestManager.Instance?.AddQuestProgress("quest_coop_pet", 1);
-            ToastManager.Instance?.ShowToast($"Đã { (actionType == "pet" ? "vuốt ve" : "cho ăn") } bé {catName} giúp bạn! +1 💎", "💖");
+            ToastManager.Instance?.ShowToast($"Đã { (actionType == "pet"? "vuốt ve": "cho ăn") } bé {catName} giúp bạn! +1 ", "");
         }
 
         private void SaveFriendsCache()

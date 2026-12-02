@@ -115,7 +115,7 @@ public class CatStaffAI : MonoBehaviour
                 }
 
                 PlayIdleAnimation();
-                UIManager.Instance?.ShowFloatingText($"🛁 {staffName} đang nghỉ Spa...", transform.position + Vector3.up * 1.4f, new Color(0.6f, 0.9f, 1f));
+                UIManager.Instance?.ShowFloatingText($"{staffName} đang nghỉ Spa...", transform.position + Vector3.up * 1.4f, new Color(0.6f, 0.9f, 1f));
 
                 while (stamina < 85f)
                 {
@@ -123,7 +123,7 @@ public class CatStaffAI : MonoBehaviour
                     yield return new WaitForSeconds(1f);
                 }
                 isRestingAtSpa = false;
-                UIManager.Instance?.ShowFloatingText($"⚡ {staffName} đã tràn đầy năng lượng!", transform.position + Vector3.up * 1.4f, Color.green);
+                UIManager.Instance?.ShowFloatingText($"{staffName} đã tràn đầy năng lượng!", transform.position + Vector3.up * 1.4f, Color.green);
                 continue;
             }
 
@@ -243,10 +243,10 @@ public class CatStaffAI : MonoBehaviour
 
         string actionIcon = role switch
         {
-            StaffRole.Waiter => "☕ Đã dọn bàn!",
-            StaffRole.Barista => "✨ Đã chuẩn bị cafe!",
-            StaffRole.Cleaner => "🧹 Quán sáng bóng!",
-            _ => "🐾 Chăm chỉ!"
+            StaffRole.Waiter => "Đã dọn bàn!",
+            StaffRole.Barista => "Đã chuẩn bị cafe!",
+            StaffRole.Cleaner => "Quán sáng bóng!",
+            _ => "Chăm chỉ!"
         };
 
         if (UIManager.Instance != null && Random.value < 0.35f)

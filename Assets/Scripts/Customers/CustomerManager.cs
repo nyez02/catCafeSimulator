@@ -151,7 +151,7 @@ public class CustomerManager : MonoBehaviour
 
         if (isVIP && UIManager.Instance != null)
         {
-            UIManager.Instance.ShowFloatingText("👑 KHÁCH VIP ĐÃ ĐẾN!", spawnPoint.position + Vector3.up * 2.2f, Color.yellow);
+            UIManager.Instance.ShowFloatingText("KHÁCH VIP ĐÃ ĐẾN!", spawnPoint.position + Vector3.up * 2.2f, Color.yellow);
         }
     }
 

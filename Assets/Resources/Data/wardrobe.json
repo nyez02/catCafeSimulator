@@ -1,0 +1,20 @@
+{
+  "items": [
+    { "id": "red_bow", "displayName": "Nơ Đỏ Cổ Điển", "slot": 1, "price": 45, "tipBonusPercent": 0.10, "happinessDecayReduction": 0.05, "adoptionScoreBonus": 0.05, "vipBonusPercent": 0.05, "primaryHex": "#EB2E40", "accentHex": "#FFFFFF" },
+    { "id": "chef_hat", "displayName": "Mũ Đầu Bếp Barista", "slot": 0, "price": 80, "tipBonusPercent": 0.12, "happinessDecayReduction": 0.05, "adoptionScoreBonus": 0.05, "vipBonusPercent": 0.10, "primaryHex": "#FFFFFF", "accentHex": "#F2D9A6" },
+    { "id": "royal_crown", "displayName": "Vương Miện Hoàng Gia", "slot": 0, "price": 260, "tipBonusPercent": 0.25, "happinessDecayReduction": 0.10, "adoptionScoreBonus": 0.15, "vipBonusPercent": 0.25, "primaryHex": "#FFD12E", "accentHex": "#EB2E59" },
+    { "id": "beach_sunglasses", "displayName": "Kính Râm Bãi Biển", "slot": 0, "price": 110, "tipBonusPercent": 0.15, "happinessDecayReduction": 0.20, "adoptionScoreBonus": 0.08, "vipBonusPercent": 0.10, "primaryHex": "#1F242E", "accentHex": "#38D1EB" },
+    { "id": "sakura_wreath", "displayName": "Vòng Hoa Anh Đào", "slot": 0, "price": 125, "tipBonusPercent": 0.12, "happinessDecayReduction": 0.15, "adoptionScoreBonus": 0.20, "vipBonusPercent": 0.10, "primaryHex": "#FFB3D1", "accentHex": "#FAEB8C" },
+    { "id": "bunny_ears", "displayName": "Tai Thỏ Dễ Thương", "slot": 0, "price": 130, "tipBonusPercent": 0.10, "happinessDecayReduction": 0.25, "adoptionScoreBonus": 0.18, "vipBonusPercent": 0.08, "primaryHex": "#FFF2FA", "accentHex": "#FF9EC2" },
+    { "id": "gold_bell", "displayName": "Chuông Vàng May Mắn", "slot": 1, "price": 95, "tipBonusPercent": 0.18, "happinessDecayReduction": 0.05, "adoptionScoreBonus": 0.08, "vipBonusPercent": 0.08, "primaryHex": "#FFCC26", "accentHex": "#E03333" },
+    { "id": "witch_hat", "displayName": "Mũ Phù Thủy Sao Đêm", "slot": 0, "price": 190, "tipBonusPercent": 0.16, "happinessDecayReduction": 0.10, "adoptionScoreBonus": 0.12, "vipBonusPercent": 0.20, "primaryHex": "#422970", "accentHex": "#FFD647" },
+    { "id": "silk_scarf", "displayName": "Khăn Lụa Ấm Áp", "slot": 1, "price": 85, "tipBonusPercent": 0.08, "happinessDecayReduction": 0.30, "adoptionScoreBonus": 0.10, "vipBonusPercent": 0.05, "primaryHex": "#D95938", "accentHex": "#FFE0B8" },
+    { "id": "beret_artist", "displayName": "Mũ Nồi Họa Sĩ", "slot": 0, "price": 140, "tipBonusPercent": 0.14, "happinessDecayReduction": 0.12, "adoptionScoreBonus": 0.15, "vipBonusPercent": 0.12, "primaryHex": "#B82E47", "accentHex": "#2E2933" },
+    { "id": "flower_collar", "displayName": "Vòng Cổ Hoa Cúc", "slot": 1, "price": 65, "tipBonusPercent": 0.08, "happinessDecayReduction": 0.15, "adoptionScoreBonus": 0.12, "vipBonusPercent": 0.05, "primaryHex": "#FFEB4D", "accentHex": "#FFFFFF" },
+    { "id": "party_cone", "displayName": "Mũ Tiệc Đêm Gala", "slot": 0, "price": 210, "tipBonusPercent": 0.22, "happinessDecayReduction": 0.10, "adoptionScoreBonus": 0.10, "vipBonusPercent": 0.18, "primaryHex": "#33ADF2", "accentHex": "#FF61B8" },
+    { "id": "royal_cape", "displayName": "Áo Choàng Quý Tộc", "slot": 1, "price": 240, "tipBonusPercent": 0.18, "happinessDecayReduction": 0.15, "adoptionScoreBonus": 0.15, "vipBonusPercent": 0.22, "primaryHex": "#9E1A2E", "accentHex": "#FFD64D" },
+    { "id": "star_halo", "displayName": "Vòng Hào Quang Sao", "slot": 0, "price": 380, "tipBonusPercent": 0.30, "happinessDecayReduction": 0.20, "adoptionScoreBonus": 0.25, "vipBonusPercent": 0.25, "primaryHex": "#FFF06B", "accentHex": "#FFFFFF" },
+    { "id": "pearl_necklace", "displayName": "Chuỗi Ngọc Trai", "slot": 1, "price": 165, "tipBonusPercent": 0.16, "happinessDecayReduction": 0.10, "adoptionScoreBonus": 0.12, "vipBonusPercent": 0.16, "primaryHex": "#F5F5FF", "accentHex": "#D6E0FA" },
+    { "id": "tiny_fedora", "displayName": "Mũ Phớt Thám Tử", "slot": 0, "price": 155, "tipBonusPercent": 0.15, "happinessDecayReduction": 0.10, "adoptionScoreBonus": 0.10, "vipBonusPercent": 0.15, "primaryHex": "#47382E", "accentHex": "#DBAD5C" }
+  ]
+}

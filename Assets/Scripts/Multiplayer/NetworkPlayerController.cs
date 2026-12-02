@@ -131,7 +131,7 @@ namespace CatCafe.Multiplayer
         {
             if (nameplateText != null)
             {
-                nameplateText.text = $"🤝 {playerName}";
+                nameplateText.text = $"{playerName}";
             }
         }
 

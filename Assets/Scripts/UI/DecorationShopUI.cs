@@ -51,7 +51,7 @@ public class DecorationShopUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "DecorationShop_WindowRoot",
-            "🛋️ CỬA HÀNG NỘI THẤT & BUFF",
+            "CỬA HÀNG NỘI THẤT & BUFF",
             new Vector2(680f, 520f),
             out _);
 
@@ -112,7 +112,7 @@ public class DecorationShopUI : MonoBehaviour
 
         bool isUnlocked = DecorationManager.Instance.IsUnlocked(decor.id);
         string costStr = decor.costGems > 0
-            ? $"${decor.costMoney:0} & {decor.costGems}🐾"
+            ? $"${decor.costMoney:0} & {decor.costGems}"
             : $"${decor.costMoney:0}";
 
         GameObject card;
@@ -123,7 +123,7 @@ public class DecorationShopUI : MonoBehaviour
             var tmPro = card.GetComponentInChildren<TextMeshProUGUI>();
             if (tmPro != null)
             {
-                string statusStr = isUnlocked ? "<color=green>✓ ĐÃ SỞ HỮU</color>" : $"<color=yellow>{costStr}</color>";
+                string statusStr = isUnlocked ? "<color=green> ĐÃ SỞ HỮU</color>": $"<color=yellow>{costStr}</color>";
                 tmPro.text = $"<b>{decor.itemName}</b>\n{decor.description}\nTrạng thái: {statusStr}";
             }
         }
@@ -155,7 +155,7 @@ public class DecorationShopUI : MonoBehaviour
             UIModalBuilder.CreateButton(
                 card.transform,
                 "BuyBtn",
-                isUnlocked ? "✓ Đã có" : costStr,
+                isUnlocked ? "Đã có": costStr,
                 isUnlocked ? new Color(0.35f, 0.45f, 0.40f) : new Color(0.72f, 0.42f, 0.88f),
                 new Vector2(140f, 46f),
                 15f);

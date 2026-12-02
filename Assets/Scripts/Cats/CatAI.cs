@@ -163,8 +163,11 @@ public class CatAI : MonoBehaviour
 
     private void UpdateNeeds()
     {
+        float happyMult = CatCafe.Wardrobe.CatWardrobeManager.Instance != null
+            ? CatCafe.Wardrobe.CatWardrobeManager.Instance.GetHappinessDecayMultiplier(catName)
+            : 1f;
         hunger = Mathf.Max(0, hunger - hungerDecayRate * Time.deltaTime);
-        happiness = Mathf.Max(0, happiness - happinessDecayRate * Time.deltaTime);
+        happiness = Mathf.Max(0, happiness - happinessDecayRate * happyMult * Time.deltaTime);
 
         if (currentState == CatState.Sleeping)
         {
@@ -381,7 +384,7 @@ public class CatAI : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
-            UIManager.Instance.ShowFloatingText($"❤️ +{gain:0}", transform.position + Vector3.up * 1.2f, Color.magenta);
+            UIManager.Instance.ShowFloatingText($"+{gain:0}", transform.position + Vector3.up * 1.2f, Color.magenta);
         }
 
         DailyQuestManager.Instance?.AddQuestProgress("quest_pet", 1);
@@ -423,7 +426,7 @@ public class CatAI : MonoBehaviour
             starExp -= 100f;
             starLevel++;
             CatVFXManager.Instance?.SpawnConfettiCelebration(transform.position + Vector3.up * 1f);
-            UIManager.Instance?.ShowFloatingText($"⭐ {catName} lên {starLevel}★!", transform.position + Vector3.up * 1.6f, Color.yellow);
+            UIManager.Instance?.ShowFloatingText($"⭐ {catName} lên {starLevel}!", transform.position + Vector3.up * 1.6f, Color.yellow);
             ToastManager.Instance?.ShowToast($"{catName} đã thăng hạng {starLevel} Sao!", "⭐", new Color(0.95f, 0.72f, 0.2f, 0.95f));
         }
         if (starLevel >= 5) starExp = 100f;

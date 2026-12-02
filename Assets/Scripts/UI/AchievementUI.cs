@@ -51,7 +51,7 @@ public class AchievementUI : MonoBehaviour
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "Achievements_WindowRoot",
-            "🏅 THÀNH TỰU QUÁN CÀ PHÊ MÈO",
+            "THÀNH TỰU QUÁN CÀ PHÊ MÈO",
             new Vector2(680f, 520f),
             out _);
 
@@ -117,12 +117,12 @@ public class AchievementUI : MonoBehaviour
             TextMeshProUGUI info = UIModalBuilder.CreateTMPText(
                 card.transform,
                 "Info",
-                $"<b>{ach.title}</b> <color=#81D4FA>({clamped}/{ach.targetProgress})</color>\n<color=#CFD8DC>{ach.description}</color> | <color=#FFD54F>+{ach.rewardGems} 🐾</color>",
+                $"<b>{ach.title}</b> <color=#81D4FA>({clamped}/{ach.targetProgress})</color>\n<color=#CFD8DC>{ach.description}</color> | <color=#FFD54F>+{ach.rewardGems} </color>",
                 14f,
                 Color.white);
             info.GetComponent<RectTransform>().sizeDelta = new Vector2(405f, 62f);
 
-            string btnLabel = ach.isClaimed ? "✓ Đã nhận" : (ach.IsCompleted ? "Nhận 🎁" : "Chưa xong");
+            string btnLabel = ach.isClaimed ? "Đã nhận": (ach.IsCompleted ? "Nhận ": "Chưa xong");
             Color btnColor = ach.isClaimed
                 ? new Color(0.35f, 0.38f, 0.42f)
                 : (ach.IsCompleted ? new Color(0.22f, 0.72f, 0.35f) : new Color(0.30f, 0.36f, 0.48f));

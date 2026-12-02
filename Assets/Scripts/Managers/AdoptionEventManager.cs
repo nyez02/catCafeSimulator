@@ -120,7 +120,7 @@ namespace CatCafe.Branches
 
             ToastManager.Instance?.ShowToast(
                 $"NGÀY HỘI NHẬN NUÔI: {currentRequest.visitorName} tìm mèo {chosenBreed} (Vui >= {currentRequest.minHappiness:0}%)!",
-                "🏡",
+                "",
                 new Color(0.22f, 0.72f, 0.56f, 0.98f));
 
             OnAdoptionEventStarted?.Invoke(currentRequest);
@@ -180,13 +180,13 @@ namespace CatCafe.Branches
         {
             if (!HasActiveRequest)
             {
-                if (showFailureToast) ToastManager.Instance?.ShowToast("Hiện chưa có sự kiện Ngày Hội Nhận Nuôi đang diễn ra.", "🏡");
+                if (showFailureToast) ToastManager.Instance?.ShowToast("Hiện chưa có sự kiện Ngày Hội Nhận Nuôi đang diễn ra.", "");
                 return false;
             }
 
             if (!IsCatEligibleForRequest(cat, currentRequest, out string reason))
             {
-                if (showFailureToast) ToastManager.Instance?.ShowToast($"Chưa phù hợp: {reason}", "ℹ️");
+                if (showFailureToast) ToastManager.Instance?.ShowToast($"Chưa phù hợp: {reason}", "ℹ");
                 return false;
             }
 
@@ -206,10 +206,10 @@ namespace CatCafe.Branches
             SoundManager.Instance?.PlayUpgrade();
             CatVFXManager.Instance?.SpawnHeartBurst(cat.transform.position + Vector3.up * 0.8f);
             CatVFXManager.Instance?.SpawnConfettiCelebration(cat.transform.position + Vector3.up * 1.2f);
-            UIManager.Instance?.ShowFloatingText($"🏡 Kết nối thành công! +${totalMoney:0} +{currentRequest.rewardGems}🐾", cat.transform.position + Vector3.up * 1.8f, Color.green);
+            UIManager.Instance?.ShowFloatingText($"Kết nối thành công! +${totalMoney:0} +{currentRequest.rewardGems}", cat.transform.position + Vector3.up * 1.8f, Color.green);
             ToastManager.Instance?.ShowToast(
                 $"Chúc mừng! {currentRequest.visitorName} đã kết thân cùng {cat.catName}! +${totalMoney:0} & +{currentRequest.rewardGems} pawGems!",
-                "🎉",
+                "",
                 new Color(0.25f, 0.72f, 0.42f, 0.98f));
 
             if (activeVisitor != null)
@@ -238,7 +238,7 @@ namespace CatCafe.Branches
                     return TryMatchCatWithCurrentRequest(cat, false);
                 }
             }
-            ToastManager.Instance?.ShowToast($"Chưa có mèo đạt yêu cầu ({currentRequest.requestedBreed}, vui >= {currentRequest.minHappiness:0}%)! Hãy vuốt ve mèo trước.", "🐾");
+            ToastManager.Instance?.ShowToast($"Chưa có mèo đạt yêu cầu ({currentRequest.requestedBreed}, vui >= {currentRequest.minHappiness:0}%)! Hãy vuốt ve mèo trước.", "");
             return false;
         }
 
@@ -293,7 +293,7 @@ namespace CatCafe.Branches
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "AdoptionEvent_WindowRoot",
-                "🏡 SỰ KIỆN NGÀY HỘI NHẬN NUÔI MÈO",
+                "SỰ KIỆN NGÀY HỘI NHẬN NUÔI MÈO",
                 new Vector2(680f, 500f),
                 out _,
                 withScrollContent: false);
@@ -369,9 +369,9 @@ namespace CatCafe.Branches
         private string FormatRequestSummary(AdoptionRequest req)
         {
             if (req == null) return "Chưa có yêu cầu nhận nuôi nào.";
-            return $"<b>{req.visitorName}</b> muốn kết thân cùng giống mèo: <color=#FFD54F><b>{req.requestedBreed}</b></color>\n" +
-                   $"Điều kiện: ❤️ Độ vui vẻ >= <b>{req.minHappiness:0}%</b>  •  ⏱️ Còn lại: <b>{Mathf.Max(0f, req.remainingSeconds):0}s</b>\n" +
-                   $"<color=#81C784>Phần thưởng: +${req.rewardMoney:0}  &  +{req.rewardGems} 🐾 pawGems  &  +40 Star EXP!</color>";
+            return $"<b>{req.visitorName}</b> muốn kết thân cùng giống mèo: <color=#FFD54F><b>{req.requestedBreed}</b></color>\n"+
+                   $"Điều kiện:  Độ vui vẻ >= <b>{req.minHappiness:0}%</b>  •   Còn lại: <b>{Mathf.Max(0f, req.remainingSeconds):0}s</b>\n"+
+                   $"<color=#81C784>Phần thưởng: +${req.rewardMoney:0}  &  +{req.rewardGems}  pawGems  &  +40 Star EXP!</color>";
         }
 
         private void RefreshPanel()
@@ -391,20 +391,20 @@ namespace CatCafe.Branches
                 if (cat == null) continue;
                 bool ok = IsCatEligibleForRequest(cat, currentRequest, out string reason);
 
-                GameObject row = new GameObject("AdoptRow_" + cat.catName);
+                GameObject row = new GameObject("AdoptRow_"+ cat.catName);
                 row.transform.SetParent(catCandidatesContainer, false);
                 RectTransform rRt = row.AddComponent<RectTransform>();
                 rRt.sizeDelta = new Vector2(610f, 58f);
                 row.AddComponent<LayoutElement>().preferredHeight = 58f;
                 row.AddComponent<Image>().color = ok ? new Color(0.16f, 0.30f, 0.24f, 0.95f) : new Color(0.14f, 0.16f, 0.24f, 0.92f);
 
-                string statusColor = ok ? "#81C784" : "#FFAB91";
-                string statusText = ok ? "Đủ điều kiện ✓" : reason;
+                string statusColor = ok ? "#81C784": "#FFAB91";
+                string statusText = ok ? "Đủ điều kiện ": reason;
 
                 TextMeshProUGUI txt = UIModalBuilder.CreateText(
                     row.transform,
                     "Info",
-                    $"<b>🐱 {cat.catName}</b> ({cat.GetBreedDisplayName()}) • ❤️ {cat.happiness:0}%\n" +
+                    $"<b> {cat.catName}</b> ({cat.GetBreedDisplayName()}) •  {cat.happiness:0}%\n"+
                     $"<size=12><color={statusColor}>{statusText}</color></size>",
                     14f,
                     Color.white,
@@ -420,7 +420,7 @@ namespace CatCafe.Branches
                 Button btn = UIModalBuilder.CreateButton(
                     row.transform,
                     "MatchBtn",
-                    ok ? "🤝 Kết Nối" : "👋 Vuốt Ve",
+                    ok ? "Kết Nối": "Vuốt Ve",
                     ok ? new Color(0.24f, 0.72f, 0.42f) : new Color(0.88f, 0.48f, 0.25f),
                     new Vector2(130f, 38f),
                     13f);

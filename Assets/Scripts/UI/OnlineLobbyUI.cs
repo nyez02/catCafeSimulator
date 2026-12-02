@@ -86,12 +86,12 @@ namespace CatCafe.UI
             if (OnlineSessionManager.Instance == null)
             {
                 if (authStatusText != null)
-                    authStatusText.text = "🟠 Chưa khởi tạo Network_System trong MainMenu.";
+                    authStatusText.text = "Chưa khởi tạo Network_System trong MainMenu.";
                 return;
             }
 
             if (authStatusText != null)
-                authStatusText.text = "⏳ Đang kết nối máy chủ Online (UGS Authentication & Relay)...";
+                authStatusText.text = "Đang kết nối máy chủ Online (UGS Authentication & Relay)...";
 
             bool ok = await OnlineSessionManager.Instance.EnsureServicesSignedInAsync();
             if (this == null) return;
@@ -103,7 +103,7 @@ namespace CatCafe.UI
                     : "online_user";
                 string shortId = uid.Length > 10 ? uid.Substring(0, 10) : uid;
                 if (authStatusText != null)
-                    authStatusText.text = $"🟢 Đã đăng nhập Online • Player ID: {shortId} • Giao thức: WebSocket/Relay";
+                    authStatusText.text = $"Đã đăng nhập Online • Player ID: {shortId} • Giao thức: WebSocket/Relay";
 
                 // Nạp tiến độ Cloud nếu có cấu hình REST / Firebase
                 if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest && SaveManager.Instance != null)
@@ -114,7 +114,7 @@ namespace CatCafe.UI
             else
             {
                 if (authStatusText != null)
-                    authStatusText.text = $"🟡 Máy chủ UGS Cloud chưa sẵn sàng (có thể thiếu mạng / chưa link Unity Dashboard). Bạn vẫn có thể mở Phòng LAN Direct bên dưới.";
+                    authStatusText.text = $"Máy chủ UGS Cloud chưa sẵn sàng (có thể thiếu mạng / chưa link Unity Dashboard). Bạn vẫn có thể mở Phòng LAN Direct bên dưới.";
             }
         }
 
@@ -126,7 +126,7 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "MainMenu_OnlineLobby",
-                "🌐 SẢNH CHƠI ONLINE — TIỆM CÀ PHÊ MÈO CO-OP",
+                "SẢNH CHƠI ONLINE — TIỆM CÀ PHÊ MÈO CO-OP",
                 new Vector2(880f, 620f),
                 out _,
                 withScrollContent: false);
@@ -151,7 +151,7 @@ namespace CatCafe.UI
             acRt.sizeDelta = new Vector2(-48f, 52f);
             authCard.AddComponent<Image>().color = new Color(0.11f, 0.19f, 0.28f, 0.96f);
 
-            authStatusText = UIModalBuilder.CreateText(authCard.transform, "AuthStatusTxt", "⏳ Đang kết nối máy chủ Online...", 14f, new Color(0.72f, 0.95f, 1f), FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            authStatusText = UIModalBuilder.CreateText(authCard.transform, "AuthStatusTxt", "Đang kết nối máy chủ Online...", 14f, new Color(0.72f, 0.95f, 1f), FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             RectTransform asRt = authStatusText.GetComponent<RectTransform>();
             asRt.anchorMin = Vector2.zero;
             asRt.anchorMax = Vector2.one;
@@ -186,21 +186,21 @@ namespace CatCafe.UI
             saveNameBtn.onClick.AddListener(() =>
             {
                 FirebaseManager.Instance?.SetPlayerName(playerNameInput.text);
-                ToastManager.Instance?.ShowToast("Đã cập nhật tên Chủ Quán Online!", "✅");
+                ToastManager.Instance?.ShowToast("Đã cập nhật tên Chủ Quán Online!", "");
             });
 
             // 3. Main Online Entry Buttons
-            hostOnlineBtn = UIModalBuilder.CreateButton(dialog, "HostOnlineBtn", "🌐 MỞ QUÁN ONLINE (HOST PHÒNG 2–4 NGƯỜI)", new Color(0.16f, 0.66f, 0.48f), new Vector2(820f, 62f), 19f);
+            hostOnlineBtn = UIModalBuilder.CreateButton(dialog, "HostOnlineBtn", "MỞ QUÁN ONLINE (HOST PHÒNG 2–4 NGƯỜI)", new Color(0.16f, 0.66f, 0.48f), new Vector2(820f, 62f), 19f);
             PlaceTopCentered(hostOnlineBtn.GetComponent<RectTransform>(), -192f);
             hostOnlineBtn.onClick.AddListener(OnHostOnlineClicked);
 
-            quickJoinBtn = UIModalBuilder.CreateButton(dialog, "QuickJoinOnlineBtn", "⚡ GHÉP QUÁN NGẪU NHIÊN (QUICK JOIN ONLINE)", new Color(0.20f, 0.56f, 0.88f), new Vector2(820f, 54f), 17f);
+            quickJoinBtn = UIModalBuilder.CreateButton(dialog, "QuickJoinOnlineBtn", "GHÉP QUÁN NGẪU NHIÊN (QUICK JOIN ONLINE)", new Color(0.20f, 0.56f, 0.88f), new Vector2(820f, 54f), 17f);
             PlaceTopCentered(quickJoinBtn.GetComponent<RectTransform>(), -266f);
             quickJoinBtn.onClick.AddListener(OnQuickJoinClicked);
 
             // 4. Join by Room Code row
             joinCodeInput = CreateInputField(dialog, "LobbyJoinCodeInput", "Nhập mã phòng bạn bè (VD: ABCDEF)...", 28f, -338f, 440f);
-            joinByCodeBtn = UIModalBuilder.CreateButton(dialog, "LobbyJoinCodeBtn", "🔑 Vào Phòng Mã", new Color(0.76f, 0.46f, 0.88f), new Vector2(180f, 44f), 15f);
+            joinByCodeBtn = UIModalBuilder.CreateButton(dialog, "LobbyJoinCodeBtn", "Vào Phòng Mã", new Color(0.76f, 0.46f, 0.88f), new Vector2(180f, 44f), 15f);
             RectTransform jcRt = joinByCodeBtn.GetComponent<RectTransform>();
             jcRt.anchorMin = new Vector2(0f, 1f);
             jcRt.anchorMax = new Vector2(0f, 1f);
@@ -208,7 +208,7 @@ namespace CatCafe.UI
             jcRt.anchoredPosition = new Vector2(482f, -338f);
             joinByCodeBtn.onClick.AddListener(OnJoinByCodeClicked);
 
-            lanHostBtn = UIModalBuilder.CreateButton(dialog, "LobbyLanHostBtn", "📡 Host LAN", new Color(0.84f, 0.56f, 0.22f), new Vector2(170f, 44f), 15f);
+            lanHostBtn = UIModalBuilder.CreateButton(dialog, "LobbyLanHostBtn", "Host LAN", new Color(0.84f, 0.56f, 0.22f), new Vector2(170f, 44f), 15f);
             RectTransform lhRt = lanHostBtn.GetComponent<RectTransform>();
             lhRt.anchorMin = new Vector2(0f, 1f);
             lhRt.anchorMax = new Vector2(0f, 1f);
@@ -226,16 +226,16 @@ namespace CatCafe.UI
             lsRt.sizeDelta = new Vector2(-48f, 52f);
 
             // 6. Bottom Utility Bar
-            Button lbBtn = UIModalBuilder.CreateButton(dialog, "LobbyLeaderboardBtn", "🏆 BXH Toàn Cầu", new Color(0.26f, 0.42f, 0.66f), new Vector2(195f, 46f), 14f);
+            Button lbBtn = UIModalBuilder.CreateButton(dialog, "LobbyLeaderboardBtn", "BXH Toàn Cầu", new Color(0.26f, 0.42f, 0.66f), new Vector2(195f, 46f), 14f);
             PlaceBottomLeft(lbBtn.GetComponent<RectTransform>(), 30f, 28f);
             lbBtn.onClick.AddListener(() =>
             {
                 SoundManager.Instance?.PlayClick();
                 if (LeaderboardUI.Instance != null) LeaderboardUI.Instance.OpenLeaderboard();
-                else ToastManager.Instance?.ShowToast("Đang tải Bảng Xếp Hạng Online...", "🏆");
+                else ToastManager.Instance?.ShowToast("Đang tải Bảng Xếp Hạng Online...", "");
             });
 
-            Button coopModalBtn = UIModalBuilder.CreateButton(dialog, "LobbyDirectClientBtn", "📡 LAN IP / Tuỳ Chọn", new Color(0.32f, 0.36f, 0.46f), new Vector2(215f, 46f), 14f);
+            Button coopModalBtn = UIModalBuilder.CreateButton(dialog, "LobbyDirectClientBtn", "LAN IP / Tuỳ Chọn", new Color(0.32f, 0.36f, 0.46f), new Vector2(215f, 46f), 14f);
             PlaceBottomLeft(coopModalBtn.GetComponent<RectTransform>(), 239f, 28f);
             coopModalBtn.onClick.AddListener(() =>
             {
@@ -243,7 +243,7 @@ namespace CatCafe.UI
                 OnlineCoopUI.Show();
             });
 
-            Button retryAuthBtn = UIModalBuilder.CreateButton(dialog, "LobbyRetryBtn", "🔄 Kết Nối Lại", new Color(0.24f, 0.54f, 0.54f), new Vector2(185f, 46f), 14f);
+            Button retryAuthBtn = UIModalBuilder.CreateButton(dialog, "LobbyRetryBtn", "Kết Nối Lại", new Color(0.24f, 0.54f, 0.54f), new Vector2(185f, 46f), 14f);
             PlaceBottomLeft(retryAuthBtn.GetComponent<RectTransform>(), 468f, 28f);
             retryAuthBtn.onClick.AddListener(() =>
             {
@@ -251,7 +251,7 @@ namespace CatCafe.UI
                 _ = ConnectOnlineIdentityAsync();
             });
 
-            Button settingsBtn = UIModalBuilder.CreateButton(dialog, "LobbySettingsBtn", "⚙️ Cài Đặt", new Color(0.26f, 0.32f, 0.44f), new Vector2(178f, 46f), 14f);
+            Button settingsBtn = UIModalBuilder.CreateButton(dialog, "LobbySettingsBtn", "Cài Đặt", new Color(0.26f, 0.32f, 0.44f), new Vector2(178f, 46f), 14f);
             PlaceBottomLeft(settingsBtn.GetComponent<RectTransform>(), 667f, 28f);
             settingsBtn.onClick.AddListener(() =>
             {
@@ -271,7 +271,7 @@ namespace CatCafe.UI
             RefreshStatus();
             if (!ok && lobbyStatusText != null)
             {
-                lobbyStatusText.text = $"❌ Không mở được phòng Cloud Relay ({OnlineSessionManager.Instance.lastStatusMessage}). Thử bấm '📡 Host LAN' để chạy mạng nội bộ!";
+                lobbyStatusText.text = $"Không mở được phòng Cloud Relay ({OnlineSessionManager.Instance.lastStatusMessage}). Thử bấm ' Host LAN' để chạy mạng nội bộ!";
             }
         }
 
@@ -285,7 +285,7 @@ namespace CatCafe.UI
             RefreshStatus();
             if (!ok && lobbyStatusText != null)
             {
-                lobbyStatusText.text = $"❌ Ghép nhanh thất bại: {OnlineSessionManager.Instance.lastStatusMessage}";
+                lobbyStatusText.text = $"Ghép nhanh thất bại: {OnlineSessionManager.Instance.lastStatusMessage}";
             }
         }
 
@@ -299,7 +299,7 @@ namespace CatCafe.UI
             RefreshStatus();
             if (!ok && lobbyStatusText != null)
             {
-                lobbyStatusText.text = $"❌ Không vào được phòng: {OnlineSessionManager.Instance.lastStatusMessage}";
+                lobbyStatusText.text = $"Không vào được phòng: {OnlineSessionManager.Instance.lastStatusMessage}";
             }
         }
 
@@ -313,7 +313,7 @@ namespace CatCafe.UI
             RefreshStatus();
             if (!ok && lobbyStatusText != null)
             {
-                lobbyStatusText.text = "❌ Không khởi động được phòng LAN Host!";
+                lobbyStatusText.text = "Không khởi động được phòng LAN Host!";
             }
         }
 

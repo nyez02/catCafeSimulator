@@ -222,7 +222,7 @@ public class CustomerAI : MonoBehaviour
         SetAdoptionBubbleVisible(true);
         if (adoptionBubbleText != null && req != null)
         {
-            adoptionBubbleText.text = $"🏡 Tìm: {req.requestedBreed}\n❤️ >= {req.minHappiness:0}% (Chạm!)";
+            adoptionBubbleText.text = $"Tìm: {req.requestedBreed}\n >= {req.minHappiness:0}% (Chạm!)";
             adoptionBubbleText.color = new Color(0.55f, 1f, 0.80f);
         }
     }
@@ -527,7 +527,7 @@ public class CustomerAI : MonoBehaviour
         // 3. Gọi món từ thực đơn Chi Nhánh & Chờ phục vụ
         float menuPrice = basePayment;
         orderedDrinkName = "Cà Phê Mèo";
-        string drinkIcon = "☕";
+        string drinkIcon = "";
         if (CatCafe.Branches.BranchProgressionManager.Instance != null)
         {
             var menu = CatCafe.Branches.BranchProgressionManager.Instance.GetRandomMenuItem();
@@ -540,7 +540,7 @@ public class CustomerAI : MonoBehaviour
         }
 
         currentTable.OrderPlaced();
-        string vipTag = isRoyalCritic ? "🧐 " : (isVIP ? "👑 " : "");
+        string vipTag = isRoyalCritic ? " ": (isVIP ? " ": "");
         EnsureStatusBubble().SetOrderState($"{vipTag}{drinkIcon} {orderedDrinkName}", 1f, true);
         if (UIManager.Instance != null)
         {
@@ -582,7 +582,7 @@ public class CustomerAI : MonoBehaviour
         SoundManager.Instance?.PlayCoffeeMachine();
         TutorialManager.Instance?.OnCoffeeServed();
         PlayCelebrateAnimation(1.2f);
-        EnsureStatusBubble().SetOrderState($"{vipTag}😋 Ngon tuyệt!", 1f, false);
+        EnsureStatusBubble().SetOrderState($"{vipTag} Ngon tuyệt!", 1f, false);
         yield return new WaitForSeconds(1.2f);
         PlayIdleAnimation();
 
@@ -592,7 +592,7 @@ public class CustomerAI : MonoBehaviour
             : 1f;
         if (CatCafe.Branches.BranchProgressionManager.Instance != null && CatCafe.Branches.BranchProgressionManager.Instance.IsHeatwavePenaltyActive())
         {
-            UIManager.Instance?.ShowFloatingText("🥵 Nóng quá! Thiếu Quạt/Ô làm mát!", transform.position + Vector3.up * 2.1f, new Color(1f, 0.45f, 0.2f));
+            UIManager.Instance?.ShowFloatingText("Nóng quá! Thiếu Quạt/Ô làm mát!", transform.position + Vector3.up * 2.1f, new Color(1f, 0.45f, 0.2f));
         }
 
         float effectiveStay = Mathf.Max(1f, (cafeStayTime * heatStayFactor) - 1.2f);
@@ -664,10 +664,10 @@ public class CustomerAI : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
-            string galaTag = galaFactor > 1f ? " [x3 GALA!]" : "";
+            string galaTag = galaFactor > 1f ? "[x3 GALA!]": "";
             string msg = isVIP
-                ? $"👑 +{totalEarned:0} Coin! (+{30 * vipStarMultiplier} EXP){galaTag}"
-                : (effectiveTip > 0 ? $"+{totalEarned:0} Coin (+${effectiveTip:0} Tip!){galaTag}" : $"+{totalEarned:0} Coin!{galaTag}");
+                ? $"+{totalEarned:0} Coin! (+{30 * vipStarMultiplier} EXP){galaTag}"
+                : (effectiveTip > 0 ? $"+{totalEarned:0} Coin (+${effectiveTip:0} Tip!){galaTag}": $"+{totalEarned:0} Coin!{galaTag}");
             Color textColor = isVIP ? Color.yellow : Color.green;
             UIManager.Instance.ShowFloatingText(msg, transform.position + Vector3.up * 2f, textColor);
         }

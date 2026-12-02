@@ -13,18 +13,18 @@ using CatCafe.Multiplayer;
 
 /// <summary>
 /// Trình kiểm tra toàn diện Scene, Prefab, SerializedField, UI, NavMesh, Input System và Save/Load.
-/// Chạy từ menu: Cat Cafe/✅ Kiểm Tra Toàn Diện Scene & Reference
+/// Chạy từ menu: Cat Cafe/ Kiểm Tra Toàn Diện Scene & Reference
 /// Hoặc batchmode: Unity -batchmode -quit -nographics -projectPath . -executeMethod CatCafeValidator.ValidateProjectBatch
 /// </summary>
 public static class CatCafeValidator
 {
-    [MenuItem("Cat Cafe/✅ Kiểm Tra Toàn Diện Scene & Reference", false, 20)]
+    [MenuItem("Cat Cafe/ Kiểm Tra Toàn Diện Scene & Reference", false, 20)]
     public static void ValidateProjectMenu()
     {
         bool ok = ValidateProject(true);
         EditorUtility.DisplayDialog(
             "Cat Cafe Validator",
-            ok ? "✅ Tất cả kiểm tra Scene, Prefab, UI, NavMesh & Reference đều ĐẠT!" : "❌ Phát hiện lỗi trong dự án. Vui lòng xem Console để biết chi tiết.",
+            ok ? "Tất cả kiểm tra Scene, Prefab, UI, NavMesh & Reference đều ĐẠT!": "Phát hiện lỗi trong dự án. Vui lòng xem Console để biết chi tiết.",
             "Đóng");
     }
 
@@ -49,11 +49,11 @@ public static class CatCafeValidator
 
         foreach (string w in warnings)
         {
-            Debug.LogWarning("[CatCafeValidator] WARNING: " + w);
+            Debug.LogWarning("[CatCafeValidator] WARNING: "+ w);
         }
         foreach (string e in errors)
         {
-            Debug.LogError("[CatCafeValidator] ERROR: " + e);
+            Debug.LogError("[CatCafeValidator] ERROR: "+ e);
         }
 
         if (logSummary || errors.Count > 0)
@@ -86,10 +86,10 @@ public static class CatCafeValidator
             errors.Add("Thiếu Assets/TextMesh Pro/Resources/TMP Settings.asset.");
         }
 
-        string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets" });
+        string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets"});
         if (catDataGuids.Length == 0) warnings.Add("Không tìm thấy CatData asset nào trong Assets.");
 
-        string[] levelDataGuids = AssetDatabase.FindAssets("t:LevelData", new[] { "Assets" });
+        string[] levelDataGuids = AssetDatabase.FindAssets("t:LevelData", new[] { "Assets"});
         if (levelDataGuids.Length == 0) errors.Add("Không tìm thấy LevelData asset nào trong Assets.");
 
         GameObject defaultCat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab");
@@ -126,6 +126,11 @@ public static class CatCafeValidator
         {
             errors.Add("Thiếu file NETWORKING.md tại thư mục gốc.");
         }
+
+        if (AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/vi.json") == null)
+            errors.Add("Thiếu Assets/Resources/Localization/vi.json.");
+        if (AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Localization/en.json") == null)
+            errors.Add("Thiếu Assets/Resources/Localization/en.json.");
     }
 
     private static void ValidateMainMenuScene(List<string> errors, List<string> warnings)
@@ -263,7 +268,9 @@ public static class CatCafeValidator
                 typeof(CatCafe.Branches.BranchProgressionManager), typeof(CatCafe.Branches.StageChallengeManager),
                 typeof(CatCafe.Branches.AdoptionEventManager), typeof(CatPlaygroundRoom),
                 typeof(CatCafe.Audio.AudioManager), typeof(SettingsManager),
-                typeof(SettingsUI), typeof(CatCafe.UI.QuestHubUI)
+                typeof(SettingsUI), typeof(CatCafe.UI.QuestHubUI),
+                typeof(CatCafe.Localization.LocalizationManager), typeof(CatCafe.Wardrobe.CatWardrobeManager),
+                typeof(CatCafe.Upgrades.RecipeUpgradeManager), typeof(CatCafe.VFX.FloatingFeedbackPool)
             };
 
             foreach (Type t in requiredManagers)

@@ -49,7 +49,7 @@ namespace CatCafe.Branches
             if (Time.time < nextUsableAt)
             {
                 float remain = Mathf.Max(0f, nextUsableAt - Time.time);
-                ToastManager.Instance?.ShowToast($"Máy phun sương đang hồi áp suất ({remain:0}s)!", "❄️");
+                ToastManager.Instance?.ShowToast($"Máy phun sương đang hồi áp suất ({remain:0}s)!", "");
                 return;
             }
 
@@ -75,8 +75,8 @@ namespace CatCafe.Branches
 
             if (notify)
             {
-                ToastManager.Instance?.ShowToast($"❄️ Đã bật Quạt Phun Sương! Mát lạnh trong {boostDurationSeconds:0}s!", "💨", new Color(0.20f, 0.72f, 0.92f, 0.96f));
-                UIManager.Instance?.ShowFloatingText("❄️ MÁT RƯỢI!", transform.position + Vector3.up * 2.2f, Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã bật Quạt Phun Sương! Mát lạnh trong {boostDurationSeconds:0}s!", "", new Color(0.20f, 0.72f, 0.92f, 0.96f));
+                UIManager.Instance?.ShowFloatingText("MÁT RƯỢI!", transform.position + Vector3.up * 2.2f, Color.cyan);
             }
         }
     }

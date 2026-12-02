@@ -82,7 +82,7 @@ namespace CatCafe.UI
 
         private void CreateMapCard(CafeMapTheme theme, int currentLevel, string activeMapId, Transform parent)
         {
-            GameObject card = new GameObject("MapCard_" + theme.id);
+            GameObject card = new GameObject("MapCard_"+ theme.id);
             card.transform.SetParent(parent, false);
 
             var rt = card.AddComponent<RectTransform>();
@@ -113,7 +113,7 @@ namespace CatCafe.UI
             infoTxt.alignment = TextAnchor.MiddleLeft;
 
             bool isUnlocked = currentLevel >= theme.requiredLevel;
-            string lockStatus = isUnlocked ? "<color=#81C784>[Đã mở khóa ✓]</color>" : $"<color=#FF7043>[Yêu cầu Cấp {theme.requiredLevel} ☕]</color>";
+            string lockStatus = isUnlocked ? "<color=#81C784>[Đã mở khóa ]</color>": $"<color=#FF7043>[Yêu cầu Cấp {theme.requiredLevel} ]</color>";
             infoTxt.text = $"<b>{theme.displayName}</b> {lockStatus}\n<color=#CFD8DC><size=12>{theme.description}</size></color>";
 
             // Action Button
@@ -143,13 +143,13 @@ namespace CatCafe.UI
             if (isCurrent)
             {
                 btnImg.color = new Color(0.2f, 0.7f, 0.4f);
-                btnTxt.text = "Đang Chọn ✓";
+                btnTxt.text = "Đang Chọn ";
                 btn.interactable = false;
             }
             else if (isUnlocked)
             {
                 btnImg.color = new Color(0.95f, 0.45f, 0.3f);
-                btnTxt.text = "Chọn Bản Đồ ✨";
+                btnTxt.text = "Chọn Bản Đồ ";
                 btn.onClick.AddListener(() =>
                 {
                     CafeMapThemeManager.Instance?.ApplyTheme(theme.id);
@@ -159,7 +159,7 @@ namespace CatCafe.UI
             else
             {
                 btnImg.color = new Color(0.35f, 0.38f, 0.45f);
-                btnTxt.text = "🔒 Chưa Khóa";
+                btnTxt.text = "Chưa Khóa";
                 btn.interactable = false;
             }
         }
@@ -203,7 +203,7 @@ namespace CatCafe.UI
             titleTxt.fontSize = 20;
             titleTxt.color = new Color(1f, 0.85f, 0.4f);
             titleTxt.alignment = TextAnchor.MiddleCenter;
-            titleTxt.text = "🗺️ CHỌN MÀN CHƠI & BẢN ĐỒ QUÁN CAFE ☕";
+            titleTxt.text = "CHỌN MÀN CHƠI & BẢN ĐỒ QUÁN CAFE ";
 
             // Close Btn
             GameObject closeObj = new GameObject("CloseBtn");
@@ -232,7 +232,7 @@ namespace CatCafe.UI
             cTxt.fontSize = 18;
             cTxt.color = Color.white;
             cTxt.alignment = TextAnchor.MiddleCenter;
-            cTxt.text = "✖";
+            cTxt.text = "";
 
             // Container for Map Cards
             GameObject scrollObj = new GameObject("ScrollArea");

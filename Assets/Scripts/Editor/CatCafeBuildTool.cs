@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -32,7 +33,7 @@ public class CatCafeBuildTool : Editor
    - Bạn bè nhập Mã Phòng để vào phụ pha chế, phục vụ, vuốt ve mèo và làm sự kiện chi nhánh cùng nhau.
 ";
 
-    [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Web (WebGL - Chơi Trình Duyệt / Itch.io)", false, 10)]
+    [MenuItem("Cat Cafe/ 1-Click Xuất Bản Bản Web (WebGL - Chơi Trình Duyệt / Itch.io)", false, 10)]
     public static void BuildWebGLMenu()
     {
         bool ok = BuildWebGLInternal(true, ResolveOutputDir("Builds/CatCafe_Web"));
@@ -60,7 +61,7 @@ public class CatCafeBuildTool : Editor
         }
     }
 
-    [MenuItem("Cat Cafe/📦 1-Click Xuất Bản Bản Máy Tính (Windows PC .EXE)", false, 11)]
+    [MenuItem("Cat Cafe/ 1-Click Xuất Bản Bản Máy Tính (Windows PC .EXE)", false, 11)]
     public static void BuildWindowsMenu()
     {
         bool ok = BuildStandaloneInternal(
@@ -103,7 +104,7 @@ public class CatCafeBuildTool : Editor
         }
     }
 
-    [MenuItem("Cat Cafe/🐧 1-Click Xuất Bản Bản Máy Tính (Linux 64-bit)", false, 12)]
+    [MenuItem("Cat Cafe/ 1-Click Xuất Bản Bản Máy Tính (Linux 64-bit)", false, 12)]
     public static void BuildLinuxMenu()
     {
         bool ok = BuildStandaloneInternal(
@@ -144,6 +145,99 @@ public class CatCafeBuildTool : Editor
         {
             EditorApplication.Exit(ok ? 0 : 1);
         }
+    }
+
+    [MenuItem("Cat Cafe/ 1-Click Xuất Bản Bản macOS (.app)", false, 13)]
+    public static void BuildMacOSMenu()
+    {
+        bool ok = BuildStandaloneInternal(
+            true,
+            BuildTarget.StandaloneOSX,
+            ResolveOutputDir("Builds/CatCafe_macOS"),
+            "CatCafeSimulator.app");
+        if (!ok)
+        {
+            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói macOS. Vui lòng kiểm tra Console.", "Đóng");
+        }
+    }
+
+    public static void BuildMacOSBatch()
+    {
+        bool ok = BuildStandaloneInternal(
+            false,
+            BuildTarget.StandaloneOSX,
+            ResolveOutputDir("Builds/CatCafe_macOS"),
+            "CatCafeSimulator.app");
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+    }
+
+    [MenuItem("Cat Cafe/ 1-Click Xuất Bản Bản Điện Thoại Android (.APK)", false, 14)]
+    public static void BuildAndroidMenu()
+    {
+        bool ok = BuildAndroidInternal(true, ResolveOutputDir("Builds/CatCafe_Android"));
+        if (!ok)
+        {
+            EditorUtility.DisplayDialog("Lỗi Đóng Gói", "Có lỗi xảy ra khi đóng gói Android APK. Vui lòng kiểm tra Console.", "Đóng");
+        }
+    }
+
+    public static void BuildAndroidBatch()
+    {
+        bool ok = BuildAndroidInternal(false, ResolveOutputDir("Builds/CatCafe_Android"));
+        if (Application.isBatchMode)
+        {
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+    }
+
+    private static bool BuildAndroidInternal(bool interactive, string folderPath)
+    {
+        if (string.IsNullOrEmpty(folderPath)) folderPath = ResolveOutputDir("Builds/CatCafe_Android");
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+        }
+
+        string apkPath = Path.Combine(folderPath, "CatCafeSimulator.apk");
+        Debug.Log($"===> [BuildTool] Đang chuẩn bị đóng gói Android APK tại: {apkPath}");
+        EnsureProductMetadataAndIcon();
+
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.cozycatstudio.catcafesimulator");
+        PlayerSettings.bundleVersion = "1.0.0";
+        PlayerSettings.Android.bundleVersionCode = 1;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        EditorUserBuildSettings.buildAppBundle = false;
+        PlayerSettings.runInBackground = true;
+
+        BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions
+        {
+            scenes = BuildScenes,
+            locationPathName = apkPath,
+            target = BuildTarget.Android,
+            options = BuildOptions.None
+        };
+
+        BuildReport report = BuildPipeline.BuildPlayer(buildPlayerOptions);
+        BuildSummary summary = report.summary;
+
+        if (summary.result == BuildResult.Succeeded)
+        {
+            Debug.Log($"[BuildTool] Đóng gói Android APK thành công! File: {apkPath} ({summary.totalSize / (1024 * 1024)} MB)");
+            if (interactive)
+            {
+                EditorUtility.RevealInFinder(apkPath);
+                EditorUtility.DisplayDialog("Xuất Bản Android Thành Công! ", $"Đã tạo file cài đặt tại:\n{apkPath}", "Tuyệt vời!");
+            }
+            return true;
+        }
+
+        Debug.LogError($"[BuildTool] Đóng gói Android thất bại: {summary.result} (Errors: {summary.totalErrors})");
+        return false;
     }
 
     public static void BuildAllLocalBatch()
@@ -196,10 +290,10 @@ public class CatCafeBuildTool : Editor
             if (interactive)
             {
                 EditorUtility.RevealInFinder(buildPath);
-                EditorUtility.DisplayDialog("Xuất Bản WebGL Thành Công! 🎉",
-                    $"Đã đóng gói thành công bản Web tại:\n{buildPath}\n\n" +
-                    "👉 Cách chơi / chia sẻ:\n" +
-                    "1. Nén (Zip) toàn bộ nội dung trong thư mục này thành file .zip\n" +
+                EditorUtility.DisplayDialog("Xuất Bản WebGL Thành Công! ",
+                    $"Đã đóng gói thành công bản Web tại:\n{buildPath}\n\n"+
+                    "Cách chơi / chia sẻ:\n"+
+                    "1. Nén (Zip) toàn bộ nội dung trong thư mục này thành file .zip\n"+
                     "2. Tải lên Itch.io (chọn loại project: HTML), Cloudflare Pages hoặc GitHub Pages!", "Tuyệt vời!");
             }
             return true;
@@ -240,9 +334,9 @@ public class CatCafeBuildTool : Editor
             if (interactive)
             {
                 EditorUtility.RevealInFinder(exePath);
-                EditorUtility.DisplayDialog($"Xuất Bản {target} Thành Công! 🎉",
-                    $"Đã đóng gói thành công tại:\n{exePath}\n\n" +
-                    "👉 Hãy nén (Zip) cả thư mục này để gửi cho bạn bè tải về chơi!", "Tuyệt vời!");
+                EditorUtility.DisplayDialog($"Xuất Bản {target} Thành Công! ",
+                    $"Đã đóng gói thành công tại:\n{exePath}\n\n"+
+                    "Hãy nén (Zip) cả thư mục này để gửi cho bạn bè tải về chơi!", "Tuyệt vời!");
             }
             return true;
         }

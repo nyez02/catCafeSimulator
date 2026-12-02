@@ -274,5 +274,76 @@ namespace CatCafe.Tests
             // Switch back cleanly
             bpmType.GetMethod("SwitchBranch", BindingFlags.Public | BindingFlags.Instance).Invoke(bpm, new object[] { "branch_1_vintage", false });
         }
+
+        [UnityTest]
+        public IEnumerator CafeSceneFiveBranchRushHourNightGalaStressTest()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            Type bpmType = FindType("CatCafe.Branches.BranchProgressionManager");
+            Type lvlType = FindType("LevelManager");
+            Type tableType = FindType("TableManager");
+            Type poolType = FindType("CatCafe.VFX.FloatingFeedbackPool");
+            Type saveType = FindType("SaveManager");
+            Type wardrobeUiType = FindType("CatCafe.UI.CatWardrobeUI");
+            Type upgradeUiType = FindType("CatCafe.UI.MenuUpgradeUI");
+            Type navSurfaceType = FindType("Unity.AI.Navigation.NavMeshSurface");
+
+            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object lvl = lvlType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object tbl = tableType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object pool = poolType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object save = saveType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+
+            Assert.IsNotNull(bpm);
+            Assert.IsNotNull(lvl);
+            Assert.IsNotNull(tbl);
+            Assert.IsNotNull(pool);
+            Assert.IsNotNull(save);
+
+            string[] allBranches = { "branch_1_vintage", "branch_2_sakura", "branch_3_beach", "branch_4_royal", "branch_5_penthouse" };
+            MethodInfo getProg = bpmType.GetMethod("GetProgress");
+            MethodInfo switchBr = bpmType.GetMethod("SwitchBranch");
+
+            foreach (string brId in allBranches)
+            {
+                object rec = getProg.Invoke(bpm, new object[] { brId });
+                rec.GetType().GetField("isUnlocked").SetValue(rec, true);
+                Assert.IsTrue((bool)switchBr.Invoke(bpm, new object[] { brId, false }), $"Failed switching to {brId}");
+                yield return null;
+            }
+
+            // Kích hoạt đồng thời Rush Hour + Night Gala trên Penthouse (12 bàn)
+            lvlType.GetField("isRushHour").SetValue(lvl, true);
+            bpmType.GetField("isNightGalaActive").SetValue(bpm, true);
+            tableType.GetMethod("SetUnlockedTables").Invoke(tbl, new object[] { 12 });
+            Assert.AreEqual(12, (int)tableType.GetMethod("GetUnlockedTableCount").Invoke(tbl, null));
+
+            // Stress pooled FloatingFeedbackPool + mở Wardrobe/MenuUpgrade UI
+            MethodInfo spawnMoney = poolType.GetMethod("SpawnMoney");
+            MethodInfo spawnGala = poolType.GetMethod("SpawnNightGalaBonus");
+            for (int i = 0; i < 12; i++)
+            {
+                spawnMoney.Invoke(pool, new object[] { new Vector3(i * 0.5f, 1.5f, 0f), 120f });
+            }
+            spawnGala.Invoke(pool, new object[] { Vector3.up * 2f });
+
+            wardrobeUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { null });
+            yield return null;
+            upgradeUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            yield return null;
+
+            // Xác minh NavMesh vẫn hợp lệ & SaveManager lưu/đọc nhất quán không lỗi
+            Component navComp = UnityEngine.Object.FindAnyObjectByType(navSurfaceType) as Component;
+            Assert.IsNotNull(navComp);
+            Assert.IsNotNull(navSurfaceType.GetProperty("navMeshData").GetValue(navComp));
+
+            saveType.GetMethod("SaveGame").Invoke(save, null);
+            object saveData = saveType.GetMethod("GetCurrentSaveData").Invoke(save, null);
+            Assert.IsNotNull(saveData, "SaveManager must produce valid GameSaveData during peak load.");
+        }
     }
 }

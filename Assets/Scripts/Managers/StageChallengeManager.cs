@@ -32,7 +32,7 @@ namespace CatCafe.Branches
     /// <summary>
     /// Hệ thống 25 Mốc Thử Thách 3 Sao (5 chi nhánh x 5 màn).
     /// Theo dõi tiến trình phục vụ khách, tiền tip, độ vui vẻ mèo, chuỗi không để khách giận, VIP/doanh thu,
-    /// trao sao (1-3★), thưởng pawGems và Rương Mèo.
+    /// trao sao (1-3), thưởng pawGems và Rương Mèo.
     /// </summary>
     public class StageChallengeManager : MonoBehaviour
     {
@@ -223,7 +223,7 @@ namespace CatCafe.Branches
             StageChallengeDefinition def = GetChallenge(branchId, activeStageIndex);
             if (def != null)
             {
-                ToastManager.Instance?.ShowToast($"Bắt đầu Thử Thách: {def.title}", "🎯", new Color(0.95f, 0.65f, 0.2f, 0.96f));
+                ToastManager.Instance?.ShowToast($"Bắt đầu Thử Thách: {def.title}", "", new Color(0.95f, 0.65f, 0.2f, 0.96f));
             }
             OnChallengesUpdated?.Invoke();
             return true;
@@ -350,11 +350,11 @@ namespace CatCafe.Branches
                 if (oldStars == 0 && def.grantsCatChest)
                 {
                     availableCatChests++;
-                    ToastManager.Instance?.ShowToast($"Nhận 1 RƯƠNG MÈO từ {def.title}!", "🎁", new Color(0.95f, 0.72f, 0.2f, 0.96f));
+                    ToastManager.Instance?.ShowToast($"Nhận 1 RƯƠNG MÈO từ {def.title}!", "", new Color(0.95f, 0.72f, 0.2f, 0.96f));
                 }
 
                 OnStageStarImproved?.Invoke(def, newStars);
-                UIManager.Instance?.ShowFloatingTextAtCamera($"⭐ +{deltaStars} Sao ({def.title}) | +{bonusGems} 🐾", Color.yellow, 2.5f);
+                UIManager.Instance?.ShowFloatingTextAtCamera($"⭐ +{deltaStars} Sao ({def.title}) | +{bonusGems} ", Color.yellow, 2.5f);
                 BranchProgressionManager.Instance.CheckAndUnlockEligibleBranches(true);
             }
         }
@@ -363,7 +363,7 @@ namespace CatCafe.Branches
         {
             if (availableCatChests <= 0)
             {
-                ToastManager.Instance?.ShowToast("Chưa có Rương Mèo! Hãy đạt sao ở Màn 3 hoặc Màn 5 của mỗi Chi Nhánh.", "🎁");
+                ToastManager.Instance?.ShowToast("Chưa có Rương Mèo! Hãy đạt sao ở Màn 3 hoặc Màn 5 của mỗi Chi Nhánh.", "");
                 return false;
             }
 
@@ -392,7 +392,7 @@ namespace CatCafe.Branches
             Camera cam = Camera.main;
             Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
             CatVFXManager.Instance?.SpawnConfettiCelebration(vfxPos);
-            ToastManager.Instance?.ShowToast($"Mở Rương Mèo thành công! +${coinBonus:0} & +{gemBonus} pawGems +35 Star EXP!", "🎁", new Color(0.95f, 0.68f, 0.15f, 0.98f));
+            ToastManager.Instance?.ShowToast($"Mở Rương Mèo thành công! +${coinBonus:0} & +{gemBonus} pawGems +35 Star EXP!", "", new Color(0.95f, 0.68f, 0.15f, 0.98f));
 
             OnChallengesUpdated?.Invoke();
             SaveManager.Instance?.SaveGame();

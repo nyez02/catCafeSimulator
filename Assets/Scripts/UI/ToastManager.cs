@@ -114,7 +114,7 @@ public class ToastManager : MonoBehaviour
         }
     }
 
-    public void ShowToast(string message, string icon = "🐾", Color? bgColor = null, float duration = 2.5f)
+    public void ShowToast(string message, string icon = "", Color? bgColor = null, float duration = 2.5f)
     {
         Color col = bgColor ?? new Color(0.12f, 0.15f, 0.22f, 0.95f);
         toastQueue.Enqueue(new ToastData
