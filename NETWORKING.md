@@ -12,11 +12,14 @@ Cập nhật: `2026-12-02`
 
 ## 2. Phân quyền dữ liệu (One Writer Per Value)
 - **Host / Server Authority (`CafeNetworkState`):**
-  - Đồng bộ trạng thái dùng chung của phiên Co-op: `sharedMoney`, `sharedGems`, `activeBranchId`, `isNightGalaActive`, `shiftTimer`.
-  - Mọi hành động từ client (`RequestPetCatServerRpc`, `RequestPerformCheckInServerRpc`, `SendCoopChatServerRpc`) gửi RPC tới Host kiểm tra hợp lệ (ownership/cooldown/rate limit) rồi mới cập nhật trạng thái và phát hiệu ứng VFX/SFX (`NotifyActionFeedbackClientRpc`).
+  - Đồng bộ trạng thái dùng chung của phiên Co-op: `SharedMoney`, `SharedGems`, `SharedCafeLevel`, `UnlockedTableCount`, `ActiveBranchId`, `NightGalaActive`, `ConnectedPlayerCount`.
+  - Mọi hành động từ client (`RequestCoopPetCatRpc`, `RequestCoopServeCoffeeRpc`, `RequestCoopRefillBowlRpc`, `RequestCoopUnlockTableRpc`, `RequestCoopBuyCatRpc`, `RequestCoopSwitchBranchRpc`, `SendCoopChatRpc`) gửi RPC tới Host kiểm tra hợp lệ (cooldown/bounds) rồi mới cập nhật trạng thái và phát hiệu ứng VFX/SFX (`BroadcastCoopEffectRpc`, `BroadcastCoopChatRpc`).
 - **Player Avatar (`NetworkPlayerController` + `Net_CoopPlayer.prefab`):**
-  - Mỗi client sở hữu đúng 1 `NetworkPlayerController` (`IsOwner`), đồng bộ vị trí/hướng xoay qua `NetworkTransform`, tên chủ quán qua `NetworkVariable<FixedString64Bytes>` (`OwnerWrite`), và trạng thái chạy/bước (`IsMoving`, `IsSprinting`) qua `NetworkVariable<bool>` để các người chơi khác nhìn thấy nhân vật Chibi của nhau di chuyển mượt trong quán 3D.
+  - Mỗi client sở hữu đúng 1 `NetworkPlayerController` (`IsOwner`), đồng bộ vị trí/hướng xoay qua `NetworkTransform` (`AuthorityMode = Owner`), tên chủ quán qua `PlayerDisplayName` (`NetworkVariable<FixedString64Bytes>`, `OwnerWrite`) và `IsMovingNet` (`NetworkVariable<bool>`) để các người chơi khác nhìn thấy nhân vật Chibi của nhau di chuyển mượt trong quán 3D kèm bảng tên trên đầu.
+- **Sảnh Online-First (`OnlineLobbyUI` + `OnlineSessionManager` + `MainMenu.unity`):**
+  - Khởi động tại `MainMenu.unity`, tự động đăng nhập `Unity.Services.Authentication` và mở sảnh chọn **Mở Quán Online (Host Relay WSS)**, **Ghép Ngẫu Nhiên (`QuickJoin`)**, **Vào Bằng Mã Phòng**, hoặc **Host/Client LAN**. Chuyển cảnh sang `CafeScene.unity` qua `NetworkManager.SceneManager.LoadScene`.
 
-## 3. Đồng bộ Online đa nền tảng & Live Backend (`FirebaseManager`)
+## 3. Đồng bộ Online đa nền tảng & Live Backend (`FirebaseManager`, `Social/`)
 - Trên Desktop/Mobile sử dụng Firebase SDK khi có `google-services*.json`.
-- Trên **WebGL** (nơi Firebase C++ SDK không khả dụng), `FirebaseManager` hỗ trợ thêm tầng **Firebase Realtime Database REST (`UnityWebRequest`)** nếu người chơi cấu hình `realtimeDatabaseUrl` trong Inspector hoặc `StreamingAssets/firebase-web-config.json`, đồng bộ Cloud Save, Bảng Xếp Hạng Toàn Cầu & Chat thực tế qua HTTPS; khi chưa cấu hình URL/Key vẫn fallback local an toàn 0 lỗi.
+- Trên **WebGL** (và mọi nền tảng không có native SDK), `FirebaseManager` hỗ trợ tầng **Firebase Realtime Database REST (`UnityWebRequest` — `RestPutJson` / `RestGetJson`)** khi người chơi cấu hình `realtimeDatabaseUrl` trong Inspector hoặc đặt file `Assets/Resources/firebase-web-config.json` (xem mẫu [firebase-web-config.example.json](Assets/Resources/firebase-web-config.example.json)).
+- `FriendManager`, `ChatManager`, `GiftManager` đã gỡ bỏ hoàn toàn bot giả lập; dùng trực tiếp NGO RPC trong phòng Co-op kết hợp Firebase REST/SDK cho Global Chat, Bảng Xếp Hạng Toàn Cầu, Kết bạn theo Mã, Thăm quán và Hộp quà Online. Khi chưa cấu hình URL/Key vẫn hoạt động an toàn 0 lỗi.

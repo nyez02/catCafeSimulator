@@ -8,6 +8,12 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
 
 ## Tính năng chính
 
+- **Chơi Online-First & Co-op 2–4 Người (`OnlineLobbyUI`, `OnlineSessionManager`, `CafeNetworkState`, `NetworkPlayerController`)**:
+  - Sảnh vào game Online ngay tại `MainMenu.unity`: tự đăng nhập UGS Authentication, **Mở Quán Online (Host Relay WSS)**, **Ghép Ngẫu Nhiên (`QuickJoin`)**, **Vào Bằng Mã Phòng** hoặc **Host/Client LAN**.
+  - Chạy **Netcode for GameObjects `2.14.0`** + **Unity Multiplayer Services `2.5.0`** qua **WebSocket (`WSS` / `UseWebSockets = true`)** hỗ trợ chơi chéo giữa WebGL và Desktop/Mobile.
+  - Đồng bộ thời gian thực tiền, kim cương, cấp quán, số bàn, chi nhánh, Night Gala, vuốt mèo, pha cafe, đổ bát thức ăn, mua mèo/mở bàn và trò chuyện Co-op.
+- **Cloud Save, BXH & Cộng Đồng Online (`FirebaseManager`, `FriendManager`, `ChatManager`, `GiftManager`)**:
+  - Hỗ trợ cả **Firebase Native SDK** lẫn **HTTPS REST** (tương thích WebGL; sao chép `Assets/Resources/firebase-web-config.example.json` thành `firebase-web-config.json` để bật).
 - **5 Chi nhánh Tiến triển (`BranchProgressionManager`)**:
   1. *Tiệm Nhỏ Đầu Ngõ* (`Cozy Vintage` — 4 bàn)
   2. *Vườn Trà Anh Đào* (`Sakura Zen` — 6 bàn + Góc Check-in chụp ảnh cùng mèo thưởng `pawGems`)
@@ -22,7 +28,7 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
 
 ## Yêu cầu môi trường
 
-- **Unity Editor:** `6000.6.0f1` (URP `17.6.0`, Input System `1.20.0`, AI Navigation `2.0.14`, Cinemachine `6.6.0`)
+- **Unity Editor:** `6000.6.0f1` (URP `17.6.0`, Input System `1.20.0`, AI Navigation `2.0.14`, Cinemachine `6.6.0`, Netcode for GameObjects `2.14.0`, Multiplayer Services `2.5.0`)
 - **Git LFS:** Đã cấu hình `.gitattributes` cho thư viện nhị phân (`*.dll`, `*.so`, `*.bundle`, `*.a`). Sau khi clone cần chạy:
   ```bash
   git lfs pull
@@ -51,13 +57,15 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
 
 ## Cấu trúc thư mục chính
 
+- `Assets/Scripts/Multiplayer/` — `OnlineSessionManager`, `CafeNetworkState`, `NetworkPlayerController`
+- `Assets/Multiplayer/` — `Net_CoopPlayer.prefab`, `Net_CafeSharedState.prefab` (đăng ký trong `Assets/DefaultNetworkPrefabs.asset`)
 - `Assets/Scripts/Managers/` — `BranchProgressionManager`, `StageChallengeManager`, `AdoptionEventManager`, `LevelManager`, `MoneyManager`, `DecorationManager`, `StaffManager`, `FirebaseManager`, v.v.
 - `Assets/Scripts/Cats/` — `CatAI`, `CatManager`, `CatStaffAI`, `CatPlaygroundRoom`, `CatEmotionBubble`, `FoodBowl`
 - `Assets/Scripts/Customers/` — `CustomerAI`, `CustomerManager`
-- `Assets/Scripts/UI/` — `UIManager`, `UIAnimationHelper`, `BranchSelectUI`, `BaristaMinigameUI`, các modal tự dựng
+- `Assets/Scripts/UI/` — `UIManager`, `UIAnimationHelper`, `OnlineLobbyUI`, `OnlineCoopUI`, `BranchSelectUI`, `BaristaMinigameUI`, các modal tự dựng
 - `Assets/Scripts/Editor/` — `CozyCafeMapBuilder`, `CatCafeSetupTool`, `MainMenuSetupTool`, `CatCafeBatchSetup`, `CatCafeValidator`, `CatCafeBuildTool`
-- `Assets/Tests/` — Bộ kiểm thử tự động `EditMode` & `PlayMode`
-- `Docs/Project_Analysis.md` — Tài liệu kiến trúc chuyên sâu
+- `Assets/Tests/` — Bộ kiểm thử tự động `EditMode` (14 test) & `PlayMode` (5 test)
+- `NETWORKING.md` & `Docs/Project_Analysis.md` — Tài liệu kiến trúc mạng và phân tích dự án
 
 ## Đóng góp & Bảo mật
 

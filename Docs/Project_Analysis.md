@@ -222,3 +222,24 @@ graph TD
 6. **Map Builder 3D & Kiểm chứng Môi trường Unity CLI:**
    - Cập nhật `CozyCafeMapBuilder.cs` (bộ tách/đĩa `FoodVisual` cho 12 bàn, khu `CatPlayground_Spa_Zone`, 4 khu `BranchProp_*`), `CatCafeSetupTool.cs`, `CatCafeValidator.cs` và EditMode/PlayMode tests.
    - Đã cài đặt Unity `6000.6.0f1-x86_64` + `webgl` tại `/home/pnam/App/Unity/6000.6.0f1` kèm `libxml2-legacy` tại `/home/pnam/App/Unity/lib` và hoàn tất toàn bộ batchmode: `CatCafeBatchSetup.ExecuteFullSceneSetup` (`0` errors), `CatCafeValidator.ValidateProjectBatch` (`EXIT:0`), EditMode (`10/10 PASS`), PlayMode (`4/4 PASS`), và đóng gói WebGL tại `Builds/CatCafe_Web/` (`83 MB`, `EXIT:0`).
+
+---
+
+## 9. CHUYỂN ĐỔI KIẾN TRÚC ONLINE-FIRST, MULTIPLAYER CO-OP 2–4 NGƯỜI & GITHUB CI/CD (CẬP NHẬT 2026-12-02)
+
+1. **Sảnh Online-First & Kết Nối Đa Nền Tảng (`OnlineLobbyUI`, `OnlineSessionManager`, `NETWORKING.md`):**
+   - Cài đặt **Netcode for GameObjects `2.14.0`** + **Unity Multiplayer Services `2.5.0`** với giao thức **WebSocket (`RelayProtocol.WSS`, `UnityTransport.UseWebSockets = true`)** cho phép chơi chéo giữa WebGL và Desktop/Mobile, kèm chế độ Host/Client LAN.
+   - `MainMenu.unity` tải thẳng vào **Sảnh Chơi Online (`OnlineLobbyUI`)**, tự động xác thực `Unity.Services.Authentication`, cho phép **Mở Quán Online (Host Co-op 2–4 người)**, **Ghép Ngẫu Nhiên (`QuickJoin`)**, hoặc **Vào Bằng Mã Phòng / LAN** rồi đồng bộ nạp `CafeScene.unity` qua `NetworkManager.SceneManager`.
+2. **Đồng Bộ Thời Gian Thực Server-Authoritative (`CafeNetworkState`, `NetworkPlayerController`, `OnlineCoopUI`):**
+   - Đồng bộ kinh tế & tiến độ quán (`SharedMoney`, `SharedGems`, `SharedCafeLevel`, `UnlockedTableCount`, `ActiveBranchId`, `NightGalaActive`, `ConnectedPlayerCount`), avatar Chibi + tên hiển thị của đồng đội, và các RPC server-authoritative (vuốt mèo Co-op, phụ pha cafe, đổ bát thức ăn ở `FoodBowl.cs`, mua mèo / mở bàn ở `ShopManager.cs`, chuyển chi nhánh, chat phòng).
+   - Bổ sung trạng thái phòng Online trực tiếp trên thanh HUD trái (`UIManager.RefreshOnlineStatusPill`) và prefab mạng `Assets/Multiplayer/Net_CoopPlayer.prefab`, `Assets/Multiplayer/Net_CafeSharedState.prefab` đăng ký trong `Assets/DefaultNetworkPrefabs.asset`.
+3. **Cloud Save, BXH & Cộng Đồng Online Thực (`FirebaseManager`, `FriendManager`, `ChatManager`, `GiftManager`):**
+   - Gỡ bỏ toàn bộ bot giả lập trước đây; bổ sung tầng **HTTPS REST (`RestPutJson`/`RestGetJson`)** tương thích cả WebGL thông qua file cấu hình `Assets/Resources/firebase-web-config.json` (mẫu tại `Assets/Resources/firebase-web-config.example.json`) song song với Firebase Native SDK.
+4. **GitHub Community Standards & Actions (`.github/`):**
+   - Hoàn thiện toàn bộ tài liệu cộng đồng (`README.md`, `LICENSE`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md`, Issue/PR templates, `dependabot.yml`) và 2 workflow `.github/workflows/ci-quality.yml`, `.github/workflows/unity-ci.yml`.
+5. **Kết Quả Kiểm Chứng Batchmode Sau Cùng:**
+   - `CatCafeBatchSetup.ExecuteFullSceneSetup`: **`EXIT:0`** (0 lỗi biên dịch).
+   - `CatCafeValidator.ValidateProjectBatch`: **`EXIT:0`**.
+   - `EditMode`: **`14/14 Passed`** (`0 failed`).
+   - `PlayMode`: **`5/5 Passed`** (`0 failed`).
+   - `CatCafeBuildTool.BuildWebGLBatch`: **`WEBGL_EXIT:0`** (`Builds/CatCafe_Web/`, `100 MB`).

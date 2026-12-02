@@ -60,6 +60,24 @@ Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-c
 
 ---
 
+## Giai đoạn 7 — GitHub Community Standards, GitHub Actions & Chuyển Đổi 100% Game Online-First
+- [x] Bổ sung đầy đủ bộ hồ sơ GitHub Community Standards: `README.md`, `LICENSE` (MIT), `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md`, `.github/ISSUE_TEMPLATE/{bug_report.yml,feature_request.yml,config.yml}`, `.github/pull_request_template.md`, `.github/dependabot.yml`.
+- [x] Thiết lập GitHub Actions: `.github/workflows/ci-quality.yml` (kiểm tra C#/JSON/Community/`.meta`/secret không cần secrets) và `.github/workflows/unity-ci.yml` (Unity Test Runner + WebGL build tự kích hoạt khi có `UNITY_LICENSE`).
+- [x] Cài đặt **Netcode for GameObjects `2.14.0`** (`com.unity.netcode.gameobjects`) và **Unity Multiplayer Services `2.5.0`** (`com.unity.services.multiplayer`), cấu hình WebSocket (`RelayProtocol.WSS` + `UnityTransport.UseWebSockets = true`) và ghi nhận kiến trúc trong `NETWORKING.md`.
+- [x] Xây dựng hệ thống Online-First & Co-op 2–4 người thời gian thực:
+  - [x] `OnlineLobbyUI.cs` + `LoadingScreenController.cs` + `MainMenuSetupTool.cs`: Sảnh Online ngay từ `MainMenu.unity` (tự đăng nhập UGS Auth, Mở Quán Online Host, Ghép Nhanh Quick Join, Vào Bằng Mã / Host LAN, đồng bộ chuyển cảnh qua `NetworkManager.SceneManager`).
+  - [x] `OnlineSessionManager.cs`, `CafeNetworkState.cs`, `NetworkPlayerController.cs`, `OnlineCoopUI.cs`: đồng bộ tiền, kim cương, cấp quán, số bàn, chi nhánh, Night Gala, số người trong phòng, avatar partner Chibi + tên trên đầu, và RPC server-authoritative cho vuốt mèo, pha cafe, đổ bát thức ăn (`FoodBowl.cs`), mua mèo/mở bàn (`ShopManager.cs`), chuyển chi nhánh và chat Co-op.
+  - [x] `FirebaseManager.cs` (`RestPutJson`/`RestGetJson` + `Assets/Resources/firebase-web-config.example.json`) & nâng cấp `FriendManager.cs`, `ChatManager.cs`, `GiftManager.cs` gỡ bỏ toàn bộ bot giả lập, hỗ trợ Cloud Online trên cả WebGL và Desktop/Mobile.
+  - [x] Gắn `Network_System` + `Net_CoopPlayer.prefab` + `Net_CafeSharedState.prefab` + `Assets/DefaultNetworkPrefabs.asset` vào cả `MainMenu.unity` và `CafeScene.unity`, bổ sung pill trạng thái `ONLINE` trực tiếp lên HUD (`UIManager.RefreshOnlineStatusPill`).
+- [x] Xác minh toàn bộ pipeline Unity `6000.6.0f1` batchmode sau cùng:
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`** (0 lỗi biên dịch, dựng xong cả `MainMenu.unity` và `CafeScene.unity`).
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`**.
+  - [x] Unity Test Runner `EditMode` -> **`14/14 Passed` (`0 failed`)**.
+  - [x] Unity Test Runner `PlayMode` -> **`5/5 Passed` (`0 failed`)**.
+  - [x] `CatCafeBuildTool.BuildWebGLBatch` -> **`WEBGL_EXIT:0`** (`Builds/CatCafe_Web/`, `100 MB`: `CatCafe_Web.wasm` 51 MB + `CatCafe_Web.data` 49 MB).
+
+---
+
 ## Giai đoạn 7 — Nâng Cấp Chuẩn Thương Mại Đa Nền Tảng (Map 5 Chi Nhánh, HUD/UX, Settings 4 Tab, Quest Hub & FTUE, Cinemachine 6.6 & Audio/VFX)
 - [x] Nâng cấp toàn diện Map 3D & Môi trường 5 chi nhánh (`CozyCafeMapBuilder.cs`, `CafeMapThemeManager.cs`, `BranchProgressionManager.cs`, `BranchCheckInSpot.cs`, `BranchCoolingUnit.cs`, `CafeNetworkState.cs`):
   - [x] Xây dựng 5 khu kiến trúc `BranchEnv_1_Vintage`..`BranchEnv_5_Penthouse` + URP `Volume` (`Assets/Settings/CafeVolumeProfile.asset`) + Skybox/Exponential Fog + Material `enableInstancing` + `MaterialPropertyBlock`.
