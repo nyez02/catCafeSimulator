@@ -109,7 +109,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/dist/${{ matrix.zipName }}"
 
       - name: Upload Packaged Zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifactName }}
           path: dist/${{ matrix.zipName }}
