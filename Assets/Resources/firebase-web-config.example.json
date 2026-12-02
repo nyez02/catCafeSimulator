@@ -1,3 +1,4 @@
 {
-  "databaseURL": "https://YOUR-FIREBASE-PROJECT-default-rtdb.firebaseio.com"
+  "databaseURL": "https://YOUR-FIREBASE-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "apiKey": "YOUR_FIREBASE_WEB_API_KEY"
 }

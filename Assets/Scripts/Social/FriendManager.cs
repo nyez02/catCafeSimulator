@@ -94,7 +94,7 @@ namespace CatCafe.Social
 
             string json = JsonUtility.ToJson(myProfile);
 #if !UNITY_WEBGL || UNITY_EDITOR
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && !FirebaseManager.Instance.CanUseCloudRest)
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized)
             {
                 try
                 {
@@ -258,7 +258,7 @@ namespace CatCafe.Social
             }
 
 #if !UNITY_WEBGL || UNITY_EDITOR
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized)
             {
                 var db = FirebaseDatabase.DefaultInstance.RootReference;
                 db.Child("friend_codes").Child(targetCode).GetValueAsync().ContinueWithOnMainThread(task =>
@@ -349,7 +349,7 @@ namespace CatCafe.Social
             else
             {
 #if !UNITY_WEBGL || UNITY_EDITOR
-                if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized)
+                if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized)
                 {
                     var db = FirebaseDatabase.DefaultInstance.RootReference;
                     db.Child("users").Child(friend.userId).Child("saveData").GetValueAsync().ContinueWithOnMainThread(task =>

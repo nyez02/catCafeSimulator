@@ -28,6 +28,7 @@ public class FirebaseManager : MonoBehaviour
 
     [Header("Firebase Status")]
     public bool isInitialized = false;
+    public bool IsNativeSdkInitialized { get; private set; } = false;
     public bool isAuthenticated = false;
     public string currentUserId = "offline_user";
     public string playerName = "Sen Mèo Mẫu Mực";
@@ -35,12 +36,24 @@ public class FirebaseManager : MonoBehaviour
     [Header("WebGL / REST Fallback Config")]
     [Tooltip("Tùy chọn URL Firebase Realtime Database (vd: https://your-project-default-rtdb.firebaseio.com) để bật Cloud Save & BXH qua HTTPS REST trên cả WebGL.")]
     public string realtimeDatabaseUrl = "";
+    public string webApiKey = "";
 
     [System.Serializable]
     private class FirebaseWebConfig
     {
         public string databaseURL;
+        public string apiKey;
     }
+
+    [System.Serializable]
+    private class RestAnonAuthResponse
+    {
+        public string idToken;
+        public string localId;
+    }
+
+    private string restIdToken = "";
+    private bool restAuthAttempted = false;
 
     public bool IsRestConfigured => !string.IsNullOrEmpty(GetNormalizedRestUrl());
 
@@ -81,7 +94,7 @@ public class FirebaseManager : MonoBehaviour
             ? realtimeDatabaseUrl
             : PlayerPrefs.GetString("CatCafe_FirebaseDbUrl", "");
 
-        if (string.IsNullOrWhiteSpace(raw))
+        if (string.IsNullOrWhiteSpace(raw) || string.IsNullOrWhiteSpace(webApiKey))
         {
             TextAsset cfg = Resources.Load<TextAsset>("firebase-web-config");
             if (cfg != null && !string.IsNullOrWhiteSpace(cfg.text))
@@ -89,9 +102,12 @@ public class FirebaseManager : MonoBehaviour
                 try
                 {
                     FirebaseWebConfig parsed = JsonUtility.FromJson<FirebaseWebConfig>(cfg.text);
-                    if (parsed != null && !string.IsNullOrWhiteSpace(parsed.databaseURL))
+                    if (parsed != null)
                     {
-                        raw = parsed.databaseURL;
+                        if (string.IsNullOrWhiteSpace(raw) && !string.IsNullOrWhiteSpace(parsed.databaseURL))
+                            raw = parsed.databaseURL;
+                        if (string.IsNullOrWhiteSpace(webApiKey) && !string.IsNullOrWhiteSpace(parsed.apiKey))
+                            webApiKey = parsed.apiKey.Trim();
                     }
                 }
                 catch { }
@@ -100,6 +116,50 @@ public class FirebaseManager : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
         return raw.Trim().TrimEnd('/');
+    }
+
+    private string AppendRestAuthQuery(string url)
+    {
+        if (string.IsNullOrEmpty(restIdToken)) return url;
+        string sep = url.Contains("?") ? "&" : "?";
+        return $"{url}{sep}auth={UnityWebRequest.EscapeURL(restIdToken)}";
+    }
+
+    private IEnumerator EnsureRestAuthTokenRoutine()
+    {
+        if (!string.IsNullOrEmpty(restIdToken) || restAuthAttempted) yield break;
+        GetNormalizedRestUrl(); // Nạp webApiKey từ Resources nếu chưa đọc
+        if (string.IsNullOrWhiteSpace(webApiKey)) yield break;
+
+        restAuthAttempted = true;
+        string authUrl = $"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={UnityWebRequest.EscapeURL(webApiKey)}";
+        byte[] payload = Encoding.UTF8.GetBytes("{\"returnSecureToken\":true}");
+        using var req = new UnityWebRequest(authUrl, UnityWebRequest.kHttpVerbPOST);
+        req.uploadHandler = new UploadHandlerRaw(payload);
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        req.timeout = 10;
+        yield return req.SendWebRequest();
+
+        if (req.result == UnityWebRequest.Result.Success && !string.IsNullOrWhiteSpace(req.downloadHandler.text))
+        {
+            try
+            {
+                var resp = JsonUtility.FromJson<RestAnonAuthResponse>(req.downloadHandler.text);
+                if (resp != null && !string.IsNullOrEmpty(resp.idToken))
+                {
+                    restIdToken = resp.idToken;
+                    if (!string.IsNullOrEmpty(resp.localId))
+                    {
+                        currentUserId = resp.localId;
+                        PlayerPrefs.SetString(PREF_CACHED_UID, currentUserId);
+                        PlayerPrefs.Save();
+                    }
+                    isAuthenticated = true;
+                }
+            }
+            catch { }
+        }
     }
 
     public void InitializeFirebase()
@@ -143,6 +203,7 @@ public class FirebaseManager : MonoBehaviour
                     {
                         auth = FirebaseAuth.DefaultInstance;
                         dbRef = FirebaseDatabase.DefaultInstance.RootReference;
+                        IsNativeSdkInitialized = true;
                         isInitialized = true;
 
                         Debug.Log("[FirebaseManager] Firebase SDK Khởi tạo thành công!");
@@ -446,8 +507,9 @@ public class FirebaseManager : MonoBehaviour
 
     private IEnumerator RestPutRoutine(string url, string jsonBody, Action<bool> onDone)
     {
+        yield return EnsureRestAuthTokenRoutine();
         byte[] payload = Encoding.UTF8.GetBytes(jsonBody ?? "{}");
-        using var req = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPUT);
+        using var req = new UnityWebRequest(AppendRestAuthQuery(url), UnityWebRequest.kHttpVerbPUT);
         req.uploadHandler = new UploadHandlerRaw(payload);
         req.downloadHandler = new DownloadHandlerBuffer();
         req.SetRequestHeader("Content-Type", "application/json");
@@ -459,7 +521,8 @@ public class FirebaseManager : MonoBehaviour
 
     private IEnumerator RestGetRoutine(string url, Action<string> onDone)
     {
-        using var req = UnityWebRequest.Get(url);
+        yield return EnsureRestAuthTokenRoutine();
+        using var req = UnityWebRequest.Get(AppendRestAuthQuery(url));
         req.timeout = 10;
         yield return req.SendWebRequest();
         onDone?.Invoke(req.result == UnityWebRequest.Result.Success ? req.downloadHandler.text : null);

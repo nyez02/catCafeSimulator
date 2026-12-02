@@ -71,7 +71,7 @@ namespace CatCafe.Social
         private void SetupFirebaseChatListener()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.isInitialized && !isListening)
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized && !isListening)
             {
                 try
                 {
