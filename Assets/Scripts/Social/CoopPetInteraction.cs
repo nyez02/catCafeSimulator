@@ -16,7 +16,7 @@ namespace CatCafe.Social
 
         private void Start()
         {
-            var player = FindFirstObjectByType<PlayerMove>();
+            var player = PlayerMove.Instance;
             if (player != null)
             {
                 playerTransform = player.transform;
@@ -32,7 +32,7 @@ namespace CatCafe.Social
         {
             if (playerTransform == null)
             {
-                var player = FindFirstObjectByType<PlayerMove>();
+                var player = PlayerMove.Instance;
                 if (player != null) playerTransform = player.transform;
             }
 

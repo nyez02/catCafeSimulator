@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class DecorationShopUI : MonoBehaviour
+public class DecorationShopUI : MonoSingleton<DecorationShopUI>
 {
-    public static DecorationShopUI Instance { get; private set; }
 
     [Header("UI Panels")]
     public GameObject decorPanel;
@@ -15,14 +15,8 @@ public class DecorationShopUI : MonoBehaviour
 
     private readonly List<GameObject> spawnedCards = new List<GameObject>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         if (itemCardTemplate != null)
         {
@@ -135,7 +129,7 @@ public class DecorationShopUI : MonoBehaviour
             rt.sizeDelta = new Vector2(580f, 88f);
 
             UnityEngine.UI.Image bg = card.AddComponent<UnityEngine.UI.Image>();
-            bg.color = isUnlocked ? new Color(0.16f, 0.25f, 0.22f, 0.9f) : new Color(0.16f, 0.19f, 0.28f, 0.92f);
+            bg.color = isUnlocked ? CatCafe.UI.UIDesignTokens.SurfaceElevated : CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 10, 10);
@@ -156,7 +150,7 @@ public class DecorationShopUI : MonoBehaviour
                 card.transform,
                 "BuyBtn",
                 isUnlocked ? "Đã có": costStr,
-                isUnlocked ? new Color(0.35f, 0.45f, 0.40f) : new Color(0.72f, 0.42f, 0.88f),
+                isUnlocked ? CatCafe.UI.UIDesignTokens.Neutral : CatCafe.UI.UIDesignTokens.AccentPurple,
                 new Vector2(140f, 46f),
                 15f);
         }

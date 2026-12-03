@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -65,9 +66,8 @@ namespace CatCafe.Wardrobe
     /// tính toán buff thực tế (Tip, Độ vui vẻ, Hội Nhận Nuôi, Khách VIP/Nhà phê bình),
     /// lưu/tải SaveManager & đồng bộ Co-op qua CafeNetworkState.
     /// </summary>
-    public class CatWardrobeManager : MonoBehaviour
+    public class CatWardrobeManager : PersistentSingleton<CatWardrobeManager>
     {
-        public static CatWardrobeManager Instance { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() => Instance = null;
@@ -78,15 +78,8 @@ namespace CatCafe.Wardrobe
 
         public event Action OnWardrobeChanged;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
             EnsureDefaultCatalog();
         }
 
@@ -95,7 +88,7 @@ namespace CatCafe.Wardrobe
             if (catalog.Count >= 15) return;
             catalog.Clear();
 
-            TextAsset jsonAsset = Resources.Load<TextAsset>(CatCafe.Data.GameConstants.ResourcesPaths.Wardrobe);
+            TextAsset jsonAsset = Resources.Load<TextAsset>(CatCafe.Core.GameConstants.ResourcesPaths.Wardrobe);
             if (jsonAsset != null && !string.IsNullOrWhiteSpace(jsonAsset.text))
             {
                 var parsed = JsonUtility.FromJson<CatAccessoryCatalogJson>(jsonAsset.text);

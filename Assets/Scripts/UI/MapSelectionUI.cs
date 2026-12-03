@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,23 +6,16 @@ using CatCafe.Maps;
 
 namespace CatCafe.UI
 {
-    public class MapSelectionUI : MonoBehaviour
+    public class MapSelectionUI : MonoSingleton<MapSelectionUI>
     {
-        public static MapSelectionUI Instance { get; private set; }
 
         [Header("UI Root")]
         [SerializeField] private GameObject windowRoot;
         [SerializeField] private Transform mapCardsContainer;
         [SerializeField] private Button closeBtn;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
 
             BuildUIHierarchyIfNeeded();
         }
@@ -90,7 +84,7 @@ namespace CatCafe.UI
 
             var bg = card.AddComponent<Image>();
             bool isCurrent = theme.id == activeMapId;
-            bg.color = isCurrent ? new Color(0.20f, 0.35f, 0.50f, 0.95f) : new Color(0.12f, 0.15f, 0.22f, 0.88f);
+            bg.color = isCurrent ? CatCafe.UI.UIDesignTokens.Secondary : CatCafe.UI.UIDesignTokens.Surface;
 
             var hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 8, 8);
@@ -108,7 +102,7 @@ namespace CatCafe.UI
             var infoTxt = infoObj.AddComponent<Text>();
             infoTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (infoTxt.font == null) infoTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            infoTxt.fontSize = 14;
+            infoTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
             infoTxt.color = Color.white;
             infoTxt.alignment = TextAnchor.MiddleLeft;
 
@@ -135,20 +129,20 @@ namespace CatCafe.UI
             var btnTxt = btnTxtObj.AddComponent<Text>();
             btnTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (btnTxt.font == null) btnTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            btnTxt.fontSize = 13;
+            btnTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontCaption;
             btnTxt.fontStyle = FontStyle.Bold;
             btnTxt.color = Color.white;
             btnTxt.alignment = TextAnchor.MiddleCenter;
 
             if (isCurrent)
             {
-                btnImg.color = new Color(0.2f, 0.7f, 0.4f);
+                btnImg.color = CatCafe.UI.UIDesignTokens.Success;
                 btnTxt.text = "Đang Chọn ";
                 btn.interactable = false;
             }
             else if (isUnlocked)
             {
-                btnImg.color = new Color(0.95f, 0.45f, 0.3f);
+                btnImg.color = CatCafe.UI.UIDesignTokens.Danger;
                 btnTxt.text = "Chọn Bản Đồ ";
                 btn.onClick.AddListener(() =>
                 {
@@ -158,7 +152,7 @@ namespace CatCafe.UI
             }
             else
             {
-                btnImg.color = new Color(0.35f, 0.38f, 0.45f);
+                btnImg.color = CatCafe.UI.UIDesignTokens.Neutral;
                 btnTxt.text = "Chưa Khóa";
                 btn.interactable = false;
             }
@@ -176,7 +170,7 @@ namespace CatCafe.UI
             rootRt.sizeDelta = Vector2.zero;
 
             var dimBg = windowRoot.AddComponent<Image>();
-            dimBg.color = new Color(0f, 0f, 0f, 0.65f);
+            dimBg.color = CatCafe.UI.UIDesignTokens.Backdrop;
 
             GameObject panelObj = new GameObject("Center_Dialog");
             panelObj.transform.SetParent(windowRoot.transform, false);
@@ -186,7 +180,7 @@ namespace CatCafe.UI
             panelRt.sizeDelta = new Vector2(660, 480);
 
             var panelBg = panelObj.AddComponent<Image>();
-            panelBg.color = new Color(0.09f, 0.11f, 0.18f, 0.96f);
+            panelBg.color = CatCafe.UI.UIDesignTokens.Surface;
 
             // Title
             GameObject titleObj = new GameObject("Title");
@@ -200,8 +194,8 @@ namespace CatCafe.UI
             var titleTxt = titleObj.AddComponent<Text>();
             titleTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (titleTxt.font == null) titleTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 18);
-            titleTxt.fontSize = 20;
-            titleTxt.color = new Color(1f, 0.85f, 0.4f);
+            titleTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontHeading;
+            titleTxt.color = CatCafe.UI.UIDesignTokens.TextGold;
             titleTxt.alignment = TextAnchor.MiddleCenter;
             titleTxt.text = "CHỌN MÀN CHƠI & BẢN ĐỒ QUÁN CAFE ";
 
@@ -215,7 +209,7 @@ namespace CatCafe.UI
             closeRt.sizeDelta = new Vector2(44, 44);
 
             var closeImg = closeObj.AddComponent<Image>();
-            closeImg.color = new Color(0.8f, 0.2f, 0.2f);
+            closeImg.color = CatCafe.UI.UIDesignTokens.Danger;
             closeBtn = closeObj.AddComponent<Button>();
             closeBtn.onClick.AddListener(CloseWindow);
             closeObj.AddComponent<UIButtonMotion>();
@@ -229,7 +223,7 @@ namespace CatCafe.UI
             var cTxt = closeTxtObj.AddComponent<Text>();
             cTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (cTxt.font == null) cTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 16);
-            cTxt.fontSize = 18;
+            cTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontHeading;
             cTxt.color = Color.white;
             cTxt.alignment = TextAnchor.MiddleCenter;
             cTxt.text = "";

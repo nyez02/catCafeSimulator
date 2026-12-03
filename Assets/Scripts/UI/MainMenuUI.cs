@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -42,7 +43,7 @@ public class MainMenuUI : MonoBehaviour
     public void OnPlayButtonClicked()
     {
         SoundManager.Instance?.PlayClick();
-        LoadingScreenUI.LoadScene("CafeScene");
+        LoadingScreenUI.LoadScene(GameConstants.Scenes.CafeScene);
     }
 
     public void OnOpenLevelSelectClicked()

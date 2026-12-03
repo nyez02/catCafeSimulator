@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,9 +10,8 @@ using UnityEngine.SceneManagement;
 /// - Tự lưu & nạp tức thì qua PlayerPrefs ngay khi mở game.
 /// - Đồng bộ với SaveManager (Save/Load & Firebase Cloud).
 /// </summary>
-public class SettingsManager : MonoBehaviour
+public class SettingsManager : PersistentSingleton<SettingsManager>
 {
-    public static SettingsManager Instance { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState() => Instance = null;
@@ -42,7 +42,7 @@ public class SettingsManager : MonoBehaviour
         public string languageCode = "vi"; // "vi"hoặc "en"
     }
 
-    private const string PREF_KEY_PREFIX = "CatCafe_Settings_";
+    private const string PREF_KEY_PREFIX = GameConstants.Prefs.SettingsKeyPrefix;
 
     public SettingsSnapshot Current { get; private set; } = new SettingsSnapshot();
 
@@ -80,15 +80,8 @@ public class SettingsManager : MonoBehaviour
 
     public event Action OnSettingsChanged;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         LoadFromPrefs();
         SceneManager.sceneLoaded += HandleSceneLoaded;
@@ -99,7 +92,7 @@ public class SettingsManager : MonoBehaviour
         ApplyAllSettings();
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
@@ -118,17 +111,17 @@ public class SettingsManager : MonoBehaviour
         Current = new SettingsSnapshot
         {
             masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "MasterVol", 1f)),
-            bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Sound_BGM_Volume", PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "BgmVol", 0.5f))),
-            sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("Sound_SFX_Volume", PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "SfxVol", 0.8f))),
+            bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(GameConstants.Prefs.SoundBgmVol, PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "BgmVol", 0.5f))),
+            sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(GameConstants.Prefs.SoundSfxVol, PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "SfxVol", 0.8f))),
             masterMuted = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "MasterMute", 0) == 1,
             bgmMuted = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "BgmMute", 0) == 1,
             sfxMuted = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "SfxMute", 0) == 1,
 
-            qualityTier = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Quality", PlayerPrefs.GetInt(PREF_KEY_PREFIX + "QualityTier", defaultTier)), 0, 2),
+            qualityTier = Mathf.Clamp(PlayerPrefs.GetInt(GameConstants.Prefs.SettingsQuality, PlayerPrefs.GetInt(PREF_KEY_PREFIX + "QualityTier", defaultTier)), 0, 2),
             shadowsEnabled = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "Shadows", 1) == 1,
             postProcessingEnabled = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "PostProcess", 1) == 1,
             vfxParticlesEnabled = PlayerPrefs.GetInt(PREF_KEY_PREFIX + "Vfx", 1) == 1,
-            targetFPS = NormalizeTargetFps(PlayerPrefs.GetInt("Settings_TargetFPS", 60)),
+            targetFPS = NormalizeTargetFps(PlayerPrefs.GetInt(GameConstants.Prefs.SettingsTargetFps, 60)),
 
             cameraSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "CamSens", 1f), 0.4f, 2.5f),
             cameraZoomSpeed = Mathf.Clamp(PlayerPrefs.GetFloat(PREF_KEY_PREFIX + "CamZoom", 1f), 0.5f, 2.5f),
@@ -146,19 +139,19 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetFloat(PREF_KEY_PREFIX + "MasterVol", Current.masterVolume);
         PlayerPrefs.SetFloat(PREF_KEY_PREFIX + "BgmVol", Current.bgmVolume);
         PlayerPrefs.SetFloat(PREF_KEY_PREFIX + "SfxVol", Current.sfxVolume);
-        PlayerPrefs.SetFloat("Sound_BGM_Volume", Current.bgmVolume);
-        PlayerPrefs.SetFloat("Sound_SFX_Volume", Current.sfxVolume);
+        PlayerPrefs.SetFloat(GameConstants.Prefs.SoundBgmVol, Current.bgmVolume);
+        PlayerPrefs.SetFloat(GameConstants.Prefs.SoundSfxVol, Current.sfxVolume);
 
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "MasterMute", Current.masterMuted ? 1 : 0);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "BgmMute", Current.bgmMuted ? 1 : 0);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "SfxMute", Current.sfxMuted ? 1 : 0);
 
-        PlayerPrefs.SetInt("Settings_Quality", Current.qualityTier);
+        PlayerPrefs.SetInt(GameConstants.Prefs.SettingsQuality, Current.qualityTier);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "QualityTier", Current.qualityTier);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "Shadows", Current.shadowsEnabled ? 1 : 0);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "PostProcess", Current.postProcessingEnabled ? 1 : 0);
         PlayerPrefs.SetInt(PREF_KEY_PREFIX + "Vfx", Current.vfxParticlesEnabled ? 1 : 0);
-        PlayerPrefs.SetInt("Settings_TargetFPS", Current.targetFPS);
+        PlayerPrefs.SetInt(GameConstants.Prefs.SettingsTargetFps, Current.targetFPS);
 
         PlayerPrefs.SetFloat(PREF_KEY_PREFIX + "CamSens", Current.cameraSensitivity);
         PlayerPrefs.SetFloat(PREF_KEY_PREFIX + "CamZoom", Current.cameraZoomSpeed);
@@ -342,7 +335,7 @@ public class SettingsManager : MonoBehaviour
         }
         else
         {
-            PlayerPrefs.SetString("CatCafe_PlayerName", clean);
+            PlayerPrefs.SetString(GameConstants.Prefs.PlayerName, clean);
             PlayerPrefs.Save();
         }
         OnSettingsChanged?.Invoke();
@@ -352,14 +345,14 @@ public class SettingsManager : MonoBehaviour
     {
         if (FirebaseManager.Instance != null && !string.IsNullOrWhiteSpace(FirebaseManager.Instance.playerName))
             return FirebaseManager.Instance.playerName;
-        return PlayerPrefs.GetString("CatCafe_PlayerName", "Chủ Quán Mèo");
+        return PlayerPrefs.GetString(GameConstants.Prefs.PlayerName, "Chủ Quán Mèo");
     }
 
     public string GetFriendCode()
     {
         if (CatCafe.Social.FriendManager.Instance != null)
             return CatCafe.Social.FriendManager.Instance.myFriendCode;
-        return PlayerPrefs.GetString("CatCafe_MyFriendCode", "CAT-8888");
+        return PlayerPrefs.GetString(GameConstants.Prefs.FriendCode, "CAT-8888");
     }
 
     public string GetRoomCode()

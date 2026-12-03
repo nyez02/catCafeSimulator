@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class DecorationVisualSpawner : MonoBehaviour
+public class DecorationVisualSpawner : MonoSingleton<DecorationVisualSpawner>
 {
-    public static DecorationVisualSpawner Instance { get; private set; }
 
     [System.Serializable]
     public class DecorationVisualMapping
@@ -18,14 +18,8 @@ public class DecorationVisualSpawner : MonoBehaviour
     [Header("Visual Mappings")]
     public List<DecorationVisualMapping> mappings = new List<DecorationVisualMapping>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
     }
 
     private void Start()
@@ -37,7 +31,7 @@ public class DecorationVisualSpawner : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (DecorationManager.Instance != null)
         {

@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CatManager : MonoBehaviour
+public class CatManager : MonoSingleton<CatManager>
 {
-    public static CatManager Instance { get; private set; }
 
     [Header("Cats in Cafe")]
     [SerializeField] private List<CatAI> activeCats = new List<CatAI>();
@@ -15,14 +15,8 @@ public class CatManager : MonoBehaviour
 
     public System.Action OnCatCountChanged;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         if (activeCats.Count == 0)
         {

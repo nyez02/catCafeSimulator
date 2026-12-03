@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -6,9 +7,8 @@ using UnityEngine.UI;
 /// Virtual Joystick cho Mobile & Touchscreen.
 /// Hỗ trợ kéo thả ngón tay/chuột mượt mà, tự động ẩn trên PC nếu muốn.
 /// </summary>
-public class VirtualJoystick : MonoBehaviour, IDragHandler, IPointerUpHandler, IPointerDownHandler
+public class VirtualJoystick : MonoSingleton<VirtualJoystick>, IDragHandler, IPointerUpHandler, IPointerDownHandler
 {
-    public static VirtualJoystick Instance { get; private set; }
 
     [Header("UI References")]
     [SerializeField] private RectTransform backgroundRect;
@@ -27,14 +27,8 @@ public class VirtualJoystick : MonoBehaviour, IDragHandler, IPointerUpHandler, I
     public float Vertical => inputVector.y;
     public bool IsActive => inputVector.sqrMagnitude > 0.001f;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         parentCanvas = GetComponentInParent<Canvas>();
         if (backgroundRect == null) backgroundRect = GetComponent<RectTransform>();

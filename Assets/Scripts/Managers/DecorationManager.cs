@@ -1,10 +1,10 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class DecorationManager : MonoBehaviour
+public class DecorationManager : PersistentSingleton<DecorationManager>
 {
-    public static DecorationManager Instance { get; private set; }
 
     [Header("Catalog")]
     public List<DecorationItem> allDecorations = new List<DecorationItem>();
@@ -14,15 +14,8 @@ public class DecorationManager : MonoBehaviour
 
     public event Action<DecorationItem> OnDecorationUnlocked;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         EnsureDefaultCatalog();
     }

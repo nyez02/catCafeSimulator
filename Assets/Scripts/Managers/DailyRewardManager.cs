@@ -1,4 +1,6 @@
 using System;
+using CatCafe.Core;
+using CatCafe.Data.Configs;
 using UnityEngine;
 
 [System.Serializable]
@@ -10,34 +12,49 @@ public class DailyRewardItem
     public int rewardGems;
 }
 
-public class DailyRewardManager : MonoBehaviour
+/// <summary>
+/// Manages the 7-day rolling daily login reward cycle backed by ProgressionBalanceConfig.
+/// </summary>
+public class DailyRewardManager : MonoSingleton<DailyRewardManager>
 {
-    public static DailyRewardManager Instance { get; private set; }
-
     public int currentStreak = 0;
     public string lastClaimDateStr = "";
 
-    public System.Action OnDailyRewardUpdated;
+    public Action OnDailyRewardUpdated;
 
-    private readonly DailyRewardItem[] rewards = new DailyRewardItem[]
-    {
-        new DailyRewardItem { day = 1, rewardName = "$100 Khởi nghiệp", rewardMoney = 100f, rewardGems = 5 },
-        new DailyRewardItem { day = 2, rewardName = "15 Kim Cương Mèo", rewardMoney = 50f, rewardGems = 15 },
-        new DailyRewardItem { day = 3, rewardName = "Thức Ăn Mèo Hoàng Gia", rewardMoney = 150f, rewardGems = 10 },
-        new DailyRewardItem { day = 4, rewardName = "$250 Doanh Thu", rewardMoney = 250f, rewardGems = 15 },
-        new DailyRewardItem { day = 5, rewardName = "30 Kim Cương Mèo", rewardMoney = 100f, rewardGems = 30 },
-        new DailyRewardItem { day = 6, rewardName = "$500 Quỹ Mở Quán", rewardMoney = 500f, rewardGems = 25 },
-        new DailyRewardItem { day = 7, rewardName = "JACKPOT: $1000 & 50 ", rewardMoney = 1000f, rewardGems = 50 }
-    };
+    private DailyRewardItem[] _rewards;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
+        EnsureRewardsLoaded();
+    }
+
+    private void EnsureRewardsLoaded()
+    {
+        if (_rewards != null && _rewards.Length > 0) return;
+
+        ProgressionBalanceConfig cfg = ProgressionBalanceConfig.Default;
+        if (cfg != null && cfg.dailyRewards != null && cfg.dailyRewards.Count > 0)
         {
-            Destroy(gameObject);
+            _rewards = new DailyRewardItem[cfg.dailyRewards.Count];
+            for (int i = 0; i < cfg.dailyRewards.Count; i++)
+            {
+                DailyRewardConfigEntry e = cfg.dailyRewards[i];
+                _rewards[i] = new DailyRewardItem
+                {
+                    day = e.day,
+                    rewardName = e.rewardName,
+                    rewardMoney = e.rewardMoney,
+                    rewardGems = e.rewardGems
+                };
+            }
             return;
         }
-        Instance = this;
+
+        _rewards = new[]
+        {
+            new DailyRewardItem { day = 1, rewardName = "$100 Khoi nghiep", rewardMoney = 100f, rewardGems = 5 }
+        };
     }
 
     public bool CanClaimToday()
@@ -48,16 +65,17 @@ public class DailyRewardManager : MonoBehaviour
 
     public bool ClaimDailyReward()
     {
+        EnsureRewardsLoaded();
         if (!CanClaimToday())
         {
-            UIManager.Instance?.ShowFloatingTextAtCamera("Hôm nay bạn đã nhận quà rồi!", Color.yellow, 2.5f);
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hom nay ban da nhan qua roi!", Color.yellow, 2.5f);
             return false;
         }
 
-        int rewardIndex = currentStreak % rewards.Length;
-        DailyRewardItem reward = rewards[rewardIndex];
+        int rewardIndex = currentStreak % _rewards.Length;
+        DailyRewardItem reward = _rewards[rewardIndex];
 
-        if (MoneyManager.Instance != null && reward.rewardMoney > 0)
+        if (MoneyManager.Instance != null && reward.rewardMoney > 0f)
         {
             MoneyManager.Instance.AddMoney(reward.rewardMoney);
         }
@@ -67,15 +85,15 @@ public class DailyRewardManager : MonoBehaviour
             GameManager.Instance.AddGems(reward.rewardGems);
         }
 
+        SoundManager.Instance?.PlayCoin();
+
         currentStreak++;
         lastClaimDateStr = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
-        if (SoundManager.Instance != null)
-        {
-            SoundManager.Instance.PlayCoin();
-        }
-
-        UIManager.Instance?.ShowFloatingTextAtCamera($"Nhận Quà Ngày {reward.day}: +${reward.rewardMoney} & +{reward.rewardGems} !", Color.green, 2f);
+        UIManager.Instance?.ShowFloatingTextAtCamera(
+            $"Nhan Qua Ngay {reward.day}: +{GameFormatHelper.FormatMoney(reward.rewardMoney)} & +{GameFormatHelper.FormatGems(reward.rewardGems)} Gems!",
+            Color.green,
+            2f);
 
         OnDailyRewardUpdated?.Invoke();
         SaveManager.Instance?.SaveGame();
@@ -84,7 +102,8 @@ public class DailyRewardManager : MonoBehaviour
 
     public DailyRewardItem GetRewardForDay(int dayIndex)
     {
-        int idx = Mathf.Abs(dayIndex) % rewards.Length;
-        return rewards[idx];
+        EnsureRewardsLoaded();
+        int idx = Mathf.Abs(dayIndex) % _rewards.Length;
+        return _rewards[idx];
     }
 }

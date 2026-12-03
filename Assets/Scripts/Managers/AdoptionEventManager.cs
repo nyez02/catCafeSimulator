@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,9 +26,8 @@ namespace CatCafe.Branches
     /// Định kỳ hoặc khi người chơi kích hoạt, khách đặc biệt sẽ tới quán mang theo bong bóng yêu cầu
     /// giống mèo & độ vui vẻ cụ thể. Kết nối thành công nhận thưởng lớn Coins, pawGems & Star EXP.
     /// </summary>
-    public class AdoptionEventManager : MonoBehaviour
+    public class AdoptionEventManager : MonoSingleton<AdoptionEventManager>
     {
-        public static AdoptionEventManager Instance { get; private set; }
 
         [Header("Schedule Settings")]
         public float eventCooldownSeconds = 45f;
@@ -58,14 +58,8 @@ namespace CatCafe.Branches
             "Tam Thể", "Mướp Vàng", "Xiêm", "Ba Tư"
         };
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         private void Update()

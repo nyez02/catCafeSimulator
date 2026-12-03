@@ -69,3 +69,31 @@ Assets/Resources/firebase-web-config.json
 Assets/Resources/firebase-web-config.json.meta
 Assets/StreamingAssets/google-services*.json
 Assets/StreamingAssets/google-services*.json.meta
+
+# Unity 6 Android / Gradle / EDM4U auto-generated caches
+.utmp/
+Assets/GeneratedLocalRepo/
+Assets/GeneratedLocalRepo.meta
+ProjectSettings/AndroidResolverDependencies.xml
+Assets/Plugins/Android/mainTemplate.gradle
+Assets/Plugins/Android/mainTemplate.gradle.meta
+Assets/Plugins/Android/settingsTemplate.gradle
+Assets/Plugins/Android/settingsTemplate.gradle.meta
+Assets/Plugins/Android/gradleTemplate.properties
+Assets/Plugins/Android/gradleTemplate.properties.meta
+
+# Unity test runner & runtime crash artifacts
+Assets/Resources/PerformanceTestRunInfo.json
+Assets/Resources/PerformanceTestRunInfo.json.meta
+Assets/Resources/PerformanceTestRunSettings.json
+Assets/Resources/PerformanceTestRunSettings.json.meta
+mono_crash.*
+*.log
+
+# Local tooling & OS junk
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

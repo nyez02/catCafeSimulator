@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class AchievementUI : MonoBehaviour
+public class AchievementUI : MonoSingleton<AchievementUI>
 {
-    public static AchievementUI Instance { get; private set; }
 
     [Header("UI References")]
     public GameObject achievementPanel;
@@ -14,14 +14,8 @@ public class AchievementUI : MonoBehaviour
 
     private readonly List<GameObject> spawnedCards = new List<GameObject>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         BuildUIHierarchyIfNeeded();
         if (achievementPanel != null) achievementPanel.SetActive(false);
@@ -35,7 +29,7 @@ public class AchievementUI : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (AchievementManager.Instance != null)
         {
@@ -103,8 +97,8 @@ public class AchievementUI : MonoBehaviour
             card.transform.SetParent(container, false);
             card.AddComponent<RectTransform>().sizeDelta = new Vector2(580f, 80f);
             card.AddComponent<UnityEngine.UI.Image>().color = ach.isClaimed
-                ? new Color(0.14f, 0.16f, 0.22f, 0.72f)
-                : new Color(0.16f, 0.20f, 0.30f, 0.92f);
+                ? CatCafe.UI.UIDesignTokens.Surface
+                : CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 8, 8);
@@ -124,8 +118,8 @@ public class AchievementUI : MonoBehaviour
 
             string btnLabel = ach.isClaimed ? "Đã nhận": (ach.IsCompleted ? "Nhận ": "Chưa xong");
             Color btnColor = ach.isClaimed
-                ? new Color(0.35f, 0.38f, 0.42f)
-                : (ach.IsCompleted ? new Color(0.22f, 0.72f, 0.35f) : new Color(0.30f, 0.36f, 0.48f));
+                ? CatCafe.UI.UIDesignTokens.Neutral
+                : (ach.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard);
 
             UnityEngine.UI.Button btn = UIModalBuilder.CreateButton(card.transform, "ClaimBtn", btnLabel, btnColor, new Vector2(130f, 44f), 14f);
             btn.interactable = ach.IsCompleted && !ach.isClaimed;

@@ -1,8 +1,8 @@
+using CatCafe.Core;
 using UnityEngine;
 
-public class SoundManager : MonoBehaviour
+public class SoundManager : PersistentSingleton<SoundManager>
 {
-    public static SoundManager Instance { get; private set; }
 
     [Header("Audio Sources")]
     public AudioSource bgmSource;
@@ -19,15 +19,8 @@ public class SoundManager : MonoBehaviour
     private AudioClip cachedBeepClip;
     private AudioClip cachedLofiBgmClip;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         EnsureAudioSources();
         PrecacheProceduralAudio();
@@ -62,8 +55,8 @@ public class SoundManager : MonoBehaviour
         }
     }
 
-    private const string PREFS_BGM_VOL = "Sound_BGM_Volume";
-    private const string PREFS_SFX_VOL = "Sound_SFX_Volume";
+    private const string PREFS_BGM_VOL = GameConstants.Prefs.SoundBgmVol;
+    private const string PREFS_SFX_VOL = GameConstants.Prefs.SoundSfxVol;
 
     public float BGMVolume { get; private set; } = 0.5f;
     public float SFXVolume { get; private set; } = 0.8f;

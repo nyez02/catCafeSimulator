@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,23 +12,16 @@ namespace CatCafe.UI
     /// Giao diện Tủ Đồ Thời Trang Mèo (CatWardrobeUI):
     /// - Chọn bé mèo đang sở hữu, xem chỉ số buff của 16 phụ kiện 3D, mua và mặc trực tiếp.
     /// </summary>
-    public class CatWardrobeUI : MonoBehaviour
+    public class CatWardrobeUI : MonoSingleton<CatWardrobeUI>
     {
-        public static CatWardrobeUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private Transform contentRoot;
         private TextMeshProUGUI selectedCatHeader;
         private string selectedCatName = "Miu Miu";
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         public static void Show(string targetCatName = null)
@@ -87,7 +81,7 @@ namespace CatCafe.UI
                 scrollRect.GetComponent<RectTransform>().offsetMax = new Vector2(-22f, -110f);
             }
 
-            selectedCatHeader = UIModalBuilder.CreateTMPText(refs.dialog.transform, "SelectedCatHeader", "Đang chọn bé mèo: Miu Miu", 16f, new Color(1f, 0.88f, 0.45f), TextAlignmentOptions.MidlineLeft);
+            selectedCatHeader = UIModalBuilder.CreateTMPText(refs.dialog.transform, "SelectedCatHeader", "Đang chọn bé mèo: Miu Miu", 16f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.MidlineLeft);
             RectTransform hRt = selectedCatHeader.GetComponent<RectTransform>();
             hRt.anchorMin = new Vector2(0f, 1f);
             hRt.anchorMax = new Vector2(0.68f, 1f);
@@ -95,7 +89,7 @@ namespace CatCafe.UI
             hRt.anchoredPosition = new Vector2(24f, -66f);
             hRt.sizeDelta = new Vector2(0f, 36f);
 
-            Button nextCatBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "CycleCatBtn", "Đổi Bé Mèo", new Color(0.28f, 0.58f, 0.88f), new Vector2(180f, 36f), 14f);
+            Button nextCatBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "CycleCatBtn", "Đổi Bé Mèo", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(180f, 36f), 14f);
             RectTransform bRt = nextCatBtn.GetComponent<RectTransform>();
             bRt.anchorMin = new Vector2(1f, 1f);
             bRt.anchorMax = new Vector2(1f, 1f);

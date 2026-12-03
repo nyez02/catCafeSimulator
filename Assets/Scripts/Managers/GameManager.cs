@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
@@ -10,9 +11,8 @@ public enum GameState
     ShiftSummary
 }
 
-public class GameManager : MonoBehaviour
+public class GameManager : PersistentSingleton<GameManager>
 {
-    public static GameManager Instance { get; private set; }
 
     [Header("Currencies & Economy")]
     public int pawGems = 20; // Khởi đầu 20 Kim Cương Mèo
@@ -23,15 +23,8 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnGemsChanged;
     public event Action<GameState> OnGameStateChanged;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     private void Start()

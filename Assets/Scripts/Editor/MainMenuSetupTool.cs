@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using CatCafe.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -7,7 +8,7 @@ using TMPro;
 
 public class MainMenuSetupTool : Editor
 {
-    private const string SCENE_PATH = "Assets/Scenes/MainMenu.unity";
+    private const string SCENE_PATH = GameConstants.Scenes.MainMenuPath;
 
     [MenuItem("Cat Cafe/ Thiết Lập Màn Hình Loading & Menu Đẹp (Fix Màn Hình Đen)", false, 3)]
     public static void SetupMainMenuSceneMenu()
@@ -40,7 +41,7 @@ public class MainMenuSetupTool : Editor
             camObj.AddComponent<AudioListener>();
         }
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.10f, 0.09f, 0.14f);
+        cam.backgroundColor = CatCafe.UI.UIDesignTokens.SurfaceInput;
         cam.transform.position = new Vector3(0f, 0f, -10f);
         cam.transform.rotation = Quaternion.identity;
 
@@ -78,7 +79,7 @@ public class MainMenuSetupTool : Editor
         rootRt.sizeDelta = Vector2.zero;
 
         Image bgImg = rootPanel.AddComponent<Image>();
-        bgImg.color = new Color(0.09f, 0.08f, 0.12f, 1f); // Nền tối cafe ấm áp
+        bgImg.color = CatCafe.UI.UIDesignTokens.Surface; // Nền tối cafe ấm áp
 
         CanvasGroup cg = rootPanel.AddComponent<CanvasGroup>();
 
@@ -102,7 +103,7 @@ public class MainMenuSetupTool : Editor
         }
         else
         {
-            logoImg.color = new Color(1f, 0.75f, 0.8f);
+            logoImg.color = CatCafe.UI.UIDesignTokens.TextGold;
         }
 
         // B. Tiêu đề Game
@@ -119,7 +120,7 @@ public class MainMenuSetupTool : Editor
         titleTxt.text = "TIỆM CÀ PHÊ MÈO COZY ";
         titleTxt.fontSize = 46f;
         titleTxt.fontStyle = FontStyles.Bold;
-        titleTxt.color = new Color(1f, 0.85f, 0.42f); // Vàng mật ong
+        titleTxt.color = CatCafe.UI.UIDesignTokens.TextGold; // Vàng mật ong
         titleTxt.alignment = TextAlignmentOptions.Center;
 
         // C. Phụ đề
@@ -135,7 +136,7 @@ public class MainMenuSetupTool : Editor
         TextMeshProUGUI subTxt = subObj.AddComponent<TextMeshProUGUI>();
         subTxt.text = "Pha Chế Cà Phê • Chăm Sóc Mèo Cưng • Xây Dựng Tiệm Mơ Ước";
         subTxt.fontSize = 20f;
-        subTxt.color = new Color(0.85f, 0.82f, 0.90f);
+        subTxt.color = CatCafe.UI.UIDesignTokens.TextSecondary;
         subTxt.alignment = TextAlignmentOptions.Center;
 
         // D. Khung Thanh Loading (Progress Bar)
@@ -149,7 +150,7 @@ public class MainMenuSetupTool : Editor
         barBgRt.sizeDelta = new Vector2(620f, 26f);
 
         Image barBgImg = barBgObj.AddComponent<Image>();
-        barBgImg.color = new Color(0.18f, 0.16f, 0.24f, 1f);
+        barBgImg.color = CatCafe.UI.UIDesignTokens.SurfaceInput;
 
         // Thanh Fill tiến trình (bắt buộc có Sprite khi dùng Image.Type.Filled)
         GameObject barFillObj = new GameObject("ProgressBar_Fill");
@@ -165,7 +166,7 @@ public class MainMenuSetupTool : Editor
         barFillImg.type = UnityEngine.UI.Image.Type.Filled;
         barFillImg.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
         barFillImg.fillAmount = 0f;
-        barFillImg.color = new Color(0.98f, 0.44f, 0.56f, 1f); // Hồng đào nổi bật
+        barFillImg.color = CatCafe.UI.UIDesignTokens.Primary; // Hồng đào nổi bật
         barFillImg.raycastTarget = false;
 
         // Dòng chữ phần trăm
@@ -182,7 +183,7 @@ public class MainMenuSetupTool : Editor
         progTxt.text = "Đang chuẩn bị quán cà phê... 0%";
         progTxt.fontSize = 19f;
         progTxt.fontStyle = FontStyles.Bold;
-        progTxt.color = new Color(1f, 0.90f, 0.55f);
+        progTxt.color = CatCafe.UI.UIDesignTokens.TextGold;
         progTxt.alignment = TextAlignmentOptions.Center;
 
         // Dòng Mẹo chơi ngẫu nhiên
@@ -198,7 +199,7 @@ public class MainMenuSetupTool : Editor
         TextMeshProUGUI tipTxt = tipObj.AddComponent<TextMeshProUGUI>();
         tipTxt.text = "Mẹo: Cho mèo ăn no sẽ giúp khách vui vẻ và tip tiền gấp đôi!";
         tipTxt.fontSize = 16f;
-        tipTxt.color = new Color(0.78f, 0.75f, 0.85f);
+        tipTxt.color = CatCafe.UI.UIDesignTokens.TextSecondary;
         tipTxt.alignment = TextAlignmentOptions.Center;
 
         // Nút Vào Quán (Dự phòng)
@@ -212,7 +213,7 @@ public class MainMenuSetupTool : Editor
         btnRt.sizeDelta = new Vector2(280f, 65f);
 
         UnityEngine.UI.Image btnImg = btnObj.AddComponent<UnityEngine.UI.Image>();
-        btnImg.color = new Color(0.98f, 0.44f, 0.56f, 1f);
+        btnImg.color = CatCafe.UI.UIDesignTokens.Primary;
         UnityEngine.UI.Button playBtn = btnObj.AddComponent<UnityEngine.UI.Button>();
         btnObj.AddComponent<UIButtonMotion>();
 
@@ -261,7 +262,7 @@ public class MainMenuSetupTool : Editor
         // Nút Cài đặt (Settings) góc trên phải của MainMenu_Canvas (đồng bộ 4 tab Audio/Graphics/Controls/Online)
         Transform oldSettingsBtn = canvasObj.transform.Find("Btn_MainMenuSettings");
         if (oldSettingsBtn != null) DestroyImmediate(oldSettingsBtn.gameObject);
-        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "Cài Đặt", new Color(0.22f, 0.28f, 0.40f, 0.94f), new Vector2(146f, 44f), 15f);
+        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "Cài Đặt", CatCafe.UI.UIDesignTokens.SurfaceElevated, new Vector2(146f, 44f), 15f);
         RectTransform mmSetRt = mmSettingsBtn.GetComponent<RectTransform>();
         mmSetRt.anchorMin = new Vector2(1f, 1f);
         mmSetRt.anchorMax = new Vector2(1f, 1f);

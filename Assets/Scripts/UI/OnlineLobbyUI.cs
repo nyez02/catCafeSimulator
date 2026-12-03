@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -11,9 +12,8 @@ namespace CatCafe.UI
     /// - Đặt chế độ Online-First làm trung tâm: Mở Quán Online (Host), Ghép Nhanh (Quick Join), Vào Bằng Mã Phòng / LAN.
     /// - Đồng bộ tên người chơi & hiển thị BXH / Điểm danh / Cài đặt.
     /// </summary>
-    public class OnlineLobbyUI : MonoBehaviour
+    public class OnlineLobbyUI : MonoSingleton<OnlineLobbyUI>
     {
-        public static OnlineLobbyUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private TextMeshProUGUI authStatusText;
@@ -28,14 +28,8 @@ namespace CatCafe.UI
 
         private bool authStarted = false;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         private void OnEnable()
@@ -149,9 +143,9 @@ namespace CatCafe.UI
             acRt.pivot = new Vector2(0.5f, 1f);
             acRt.anchoredPosition = new Vector2(0f, -66f);
             acRt.sizeDelta = new Vector2(-48f, 52f);
-            authCard.AddComponent<Image>().color = new Color(0.11f, 0.19f, 0.28f, 0.96f);
+            authCard.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceCard;
 
-            authStatusText = UIModalBuilder.CreateText(authCard.transform, "AuthStatusTxt", "Đang kết nối máy chủ Online...", 14f, new Color(0.72f, 0.95f, 1f), FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            authStatusText = UIModalBuilder.CreateText(authCard.transform, "AuthStatusTxt", "Đang kết nối máy chủ Online...", 14f, CatCafe.UI.UIDesignTokens.TextSecondary, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             RectTransform asRt = authStatusText.GetComponent<RectTransform>();
             asRt.anchorMin = Vector2.zero;
             asRt.anchorMax = Vector2.one;
@@ -177,7 +171,7 @@ namespace CatCafe.UI
                 FirebaseManager.Instance?.SetPlayerName(val);
             });
 
-            Button saveNameBtn = UIModalBuilder.CreateButton(dialog, "SaveNameBtn", "Lưu Tên", new Color(0.28f, 0.62f, 0.48f), new Vector2(130f, 38f), 14f);
+            Button saveNameBtn = UIModalBuilder.CreateButton(dialog, "SaveNameBtn", "Lưu Tên", CatCafe.UI.UIDesignTokens.Success, new Vector2(130f, 38f), 14f);
             RectTransform snRt = saveNameBtn.GetComponent<RectTransform>();
             snRt.anchorMin = new Vector2(0f, 1f);
             snRt.anchorMax = new Vector2(0f, 1f);
@@ -190,17 +184,17 @@ namespace CatCafe.UI
             });
 
             // 3. Main Online Entry Buttons
-            hostOnlineBtn = UIModalBuilder.CreateButton(dialog, "HostOnlineBtn", "MỞ QUÁN ONLINE (HOST PHÒNG 2–4 NGƯỜI)", new Color(0.16f, 0.66f, 0.48f), new Vector2(820f, 62f), 19f);
+            hostOnlineBtn = UIModalBuilder.CreateButton(dialog, "HostOnlineBtn", "MỞ QUÁN ONLINE (HOST PHÒNG 2–4 NGƯỜI)", CatCafe.UI.UIDesignTokens.Success, new Vector2(820f, 62f), 19f);
             PlaceTopCentered(hostOnlineBtn.GetComponent<RectTransform>(), -192f);
             hostOnlineBtn.onClick.AddListener(OnHostOnlineClicked);
 
-            quickJoinBtn = UIModalBuilder.CreateButton(dialog, "QuickJoinOnlineBtn", "GHÉP QUÁN NGẪU NHIÊN (QUICK JOIN ONLINE)", new Color(0.20f, 0.56f, 0.88f), new Vector2(820f, 54f), 17f);
+            quickJoinBtn = UIModalBuilder.CreateButton(dialog, "QuickJoinOnlineBtn", "GHÉP QUÁN NGẪU NHIÊN (QUICK JOIN ONLINE)", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(820f, 54f), 17f);
             PlaceTopCentered(quickJoinBtn.GetComponent<RectTransform>(), -266f);
             quickJoinBtn.onClick.AddListener(OnQuickJoinClicked);
 
             // 4. Join by Room Code row
             joinCodeInput = CreateInputField(dialog, "LobbyJoinCodeInput", "Nhập mã phòng bạn bè (VD: ABCDEF)...", 28f, -338f, 440f);
-            joinByCodeBtn = UIModalBuilder.CreateButton(dialog, "LobbyJoinCodeBtn", "Vào Phòng Mã", new Color(0.76f, 0.46f, 0.88f), new Vector2(180f, 44f), 15f);
+            joinByCodeBtn = UIModalBuilder.CreateButton(dialog, "LobbyJoinCodeBtn", "Vào Phòng Mã", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(180f, 44f), 15f);
             RectTransform jcRt = joinByCodeBtn.GetComponent<RectTransform>();
             jcRt.anchorMin = new Vector2(0f, 1f);
             jcRt.anchorMax = new Vector2(0f, 1f);
@@ -208,7 +202,7 @@ namespace CatCafe.UI
             jcRt.anchoredPosition = new Vector2(482f, -338f);
             joinByCodeBtn.onClick.AddListener(OnJoinByCodeClicked);
 
-            lanHostBtn = UIModalBuilder.CreateButton(dialog, "LobbyLanHostBtn", "Host LAN", new Color(0.84f, 0.56f, 0.22f), new Vector2(170f, 44f), 15f);
+            lanHostBtn = UIModalBuilder.CreateButton(dialog, "LobbyLanHostBtn", "Host LAN", CatCafe.UI.UIDesignTokens.Primary, new Vector2(170f, 44f), 15f);
             RectTransform lhRt = lanHostBtn.GetComponent<RectTransform>();
             lhRt.anchorMin = new Vector2(0f, 1f);
             lhRt.anchorMax = new Vector2(0f, 1f);
@@ -217,7 +211,7 @@ namespace CatCafe.UI
             lanHostBtn.onClick.AddListener(OnLanHostClicked);
 
             // 5. Status feedback line
-            lobbyStatusText = UIModalBuilder.CreateText(dialog, "LobbyStatusTxt", "Chọn Mở Quán Online, Ghép Nhanh hoặc Nhập Mã Phòng để vào Cafe cùng mọi người!", 14f, new Color(1f, 0.90f, 0.55f), FontStyles.Normal, TextAlignmentOptions.Center);
+            lobbyStatusText = UIModalBuilder.CreateText(dialog, "LobbyStatusTxt", "Chọn Mở Quán Online, Ghép Nhanh hoặc Nhập Mã Phòng để vào Cafe cùng mọi người!", 14f, CatCafe.UI.UIDesignTokens.TextGold, FontStyles.Normal, TextAlignmentOptions.Center);
             RectTransform lsRt = lobbyStatusText.GetComponent<RectTransform>();
             lsRt.anchorMin = new Vector2(0f, 1f);
             lsRt.anchorMax = new Vector2(1f, 1f);
@@ -226,7 +220,7 @@ namespace CatCafe.UI
             lsRt.sizeDelta = new Vector2(-48f, 52f);
 
             // 6. Bottom Utility Bar
-            Button lbBtn = UIModalBuilder.CreateButton(dialog, "LobbyLeaderboardBtn", "BXH Toàn Cầu", new Color(0.26f, 0.42f, 0.66f), new Vector2(195f, 46f), 14f);
+            Button lbBtn = UIModalBuilder.CreateButton(dialog, "LobbyLeaderboardBtn", "BXH Toàn Cầu", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(195f, 46f), 14f);
             PlaceBottomLeft(lbBtn.GetComponent<RectTransform>(), 30f, 28f);
             lbBtn.onClick.AddListener(() =>
             {
@@ -235,7 +229,7 @@ namespace CatCafe.UI
                 else ToastManager.Instance?.ShowToast("Đang tải Bảng Xếp Hạng Online...", "");
             });
 
-            Button coopModalBtn = UIModalBuilder.CreateButton(dialog, "LobbyDirectClientBtn", "LAN IP / Tuỳ Chọn", new Color(0.32f, 0.36f, 0.46f), new Vector2(215f, 46f), 14f);
+            Button coopModalBtn = UIModalBuilder.CreateButton(dialog, "LobbyDirectClientBtn", "LAN IP / Tuỳ Chọn", CatCafe.UI.UIDesignTokens.Neutral, new Vector2(215f, 46f), 14f);
             PlaceBottomLeft(coopModalBtn.GetComponent<RectTransform>(), 239f, 28f);
             coopModalBtn.onClick.AddListener(() =>
             {
@@ -243,7 +237,7 @@ namespace CatCafe.UI
                 OnlineCoopUI.Show();
             });
 
-            Button retryAuthBtn = UIModalBuilder.CreateButton(dialog, "LobbyRetryBtn", "Kết Nối Lại", new Color(0.24f, 0.54f, 0.54f), new Vector2(185f, 46f), 14f);
+            Button retryAuthBtn = UIModalBuilder.CreateButton(dialog, "LobbyRetryBtn", "Kết Nối Lại", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(185f, 46f), 14f);
             PlaceBottomLeft(retryAuthBtn.GetComponent<RectTransform>(), 468f, 28f);
             retryAuthBtn.onClick.AddListener(() =>
             {
@@ -251,7 +245,7 @@ namespace CatCafe.UI
                 _ = ConnectOnlineIdentityAsync();
             });
 
-            Button settingsBtn = UIModalBuilder.CreateButton(dialog, "LobbySettingsBtn", "Cài Đặt", new Color(0.26f, 0.32f, 0.44f), new Vector2(178f, 46f), 14f);
+            Button settingsBtn = UIModalBuilder.CreateButton(dialog, "LobbySettingsBtn", "Cài Đặt", CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(178f, 46f), 14f);
             PlaceBottomLeft(settingsBtn.GetComponent<RectTransform>(), 667f, 28f);
             settingsBtn.onClick.AddListener(() =>
             {
@@ -360,7 +354,7 @@ namespace CatCafe.UI
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(x, y);
             rt.sizeDelta = new Vector2(width, 44f);
-            go.AddComponent<Image>().color = new Color(0.10f, 0.13f, 0.19f, 1f);
+            go.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Surface;
 
             GameObject vp = new GameObject("Text Area");
             vp.transform.SetParent(go.transform, false);
@@ -379,9 +373,9 @@ namespace CatCafe.UI
             phRt.sizeDelta = Vector2.zero;
             TextMeshProUGUI phTxt = phObj.AddComponent<TextMeshProUGUI>();
             phTxt.text = placeholder;
-            phTxt.fontSize = 14f;
+            phTxt.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
             phTxt.fontStyle = FontStyles.Italic;
-            phTxt.color = new Color(0.55f, 0.60f, 0.68f);
+            phTxt.color = CatCafe.UI.UIDesignTokens.TextSecondary;
             phTxt.alignment = TextAlignmentOptions.MidlineLeft;
 
             GameObject txObj = new GameObject("Text");
@@ -391,7 +385,7 @@ namespace CatCafe.UI
             txRt.anchorMax = Vector2.one;
             txRt.sizeDelta = Vector2.zero;
             TextMeshProUGUI tx = txObj.AddComponent<TextMeshProUGUI>();
-            tx.fontSize = 15f;
+            tx.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
             tx.color = Color.white;
             tx.alignment = TextAlignmentOptions.MidlineLeft;
 

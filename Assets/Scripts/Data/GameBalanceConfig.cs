@@ -1,4 +1,5 @@
 using System;
+using CatCafe.Core;
 using UnityEngine;
 
 namespace CatCafe.Data

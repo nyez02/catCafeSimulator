@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -53,9 +54,8 @@ public class GameSaveData
     public CatCafe.Upgrades.UpgradeSaveState upgradeState;
 }
 
-public class SaveManager : MonoBehaviour
+public class SaveManager : PersistentSingleton<SaveManager>
 {
-    public static SaveManager Instance { get; private set; }
 
     [Header("Save Settings")]
     public float autoSaveInterval = 45f;
@@ -73,15 +73,8 @@ public class SaveManager : MonoBehaviour
         RestoreDataToManagers(data);
     }
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         saveFilePath = Path.Combine(Application.persistentDataPath, "savegame.json");
     }
@@ -97,7 +90,7 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (FirebaseManager.Instance != null)
         {

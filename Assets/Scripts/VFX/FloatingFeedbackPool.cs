@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,9 +15,8 @@ namespace CatCafe.VFX
     /// Pool tái sử dụng toàn bộ Floating Text (tiền, tip, x2 VIP, x3 Night Gala)
     /// và hiệu ứng hạt URP (trái tim, nâng sao mèo, pháo giấy 3 sao) — 0 Instantiate/Destroy trong Rush Hour.
     /// </summary>
-    public class FloatingFeedbackPool : MonoBehaviour
+    public class FloatingFeedbackPool : PersistentSingleton<FloatingFeedbackPool>
     {
-        public static FloatingFeedbackPool Instance { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() => Instance = null;
@@ -32,15 +32,8 @@ namespace CatCafe.VFX
 
         private Material sharedParticleMat;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             PrewarmBurstPools();
         }

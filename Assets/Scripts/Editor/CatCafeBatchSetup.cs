@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System;
+using CatCafe.Core;
+using CatCafe.Data.Configs;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,6 +23,9 @@ public static class CatCafeBatchSetup
             // 0. Cấu hình chuẩn Gameplay Physics (TimeManager cap 0.1s, Layers 8-11, Collision Matrix, ForceText YAML)
             ConfigureGameplayPhysicsSettings();
 
+            // 0b. Đảm bảo bộ ScriptableObject Config mặc định tồn tại trong Assets/Resources/Configs/
+            EnsureDefaultConfigAssets();
+
             // 1. Đảm bảo TMP Essential Resources tồn tại
             if (!AssetDatabase.IsValidFolder("Assets/TextMesh Pro"))
             {
@@ -33,7 +38,7 @@ public static class CatCafeBatchSetup
             MainMenuSetupTool.SetupMainMenuScene(false);
 
             // 3. Mở CafeScene.unity, thiết lập Map 3D + NavMesh + Managers + HUD và lưu ra đĩa
-            var cafeScene = EditorSceneManager.OpenScene("Assets/CafeScene.unity", OpenSceneMode.Single);
+            var cafeScene = EditorSceneManager.OpenScene(GameConstants.Scenes.CafeScenePath, OpenSceneMode.Single);
             CatCafeSetupTool.SetupActiveScene(false);
             EditorSceneManager.SaveScene(cafeScene);
 
@@ -81,21 +86,69 @@ public static class CatCafeBatchSetup
             SerializedProperty layersProp = tagSo.FindProperty("layers");
             if (layersProp != null && layersProp.isArray && layersProp.arraySize >= 12)
             {
-                SetLayerIfEmpty(layersProp, 8, "Environment");
-                SetLayerIfEmpty(layersProp, 9, "Player");
-                SetLayerIfEmpty(layersProp, 10, "Cat");
-                SetLayerIfEmpty(layersProp, 11, "Customer");
+                SetLayerIfEmpty(layersProp, GameConstants.Layers.EnvironmentIndex, GameConstants.Layers.Environment);
+                SetLayerIfEmpty(layersProp, GameConstants.Layers.PlayerIndex, GameConstants.Layers.Player);
+                SetLayerIfEmpty(layersProp, GameConstants.Layers.CatIndex, GameConstants.Layers.Cat);
+                SetLayerIfEmpty(layersProp, GameConstants.Layers.CustomerIndex, GameConstants.Layers.Customer);
                 tagSo.ApplyModifiedPropertiesWithoutUndo();
             }
         }
 
         // 3. Layer Collision Matrix: tắt va chạm thừa giữa NPC với nhau
-        Physics.IgnoreLayerCollision(10, 10, true); // Cat x Cat
-        Physics.IgnoreLayerCollision(11, 11, true); // Customer x Customer
-        Physics.IgnoreLayerCollision(10, 11, true); // Cat x Customer
+        Physics.IgnoreLayerCollision(GameConstants.Layers.CatIndex, GameConstants.Layers.CatIndex, true);
+        Physics.IgnoreLayerCollision(GameConstants.Layers.CustomerIndex, GameConstants.Layers.CustomerIndex, true);
+        Physics.IgnoreLayerCollision(GameConstants.Layers.CatIndex, GameConstants.Layers.CustomerIndex, true);
 
         AssetDatabase.SaveAssets();
         Debug.Log("[CatCafeBatchSetup] Đã cấu hình chuẩn TimeManager (0.02s / max 0.1s), Layers 8-11 & Collision Matrix.");
+    }
+
+    public static void EnsureDefaultConfigAssets()
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+        {
+            AssetDatabase.CreateFolder("Assets", "Resources");
+        }
+        if (!AssetDatabase.IsValidFolder(GameConstants.AssetPaths.ConfigsAssetFolder))
+        {
+            AssetDatabase.CreateFolder("Assets/Resources", "Configs");
+        }
+
+        EconomyBalanceConfig econ = AssetDatabase.LoadAssetAtPath<EconomyBalanceConfig>(GameConstants.AssetPaths.EconomyConfigAsset);
+        if (econ == null)
+        {
+            econ = ScriptableObject.CreateInstance<EconomyBalanceConfig>();
+            AssetDatabase.CreateAsset(econ, GameConstants.AssetPaths.EconomyConfigAsset);
+        }
+
+        BranchBalanceConfig branch = AssetDatabase.LoadAssetAtPath<BranchBalanceConfig>(GameConstants.AssetPaths.BranchConfigAsset);
+        if (branch == null)
+        {
+            branch = ScriptableObject.CreateInstance<BranchBalanceConfig>();
+            branch.PopulateDefaultsIfEmpty();
+            AssetDatabase.CreateAsset(branch, GameConstants.AssetPaths.BranchConfigAsset);
+        }
+        else if (branch.branches == null || branch.branches.Count < 5)
+        {
+            branch.PopulateDefaultsIfEmpty();
+            EditorUtility.SetDirty(branch);
+        }
+
+        ProgressionBalanceConfig prog = AssetDatabase.LoadAssetAtPath<ProgressionBalanceConfig>(GameConstants.AssetPaths.ProgressionConfigAsset);
+        if (prog == null)
+        {
+            prog = ScriptableObject.CreateInstance<ProgressionBalanceConfig>();
+            prog.PopulateDefaultsIfEmpty();
+            AssetDatabase.CreateAsset(prog, GameConstants.AssetPaths.ProgressionConfigAsset);
+        }
+        else if (prog.dailyRewards == null || prog.dailyRewards.Count == 0 || prog.dailyQuests == null || prog.dailyQuests.Count == 0)
+        {
+            prog.PopulateDefaultsIfEmpty();
+            EditorUtility.SetDirty(prog);
+        }
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[CatCafeBatchSetup] Đã đồng bộ bộ ScriptableObject Config trong Assets/Resources/Configs/.");
     }
 
     private static void SetLayerIfEmpty(SerializedProperty layersProp, int index, string layerName)

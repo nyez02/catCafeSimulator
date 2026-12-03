@@ -115,3 +115,23 @@ Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-c
   - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` + `CatCafeValidator.ValidateProjectBatch` -> **`SETUP_EXIT=0` (`0 errors`, `0 warnings`)**.
   - [x] `EditMode` tests -> **`EDITMODE_EXIT=0` (`18/18 Passed`, `0 failed`, `0 skipped`)**.
   - [x] `PlayMode` tests -> **`PLAYMODE_EXIT=0` (`7/7 Passed`, `0 failed`, `0 skipped`)**.
+
+
+---
+
+## Giai đoạn 9 — Kiểm Toán Kỹ Thuật Toàn Diện & Chuẩn Hóa Kiến Trúc (Single Source of Truth, MonoSingleton, ScriptableObject Configs)
+- [x] **Tập trung hóa hằng số kỹ thuật (`Assets/Scripts/Core/GameConstants.cs`):**
+  - [x] Hợp nhất vào `CatCafe.Core.GameConstants` (xóa bản trùng lặp `Assets/Scripts/Data/GameConstants.cs`), bổ sung đầy đủ `Scenes`, `Tags`, `Layers`, `Branches`, `Equipment`, `ResourcesPaths`, `AssetPaths`, `Prefs` (toàn bộ 19 `PlayerPrefs` keys tương thích ngược), `Network`, `Colors`, `SceneObjects`.
+  - [x] Thay thế toàn bộ chuỗi tên Scene và `PlayerPrefs` viết cứng tại 21 file runtime & Editor (`AudioManager`, `CafeMapThemeManager`, `FirebaseManager`, `SettingsManager`, `SoundManager`, `StaffManager`, `FriendManager`, `GiftManager`, `SettingsUI`, `UIThemeManager`, `OnlineSessionManager`, `LevelSelectUI`, `LoadingScreenController`, `MainMenuUI`, `UIManager`, `CatCafeBatchSetup`, `CatCafeValidator`, `CozyCafeMapBuilder`, `MainMenuSetupTool`).
+- [x] **Tách dữ liệu cân bằng ra `ScriptableObject` (`Assets/Scripts/Data/Configs/`):**
+  - [x] Tạo `EconomyBalanceConfig`, `BranchBalanceConfig` (5 chi nhánh × 3 món thực đơn riêng), `ProgressionBalanceConfig` (7 ngày điểm danh, 6 nhiệm vụ ngày, 4 mốc năng động) kèm cơ chế fallback tự sinh khi thiếu asset.
+  - [x] Nối cấu hình vào `ShopManager`, `LuckyPiggyBank`, `DailyRewardManager`, `DailyQuestManager`, `BranchProgressionManager` và tự sinh 3 file `.asset` trong `Assets/Resources/Configs/` qua `CatCafeBatchSetup.EnsureDefaultConfigAssets()`.
+- [x] **Đồng bộ Singleton & Shared Utilities (`Assets/Scripts/Core/`):**
+  - [x] Tạo `MonoSingleton<T>` & `PersistentSingleton<T>`, di trú **58** Manager & UI/Gameplay singleton sang kế thừa lớp nền (xóa boilerplate `Instance`/`Awake`/`OnDestroy` trùng lặp).
+  - [x] Tạo `GameFormatHelper` (chuẩn `CultureInfo.InvariantCulture`) và `EconomyTransactionHelper`.
+  - [x] Thay thế `FindFirstObjectByType<PlayerMove>()` (6 điểm gọi) và `FindFirstObjectByType<VirtualJoystick>()` bằng `PlayerMove.Instance` và `VirtualJoystick.HasInstance`.
+- [x] **Kiểm chứng Unity CLI toàn diện:**
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`** (`0` errors, YAML `ForceText` giữ nguyên cho `CafeScene.unity`).
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`**.
+  - [x] `CatCafeEditModeTests` -> **`26/26 Passed`** (`0 failed`), bổ sung 2 test mới (`GameConstantsAndScriptableObjectConfigsAreValid`, `CoreManagersInheritMonoSingletonAndGameFormatHelperFormatsCorrectly`).
+  - [x] `CatCafePlayModeTests` -> **`9/9 Passed`** (`0 failed`).

@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class StaffManager : MonoBehaviour
+public class StaffManager : PersistentSingleton<StaffManager>
 {
-    public static StaffManager Instance { get; private set; }
 
     [Header("Staff Catalog")]
     public List<StaffData> allStaff = new List<StaffData>();
@@ -18,17 +18,10 @@ public class StaffManager : MonoBehaviour
     public GameObject staffCatPrefab;
 
     public event Action<StaffData> OnStaffHired;
-    private const string PREFS_HIRED_STAFF = "CatCafe_HiredStaffIds";
+    private const string PREFS_HIRED_STAFF = GameConstants.Prefs.HiredStaff;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         EnsureDefaultStaffCatalog();
         LoadHiredStaff();

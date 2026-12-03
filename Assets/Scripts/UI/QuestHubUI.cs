@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -12,9 +13,8 @@ namespace CatCafe.UI
     /// - Tab 1: Thử thách 25 Mốc 3 Sao (StageChallengeManager + Rương Mèo)
     /// - Tab 2: Thành Tựu phân loại danh mục (Kinh doanh, Mèo cưng, Co-op Online)
     /// </summary>
-    public class QuestHubUI : MonoBehaviour
+    public class QuestHubUI : MonoSingleton<QuestHubUI>
     {
-        public static QuestHubUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private int activeTab = 0;
@@ -30,14 +30,8 @@ namespace CatCafe.UI
         private string selectedChallengeBranchId = "branch_1_vintage";
         private AchievementCategory? filterCategory = null;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         private void OnEnable()
@@ -141,7 +135,7 @@ namespace CatCafe.UI
             for (int i = 0; i < 3; i++)
             {
                 int captured = i;
-                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_"+ i, names[i], new Color(0.20f, 0.25f, 0.36f), new Vector2(200f, 42f), 14f);
+                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_"+ i, names[i], CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(200f, 42f), 14f);
                 tabButtons[i].onClick.AddListener(() => SelectTab(captured));
             }
 
@@ -154,7 +148,7 @@ namespace CatCafe.UI
             sRt.pivot = new Vector2(0.5f, 1f);
             sRt.anchoredPosition = new Vector2(0f, -112f);
             sRt.sizeDelta = new Vector2(-44f, 46f);
-            sumBar.AddComponent<Image>().color = new Color(0.14f, 0.18f, 0.28f, 0.95f);
+            sumBar.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             subHeaderText = UIModalBuilder.CreateTMPText(sumBar.transform, "SubHeaderTxt", "", 14f, Color.white, TextAlignmentOptions.MidlineLeft);
             RectTransform shRt = subHeaderText.GetComponent<RectTransform>();
@@ -163,14 +157,14 @@ namespace CatCafe.UI
             shRt.offsetMin = new Vector2(14f, 2f);
             shRt.offsetMax = new Vector2(-6f, -2f);
 
-            countdownText = UIModalBuilder.CreateTMPText(sumBar.transform, "CountdownTxt", "", 13f, new Color(0.55f, 0.90f, 1f), TextAlignmentOptions.Center);
+            countdownText = UIModalBuilder.CreateTMPText(sumBar.transform, "CountdownTxt", "", 13f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
             RectTransform cRt = countdownText.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.50f, 0f);
             cRt.anchorMax = new Vector2(0.76f, 1f);
             cRt.offsetMin = Vector2.zero;
             cRt.offsetMax = Vector2.zero;
 
-            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", new Color(0.24f, 0.70f, 0.42f), new Vector2(185f, 36f), 14f);
+            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", CatCafe.UI.UIDesignTokens.Success, new Vector2(185f, 36f), 14f);
             RectTransform haRt = headerActionBtn.GetComponent<RectTransform>();
             haRt.anchorMin = new Vector2(1f, 0.5f);
             haRt.anchorMax = new Vector2(1f, 0.5f);
@@ -188,7 +182,7 @@ namespace CatCafe.UI
             mRt.pivot = new Vector2(0.5f, 1f);
             mRt.anchoredPosition = new Vector2(0f, -164f);
             mRt.sizeDelta = new Vector2(-44f, 58f);
-            milestoneBarRoot.AddComponent<Image>().color = new Color(0.12f, 0.16f, 0.24f, 0.92f);
+            milestoneBarRoot.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             GameObject barBg = new GameObject("FillTrack");
             barBg.transform.SetParent(milestoneBarRoot.transform, false);
@@ -196,7 +190,7 @@ namespace CatCafe.UI
             trRt.anchorMin = new Vector2(0.02f, 0.18f);
             trRt.anchorMax = new Vector2(0.45f, 0.82f);
             trRt.sizeDelta = Vector2.zero;
-            barBg.AddComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f);
+            barBg.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceCard;
 
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(barBg.transform, false);
@@ -205,7 +199,7 @@ namespace CatCafe.UI
             flRt.anchorMax = Vector2.one;
             flRt.sizeDelta = Vector2.zero;
             activityFillImage = fillObj.AddComponent<Image>();
-            activityFillImage.color = new Color(0.98f, 0.72f, 0.22f);
+            activityFillImage.color = CatCafe.UI.UIDesignTokens.Primary;
             activityFillImage.type = Image.Type.Filled;
             activityFillImage.fillMethod = Image.FillMethod.Horizontal;
 
@@ -224,7 +218,7 @@ namespace CatCafe.UI
             for (int i = 0; i < 4; i++)
             {
                 int threshold = DailyQuestManager.MilestoneThresholds[i];
-                milestoneButtons[i] = UIModalBuilder.CreateButton(chestBtns.transform, $"Milestone_{threshold}", $"{threshold}", new Color(0.30f, 0.36f, 0.48f), new Vector2(96f, 40f), 13f);
+                milestoneButtons[i] = UIModalBuilder.CreateButton(chestBtns.transform, $"Milestone_{threshold}", $"{threshold}", CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(96f, 40f), 13f);
                 milestoneButtons[i].onClick.AddListener(() =>
                 {
                     DailyQuestManager.Instance?.ClaimActivityMilestone(threshold);
@@ -250,7 +244,7 @@ namespace CatCafe.UI
                 if (tabButtons[i] != null)
                 {
                     Image img = tabButtons[i].GetComponent<Image>();
-                    if (img != null) img.color = (i == activeTab) ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.20f, 0.25f, 0.36f);
+                    if (img != null) img.color = (i == activeTab) ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.SurfaceCard;
                 }
             }
             if (milestoneBarRoot != null) milestoneBarRoot.SetActive(activeTab == 0);
@@ -306,7 +300,7 @@ namespace CatCafe.UI
                 Button b = milestoneButtons[i];
                 if (b == null) continue;
                 b.interactable = canClaim;
-                b.GetComponent<Image>().color = claimed ? new Color(0.24f, 0.28f, 0.34f) : (canClaim ? new Color(0.22f, 0.72f, 0.42f) : new Color(0.32f, 0.38f, 0.50f));
+                b.GetComponent<Image>().color = claimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (canClaim ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Secondary);
                 b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"{th}": $"{th}";
             }
 
@@ -319,7 +313,7 @@ namespace CatCafe.UI
                     $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems}  •  +{q.activityPointsReward} Năng động",
                     q.isClaimed ? "Đã Nhận": (q.IsCompleted ? "Nhận Thưởng": $"{q.currentCount}/{q.targetCount}"),
                     q.IsCompleted && !q.isClaimed,
-                    q.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (q.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
+                    q.isClaimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (q.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard),
                     () => { dqm.ClaimQuestReward(q.id); RefreshCurrentTab(); });
             }
         }
@@ -349,7 +343,7 @@ namespace CatCafe.UI
             {
                 bool sel = br.branchId == selectedChallengeBranchId;
                 string capturedId = br.branchId;
-                Button b = UIModalBuilder.CreateButton(strip.transform, "F_"+ br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? new Color(0.95f, 0.54f, 0.24f) : new Color(0.22f, 0.28f, 0.40f), new Vector2(140f, 40f), 13f);
+                Button b = UIModalBuilder.CreateButton(strip.transform, "F_"+ br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(140f, 40f), 13f);
                 b.onClick.AddListener(() => { selectedChallengeBranchId = capturedId; RefreshCurrentTab(); });
             }
 
@@ -366,7 +360,7 @@ namespace CatCafe.UI
                     $"{def.description}  <color=#FFD54F>(+{def.rewardPawGems}{chestTag})</color>",
                     isActive ? "Đang Chơi": "Thử Thách",
                     bpm.IsBranchUnlocked(def.branchId),
-                    isActive ? new Color(0.95f, 0.56f, 0.20f) : new Color(0.24f, 0.58f, 0.85f),
+                    isActive ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.Secondary,
                     () => { scm.StartChallenge(def.branchId, def.stageIndex); RefreshCurrentTab(); });
             }
         }
@@ -407,7 +401,7 @@ namespace CatCafe.UI
                     $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems}",
                     ach.isClaimed ? "Đã Nhận": (ach.IsCompleted ? "Nhận ": "Đang làm"),
                     ach.IsCompleted && !ach.isClaimed,
-                    ach.isClaimed ? new Color(0.25f, 0.28f, 0.35f) : (ach.IsCompleted ? new Color(0.22f, 0.70f, 0.42f) : new Color(0.28f, 0.34f, 0.46f)),
+                    ach.isClaimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (ach.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard),
                     () => { am.ClaimReward(ach.id); RefreshCurrentTab(); });
             }
         }
@@ -418,7 +412,7 @@ namespace CatCafe.UI
             card.transform.SetParent(parent, false);
             card.AddComponent<RectTransform>().sizeDelta = new Vector2(820f, 74f);
             card.AddComponent<LayoutElement>().preferredHeight = 74f;
-            card.AddComponent<Image>().color = new Color(0.15f, 0.19f, 0.28f, 0.94f);
+            card.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(14, 14, 8, 8);

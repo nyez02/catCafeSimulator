@@ -1,23 +1,27 @@
+using CatCafe.Core;
+using CatCafe.Data.Configs;
+using CatCafe.Managers;
 using UnityEngine;
 
-public class ShopManager : MonoBehaviour
+/// <summary>
+/// Handles purchasing cats, unlocking tables, and buying premium cat food with Co-op RPC support.
+/// </summary>
+public class ShopManager : MonoSingleton<ShopManager>
 {
-    public static ShopManager Instance { get; private set; }
-
     [Header("Upgrade Costs")]
     public float tableUnlockCost = 100f;
     public float premiumFoodCost = 30f;
 
     public System.Action OnShopPurchased;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
+        EconomyBalanceConfig cfg = EconomyBalanceConfig.Default;
+        if (cfg != null)
         {
-            Destroy(gameObject);
-            return;
+            tableUnlockCost = cfg.initialTableUnlockCost;
+            premiumFoodCost = cfg.premiumFoodCost;
         }
-        Instance = this;
     }
 
     /// <summary>
@@ -38,7 +42,7 @@ public class ShopManager : MonoBehaviour
             }
         }
 
-        if (MoneyManager.Instance != null && MoneyManager.Instance.SpendMoney(data.purchaseCost))
+        if (EconomyTransactionHelper.TrySpendMoney(data.purchaseCost, showInsufficientFeedback: true))
         {
             if (CatManager.Instance != null)
             {
@@ -58,7 +62,6 @@ public class ShopManager : MonoBehaviour
             return true;
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền!", Color.red, 3f);
         return false;
     }
 
@@ -74,19 +77,23 @@ public class ShopManager : MonoBehaviour
             return true;
         }
 
-        if (MoneyManager.Instance != null && MoneyManager.Instance.SpendMoney(tableUnlockCost))
+        if (TableManager.Instance == null || TableManager.Instance.GetUnlockedTableCount() >= TableManager.Instance.GetTotalTableCount())
         {
-            if (TableManager.Instance != null && TableManager.Instance.UnlockNextTable())
-            {
-                if (SoundManager.Instance != null)
-                {
-                    SoundManager.Instance.PlayCoin();
-                }
+            UIManager.Instance?.ShowFloatingTextAtCamera("Đã mở khóa toàn bộ bàn của chi nhánh!", Color.yellow, 3f);
+            return false;
+        }
 
+        if (EconomyTransactionHelper.TrySpendMoney(tableUnlockCost, showInsufficientFeedback: true, playCoinSound: true))
+        {
+            if (TableManager.Instance.UnlockNextTable())
+            {
                 UIManager.Instance?.ShowFloatingTextAtCamera("Mở thêm bàn mới thành công!", Color.green, 3f);
 
-                tableUnlockCost = Mathf.Round(tableUnlockCost * CatCafe.Data.GameBalanceConfig.Data.tableUnlockCostMultiplier);
-                if (CatCafe.Branches.BranchProgressionManager.Instance != null && TableManager.Instance != null)
+                float costMult = EconomyBalanceConfig.Default != null
+                    ? EconomyBalanceConfig.Default.tableUnlockCostMultiplier
+                    : CatCafe.Data.GameBalanceConfig.Data.tableUnlockCostMultiplier;
+                tableUnlockCost = Mathf.Round(tableUnlockCost * costMult);
+                if (CatCafe.Branches.BranchProgressionManager.Instance != null)
                 {
                     CatCafe.Branches.BranchProgressionManager.Instance.SyncCurrentBranchTableCount(TableManager.Instance.GetUnlockedTableCount());
                 }
@@ -95,9 +102,13 @@ public class ShopManager : MonoBehaviour
                 SaveManager.Instance?.SaveGame();
                 return true;
             }
+            else
+            {
+                // Safety refund if table state changed between check and unlock
+                MoneyManager.Instance?.AddMoney(tableUnlockCost);
+            }
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền hoặc đã hết bàn!", Color.red, 3f);
         return false;
     }
 
@@ -106,7 +117,7 @@ public class ShopManager : MonoBehaviour
     /// </summary>
     public bool BuyPremiumCatFood()
     {
-        if (MoneyManager.Instance != null && MoneyManager.Instance.SpendMoney(premiumFoodCost))
+        if (EconomyTransactionHelper.TrySpendMoney(premiumFoodCost, showInsufficientFeedback: true))
         {
             if (CatManager.Instance != null)
             {
@@ -127,7 +138,6 @@ public class ShopManager : MonoBehaviour
             return true;
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ tiền mua thức ăn!", Color.red, 3f);
         return false;
     }
 }

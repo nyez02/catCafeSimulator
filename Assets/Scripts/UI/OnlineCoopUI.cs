@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using Unity.Collections;
 using UnityEngine;
@@ -13,9 +14,8 @@ namespace CatCafe.UI
     /// - Nhập mã phòng tham gia / Ghép nhanh / LAN Direct fallback
     /// - Tương tác Co-op (Vuốt mèo Co-op, Phụ pha cafe, Chat trực tiếp qua NGO RPC)
     /// </summary>
-    public class OnlineCoopUI : MonoBehaviour
+    public class OnlineCoopUI : MonoSingleton<OnlineCoopUI>
     {
-        public static OnlineCoopUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private TextMeshProUGUI statusText;
@@ -33,14 +33,8 @@ namespace CatCafe.UI
         private Button coopPetBtn;
         private Button coopServeBtn;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         private void OnEnable()
@@ -123,7 +117,7 @@ namespace CatCafe.UI
             cRt.pivot = new Vector2(0.5f, 1f);
             cRt.anchoredPosition = new Vector2(0f, -66f);
             cRt.sizeDelta = new Vector2(-44f, 76f);
-            card.AddComponent<Image>().color = new Color(0.14f, 0.20f, 0.30f, 0.96f);
+            card.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             statusText = UIModalBuilder.CreateText(card.transform, "StatusTxt", "Trạng thái: Offline", 15f, Color.white, FontStyles.Bold, TextAlignmentOptions.TopLeft);
             RectTransform stRt = statusText.GetComponent<RectTransform>();
@@ -132,14 +126,14 @@ namespace CatCafe.UI
             stRt.offsetMin = new Vector2(14f, 0f);
             stRt.offsetMax = new Vector2(-8f, -8f);
 
-            playersInfoText = UIModalBuilder.CreateText(card.transform, "PlayersTxt", "Người chơi: 1/4", 13f, new Color(0.65f, 0.92f, 1f), FontStyles.Normal, TextAlignmentOptions.BottomLeft);
+            playersInfoText = UIModalBuilder.CreateText(card.transform, "PlayersTxt", "Người chơi: 1/4", 13f, CatCafe.UI.UIDesignTokens.TextSecondary, FontStyles.Normal, TextAlignmentOptions.BottomLeft);
             RectTransform piRt = playersInfoText.GetComponent<RectTransform>();
             piRt.anchorMin = new Vector2(0f, 0f);
             piRt.anchorMax = new Vector2(0.75f, 0.5f);
             piRt.offsetMin = new Vector2(14f, 8f);
             piRt.offsetMax = new Vector2(-8f, 0f);
 
-            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", "Copy Mã", new Color(0.28f, 0.55f, 0.85f), new Vector2(140f, 38f), 14f);
+            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", "Copy Mã", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(140f, 38f), 14f);
             RectTransform ccRt = copyCodeBtn.GetComponent<RectTransform>();
             ccRt.anchorMin = new Vector2(1f, 0.5f);
             ccRt.anchorMax = new Vector2(1f, 0.5f);
@@ -178,7 +172,7 @@ namespace CatCafe.UI
             rHlg.childForceExpandWidth = true;
             rHlg.childForceExpandHeight = true;
 
-            createRoomBtn = UIModalBuilder.CreateButton(relayBar.transform, "CreateRoomBtn", "Tạo Phòng Online (Relay)", new Color(0.22f, 0.68f, 0.45f), new Vector2(220f, 44f), 14f);
+            createRoomBtn = UIModalBuilder.CreateButton(relayBar.transform, "CreateRoomBtn", "Tạo Phòng Online (Relay)", CatCafe.UI.UIDesignTokens.Success, new Vector2(220f, 44f), 14f);
             createRoomBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -188,7 +182,7 @@ namespace CatCafe.UI
                 }
             });
 
-            quickJoinBtn = UIModalBuilder.CreateButton(relayBar.transform, "QuickJoinBtn", "Ghép Nhanh Online", new Color(0.92f, 0.54f, 0.20f), new Vector2(210f, 44f), 14f);
+            quickJoinBtn = UIModalBuilder.CreateButton(relayBar.transform, "QuickJoinBtn", "Ghép Nhanh Online", CatCafe.UI.UIDesignTokens.Primary, new Vector2(210f, 44f), 14f);
             quickJoinBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -198,7 +192,7 @@ namespace CatCafe.UI
                 }
             });
 
-            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", "Rời Phòng", new Color(0.75f, 0.25f, 0.28f), new Vector2(150f, 44f), 14f);
+            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", "Rời Phòng", CatCafe.UI.UIDesignTokens.Danger, new Vector2(150f, 44f), 14f);
             leaveBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -236,14 +230,14 @@ namespace CatCafe.UI
             lanHlg.childForceExpandHeight = true;
 
             lanIpInput = CreateCompactInput(lanRow.transform, "LanIpInput", "127.0.0.1");
-            Button lanHostBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanHostBtn", "Mở LAN Host :7777", new Color(0.32f, 0.48f, 0.72f), new Vector2(190f, 42f), 13f);
+            Button lanHostBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanHostBtn", "Mở LAN Host :7777", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(190f, 42f), 13f);
             lanHostBtn.onClick.AddListener(() =>
             {
                 OnlineSessionManager.Instance?.StartDirectHost(7777);
                 RefreshUI();
             });
 
-            Button lanJoinBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanJoinBtn", "Vào LAN IP", new Color(0.28f, 0.56f, 0.78f), new Vector2(160f, 42f), 13f);
+            Button lanJoinBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanJoinBtn", "Vào LAN IP", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(160f, 42f), 13f);
             lanJoinBtn.onClick.AddListener(() =>
             {
                 string ip = lanIpInput != null ? lanIpInput.text : "127.0.0.1";
@@ -268,7 +262,7 @@ namespace CatCafe.UI
             cHlg.childForceExpandWidth = true;
             cHlg.childForceExpandHeight = true;
 
-            coopPetBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopPetBtn", "Vuốt Mèo Co-op (+8$ +1)", new Color(0.90f, 0.42f, 0.65f), new Vector2(260f, 44f), 14f);
+            coopPetBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopPetBtn", "Vuốt Mèo Co-op (+8$ +1)", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(260f, 44f), 14f);
             coopPetBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -282,7 +276,7 @@ namespace CatCafe.UI
                 }
             });
 
-            coopServeBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopServeBtn", "Phụ Pha Cafe Co-op (+15$)", new Color(0.84f, 0.56f, 0.24f), new Vector2(260f, 44f), 14f);
+            coopServeBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopServeBtn", "Phụ Pha Cafe Co-op (+15$)", CatCafe.UI.UIDesignTokens.Primary, new Vector2(260f, 44f), 14f);
             coopServeBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -346,7 +340,7 @@ namespace CatCafe.UI
             TMP_InputField input = CreateCompactInput(row.transform, "Input", initialValue);
             input.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
-            actionBtn = UIModalBuilder.CreateButton(row.transform, "SubmitBtn", btnLabel, new Color(0.28f, 0.52f, 0.85f), new Vector2(165f, 42f), 14f);
+            actionBtn = UIModalBuilder.CreateButton(row.transform, "SubmitBtn", btnLabel, CatCafe.UI.UIDesignTokens.Secondary, new Vector2(165f, 42f), 14f);
             actionBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 165f;
             actionBtn.onClick.AddListener(() => onSubmit?.Invoke(input.text));
 
@@ -358,7 +352,7 @@ namespace CatCafe.UI
             GameObject box = new GameObject(name);
             box.transform.SetParent(parent, false);
             box.AddComponent<RectTransform>().sizeDelta = new Vector2(220f, 40f);
-            box.AddComponent<Image>().color = new Color(0.08f, 0.10f, 0.16f, 1f);
+            box.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Surface;
 
             GameObject textArea = new GameObject("TextArea");
             textArea.transform.SetParent(box.transform, false);

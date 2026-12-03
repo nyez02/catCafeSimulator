@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using CatCafe.Core;
+using CatCafe.Data.Configs;
 using CatCafe.Maps;
+using UnityEngine;
 
 namespace CatCafe.Branches
 {
@@ -81,12 +83,10 @@ namespace CatCafe.Branches
     /// 4. Tiệm Bánh Hoàng Gia (Royal Patisserie - 10 bàn + VIP/Nhà phê bình yêu cầu MeoBaTu/MeoXiem vui vẻ)
     /// 5. Penthouse Trên Mây (Skyline Penthouse - 12 bàn + Sự kiện Night Gala x3 doanh thu)
     /// </summary>
-    public class BranchProgressionManager : MonoBehaviour
+    public class BranchProgressionManager : PersistentSingleton<BranchProgressionManager>
     {
-        public static BranchProgressionManager Instance { get; private set; }
-
         [Header("Branches")]
-        public string currentBranchId = "branch_1_vintage";
+        public string currentBranchId = GameConstants.Branches.Vintage;
         public float totalLifetimeRevenue = 0f;
         public List<BranchDefinition> branches = new List<BranchDefinition>();
         public List<BranchProgressRecord> progressRecords = new List<BranchProgressRecord>();
@@ -104,29 +104,21 @@ namespace CatCafe.Branches
         public event Action<bool> OnNightGalaChanged;
         public event Action OnProgressUpdated;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
             EnsureDefaultBranches();
             EnsureProgressRecords();
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
-        private void OnDestroy()
+        protected override void OnSingletonDestroy()
         {
             UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
         private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
         {
-            if (scene.name != "MainMenu")
+            if (scene.name != GameConstants.Scenes.MainMenu)
             {
                 ApplyCurrentBranchToScene(false);
             }
@@ -153,158 +145,58 @@ namespace CatCafe.Branches
         {
             if (branches != null && branches.Count >= 5) return;
 
-            branches = new List<BranchDefinition>
+            BranchBalanceConfig cfg = BranchBalanceConfig.Default;
+            if (cfg != null && cfg.branches != null && cfg.branches.Count >= 5)
             {
-                new BranchDefinition
+                branches = new List<BranchDefinition>(cfg.branches.Count);
+                for (int i = 0; i < cfg.branches.Count; i++)
                 {
-                    branchId = "branch_1_vintage",
-                    branchNumber = 1,
-                    branchName = "Màn 1: Tiệm Nhỏ Đầu Ngõ",
-                    themeId = "cozy_vintage",
-                    badgeEmoji = "",
-                    description = "Quán cà phê gỗ sồi ấm cúng đầu tiên trong con hẻm yên bình.",
-                    specialMechanicDesc = "Không gian khởi nghiệp tiêu chuẩn • Tối đa 4 bàn.",
-                    requiredStars = 0,
-                    requiredRevenue = 0f,
-                    initialUnlockedTables = 2,
-                    maxTables = 4,
-                    shiftDurationSeconds = 90f,
-                    rushHourStartTime = 35f,
-                    rushHourDuration = 20f,
-                    rushHourSpawnInterval = 4.5f,
-                    targetRevenue1Star = 100f,
-                    targetRevenue2Star = 220f,
-                    targetRevenue3Star = 360f,
-                    completionGems = 10,
-                    completionBonusMoney = 50f,
-                    menuItems = new List<BranchMenuItem>
+                    BranchConfigEntry src = cfg.branches[i];
+                    var def = new BranchDefinition
                     {
-                        new BranchMenuItem { itemId = "v_den", displayName = "Cà Phê Đen Đá", iconEmoji = "", price = 14f },
-                        new BranchMenuItem { itemId = "v_bacxiu", displayName = "Bạc Xỉu Mèo", iconEmoji = "", price = 18f },
-                        new BranchMenuItem { itemId = "v_cookie", displayName = "Bánh Quy Bơ", iconEmoji = "", price = 12f }
-                    }
-                },
-                new BranchDefinition
-                {
-                    branchId = "branch_2_sakura",
-                    branchNumber = 2,
-                    branchName = "Màn 2: Vườn Trà Anh Đào",
-                    themeId = "sakura_zen",
-                    badgeEmoji = "",
-                    description = "Không gian Nhật Bản dịu mát cùng hoa anh đào rơi và trà đạo.",
-                    specialMechanicDesc = "Góc Check-in chụp ảnh cùng mèo thưởng trực tiếp pawGems!",
-                    requiredStars = 3,
-                    requiredRevenue = 250f,
-                    initialUnlockedTables = 3,
-                    maxTables = 6,
-                    shiftDurationSeconds = 100f,
-                    rushHourStartTime = 35f,
-                    rushHourDuration = 25f,
-                    rushHourSpawnInterval = 4f,
-                    targetRevenue1Star = 180f,
-                    targetRevenue2Star = 340f,
-                    targetRevenue3Star = 520f,
-                    completionGems = 15,
-                    completionBonusMoney = 90f,
-                    hasCheckInCorner = true,
-                    menuItems = new List<BranchMenuItem>
+                        branchId = src.branchId,
+                        branchNumber = src.branchNumber,
+                        branchName = src.branchName,
+                        themeId = src.themeId,
+                        badgeEmoji = src.badgeLabel,
+                        description = src.description,
+                        specialMechanicDesc = src.specialMechanicDesc,
+                        requiredStars = src.requiredStars,
+                        requiredRevenue = src.requiredRevenue,
+                        initialUnlockedTables = src.initialUnlockedTables,
+                        maxTables = src.maxTables,
+                        shiftDurationSeconds = src.shiftDurationSeconds,
+                        rushHourStartTime = src.rushHourStartTime,
+                        rushHourDuration = src.rushHourDuration,
+                        rushHourSpawnInterval = src.rushHourSpawnInterval,
+                        targetRevenue1Star = src.targetRevenue1Star,
+                        targetRevenue2Star = src.targetRevenue2Star,
+                        targetRevenue3Star = src.targetRevenue3Star,
+                        completionGems = src.completionGems,
+                        completionBonusMoney = src.completionBonusMoney,
+                        hasCheckInCorner = src.hasCheckInCorner,
+                        hasHeatwaveMechanic = src.hasHeatwaveMechanic,
+                        hasRoyalCriticVIP = src.hasRoyalCriticVIP,
+                        hasNightGalaEvent = src.hasNightGalaEvent,
+                        menuItems = new List<BranchMenuItem>()
+                    };
+                    if (src.menuItems != null)
                     {
-                        new BranchMenuItem { itemId = "s_matcha", displayName = "Matcha Latte", iconEmoji = "", price = 24f },
-                        new BranchMenuItem { itemId = "s_sakura", displayName = "Trà Hoa Anh Đào", iconEmoji = "", price = 28f },
-                        new BranchMenuItem { itemId = "s_mochi", displayName = "Mochi Dâu Mèo", iconEmoji = "", price = 20f }
+                        for (int m = 0; m < src.menuItems.Count; m++)
+                        {
+                            BranchConfigMenuEntry item = src.menuItems[m];
+                            def.menuItems.Add(new BranchMenuItem
+                            {
+                                itemId = item.itemId,
+                                displayName = item.displayName,
+                                iconEmoji = item.iconLabel,
+                                price = item.price
+                            });
+                        }
                     }
-                },
-                new BranchDefinition
-                {
-                    branchId = "branch_3_beach",
-                    branchNumber = 3,
-                    branchName = "Màn 3: Quán Cà Phê Bãi Biển",
-                    themeId = "tropical_beach",
-                    badgeEmoji = "",
-                    description = "Quán ven biển ngập nắng vàng nhiệt đới, đông đúc du khách.",
-                    specialMechanicDesc = "Nắng nóng làm khách mất kiên nhẫn nếu thiếu Ô/Quạt làm mát trong Shop Decor!",
-                    requiredStars = 8,
-                    requiredRevenue = 800f,
-                    initialUnlockedTables = 4,
-                    maxTables = 8,
-                    shiftDurationSeconds = 105f,
-                    rushHourStartTime = 30f,
-                    rushHourDuration = 28f,
-                    rushHourSpawnInterval = 3.5f,
-                    targetRevenue1Star = 260f,
-                    targetRevenue2Star = 480f,
-                    targetRevenue3Star = 720f,
-                    completionGems = 20,
-                    completionBonusMoney = 140f,
-                    hasHeatwaveMechanic = true,
-                    menuItems = new List<BranchMenuItem>
-                    {
-                        new BranchMenuItem { itemId = "b_coconut", displayName = "Sinh Tố Dừa Mèo", iconEmoji = "", price = 32f },
-                        new BranchMenuItem { itemId = "b_coldbrew", displayName = "Cold Brew Cam", iconEmoji = "", price = 30f },
-                        new BranchMenuItem { itemId = "b_icecream", displayName = "Kem Dừa Nhiệt Đới", iconEmoji = "", price = 26f }
-                    }
-                },
-                new BranchDefinition
-                {
-                    branchId = "branch_4_royal",
-                    branchNumber = 4,
-                    branchName = "Màn 4: Tiệm Bánh Hoàng Gia",
-                    themeId = "royal_patisserie",
-                    badgeEmoji = "",
-                    description = "Cung điện trà chiều sang trọng đón tiếp giới quý tộc và Nhà Phê Bình.",
-                    specialMechanicDesc = "Khách VIP & Nhà Phê Bình ưu ái Mèo Ba Tư / Mèo Xiêm có độ vui vẻ >= 75%!",
-                    requiredStars = 14,
-                    requiredRevenue = 1800f,
-                    initialUnlockedTables = 5,
-                    maxTables = 10,
-                    shiftDurationSeconds = 110f,
-                    rushHourStartTime = 32f,
-                    rushHourDuration = 30f,
-                    rushHourSpawnInterval = 3.2f,
-                    targetRevenue1Star = 420f,
-                    targetRevenue2Star = 750f,
-                    targetRevenue3Star = 1100f,
-                    completionGems = 28,
-                    completionBonusMoney = 220f,
-                    hasRoyalCriticVIP = true,
-                    menuItems = new List<BranchMenuItem>
-                    {
-                        new BranchMenuItem { itemId = "r_earlgrey", displayName = "Trà Bá Tước Vàng", iconEmoji = "", price = 44f },
-                        new BranchMenuItem { itemId = "r_macaron", displayName = "Macaron Hoàng Gia", iconEmoji = "", price = 50f },
-                        new BranchMenuItem { itemId = "r_creme", displayName = "Bánh Crème Brûlée", iconEmoji = "", price = 40f }
-                    }
-                },
-                new BranchDefinition
-                {
-                    branchId = "branch_5_penthouse",
-                    branchNumber = 5,
-                    branchName = "Màn 5: Penthouse Trên Mây",
-                    themeId = "skyline_penthouse",
-                    badgeEmoji = "",
-                    description = "Skyline Lounge đỉnh cao tầng thượng 5 sao ngắm sao đêm toàn thành phố.",
-                    specialMechanicDesc = "Sự kiện Tiệc Đêm Night Gala kích hoạt x3 toàn bộ doanh thu & tiền tip!",
-                    requiredStars = 22,
-                    requiredRevenue = 3500f,
-                    initialUnlockedTables = 6,
-                    maxTables = 12,
-                    shiftDurationSeconds = 120f,
-                    rushHourStartTime = 35f,
-                    rushHourDuration = 30f,
-                    rushHourSpawnInterval = 2.8f,
-                    targetRevenue1Star = 680f,
-                    targetRevenue2Star = 1200f,
-                    targetRevenue3Star = 1850f,
-                    completionGems = 40,
-                    completionBonusMoney = 350f,
-                    hasNightGalaEvent = true,
-                    menuItems = new List<BranchMenuItem>
-                    {
-                        new BranchMenuItem { itemId = "p_espresso", displayName = "Skyline Gold Espresso", iconEmoji = "", price = 68f },
-                        new BranchMenuItem { itemId = "p_sparkling", displayName = "Mocktail Ánh Sao", iconEmoji = "", price = 82f },
-                        new BranchMenuItem { itemId = "p_tiramisu", displayName = "Tiramisu Mây Trắng", iconEmoji = "", price = 62f }
-                    }
+                    branches.Add(def);
                 }
-            };
+            }
         }
 
         public void EnsureProgressRecords()

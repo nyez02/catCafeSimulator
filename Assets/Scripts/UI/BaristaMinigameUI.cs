@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,9 +14,8 @@ namespace CatCafe.UI
     /// - Pha 2: Vẽ Latte Art hình chân mèo (chạm 5 đốm bọt sữa phát sáng tạo dấu chân mèo).
     /// Thành công nhân đôi tiền tip (x2) và điểm sao (x2) cho đơn VIP!
     /// </summary>
-    public class BaristaMinigameUI : MonoBehaviour
+    public class BaristaMinigameUI : MonoSingleton<BaristaMinigameUI>
     {
-        public static BaristaMinigameUI Instance { get; private set; }
 
         [Header("Settings")]
         public float totalDurationSeconds = 15f;
@@ -46,14 +46,8 @@ namespace CatCafe.UI
 
         public bool IsPlaying => isPlaying;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         public static bool TryStartForVIP(string orderName, Action<float, int> onCompleted)
@@ -92,7 +86,7 @@ namespace CatCafe.UI
                 dotStates[i] = false;
                 if (i < pawPadImages.Count && pawPadImages[i] != null)
                 {
-                    pawPadImages[i].color = new Color(0.55f, 0.45f, 0.38f, 0.9f);
+                    pawPadImages[i].color = CatCafe.UI.UIDesignTokens.Neutral;
                 }
             }
 
@@ -165,7 +159,7 @@ namespace CatCafe.UI
             {
                 poursSuccess++;
                 SoundManager.Instance?.PlayCoin();
-                ToastManager.Instance?.ShowToast("Chuẩn nhịp Espresso! +PERFECT", "", new Color(0.25f, 0.72f, 0.45f, 0.95f));
+                ToastManager.Instance?.ShowToast("Chuẩn nhịp Espresso! +PERFECT", "", CatCafe.UI.UIDesignTokens.Success);
             }
             else
             {
@@ -191,7 +185,7 @@ namespace CatCafe.UI
 
             if (idx < pawPadImages.Count && pawPadImages[idx] != null)
             {
-                pawPadImages[idx].color = new Color(1f, 0.88f, 0.55f, 1f);
+                pawPadImages[idx].color = CatCafe.UI.UIDesignTokens.TextGold;
                 UIAnimationHelper.PunchScale(this, pawPadImages[idx].transform, 1.25f, 0.2f, true);
             }
 
@@ -236,7 +230,7 @@ namespace CatCafe.UI
                 Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
                 CatVFXManager.Instance?.SpawnConfettiCelebration(pos);
                 UIManager.Instance?.ShowFloatingText($"x2 VIP Tip! +50 Coin! ({score:0}%)", pos, Color.yellow);
-                ToastManager.Instance?.ShowToast($"LATTE ART TUYỆT ĐỈNH ({score:0}%)! x2 Tiền Tip & x2 Điểm Sao VIP!", "", new Color(0.95f, 0.65f, 0.15f, 0.98f));
+                ToastManager.Instance?.ShowToast($"LATTE ART TUYỆT ĐỈNH ({score:0}%)! x2 Tiền Tip & x2 Điểm Sao VIP!", "", CatCafe.UI.UIDesignTokens.Primary);
             }
             else if (!skipped)
             {
@@ -282,7 +276,7 @@ namespace CatCafe.UI
 
             Transform dialog = refs.dialog.transform;
 
-            orderTitleText = UIModalBuilder.CreateText(dialog, "OrderTitle", "ĐƠN VIP", 18f, new Color(1f, 0.9f, 0.55f), FontStyles.Bold, TextAlignmentOptions.Center);
+            orderTitleText = UIModalBuilder.CreateText(dialog, "OrderTitle", "ĐƠN VIP", 18f, CatCafe.UI.UIDesignTokens.TextGold, FontStyles.Bold, TextAlignmentOptions.Center);
             RectTransform otRt = orderTitleText.GetComponent<RectTransform>();
             otRt.anchorMin = new Vector2(0f, 1f);
             otRt.anchorMax = new Vector2(1f, 1f);
@@ -290,7 +284,7 @@ namespace CatCafe.UI
             otRt.anchoredPosition = new Vector2(0f, -60f);
             otRt.sizeDelta = new Vector2(-40f, 30f);
 
-            timerText = UIModalBuilder.CreateText(dialog, "TimerTxt", "15.0s", 20f, new Color(1f, 0.5f, 0.45f), FontStyles.Bold, TextAlignmentOptions.Center);
+            timerText = UIModalBuilder.CreateText(dialog, "TimerTxt", "15.0s", 20f, CatCafe.UI.UIDesignTokens.Danger, FontStyles.Bold, TextAlignmentOptions.Center);
             RectTransform tmRt = timerText.GetComponent<RectTransform>();
             tmRt.anchorMin = new Vector2(0f, 1f);
             tmRt.anchorMax = new Vector2(1f, 1f);
@@ -298,7 +292,7 @@ namespace CatCafe.UI
             tmRt.anchoredPosition = new Vector2(0f, -92f);
             tmRt.sizeDelta = new Vector2(-40f, 32f);
 
-            phaseHintText = UIModalBuilder.CreateText(dialog, "HintTxt", "", 13f, new Color(0.85f, 0.90f, 1f), FontStyles.Normal, TextAlignmentOptions.Center);
+            phaseHintText = UIModalBuilder.CreateText(dialog, "HintTxt", "", 13f, CatCafe.UI.UIDesignTokens.TextPrimary, FontStyles.Normal, TextAlignmentOptions.Center);
             RectTransform phRt = phaseHintText.GetComponent<RectTransform>();
             phRt.anchorMin = new Vector2(0f, 1f);
             phRt.anchorMax = new Vector2(1f, 1f);
@@ -315,7 +309,7 @@ namespace CatCafe.UI
             bRt.pivot = new Vector2(0.5f, 1f);
             bRt.anchoredPosition = new Vector2(0f, -158f);
             bRt.sizeDelta = new Vector2(500f, 30f);
-            barBg.AddComponent<Image>().color = new Color(0.18f, 0.20f, 0.28f, 1f);
+            barBg.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             GameObject sweetZone = new GameObject("SweetZone");
             sweetZone.transform.SetParent(barBg.transform, false);
@@ -323,15 +317,15 @@ namespace CatCafe.UI
             szRt.anchorMin = new Vector2(0.34f, 0f);
             szRt.anchorMax = new Vector2(0.66f, 1f);
             szRt.sizeDelta = Vector2.zero;
-            sweetZone.AddComponent<Image>().color = new Color(0.24f, 0.78f, 0.45f, 0.85f);
+            sweetZone.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Success;
 
             GameObject needle = new GameObject("Needle");
             needle.transform.SetParent(barBg.transform, false);
             meterNeedle = needle.AddComponent<RectTransform>();
             meterNeedle.sizeDelta = new Vector2(14f, 38f);
-            needle.AddComponent<Image>().color = new Color(1f, 0.88f, 0.25f, 1f);
+            needle.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.TextGold;
 
-            pourButton = UIModalBuilder.CreateButton(dialog, "PourBtn", "Rót Espresso Đúng Nhịp! (Space)", new Color(0.90f, 0.52f, 0.20f), new Vector2(320f, 40f), 15f);
+            pourButton = UIModalBuilder.CreateButton(dialog, "PourBtn", "Rót Espresso Đúng Nhịp! (Space)", CatCafe.UI.UIDesignTokens.Primary, new Vector2(320f, 40f), 15f);
             RectTransform pbRt = pourButton.GetComponent<RectTransform>();
             pbRt.anchorMin = new Vector2(0.5f, 1f);
             pbRt.anchorMax = new Vector2(0.5f, 1f);
@@ -348,7 +342,7 @@ namespace CatCafe.UI
             ccRt.pivot = new Vector2(0.5f, 0f);
             ccRt.anchoredPosition = new Vector2(0f, 92f);
             ccRt.sizeDelta = new Vector2(210f, 180f);
-            cupCanvas.AddComponent<Image>().color = new Color(0.32f, 0.20f, 0.13f, 0.98f);
+            cupCanvas.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Primary;
 
             Vector2[] padPositions =
             {
@@ -372,7 +366,7 @@ namespace CatCafe.UI
 
             for (int i = 0; i < padPositions.Length; i++)
             {
-                Button dotBtn = UIModalBuilder.CreateButton(cupCanvas.transform, $"PawPad_{i}", "", new Color(0.55f, 0.45f, 0.38f, 0.9f), padSizes[i], i == 0 ? 22f : 14f);
+                Button dotBtn = UIModalBuilder.CreateButton(cupCanvas.transform, $"PawPad_{i}", "", CatCafe.UI.UIDesignTokens.Neutral, padSizes[i], i == 0 ? 22f : 14f);
                 RectTransform dRt = dotBtn.GetComponent<RectTransform>();
                 dRt.anchoredPosition = padPositions[i];
                 int capturedIdx = i;
@@ -389,7 +383,7 @@ namespace CatCafe.UI
             scRt.anchoredPosition = new Vector2(0f, 52f);
             scRt.sizeDelta = new Vector2(-40f, 28f);
 
-            Button skipBtn = UIModalBuilder.CreateButton(dialog, "SkipBtn", "Giao Ngay (1x)", new Color(0.35f, 0.40f, 0.50f), new Vector2(180f, 34f), 13f);
+            Button skipBtn = UIModalBuilder.CreateButton(dialog, "SkipBtn", "Giao Ngay (1x)", CatCafe.UI.UIDesignTokens.Neutral, new Vector2(180f, 34f), 13f);
             RectTransform skRt = skipBtn.GetComponent<RectTransform>();
             skRt.anchorMin = new Vector2(0.5f, 0f);
             skRt.anchorMax = new Vector2(0.5f, 0f);

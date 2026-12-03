@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System;
 using UnityEngine;
 
-public class AdsManager : MonoBehaviour
+public class AdsManager : PersistentSingleton<AdsManager>
 {
-    public static AdsManager Instance { get; private set; }
 
     [Header("Ads Settings")]
     public bool isAdsEnabled = true;
@@ -12,15 +12,8 @@ public class AdsManager : MonoBehaviour
     public event Action OnAdStarted;
     public event Action<bool> OnAdFinished;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     /// <summary>

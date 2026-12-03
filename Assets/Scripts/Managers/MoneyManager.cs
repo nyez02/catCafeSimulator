@@ -1,49 +1,39 @@
-using UnityEngine;
 using System;
+using CatCafe.Core;
+using UnityEngine;
 
-public class MoneyManager : MonoBehaviour
+/// <summary>
+/// Manages the cafe's primary currency balance and notifies listeners on balance changes.
+/// </summary>
+public class MoneyManager : MonoSingleton<MoneyManager>
 {
-    public static MoneyManager Instance { get; private set; }
-
     public float CurrentMoney { get; private set; }
 
-    // Event triggered whenever money changes (UI can listen to this)
     public event Action<float> OnMoneyChanged;
-
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-    }
 
     public void AddMoney(float amount)
     {
+        if (amount <= 0f) return;
         CurrentMoney += amount;
         OnMoneyChanged?.Invoke(CurrentMoney);
-        Debug.Log($"Earned ${amount}. Total: ${CurrentMoney}");
     }
 
     public bool SpendMoney(float amount)
     {
+        if (amount <= 0f) return true;
         if (CurrentMoney >= amount)
         {
             CurrentMoney -= amount;
             OnMoneyChanged?.Invoke(CurrentMoney);
-            Debug.Log($"Spent ${amount}. Remaining: ${CurrentMoney}");
             return true;
         }
-        
-        Debug.Log("Not enough money!");
+
         return false;
     }
 
     public void LoadMoney(float savedMoney)
     {
-        CurrentMoney = savedMoney;
+        CurrentMoney = Mathf.Max(0f, savedMoney);
         OnMoneyChanged?.Invoke(CurrentMoney);
     }
 }

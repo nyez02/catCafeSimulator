@@ -8,6 +8,7 @@
     "com.unity.multiplayer.center": "2.0.1",
     "com.unity.netcode.gameobjects": "2.14.0",
     "com.unity.render-pipelines.universal": "17.6.0",
+    "com.unity.services.levelplay": "9.7.0",
     "com.unity.services.multiplayer": "2.5.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.accessibility": "1.0.0",

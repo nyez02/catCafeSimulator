@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -71,8 +72,8 @@ public static class CatCafeValidator
         foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
         {
             if (!s.enabled) continue;
-            if (s.path == "Assets/Scenes/MainMenu.unity") hasMainMenu = true;
-            if (s.path == "Assets/CafeScene.unity") hasCafeScene = true;
+            if (s.path == GameConstants.Scenes.MainMenuPath) hasMainMenu = true;
+            if (s.path == GameConstants.Scenes.CafeScenePath) hasCafeScene = true;
         }
 
         if (!hasMainMenu) errors.Add("EditorBuildSettings thiếu Assets/Scenes/MainMenu.unity (enabled).");
@@ -81,9 +82,22 @@ public static class CatCafeValidator
 
     private static void ValidateAssetsAndPrefabs(List<string> errors, List<string> warnings)
     {
-        if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/TextMesh Pro/Resources/TMP Settings.asset") == null)
+        if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(GameConstants.AssetPaths.TmpSettingsAsset) == null)
         {
             errors.Add("Thiếu Assets/TextMesh Pro/Resources/TMP Settings.asset.");
+        }
+
+        if (AssetDatabase.LoadAssetAtPath<CatCafe.Data.Configs.EconomyBalanceConfig>(GameConstants.AssetPaths.EconomyConfigAsset) == null)
+        {
+            errors.Add("Thiếu ScriptableObject cấu hình " + GameConstants.AssetPaths.EconomyConfigAsset);
+        }
+        if (AssetDatabase.LoadAssetAtPath<CatCafe.Data.Configs.BranchBalanceConfig>(GameConstants.AssetPaths.BranchConfigAsset) == null)
+        {
+            errors.Add("Thiếu ScriptableObject cấu hình " + GameConstants.AssetPaths.BranchConfigAsset);
+        }
+        if (AssetDatabase.LoadAssetAtPath<CatCafe.Data.Configs.ProgressionBalanceConfig>(GameConstants.AssetPaths.ProgressionConfigAsset) == null)
+        {
+            errors.Add("Thiếu ScriptableObject cấu hình " + GameConstants.AssetPaths.ProgressionConfigAsset);
         }
 
         string[] catDataGuids = AssetDatabase.FindAssets("t:CatData", new[] { "Assets"});
@@ -92,11 +106,11 @@ public static class CatCafeValidator
         string[] levelDataGuids = AssetDatabase.FindAssets("t:LevelData", new[] { "Assets"});
         if (levelDataGuids.Length == 0) errors.Add("Không tìm thấy LevelData asset nào trong Assets.");
 
-        GameObject defaultCat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab");
+        GameObject defaultCat = AssetDatabase.LoadAssetAtPath<GameObject>(GameConstants.AssetPaths.DefaultCatPrefab);
         if (defaultCat == null) errors.Add("Thiếu prefab mèo mặc định LittleCat_Idle.prefab.");
 
         // Kiểm tra Networking Assets & Spec
-        GameObject netPlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Multiplayer/Net_CoopPlayer.prefab");
+        GameObject netPlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameConstants.AssetPaths.NetPlayerPrefab);
         if (netPlayerPrefab == null) errors.Add("Thiếu Assets/Multiplayer/Net_CoopPlayer.prefab.");
         else
         {
@@ -135,17 +149,17 @@ public static class CatCafeValidator
 
     private static void ValidateMainMenuScene(List<string> errors, List<string> warnings)
     {
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/MainMenu.unity") == null)
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(GameConstants.Scenes.MainMenuPath) == null)
         {
             errors.Add("Không tồn tại Assets/Scenes/MainMenu.unity.");
             return;
         }
 
-        EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
+        EditorSceneManager.OpenScene(GameConstants.Scenes.MainMenuPath, OpenSceneMode.Single);
 
         if (Camera.main == null) errors.Add("[MainMenu] Thiếu MainCamera.");
 
-        ValidateEventSystem("MainMenu", errors, warnings);
+        ValidateEventSystem(GameConstants.Scenes.MainMenu, errors, warnings);
 
         Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
         if (canvas == null)
@@ -154,7 +168,7 @@ public static class CatCafeValidator
         }
         else
         {
-            ValidateCanvasScaler("MainMenu", canvas, errors);
+            ValidateCanvasScaler(GameConstants.Scenes.MainMenu, canvas, errors);
             if (canvas.transform.Find("Btn_MainMenuSettings") == null)
             {
                 errors.Add("[MainMenu] Canvas thiếu nút Btn_MainMenuSettings ở góc trên phải.");
@@ -195,13 +209,13 @@ public static class CatCafeValidator
 
     private static void ValidateCafeScene(List<string> errors, List<string> warnings)
     {
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/CafeScene.unity") == null)
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(GameConstants.Scenes.CafeScenePath) == null)
         {
             errors.Add("Không tồn tại Assets/CafeScene.unity.");
             return;
         }
 
-        EditorSceneManager.OpenScene("Assets/CafeScene.unity", OpenSceneMode.Single);
+        EditorSceneManager.OpenScene(GameConstants.Scenes.CafeScenePath, OpenSceneMode.Single);
 
         if (Camera.main == null)
         {
@@ -240,7 +254,7 @@ public static class CatCafeValidator
             }
         }
 
-        ValidateEventSystem("CafeScene", errors, warnings);
+        ValidateEventSystem(GameConstants.Scenes.CafeScene, errors, warnings);
 
         PlayerMove playerMove = UnityEngine.Object.FindFirstObjectByType<PlayerMove>();
         if (playerMove == null) errors.Add("[CafeScene] Thiếu PlayerMove.");
@@ -359,7 +373,7 @@ public static class CatCafeValidator
         }
         else
         {
-            ValidateCanvasScaler("CafeScene", canvas, errors);
+            ValidateCanvasScaler(GameConstants.Scenes.CafeScene, canvas, errors);
             if (canvas.transform.Find("TopHUD_Bar") == null) errors.Add("[CafeScene] Canvas thiếu TopHUD_Bar.");
             if (canvas.transform.Find("Bottom_ActionDock") == null) errors.Add("[CafeScene] Canvas thiếu Bottom_ActionDock.");
             if (canvas.transform.Find("HUD_QuestTracker") == null) errors.Add("[CafeScene] Canvas thiếu HUD_QuestTracker.");

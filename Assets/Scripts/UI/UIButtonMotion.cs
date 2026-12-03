@@ -14,8 +14,9 @@ public class UIButtonMotion : MonoBehaviour,
     ISelectHandler, IDeselectHandler
 {
     [SerializeField] private float hoverScale = 1.04f;
-    [SerializeField] private float pressedScale = 0.93f;
+    [SerializeField] private float pressedScale = 0.94f;
     [SerializeField] private float transitionSpeed = 16f;
+    [SerializeField] private bool playClickSound = true;
 
     private Vector3 baseScale = Vector3.one;
     private bool baseCaptured = false;
@@ -80,6 +81,10 @@ public class UIButtonMotion : MonoBehaviour,
     {
         isPressed = true;
         DriveTargetScale();
+        if (playClickSound && (selectable == null || selectable.IsInteractable()))
+        {
+            CatCafe.Audio.AudioManager.Instance?.PlayClick();
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)

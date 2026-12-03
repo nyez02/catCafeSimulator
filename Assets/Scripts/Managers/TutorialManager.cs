@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using UnityEngine;
 
@@ -17,9 +18,8 @@ public enum TutorialStep
 /// - Tự động kích hoạt cho người chơi mới (kèm nút Bỏ Qua).
 /// - Tương thích hoàn toàn với chế độ Solo lẫn mở phòng Co-op Online ngay từ đầu.
 /// </summary>
-public class TutorialManager : MonoBehaviour
+public class TutorialManager : MonoSingleton<TutorialManager>
 {
-    public static TutorialManager Instance { get; private set; }
 
     [Header("State")]
     public TutorialStep currentStep = TutorialStep.NotStarted;
@@ -31,14 +31,8 @@ public class TutorialManager : MonoBehaviour
     public event Action<TutorialStep, string> OnTutorialStepChanged;
     public event Action OnTutorialFinished;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
     }
 
     public void StartTutorial()

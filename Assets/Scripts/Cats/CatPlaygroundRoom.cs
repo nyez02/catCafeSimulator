@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,9 +18,8 @@ public enum PlaygroundStationType
 /// Gồm Trụ cào móng, Bồn tắm Spa, Đồ chơi tương tác giúp mèo & nhân viên mèo hồi Thể Lực (Stamina),
 /// tăng độ vui vẻ và thăng cấp Sao (Star Level 1..5).
 /// </summary>
-public class CatPlaygroundRoom : MonoBehaviour
+public class CatPlaygroundRoom : MonoSingleton<CatPlaygroundRoom>
 {
-    public static CatPlaygroundRoom Instance { get; private set; }
 
     [Header("3D Station Transforms (Optional - Auto Resolved)")]
     public Transform scratchingPostPoint;
@@ -35,14 +35,8 @@ public class CatPlaygroundRoom : MonoBehaviour
     private Transform cardsContainer;
     private TextMeshProUGUI statusText;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
         ResolveSceneStations();
     }
 

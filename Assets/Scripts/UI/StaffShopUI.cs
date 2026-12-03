@@ -1,24 +1,18 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class StaffShopUI : MonoBehaviour
+public class StaffShopUI : MonoSingleton<StaffShopUI>
 {
-    public static StaffShopUI Instance { get; private set; }
 
     [Header("UI References")]
     public GameObject panel;
     public Transform itemsContainer;
     public UnityEngine.UI.Button closeButton;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         BuildUIHierarchyIfNeeded();
         if (panel != null) panel.SetActive(false);
@@ -38,7 +32,7 @@ public class StaffShopUI : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (StaffManager.Instance != null)
         {
@@ -116,7 +110,7 @@ public class StaffShopUI : MonoBehaviour
         cardRt.sizeDelta = new Vector2(580f, 138f);
 
         var bg = card.AddComponent<UnityEngine.UI.Image>();
-        bg.color = new Color(0.18f, 0.16f, 0.24f, 0.95f);
+        bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
         var layout = card.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(16, 16, 10, 10);
@@ -130,10 +124,10 @@ public class StaffShopUI : MonoBehaviour
         bool isHired = StaffManager.Instance.IsHired(staff.staffId);
 
         CreateText(card.transform, $"{staff.iconEmoji} {staff.staffName}", 19f, FontStyles.Bold, Color.white, 28f);
-        CreateText(card.transform, $"{staff.description} <color=#FFD700>(+${staff.passiveIncomePerSec}/giây)</color>", 14f, FontStyles.Normal, new Color(0.88f, 0.88f, 0.92f), 40f);
+        CreateText(card.transform, $"{staff.description} <color=#FFD700>(+${staff.passiveIncomePerSec}/giây)</color>", 14f, FontStyles.Normal, CatCafe.UI.UIDesignTokens.TextPrimary, 40f);
 
         string btnLabel = isHired ? "Đã Đi Làm ": $"Thuê (${staff.costMoney:0})";
-        Color btnColor = isHired ? new Color(0.4f, 0.4f, 0.4f) : new Color(0.9f, 0.5f, 0.2f);
+        Color btnColor = isHired ? CatCafe.UI.UIDesignTokens.Neutral : CatCafe.UI.UIDesignTokens.Primary;
         UnityEngine.UI.Button btn = UIModalBuilder.CreateButton(card.transform, "HireButton", btnLabel, btnColor, new Vector2(220f, 38f), 15f);
         btn.interactable = !isHired;
         btn.onClick.AddListener(() =>

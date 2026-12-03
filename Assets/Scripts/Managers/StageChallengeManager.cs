@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -34,9 +35,8 @@ namespace CatCafe.Branches
     /// Theo dõi tiến trình phục vụ khách, tiền tip, độ vui vẻ mèo, chuỗi không để khách giận, VIP/doanh thu,
     /// trao sao (1-3), thưởng pawGems và Rương Mèo.
     /// </summary>
-    public class StageChallengeManager : MonoBehaviour
+    public class StageChallengeManager : PersistentSingleton<StageChallengeManager>
     {
-        public static StageChallengeManager Instance { get; private set; }
 
         [Header("25 Stage Challenges")]
         public List<StageChallengeDefinition> challenges = new List<StageChallengeDefinition>();
@@ -59,15 +59,8 @@ namespace CatCafe.Branches
         public event Action OnChallengesUpdated;
         public event Action<StageChallengeDefinition, int> OnStageStarImproved;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             EnsureDefault25Challenges();
         }

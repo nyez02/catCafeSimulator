@@ -599,5 +599,187 @@ namespace CatCafe.Tests
             Assert.IsNotNull(balanceData);
             Assert.Greater((float)balanceData.GetType().GetField("networkSnapshotHz").GetValue(balanceData), 0f);
         }
+
+        [Test]
+        public void UiSystemUsesUnifiedCozyEspressoDesignTokensAndLayerTable()
+        {
+            Type tokensType = FindType("CatCafe.UI.UIDesignTokens");
+            Assert.IsNotNull(tokensType);
+            tokensType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+
+            object data = tokensType.GetProperty("Data", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            string themeName = (string)data.GetType().GetField("themeName").GetValue(data);
+            Assert.AreEqual("Cozy Espresso Signature", themeName);
+
+            // 4-step typography scale
+            Assert.AreEqual(26f, (float)tokensType.GetProperty("FontTitle").GetValue(null));
+            Assert.AreEqual(18f, (float)tokensType.GetProperty("FontHeading").GetValue(null));
+            Assert.AreEqual(15f, (float)tokensType.GetProperty("FontBody").GetValue(null));
+            Assert.AreEqual(12f, (float)tokensType.GetProperty("FontCaption").GetValue(null));
+
+            // SnapFontSize maps any arbitrary size to 1 of the 4 steps
+            MethodInfo snap = tokensType.GetMethod("SnapFontSize", BindingFlags.Public | BindingFlags.Static);
+            Assert.AreEqual(26f, (float)snap.Invoke(null, new object[] { 24f }));
+            Assert.AreEqual(18f, (float)snap.Invoke(null, new object[] { 18f }));
+            Assert.AreEqual(15f, (float)snap.Invoke(null, new object[] { 14f }));
+            Assert.AreEqual(12f, (float)snap.Invoke(null, new object[] { 11f }));
+
+            // Distinct sortingOrder layer table
+            int lHud = (int)tokensType.GetField("LayerHud").GetValue(null);
+            int lWorld = (int)tokensType.GetField("LayerWorldBubble").GetValue(null);
+            int lMenu = (int)tokensType.GetField("LayerMenu").GetValue(null);
+            int lModal = (int)tokensType.GetField("LayerModal").GetValue(null);
+            int lToast = (int)tokensType.GetField("LayerToast").GetValue(null);
+            int lLoad = (int)tokensType.GetField("LayerLoading").GetValue(null);
+            Assert.Less(lHud, lWorld);
+            Assert.Less(lWorld, lMenu);
+            Assert.Less(lMenu, lModal);
+            Assert.Less(lModal, lToast);
+            Assert.Less(lToast, lLoad);
+        }
+
+        [Test]
+        public void GameConstantsAndScriptableObjectConfigsAreValid()
+        {
+            // Verify CatCafe.Core.GameConstants
+            Type constantsType = FindType("CatCafe.Core.GameConstants");
+            Assert.IsNotNull(constantsType, "CatCafe.Core.GameConstants must exist.");
+
+            Type scenesType = constantsType.GetNestedType("Scenes");
+            Assert.AreEqual("MainMenu", scenesType.GetField("MainMenu").GetValue(null));
+            Assert.AreEqual("CafeScene", scenesType.GetField("CafeScene").GetValue(null));
+
+            Type prefsType = constantsType.GetNestedType("Prefs");
+            Assert.IsFalse(string.IsNullOrWhiteSpace((string)prefsType.GetField("PlayerName").GetValue(null)));
+            Assert.IsFalse(string.IsNullOrWhiteSpace((string)prefsType.GetField("AudioMaster").GetValue(null)));
+            Assert.IsFalse(string.IsNullOrWhiteSpace((string)prefsType.GetField("TutorialCompleted").GetValue(null)));
+
+            // Verify ScriptableObject configs load via .Default with valid data
+            Type econType = FindType("CatCafe.Data.Configs.EconomyBalanceConfig");
+            Assert.IsNotNull(econType, "EconomyBalanceConfig must exist.");
+            econType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            object econ = econType.GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            Assert.IsNotNull(econ);
+            Assert.Greater((float)econType.GetField("initialTableUnlockCost").GetValue(econ), 0f);
+            Assert.Greater((float)econType.GetField("piggyBankMaxCapacity").GetValue(econ), 0f);
+
+            Type branchType = FindType("CatCafe.Data.Configs.BranchBalanceConfig");
+            Assert.IsNotNull(branchType, "BranchBalanceConfig must exist.");
+            branchType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            object branch = branchType.GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            Assert.IsNotNull(branch);
+            IList branchList = branchType.GetField("branches").GetValue(branch) as IList;
+            Assert.IsNotNull(branchList);
+            Assert.AreEqual(5, branchList.Count, "BranchBalanceConfig must define all 5 branches.");
+
+            Type progType = FindType("CatCafe.Data.Configs.ProgressionBalanceConfig");
+            Assert.IsNotNull(progType, "ProgressionBalanceConfig must exist.");
+            progType.GetMethod("Reload", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+            object prog = progType.GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            Assert.IsNotNull(prog);
+            IList rewards = progType.GetField("dailyRewards").GetValue(prog) as IList;
+            IList quests = progType.GetField("dailyQuests").GetValue(prog) as IList;
+            IList milestones = progType.GetField("activityMilestones").GetValue(prog) as IList;
+            Assert.AreEqual(7, rewards.Count, "ProgressionBalanceConfig must define 7 daily rewards.");
+            Assert.GreaterOrEqual(quests.Count, 6, "ProgressionBalanceConfig must define at least 6 daily quests.");
+            Assert.AreEqual(4, milestones.Count, "ProgressionBalanceConfig must define 4 activity milestones.");
+        }
+
+        [Test]
+        public void CoreManagersInheritMonoSingletonAndGameFormatHelperFormatsCorrectly()
+        {
+            Type monoSingletonOpen = FindType("CatCafe.Core.MonoSingleton`1");
+            Assert.IsNotNull(monoSingletonOpen, "MonoSingleton<T> must exist in CatCafe.Core.");
+
+            string[] managerNames =
+            {
+                "MoneyManager",
+                "ShopManager",
+                "LuckyPiggyBank",
+                "DailyRewardManager",
+                "DailyQuestManager",
+                "CatCafe.Branches.BranchProgressionManager",
+                "CatCafe.Multiplayer.OnlineSessionManager",
+                "CafeCameraController",
+                "UIManager"
+            };
+
+            foreach (string name in managerNames)
+            {
+                Type t = FindType(name);
+                Assert.IsNotNull(t, $"Expected manager type {name} to exist.");
+                bool inheritsSingleton = false;
+                Type cur = t.BaseType;
+                while (cur != null)
+                {
+                    if (cur.IsGenericType && cur.GetGenericTypeDefinition() == monoSingletonOpen)
+                    {
+                        inheritsSingleton = true;
+                        break;
+                    }
+                    cur = cur.BaseType;
+                }
+                Assert.IsTrue(inheritsSingleton, $"{name} must inherit from MonoSingleton<T> or PersistentSingleton<T>.");
+            }
+
+            // Verify GameFormatHelper
+            Type fmtType = FindType("CatCafe.Core.GameFormatHelper");
+            Assert.IsNotNull(fmtType, "GameFormatHelper must exist in CatCafe.Core.");
+            MethodInfo fmtMoney = fmtType.GetMethod("FormatMoney", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo fmtGems = fmtType.GetMethod("FormatGems", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo fmtDur = fmtType.GetMethod("FormatDuration", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo fmtStars = fmtType.GetMethod("FormatStars", BindingFlags.Public | BindingFlags.Static);
+
+            Assert.AreEqual("$0", (string)fmtMoney.Invoke(null, new object[] { 0f, true }));
+            Assert.AreEqual("$1.5M", (string)fmtMoney.Invoke(null, new object[] { 1500000f, true }));
+            Assert.AreEqual("15K", (string)fmtGems.Invoke(null, new object[] { 15000 }));
+            Assert.AreEqual("-15K", (string)fmtGems.Invoke(null, new object[] { -15000 }));
+            Assert.AreEqual("02:05", (string)fmtDur.Invoke(null, new object[] { 125f }));
+            Assert.AreEqual("00:00", (string)fmtDur.Invoke(null, new object[] { -5f }));
+            Assert.AreEqual("3/5*", (string)fmtStars.Invoke(null, new object[] { 3, 5 }));
+
+            // Verify EconomyTransactionHelper fails closed when MoneyManager/GameManager are absent
+            Type econHelperType = FindType("CatCafe.Managers.EconomyTransactionHelper");
+            Assert.IsNotNull(econHelperType, "EconomyTransactionHelper must exist in CatCafe.Managers.");
+            MethodInfo trySpendMoney = econHelperType.GetMethod("TrySpendMoney", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo trySpendGems = econHelperType.GetMethod("TrySpendGems", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsFalse((bool)trySpendMoney.Invoke(null, new object[] { 100f, false, false }),
+                "EconomyTransactionHelper.TrySpendMoney must fail closed when MoneyManager.Instance is null.");
+            Assert.IsFalse((bool)trySpendGems.Invoke(null, new object[] { 10, false }),
+                "EconomyTransactionHelper.TrySpendGems must fail closed when GameManager.Instance is null.");
+        }
+
+        [Test]
+        public void CutsceneDirectorLoadsAllThreeCinematicSequencesFromJson()
+        {
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/Data/cutscenes.json"), "cutscenes.json must exist.");
+
+            Type dirType = FindType("CatCafe.Cinematics.CutsceneDirector");
+            Assert.IsNotNull(dirType, "CutsceneDirector must exist.");
+
+            GameObject go = new GameObject("Test_CutsceneDirector");
+            try
+            {
+                Component dir = go.AddComponent(dirType);
+                dirType.GetMethod("LoadCatalog")?.Invoke(dir, null);
+                int count = (int)dirType.GetProperty("SequenceCount").GetValue(dir);
+                Assert.GreaterOrEqual(count, 3, "Must load all 3 cinematic cutscenes.");
+
+                MethodInfo getSeq = dirType.GetMethod("GetSequence");
+                string[] ids = { "intro_grand_opening", "branch_grand_opening", "night_gala_opening" };
+                foreach (string id in ids)
+                {
+                    object seq = getSeq.Invoke(dir, new object[] { id });
+                    Assert.IsNotNull(seq, $"Sequence {id} must exist in cutscenes.json.");
+                    var shots = seq.GetType().GetField("shots").GetValue(seq) as System.Collections.ICollection;
+                    Assert.IsNotNull(shots);
+                    Assert.GreaterOrEqual(shots.Count, 2, $"Sequence {id} must have >= 2 shots.");
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
     }
 }

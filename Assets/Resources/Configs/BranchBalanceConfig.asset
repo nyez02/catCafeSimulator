@@ -1,0 +1,205 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1845917f759cb1f6bb03a11870ebbcaf, type: 3}
+  m_Name: BranchBalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CatCafe.Data.Configs.BranchBalanceConfig
+  branches:
+  - branchId: branch_1_vintage
+    branchNumber: 1
+    branchName: Tiem Nho Dau Ngo
+    themeId: cozy_vintage
+    badgeLabel: B1
+    description: Quan ca phe meo am cung dau tien trong con hem nho.
+    specialMechanicDesc: 'Co ban: Phuc vu khach, vuot ve meo va mo rong 4 ban.'
+    requiredStars: 0
+    requiredRevenue: 0
+    initialUnlockedTables: 2
+    maxTables: 4
+    shiftDurationSeconds: 90
+    rushHourStartTime: 30
+    rushHourDuration: 25
+    rushHourSpawnInterval: 4
+    targetRevenue1Star: 100
+    targetRevenue2Star: 250
+    targetRevenue3Star: 400
+    completionGems: 12
+    completionBonusMoney: 60
+    hasCheckInCorner: 0
+    hasHeatwaveMechanic: 0
+    hasRoyalCriticVIP: 0
+    hasNightGalaEvent: 0
+    menuItems:
+    - itemId: espresso
+      displayName: Espresso Co Dien
+      iconLabel: ESP
+      price: 15
+    - itemId: latte_meo
+      displayName: Latte Ve Meo
+      iconLabel: LAT
+      price: 22
+    - itemId: croissant_bo
+      displayName: Banh Sung Bo
+      iconLabel: CRO
+      price: 18
+  - branchId: branch_2_sakura
+    branchNumber: 2
+    branchName: Vuon Tra Anh Dao
+    themeId: sakura_zen
+    badgeLabel: B2
+    description: Khong gian tra dao thanh tinh duoi tan hoa anh dao.
+    specialMechanicDesc: 'Goc Check-in: Tuong tac nhan them Kim Cuong Meo.'
+    requiredStars: 3
+    requiredRevenue: 500
+    initialUnlockedTables: 3
+    maxTables: 6
+    shiftDurationSeconds: 95
+    rushHourStartTime: 30
+    rushHourDuration: 25
+    rushHourSpawnInterval: 3.6
+    targetRevenue1Star: 220
+    targetRevenue2Star: 450
+    targetRevenue3Star: 700
+    completionGems: 18
+    completionBonusMoney: 120
+    hasCheckInCorner: 1
+    hasHeatwaveMechanic: 0
+    hasRoyalCriticVIP: 0
+    hasNightGalaEvent: 0
+    menuItems:
+    - itemId: matcha_latte
+      displayName: Matcha Latte
+      iconLabel: MAT
+      price: 28
+    - itemId: sakura_mochi
+      displayName: Banh Mochi Anh Dao
+      iconLabel: MOC
+      price: 32
+    - itemId: houjicha_tea
+      displayName: Tra Houjicha Rang
+      iconLabel: HOU
+      price: 26
+  - branchId: branch_3_beach
+    branchNumber: 3
+    branchName: Quan Ca Phe Bai Bien
+    themeId: tropical_beach
+    badgeLabel: B3
+    description: Quan ven bien ruc nang voi do uong nhiet doi mat lanh.
+    specialMechanicDesc: 'Nang Nong: Kich hoat may lam mat de giu khach va meo vui ve.'
+    requiredStars: 6
+    requiredRevenue: 1500
+    initialUnlockedTables: 4
+    maxTables: 8
+    shiftDurationSeconds: 100
+    rushHourStartTime: 28
+    rushHourDuration: 28
+    rushHourSpawnInterval: 3.2
+    targetRevenue1Star: 360
+    targetRevenue2Star: 700
+    targetRevenue3Star: 1050
+    completionGems: 24
+    completionBonusMoney: 200
+    hasCheckInCorner: 0
+    hasHeatwaveMechanic: 1
+    hasRoyalCriticVIP: 0
+    hasNightGalaEvent: 0
+    menuItems:
+    - itemId: cold_brew_coconut
+      displayName: Cold Brew Dua Tuoi
+      iconLabel: CLD
+      price: 36
+    - itemId: mango_smoothie
+      displayName: Sinh To Xoai Bien
+      iconLabel: MNG
+      price: 42
+    - itemId: passion_soda
+      displayName: Soda Chanh Day
+      iconLabel: PAS
+      price: 34
+  - branchId: branch_4_royal
+    branchNumber: 4
+    branchName: Tiem Banh Hoang Gia
+    themeId: royal_patisserie
+    badgeLabel: B4
+    description: Phong tra kieu Phap sang trong voi banh ngot thuong hang.
+    specialMechanicDesc: 'VIP Nha Phe Binh: Meo quy toc vui ve nhan doi tip.'
+    requiredStars: 9
+    requiredRevenue: 3500
+    initialUnlockedTables: 5
+    maxTables: 10
+    shiftDurationSeconds: 105
+    rushHourStartTime: 26
+    rushHourDuration: 30
+    rushHourSpawnInterval: 2.9
+    targetRevenue1Star: 550
+    targetRevenue2Star: 1050
+    targetRevenue3Star: 1550
+    completionGems: 32
+    completionBonusMoney: 350
+    hasCheckInCorner: 0
+    hasHeatwaveMechanic: 0
+    hasRoyalCriticVIP: 1
+    hasNightGalaEvent: 0
+    menuItems:
+    - itemId: royal_macaron
+      displayName: Set Macaron Hoang Gia
+      iconLabel: MAC
+      price: 52
+    - itemId: earl_grey_gold
+      displayName: Tra Ba Tuoc Dat Vang
+      iconLabel: TEA
+      price: 60
+    - itemId: truffle_tiramisu
+      displayName: Tiramisu Truffle
+      iconLabel: TIR
+      price: 56
+  - branchId: branch_5_penthouse
+    branchNumber: 5
+    branchName: Penthouse Tren May
+    themeId: skyline_penthouse
+    badgeLabel: B5
+    description: Tiem ca phe meo dinh cao tren tang thuong thanh pho.
+    specialMechanicDesc: 'Night Gala: Kich hoat su kien x3 doanh thu toan quan.'
+    requiredStars: 12
+    requiredRevenue: 7000
+    initialUnlockedTables: 6
+    maxTables: 12
+    shiftDurationSeconds: 110
+    rushHourStartTime: 25
+    rushHourDuration: 32
+    rushHourSpawnInterval: 2.6
+    targetRevenue1Star: 850
+    targetRevenue2Star: 1600
+    targetRevenue3Star: 2400
+    completionGems: 45
+    completionBonusMoney: 600
+    hasCheckInCorner: 0
+    hasHeatwaveMechanic: 0
+    hasRoyalCriticVIP: 0
+    hasNightGalaEvent: 1
+    menuItems:
+    - itemId: skyline_gold_latte
+      displayName: Skyline Gold Latte
+      iconLabel: SKY
+      price: 75
+    - itemId: gala_champagne_tea
+      displayName: Tra Gala Thuong Hang
+      iconLabel: GAL
+      price: 90
+    - itemId: starlight_parfait
+      displayName: Parfait Anh Sao
+      iconLabel: PAR
+      price: 82
+  checkInCooldownSeconds: 20
+  checkInGemReward: 2
+  coolingBoostDurationSeconds: 25
+  nightGalaDurationSeconds: 20
+  nightGalaRevenueMultiplier: 3

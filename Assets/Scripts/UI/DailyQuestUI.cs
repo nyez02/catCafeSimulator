@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class DailyQuestUI : MonoBehaviour
+public class DailyQuestUI : MonoSingleton<DailyQuestUI>
 {
-    public static DailyQuestUI Instance { get; private set; }
 
     [Header("UI Panels")]
     public GameObject questPanel;
@@ -15,14 +15,8 @@ public class DailyQuestUI : MonoBehaviour
 
     private readonly List<GameObject> spawnedCards = new List<GameObject>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         if (questCardTemplate != null)
         {
@@ -51,7 +45,7 @@ public class DailyQuestUI : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (DailyQuestManager.Instance != null)
         {
@@ -149,7 +143,7 @@ public class DailyQuestUI : MonoBehaviour
             rt.sizeDelta = new Vector2(580f, 82f);
 
             UnityEngine.UI.Image bg = card.AddComponent<UnityEngine.UI.Image>();
-            bg.color = quest.isClaimed ? new Color(0.14f, 0.16f, 0.22f, 0.7f) : new Color(0.16f, 0.20f, 0.30f, 0.92f);
+            bg.color = quest.isClaimed ? CatCafe.UI.UIDesignTokens.Surface : CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 8, 8);
@@ -168,8 +162,8 @@ public class DailyQuestUI : MonoBehaviour
 
             string btnLabel = quest.isClaimed ? "Đã nhận": (quest.IsCompleted ? "Nhận ": "Đang làm");
             Color btnColor = quest.isClaimed
-                ? new Color(0.35f, 0.38f, 0.42f)
-                : (quest.IsCompleted ? new Color(0.22f, 0.72f, 0.35f) : new Color(0.30f, 0.36f, 0.48f));
+                ? CatCafe.UI.UIDesignTokens.Neutral
+                : (quest.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard);
             UIModalBuilder.CreateButton(card.transform, "ClaimBtn", btnLabel, btnColor, new Vector2(140f, 44f), 15f);
         }
 

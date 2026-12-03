@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class LevelManager : MonoBehaviour
+public class LevelManager : MonoSingleton<LevelManager>
 {
-    public static LevelManager Instance { get; private set; }
 
     [Header("Current Level")]
     public LevelData currentLevel;
@@ -26,14 +26,8 @@ public class LevelManager : MonoBehaviour
     public System.Action<int, float> OnShiftCompleted; // (stars, revenueEarned)
     public System.Action<int> OnLevelChanged;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
     }
 
     private void Start()

@@ -1,29 +1,34 @@
-using UnityEngine;
 using System;
+using CatCafe.Core;
+using CatCafe.Data.Configs;
+using UnityEngine;
 
-public class LuckyPiggyBank : MonoBehaviour
+/// <summary>
+/// Manages the Lucky Piggy Bank (Hu Hui Meo) that accumulates a percentage of customer tips
+/// and awards cash + Paw Gems when broken.
+/// </summary>
+public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
 {
-    public static LuckyPiggyBank Instance { get; private set; }
-
     [Header("Hũ Hụi Mèo Tài Lộc Settings")]
     public float currentBalance = 0f;
     public float maxCapacity = 150f;
-    [Range(0.05f, 0.5f)] public float tipCutRate = 0.15f; // Trích 15% tiền tip vào hũ
-    public int bonusGemsOnBreak = 15; // Thưởng 15 kim cương khi đập hũ
+    [Range(0.05f, 0.5f)] public float tipCutRate = 0.15f;
+    public int bonusGemsOnBreak = 15;
 
     public float EffectiveMaxCapacity => maxCapacity + (DecorationManager.Instance != null ? DecorationManager.Instance.GetHuiCapacityBonus() : 0f);
 
-    public event Action<float, float> OnHuiBalanceChanged; // (current, max)
+    public event Action<float, float> OnHuiBalanceChanged;
     public event Action OnHuiBroken;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
+        EconomyBalanceConfig cfg = EconomyBalanceConfig.Default;
+        if (cfg != null)
         {
-            Destroy(gameObject);
-            return;
+            maxCapacity = cfg.piggyBankMaxCapacity;
+            tipCutRate = cfg.piggyBankTipCutRate;
+            bonusGemsOnBreak = cfg.piggyBankBonusGemsOnBreak;
         }
-        Instance = this;
     }
 
     private void Start()
@@ -35,7 +40,7 @@ public class LuckyPiggyBank : MonoBehaviour
         OnHuiBalanceChanged?.Invoke(currentBalance, EffectiveMaxCapacity);
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         if (DecorationManager.Instance != null)
         {
@@ -75,7 +80,8 @@ public class LuckyPiggyBank : MonoBehaviour
     /// </summary>
     public bool BreakHuiBank()
     {
-        if (currentBalance < 10f)
+        float minBreak = EconomyBalanceConfig.Default != null ? EconomyBalanceConfig.Default.piggyBankMinBreakAmount : 10f;
+        if (currentBalance < minBreak)
         {
             UIManager.Instance?.ShowFloatingTextAtCamera("Hũ còn ít tiền quá, hãy tích lũy thêm!", Color.yellow, 2.5f);
             return false;
@@ -100,8 +106,10 @@ public class LuckyPiggyBank : MonoBehaviour
             SoundManager.Instance.PlayCoin();
         }
 
-        UIManager.Instance?.ShowFloatingTextAtCamera($"ĐẬP HŨ THÀNH CÔNG! +${jackpotMoney:0.0} & +{rewardedGems} ", Color.green, 2f);
-        ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +${jackpotMoney:0.0} & +{rewardedGems} !", "", new Color(0.9f, 0.5f, 0.1f, 0.95f));
+        string moneyFmt = GameFormatHelper.FormatMoney(jackpotMoney);
+        string gemsFmt = GameFormatHelper.FormatGems(rewardedGems);
+        UIManager.Instance?.ShowFloatingTextAtCamera($"ĐẬP HŨ THÀNH CÔNG! +{moneyFmt} & +{gemsFmt} Gems!", Color.green, 2f);
+        ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +{moneyFmt} & +{gemsFmt} Gems!", "", GameConstants.Colors.ParseHex(GameConstants.Colors.WarningHex, new Color(0.9f, 0.5f, 0.1f, 0.95f)));
 
         if (CatVFXManager.Instance != null)
         {

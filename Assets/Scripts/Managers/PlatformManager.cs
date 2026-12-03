@@ -1,8 +1,8 @@
+using CatCafe.Core;
 using UnityEngine;
 
-public class PlatformManager : MonoBehaviour
+public class PlatformManager : MonoSingleton<PlatformManager>
 {
-    public static PlatformManager Instance { get; private set; }
 
     [Header("Testing & Emulation")]
     public bool simulateMobileInEditor = true; // Cho phép thử nghiệm cảm ứng mobile ngay trong Unity Editor
@@ -13,14 +13,8 @@ public class PlatformManager : MonoBehaviour
 
     public bool IsMobile { get; private set; }
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         DetectPlatform();
     }

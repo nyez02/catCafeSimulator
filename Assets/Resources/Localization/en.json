@@ -67,6 +67,19 @@
     { "key": "upgrade.max", "value": "Max 5★" },
     { "key": "sys.saved", "value": "Cafe progress saved!" },
     { "key": "sys.not_enough_money", "value": "Not enough coins!" },
-    { "key": "sys.lang_changed", "value": "Language switched to English!" }
+    { "key": "sys.lang_changed", "value": "Language switched to English!" },
+    { "key": "settings.replay_cutscene", "value": "Replay Intro Cutscene" },
+    { "key": "cutscene.skip", "value": "Skip [Esc]" },
+    { "key": "cutscene.intro.title", "value": "CAT CAFE GRAND OPENING" },
+    { "key": "cutscene.intro.shot1", "value": "Welcome to your very own dream Cat Cafe..." },
+    { "key": "cutscene.intro.shot2", "value": "The brass espresso bar is warmed up and ready for the morning rush." },
+    { "key": "cutscene.intro.shot3", "value": "Your adorable 3D cats are waiting to greet the very first guests." },
+    { "key": "cutscene.intro.shot4", "value": "Flip the sign to Open — time to brew, pet, and grow your cafe!" },
+    { "key": "cutscene.branch.title", "value": "NEW BRANCH GRAND OPENING" },
+    { "key": "cutscene.branch.shot1", "value": "A brand-new signature branch has officially opened its doors!" },
+    { "key": "cutscene.branch.shot2", "value": "Serve new VIP guests and master all 5 three-star challenges!" },
+    { "key": "cutscene.gala.title", "value": "NIGHT GALA SHOWTIME" },
+    { "key": "cutscene.gala.shot1", "value": "Penthouse spotlights are blazing — Night Gala has begun!" },
+    { "key": "cutscene.gala.shot2", "value": "Enjoy 3x revenue and tips across the entire cafe during Night Gala!" }
   ]
 }

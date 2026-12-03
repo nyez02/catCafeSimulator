@@ -1,10 +1,10 @@
+using CatCafe.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CatVFXManager : MonoBehaviour
+public class CatVFXManager : PersistentSingleton<CatVFXManager>
 {
-    public static CatVFXManager Instance { get; private set; }
 
     private readonly Queue<ParticleSystem> heartPool = new Queue<ParticleSystem>();
     private readonly Queue<ParticleSystem> coinPool = new Queue<ParticleSystem>();
@@ -15,15 +15,8 @@ public class CatVFXManager : MonoBehaviour
 
     private Material sharedParticleMat;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         PrewarmPools();
     }

@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -37,7 +38,7 @@ public class LevelSelectUI : MonoBehaviour
             }
 
             SoundManager.Instance?.PlayClick();
-            SceneManager.LoadScene("CafeScene");
+            SceneManager.LoadScene(GameConstants.Scenes.CafeScene);
         }
     }
 }

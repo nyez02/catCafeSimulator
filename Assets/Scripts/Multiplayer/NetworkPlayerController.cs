@@ -36,7 +36,7 @@ namespace CatCafe.Multiplayer
 
             if (IsOwner)
             {
-                localPlayerMove = FindFirstObjectByType<PlayerMove>();
+                localPlayerMove = PlayerMove.Instance;
                 string myName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : $"Chủ Quán #{OwnerClientId}";
                 if (string.IsNullOrWhiteSpace(myName)) myName = $"Chủ Quán #{OwnerClientId}";
                 PlayerDisplayName.Value = new FixedString64Bytes(myName);
@@ -62,7 +62,7 @@ namespace CatCafe.Multiplayer
                 if (localPlayerMove == null && Time.unscaledTime >= nextLocalPlayerLookupTime)
                 {
                     nextLocalPlayerLookupTime = Time.unscaledTime + 0.5f;
-                    localPlayerMove = FindFirstObjectByType<PlayerMove>();
+                    localPlayerMove = PlayerMove.Instance;
                 }
 
                 if (localPlayerMove != null)

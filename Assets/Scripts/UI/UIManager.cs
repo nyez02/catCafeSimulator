@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -7,9 +8,8 @@ using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using CatCafe.Social;
 
-public partial class UIManager : MonoBehaviour
+public partial class UIManager : MonoSingleton<UIManager>
 {
-    public static UIManager Instance { get; private set; }
 
     [Header("Top HUD - Currencies & Progress")]
     public TextMeshProUGUI moneyText;
@@ -92,20 +92,14 @@ public partial class UIManager : MonoBehaviour
     private readonly Dictionary<string, GameObject> dockBadges = new Dictionary<string, GameObject>();
     private float hudBadgePollTimer = 0f;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
     private void HandleSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
-        if (scene.name == "MainMenu") return;
+        if (scene.name == GameConstants.Scenes.MainMenu) return;
         EnsureModernHUD();
         ConfigureMobileControls();
         if (MoneyManager.Instance != null) UpdateMoneyUI(MoneyManager.Instance.CurrentMoney);
@@ -320,7 +314,7 @@ public partial class UIManager : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
         UnityEngine.SceneManagement.SceneManager.sceneLoaded -= HandleSceneLoaded;
         if (MoneyManager.Instance != null) MoneyManager.Instance.OnMoneyChanged -= UpdateMoneyUI;

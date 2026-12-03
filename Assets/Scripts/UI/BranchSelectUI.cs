@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,9 +11,8 @@ namespace CatCafe.UI
     /// Bản đồ chọn 5 Chi Nhánh & 25 Mốc Thử Thách 3 Sao + Rương Mèo.
     /// Tự khởi tạo toàn bộ UI bằng code qua UIModalBuilder.
     /// </summary>
-    public class BranchSelectUI : MonoBehaviour
+    public class BranchSelectUI : MonoSingleton<BranchSelectUI>
     {
-        public static BranchSelectUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private Transform branchTabsContainer;
@@ -26,14 +26,8 @@ namespace CatCafe.UI
 
         private string selectedBranchId = "branch_1_vintage";
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         private void OnEnable()
@@ -129,7 +123,7 @@ namespace CatCafe.UI
             hRt.sizeDelta = new Vector2(-44f, 44f);
 
             Image hImg = headerBar.AddComponent<Image>();
-            hImg.color = new Color(0.15f, 0.19f, 0.29f, 0.95f);
+            hImg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             summaryHeaderText = UIModalBuilder.CreateText(headerBar.transform, "SummaryTxt", "⭐ 0 / 75 Sao   •    Tổng doanh thu: $0", 16f, Color.white, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             RectTransform shRt = summaryHeaderText.GetComponent<RectTransform>();
@@ -138,7 +132,7 @@ namespace CatCafe.UI
             shRt.offsetMin = new Vector2(14f, 0f);
             shRt.offsetMax = Vector2.zero;
 
-            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", "Rương Mèo (0)", new Color(0.88f, 0.56f, 0.14f), new Vector2(210f, 34f), 14f);
+            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", "Rương Mèo (0)", CatCafe.UI.UIDesignTokens.Primary, new Vector2(210f, 34f), 14f);
             RectTransform ocRt = openChestBtn.GetComponent<RectTransform>();
             ocRt.anchorMin = new Vector2(1f, 0.5f);
             ocRt.anchorMax = new Vector2(1f, 0.5f);
@@ -180,7 +174,7 @@ namespace CatCafe.UI
             dRt.sizeDelta = new Vector2(-44f, 96f);
 
             Image dImg = detailBox.AddComponent<Image>();
-            dImg.color = new Color(0.14f, 0.17f, 0.26f, 0.95f);
+            dImg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             branchDetailText = UIModalBuilder.CreateText(detailBox.transform, "DetailTxt", "", 14f, Color.white, FontStyles.Normal, TextAlignmentOptions.TopLeft);
             RectTransform dtRt = branchDetailText.GetComponent<RectTransform>();
@@ -189,7 +183,7 @@ namespace CatCafe.UI
             dtRt.offsetMin = new Vector2(14f, 8f);
             dtRt.offsetMax = new Vector2(-8f, -8f);
 
-            activateBranchBtn = UIModalBuilder.CreateButton(detailBox.transform, "ActivateBranchBtn", "Vào Chi Nhánh", new Color(0.22f, 0.68f, 0.42f), new Vector2(185f, 46f), 15f);
+            activateBranchBtn = UIModalBuilder.CreateButton(detailBox.transform, "ActivateBranchBtn", "Vào Chi Nhánh", CatCafe.UI.UIDesignTokens.Success, new Vector2(185f, 46f), 15f);
             RectTransform abRt = activateBranchBtn.GetComponent<RectTransform>();
             abRt.anchorMin = new Vector2(1f, 0.5f);
             abRt.anchorMax = new Vector2(1f, 0.5f);
@@ -274,8 +268,8 @@ namespace CatCafe.UI
                 bool unlocked = bpm.IsBranchUnlocked(br.branchId);
                 bool isSelected = br.branchId == selectedBranchId;
                 Color tabColor = isSelected
-                    ? new Color(0.95f, 0.56f, 0.22f)
-                    : (unlocked ? new Color(0.22f, 0.30f, 0.44f) : new Color(0.18f, 0.18f, 0.22f));
+                    ? CatCafe.UI.UIDesignTokens.Primary
+                    : (unlocked ? CatCafe.UI.UIDesignTokens.SurfaceCard : CatCafe.UI.UIDesignTokens.Surface);
 
                 string label = $"{br.badgeEmoji} CN {br.branchNumber}"+ (unlocked ? "": " ");
                 Button tabBtn = UIModalBuilder.CreateButton(branchTabsContainer, "Tab_"+ br.branchId, label, tabColor, new Vector2(150f, 46f), 14f);
@@ -370,7 +364,7 @@ namespace CatCafe.UI
 
             Image bg = row.AddComponent<Image>();
             bool isActiveChallenge = (scm.activeBranchId == ch.branchId && scm.activeStageIndex == ch.stageIndex);
-            bg.color = isActiveChallenge ? new Color(0.18f, 0.30f, 0.46f, 0.95f) : new Color(0.13f, 0.16f, 0.24f, 0.92f);
+            bg.color = isActiveChallenge ? CatCafe.UI.UIDesignTokens.SurfaceCard : CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             int stars = scm.GetStageStars(ch.branchId, ch.stageIndex);
             string starsStr = new string('*', stars) + new string('-', 3 - stars);
@@ -399,7 +393,7 @@ namespace CatCafe.UI
                 row.transform,
                 "PlayStageBtn",
                 isActiveChallenge ? "Đang Chơi": (branchUnlocked ? "Chơi Màn": "Khóa"),
-                isActiveChallenge ? new Color(0.25f, 0.65f, 0.35f) : new Color(0.92f, 0.50f, 0.25f),
+                isActiveChallenge ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Primary,
                 new Vector2(130f, 42f),
                 14f);
 

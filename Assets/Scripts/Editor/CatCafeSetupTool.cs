@@ -83,6 +83,7 @@ public class CatCafeSetupTool : Editor
         CatCafe.Wardrobe.CatWardrobeManager wardrobeMgr = GetOrAddComponent<CatCafe.Wardrobe.CatWardrobeManager>(managersObj);
         CatCafe.Upgrades.RecipeUpgradeManager recipeMgr = GetOrAddComponent<CatCafe.Upgrades.RecipeUpgradeManager>(managersObj);
         CatCafe.VFX.FloatingFeedbackPool feedbackPool = GetOrAddComponent<CatCafe.VFX.FloatingFeedbackPool>(managersObj);
+        GetOrAddComponent<CatCafe.Cinematics.CutsceneDirector>(managersObj);
         GetOrAddComponent<CatCafe.UI.CatWardrobeUI>(managersObj);
         GetOrAddComponent<CatCafe.UI.MenuUpgradeUI>(managersObj);
         wardrobeMgr.EnsureDefaultCatalog();

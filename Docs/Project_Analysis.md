@@ -243,3 +243,30 @@ graph TD
    - `EditMode`: **`14/14 Passed`** (`0 failed`).
    - `PlayMode`: **`5/5 Passed`** (`0 failed`).
    - `CatCafeBuildTool.BuildWebGLBatch`: **`WEBGL_EXIT:0`** (`Builds/CatCafe_Web/`, `100 MB`).
+
+
+---
+
+## 10. KIỂM TOÁN & CHUẨN HÓA KIẾN TRÚC TOÀN BỘ CODEBASE (CẬP NHẬT 2026-12-02)
+
+1. **Tập Trung Hóa Hằng Số & Xóa Bỏ Hardcode (`CatCafe.Core.GameConstants`):**
+   - Hợp nhất toàn bộ hằng số kỹ thuật về một nguồn sự thật duy nhất tại `Assets/Scripts/Core/GameConstants.cs` (gỡ bỏ bản trùng lặp `Assets/Scripts/Data/GameConstants.cs`): `Scenes`, `Tags`, `Layers` (kèm index 8–11), `Branches`, `Equipment`, `ResourcesPaths`, `AssetPaths`, `Prefs` (toàn bộ 19 key `PlayerPrefs` tương thích ngược), `Network`, `Colors`, `SceneObjects`.
+   - Thay thế toàn bộ chuỗi tên Scene (`"MainMenu"`, `"CafeScene"`), đường dẫn Scene và key `PlayerPrefs` viết cứng rải rác trên hơn 20 script runtime & Editor bằng `GameConstants`.
+
+2. **Bộ `ScriptableObject` Cấu Hình Cân Bằng (`Assets/Scripts/Data/Configs/` + `Assets/Resources/Configs/`):**
+   - Tạo 3 asset cấu hình có fallback runtime tự sinh nếu thiếu asset:
+     - `EconomyBalanceConfig`: kinh tế khởi điểm, giá mở bàn, hệ số nhân, thời gian phục vụ & kiên nhẫn khách, cấu hình Hũ Hụi Mèo, thời gian thu nhập offline.
+     - `BranchBalanceConfig`: thông số 5 chi nhánh (mỗi chi nhánh 3 món thực đơn riêng, mục tiêu 1–3 sao, số bàn tối đa, cơ chế đặc biệt).
+     - `ProgressionBalanceConfig`: chu kỳ 7 ngày điểm danh, 6 nhiệm vụ ngày mẫu, 4 mốc điểm năng động (25/50/75/100).
+   - Đồng bộ `CatCafeBatchSetup.EnsureDefaultConfigAssets()` và `CatCafeValidator.ValidateAssetsAndPrefabs()` để tự động tạo & kiểm tra 3 asset cấu hình trong `Assets/Resources/Configs/`.
+
+3. **Chuẩn Hóa Singleton & Shared Helpers (`CatCafe.Core`, `CatCafe.Managers`):**
+   - Tạo lớp nền `MonoSingleton<T>` & `PersistentSingleton<T>` tại `Assets/Scripts/Core/MonoSingleton.cs`; chuyển đổi **58/58** Manager và UI/Gameplay singleton sang kế thừa lớp nền, xóa bỏ hoàn toàn code khởi tạo `Instance` / `DontDestroyOnLoad` / `OnDestroy` lặp lại.
+   - Tạo `GameFormatHelper` (`CatCafe.Core`, dùng `CultureInfo.InvariantCulture` tránh lệch dấu thập phân theo locale) và `EconomyTransactionHelper` (`CatCafe.Managers`) dùng chung.
+   - Thay thế các lời gọi tìm kiếm runtime `FindFirstObjectByType<PlayerMove>()` / `FindFirstObjectByType<VirtualJoystick>()` bằng tham chiếu singleton trực tiếp (`PlayerMove.Instance`, `VirtualJoystick.HasInstance`).
+
+4. **Kiểm Chứng Tự Động Sau Chuẩn Hóa:**
+   - `CatCafeBatchSetup.ExecuteFullSceneSetup`: **`EXIT:0`** (0 lỗi biên dịch, sinh đủ 3 `.asset` config, đồng bộ `MainMenu.unity` & `CafeScene.unity` YAML text).
+   - `CatCafeValidator.ValidateProjectBatch`: **`EXIT:0`**.
+   - `CatCafeEditModeTests`: **`26/26 Passed`** (`0 failed`, bổ sung test kiểm tra `GameConstants`, 3 `ScriptableObject` config, `MonoSingleton<T>` và `GameFormatHelper`).
+   - `CatCafePlayModeTests`: **`9/9 Passed`** (`0 failed`, cập nhật `BindingFlags.FlattenHierarchy` để phản chiếu thuộc tính `Instance` kế thừa từ `MonoSingleton<T>`).

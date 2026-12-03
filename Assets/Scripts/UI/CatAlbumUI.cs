@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-public class CatAlbumUI : MonoBehaviour
+public class CatAlbumUI : MonoSingleton<CatAlbumUI>
 {
-    public static CatAlbumUI Instance { get; private set; }
 
     [Header("UI References")]
     public GameObject albumPanel;
@@ -14,14 +14,8 @@ public class CatAlbumUI : MonoBehaviour
     public TextMeshProUGUI totalCatsText;
     public UnityEngine.UI.Button closeButton;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
         BuildUIHierarchyIfNeeded();
         if (albumPanel != null) albumPanel.SetActive(false);
     }
@@ -56,7 +50,7 @@ public class CatAlbumUI : MonoBehaviour
             scrollRect.GetComponent<RectTransform>().offsetMax = new Vector2(-22f, -102f);
         }
 
-        totalCatsText = UIModalBuilder.CreateTMPText(refs.dialog.transform, "TotalCatsText", "Tổng số bé mèo: 0", 16f, new Color(0.98f, 0.85f, 0.48f), TextAlignmentOptions.Center);
+        totalCatsText = UIModalBuilder.CreateTMPText(refs.dialog.transform, "TotalCatsText", "Tổng số bé mèo: 0", 16f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.Center);
         RectTransform tRt = totalCatsText.GetComponent<RectTransform>();
         tRt.anchorMin = new Vector2(0f, 1f);
         tRt.anchorMax = new Vector2(1f, 1f);
@@ -123,7 +117,7 @@ public class CatAlbumUI : MonoBehaviour
                 GameObject card = new GameObject($"CatCard_{cat.catName}");
                 card.transform.SetParent(catCardsContainer, false);
                 card.AddComponent<RectTransform>().sizeDelta = new Vector2(580f, 76f);
-                card.AddComponent<UnityEngine.UI.Image>().color = new Color(0.16f, 0.20f, 0.28f, 0.92f);
+                card.AddComponent<UnityEngine.UI.Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
                 HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
                 hlg.padding = new RectOffset(16, 16, 8, 8);
@@ -141,7 +135,7 @@ public class CatAlbumUI : MonoBehaviour
                     Color.white);
                 info.GetComponent<RectTransform>().sizeDelta = new Vector2(315f, 58f);
 
-                UnityEngine.UI.Button petBtn = UIModalBuilder.CreateButton(card.transform, "PetBtn", "Vuốt", new Color(0.92f, 0.44f, 0.62f), new Vector2(105f, 42f), 14f);
+                UnityEngine.UI.Button petBtn = UIModalBuilder.CreateButton(card.transform, "PetBtn", "Vuốt", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(105f, 42f), 14f);
                 CatAI capturedCat = cat;
                 petBtn.onClick.AddListener(() =>
                 {
@@ -152,7 +146,7 @@ public class CatAlbumUI : MonoBehaviour
                     }
                 });
 
-                UnityEngine.UI.Button wardrobeBtn = UIModalBuilder.CreateButton(card.transform, "WardrobeBtn", "Tủ Đồ", new Color(0.55f, 0.42f, 0.86f), new Vector2(105f, 42f), 14f);
+                UnityEngine.UI.Button wardrobeBtn = UIModalBuilder.CreateButton(card.transform, "WardrobeBtn", "Tủ Đồ", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(105f, 42f), 14f);
                 wardrobeBtn.onClick.AddListener(() =>
                 {
                     if (capturedCat != null)

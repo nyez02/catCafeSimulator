@@ -199,6 +199,15 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.unity.services.levelplay": {
+      "version": "9.7.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.services.core": "1.15.1"
+      },
+      "url": "https://packages.unity.com"
+    },
     "com.unity.services.multiplayer": {
       "version": "2.5.0",
       "depth": 0,

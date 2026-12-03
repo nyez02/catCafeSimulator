@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36fba2c12bdce613480f20733ea4a737, type: 3}
+  m_Name: ProgressionBalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CatCafe.Data.Configs.ProgressionBalanceConfig
+  dailyRewards:
+  - day: 1
+    rewardName: $100 Khoi nghiep
+    rewardMoney: 100
+    rewardGems: 5
+  - day: 2
+    rewardName: 15 Kim Cuong Meo
+    rewardMoney: 50
+    rewardGems: 15
+  - day: 3
+    rewardName: Thuc An Meo Hoang Gia
+    rewardMoney: 150
+    rewardGems: 10
+  - day: 4
+    rewardName: $250 Doanh Thu
+    rewardMoney: 250
+    rewardGems: 15
+  - day: 5
+    rewardName: 30 Kim Cuong Meo
+    rewardMoney: 100
+    rewardGems: 30
+  - day: 6
+    rewardName: $500 Quy Mo Quan
+    rewardMoney: 500
+    rewardGems: 25
+  - day: 7
+    rewardName: 'JACKPOT: $1000 & 50 Gems'
+    rewardMoney: 1000
+    rewardGems: 50
+  dailyQuests:
+  - id: quest_serve
+    title: Phuc vu 5 luot khach cafe
+    targetCount: 5
+    rewardMoney: 150
+    rewardGems: 5
+    activityPointsReward: 25
+  - id: quest_pet
+    title: Vuot ve meo cung 5 lan
+    targetCount: 5
+    rewardMoney: 100
+    rewardGems: 5
+    activityPointsReward: 25
+  - id: quest_visit_friend
+    title: Ghe tham 1 quan cafe cua ban be
+    targetCount: 1
+    rewardMoney: 150
+    rewardGems: 5
+    activityPointsReward: 20
+  - id: quest_coop_pet
+    title: Vuot ve meo Co-op 2 lan
+    targetCount: 2
+    rewardMoney: 200
+    rewardGems: 10
+    activityPointsReward: 25
+  - id: quest_gift
+    title: Gui 1 hop qua ket than cho ban
+    targetCount: 1
+    rewardMoney: 120
+    rewardGems: 5
+    activityPointsReward: 15
+  - id: quest_hui
+    title: Tich luy $50 vao Hu Hui Meo
+    targetCount: 50
+    rewardMoney: 200
+    rewardGems: 10
+    activityPointsReward: 25
+  activityMilestones:
+  - pointsThreshold: 25
+    rewardMoney: 100
+    rewardGems: 5
+  - pointsThreshold: 50
+    rewardMoney: 200
+    rewardGems: 10
+  - pointsThreshold: 75
+    rewardMoney: 350
+    rewardGems: 15
+  - pointsThreshold: 100
+    rewardMoney: 600
+    rewardGems: 30

@@ -1,12 +1,12 @@
+using CatCafe.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class ToastManager : MonoBehaviour
+public class ToastManager : PersistentSingleton<ToastManager>
 {
-    public static ToastManager Instance { get; private set; }
 
     [Header("UI References (Optional)")]
     public Canvas targetCanvas;
@@ -27,15 +27,8 @@ public class ToastManager : MonoBehaviour
         public float duration;
     }
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         EnsureUIComponents();
     }
@@ -50,7 +43,7 @@ public class ToastManager : MonoBehaviour
                 GameObject canvasObj = new GameObject("ToastCanvas");
                 targetCanvas = canvasObj.AddComponent<Canvas>();
                 targetCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                targetCanvas.sortingOrder = 999;
+                targetCanvas.sortingOrder = CatCafe.UI.UIDesignTokens.LayerToast;
 
                 CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -76,7 +69,7 @@ public class ToastManager : MonoBehaviour
             rect.sizeDelta = new Vector2(520f, 62f);
 
             toastBackground = containerObj.AddComponent<UnityEngine.UI.Image>();
-            toastBackground.color = new Color(0.12f, 0.12f, 0.18f, 0.95f);
+            toastBackground.color = CatCafe.UI.UIDesignTokens.Surface;
             toastBackground.raycastTarget = false;
 
             toastCanvasGroup = containerObj.AddComponent<CanvasGroup>();
@@ -84,7 +77,7 @@ public class ToastManager : MonoBehaviour
             toastCanvasGroup.interactable = false;
 
             var outline = containerObj.AddComponent<Outline>();
-            outline.effectColor = new Color(1f, 0.8f, 0.4f, 0.6f);
+            outline.effectColor = CatCafe.UI.UIDesignTokens.TextGold;
             outline.effectDistance = new Vector2(2f, -2f);
 
             GameObject textObj = new GameObject("ToastText");
@@ -97,7 +90,7 @@ public class ToastManager : MonoBehaviour
 
             toastText = textObj.AddComponent<TextMeshProUGUI>();
             toastText.alignment = TextAlignmentOptions.Center;
-            toastText.fontSize = 20f;
+            toastText.fontSize = CatCafe.UI.UIDesignTokens.FontHeading;
             toastText.color = Color.white;
             toastText.fontStyle = FontStyles.Bold;
             toastText.raycastTarget = false;
@@ -116,7 +109,7 @@ public class ToastManager : MonoBehaviour
 
     public void ShowToast(string message, string icon = "", Color? bgColor = null, float duration = 2.5f)
     {
-        Color col = bgColor ?? new Color(0.12f, 0.15f, 0.22f, 0.95f);
+        Color col = bgColor ?? CatCafe.UI.UIDesignTokens.Surface;
         toastQueue.Enqueue(new ToastData
         {
             message = message,

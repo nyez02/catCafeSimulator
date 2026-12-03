@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -50,9 +51,8 @@ namespace CatCafe.Upgrades
     /// Quản lý nâng cấp Thực Đơn (1–5 cho đồ uống/bánh ngọt 5 chi nhánh)
     /// và 3 Thiết Bị Quầy Pha Chế (Máy Espresso, Quầy Bánh, Máy Làm Mát).
     /// </summary>
-    public class RecipeUpgradeManager : MonoBehaviour
+    public class RecipeUpgradeManager : PersistentSingleton<RecipeUpgradeManager>
     {
-        public static RecipeUpgradeManager Instance { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() => Instance = null;
@@ -64,15 +64,8 @@ namespace CatCafe.Upgrades
 
         public event Action OnUpgradesChanged;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
             EnsureDefaults();
         }
 
@@ -80,7 +73,7 @@ namespace CatCafe.Upgrades
         {
             if (recipes.Count >= 10 && equipmentList.Count >= 3) return;
 
-            TextAsset jsonAsset = Resources.Load<TextAsset>(CatCafe.Data.GameConstants.ResourcesPaths.Recipes);
+            TextAsset jsonAsset = Resources.Load<TextAsset>(CatCafe.Core.GameConstants.ResourcesPaths.Recipes);
             if (jsonAsset != null && !string.IsNullOrWhiteSpace(jsonAsset.text))
             {
                 var parsed = JsonUtility.FromJson<RecipeCatalogJson>(jsonAsset.text);
@@ -117,7 +110,7 @@ namespace CatCafe.Upgrades
             if (def == null) return 15f;
             var cfg = CatCafe.Data.GameBalanceConfig.Data;
             float starMult = 1f + (def.starLevel - 1) * cfg.recipePriceStepPercent;
-            float pastryBonus = 1f + (GetEquipmentLevel(CatCafe.Data.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentPastryStepPercent;
+            float pastryBonus = 1f + (GetEquipmentLevel(CatCafe.Core.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentPastryStepPercent;
             return Mathf.Round(def.basePrice * starMult * pastryBonus);
         }
 
@@ -136,13 +129,13 @@ namespace CatCafe.Upgrades
                 }
             }
             float avgRecipeMult = count > 0 ? sum / count : 1f;
-            float pastryBonus = 1f + (GetEquipmentLevel(CatCafe.Data.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentPastryStepPercent;
+            float pastryBonus = 1f + (GetEquipmentLevel(CatCafe.Core.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentPastryStepPercent;
             return avgRecipeMult * pastryBonus;
         }
 
         public float GetWorkSpeedMultiplier()
         {
-            return 1f + (GetEquipmentLevel(CatCafe.Data.GameConstants.Equipment.EspressoMachine) - 1) * CatCafe.Data.GameBalanceConfig.Data.equipmentSpeedStepPercent;
+            return 1f + (GetEquipmentLevel(CatCafe.Core.GameConstants.Equipment.EspressoMachine) - 1) * CatCafe.Data.GameBalanceConfig.Data.equipmentSpeedStepPercent;
         }
 
         public float GetVipSpawnBonusChance()
@@ -152,13 +145,13 @@ namespace CatCafe.Upgrades
             int extraStars = 0;
             for (int i = 0; i < recipes.Count; i++) extraStars += Mathf.Max(0, recipes[i].starLevel - 1);
             float recipeBonus = Mathf.Min(0.18f, extraStars * 0.008f);
-            float pastryBonus = (GetEquipmentLevel(CatCafe.Data.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentVipStepPercent;
+            float pastryBonus = (GetEquipmentLevel(CatCafe.Core.GameConstants.Equipment.PastryCounter) - 1) * cfg.equipmentVipStepPercent;
             return Mathf.Clamp(recipeBonus + pastryBonus, 0f, cfg.maxVipBonusChance);
         }
 
         public float GetCoolingProtectionBonus()
         {
-            return (GetEquipmentLevel(CatCafe.Data.GameConstants.Equipment.CoolingUnit) - 1) * CatCafe.Data.GameBalanceConfig.Data.equipmentCoolingStepPercent;
+            return (GetEquipmentLevel(CatCafe.Core.GameConstants.Equipment.CoolingUnit) - 1) * CatCafe.Data.GameBalanceConfig.Data.equipmentCoolingStepPercent;
         }
 
         public int GetEquipmentLevel(string equipmentId)

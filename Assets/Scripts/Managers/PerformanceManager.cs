@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,9 +9,8 @@ public enum GraphicsTier
     High
 }
 
-public class PerformanceManager : MonoBehaviour
+public class PerformanceManager : PersistentSingleton<PerformanceManager>
 {
-    public static PerformanceManager Instance { get; private set; }
 
     [Header("Frame Rate & Sync")]
     public int targetFPS = 60;
@@ -23,15 +23,8 @@ public class PerformanceManager : MonoBehaviour
     private int frameCount;
     private float currentFps;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         ApplyPerformanceSettings();
     }

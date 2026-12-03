@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -22,9 +23,8 @@ public class LeaderboardEntry
     public long timestamp;
 }
 
-public class FirebaseManager : MonoBehaviour
+public class FirebaseManager : PersistentSingleton<FirebaseManager>
 {
-    public static FirebaseManager Instance { get; private set; }
 
     [Header("Firebase Status")]
     public bool isInitialized = false;
@@ -68,18 +68,11 @@ public class FirebaseManager : MonoBehaviour
     public event Action<bool> OnFirebaseStateChanged;
     public event Action<bool> OnCloudSyncStatusChanged;
 
-    private const string PREF_PLAYER_NAME = "CatCafe_PlayerName";
-    private const string PREF_CACHED_UID = "CatCafe_CachedUID";
+    private const string PREF_PLAYER_NAME = GameConstants.Prefs.PlayerName;
+    private const string PREF_CACHED_UID = GameConstants.Prefs.CachedUid;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         // Nạp tên người chơi đã lưu hoặc tên mặc định
         playerName = PlayerPrefs.GetString(PREF_PLAYER_NAME, "Chủ Quán Mèo "+ UnityEngine.Random.Range(100, 999));
@@ -92,11 +85,11 @@ public class FirebaseManager : MonoBehaviour
     {
         string raw = !string.IsNullOrWhiteSpace(realtimeDatabaseUrl)
             ? realtimeDatabaseUrl
-            : PlayerPrefs.GetString("CatCafe_FirebaseDbUrl", "");
+            : PlayerPrefs.GetString(GameConstants.Prefs.FirebaseDbUrl, "");
 
         if (string.IsNullOrWhiteSpace(raw) || string.IsNullOrWhiteSpace(webApiKey))
         {
-            TextAsset cfg = Resources.Load<TextAsset>("firebase-web-config");
+            TextAsset cfg = Resources.Load<TextAsset>(GameConstants.ResourcesPaths.FirebaseWebConfig);
             if (cfg != null && !string.IsNullOrWhiteSpace(cfg.text))
             {
                 try

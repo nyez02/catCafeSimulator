@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,26 +23,18 @@ namespace CatCafe.Localization
     /// Quản lý song ngữ Tiếng Việt (vi) / English (en) với Hot-Reload tức thì không cần tải lại Scene.
     /// Đọc từ Resources/Localization/vi.json và Resources/Localization/en.json.
     /// </summary>
-    public class LocalizationManager : MonoBehaviour
+    public class LocalizationManager : PersistentSingleton<LocalizationManager>
     {
-        public static LocalizationManager Instance { get; private set; }
 
-        private const string PREF_LANGUAGE = CatCafe.Data.GameConstants.Prefs.Language;
+        private const string PREF_LANGUAGE = CatCafe.Core.GameConstants.Prefs.Language;
         public string CurrentLanguage { get; private set; } = "vi";
 
         private readonly Dictionary<string, string> table = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public event Action<string> OnLanguageChanged;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             string saved = PlayerPrefs.GetString(PREF_LANGUAGE, "vi");
             LoadLanguage(saved, notify: false);
@@ -67,7 +60,7 @@ namespace CatCafe.Localization
             CurrentLanguage = NormalizeCode(languageCode);
             table.Clear();
 
-            TextAsset asset = Resources.Load<TextAsset>($"Localization/{CurrentLanguage}");
+            TextAsset asset = Resources.Load<TextAsset>($"{GameConstants.ResourcesPaths.LocalizationFolder}/{CurrentLanguage}");
             if (asset != null && !string.IsNullOrWhiteSpace(asset.text))
             {
                 try

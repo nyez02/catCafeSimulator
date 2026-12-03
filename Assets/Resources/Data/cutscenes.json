@@ -1,0 +1,113 @@
+{
+  "sequences": [
+    {
+      "id": "intro_grand_opening",
+      "titleKey": "cutscene.intro.title",
+      "bgmMood": "cozy_vintage",
+      "shots": [
+        {
+          "shotId": "intro_01_entrance",
+          "duration": 2.8,
+          "startPos": [0.0, 4.2, -21.0],
+          "endPos": [0.0, 3.0, -11.5],
+          "lookAt": [0.0, 1.8, 0.0],
+          "fov": 52.0,
+          "subtitleKey": "cutscene.intro.shot1",
+          "stingerSfx": "doorbell",
+          "playConfetti": false
+        },
+        {
+          "shotId": "intro_02_espresso_bar",
+          "duration": 2.8,
+          "startPos": [-4.5, 3.4, 3.5],
+          "endPos": [-9.5, 2.4, 6.2],
+          "lookAt": [-13.5, 1.4, 11.5],
+          "fov": 46.0,
+          "subtitleKey": "cutscene.intro.shot2",
+          "stingerSfx": "coffee",
+          "playConfetti": false
+        },
+        {
+          "shotId": "intro_03_cats_corner",
+          "duration": 2.8,
+          "startPos": [9.5, 3.6, 5.5],
+          "endPos": [13.0, 2.3, 8.2],
+          "lookAt": [15.5, 0.8, 10.5],
+          "fov": 44.0,
+          "subtitleKey": "cutscene.intro.shot3",
+          "stingerSfx": "meow",
+          "playConfetti": false
+        },
+        {
+          "shotId": "intro_04_hero_settle",
+          "duration": 2.4,
+          "startPos": [-10.0, 8.5, -2.0],
+          "endPos": [-12.0, 14.0, -7.0],
+          "lookAt": [-12.0, 0.8, 6.0],
+          "fov": 58.0,
+          "subtitleKey": "cutscene.intro.shot4",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        }
+      ]
+    },
+    {
+      "id": "branch_grand_opening",
+      "titleKey": "cutscene.branch.title",
+      "bgmMood": "",
+      "shots": [
+        {
+          "shotId": "branch_01_sweep",
+          "duration": 2.8,
+          "startPos": [-14.0, 7.5, -13.0],
+          "endPos": [14.0, 7.5, -10.0],
+          "lookAt": [0.0, 1.5, 2.0],
+          "fov": 54.0,
+          "subtitleKey": "cutscene.branch.shot1",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        },
+        {
+          "shotId": "branch_02_highlight",
+          "duration": 2.6,
+          "startPos": [8.0, 5.2, 4.0],
+          "endPos": [0.0, 12.0, -8.0],
+          "lookAt": [0.0, 1.0, 4.0],
+          "fov": 56.0,
+          "subtitleKey": "cutscene.branch.shot2",
+          "stingerSfx": "doorbell",
+          "playConfetti": false
+        }
+      ]
+    },
+    {
+      "id": "night_gala_opening",
+      "titleKey": "cutscene.gala.title",
+      "bgmMood": "night_gala",
+      "shots": [
+        {
+          "shotId": "gala_01_stage_reveal",
+          "duration": 2.6,
+          "startPos": [-12.0, 4.5, -6.0],
+          "endPos": [0.0, 5.5, -9.0],
+          "lookAt": [0.0, 2.0, 6.0],
+          "fov": 50.0,
+          "subtitleKey": "cutscene.gala.shot1",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        },
+        {
+          "shotId": "gala_02_pan_floor",
+          "duration": 2.4,
+          "startPos": [11.0, 6.5, -4.0],
+          "endPos": [0.0, 13.5, -12.0],
+          "lookAt": [0.0, 1.0, 0.0],
+          "fov": 58.0,
+          "subtitleKey": "cutscene.gala.shot2",
+          "stingerSfx": "coin",
+          "playConfetti": true
+        }
+      ]
+    }
+  ]
+}

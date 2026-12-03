@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,9 +26,8 @@ public class Achievement
     public bool IsCompleted => currentProgress >= targetProgress;
 }
 
-public class AchievementManager : MonoBehaviour
+public class AchievementManager : MonoSingleton<AchievementManager>
 {
-    public static AchievementManager Instance { get; private set; }
 
     [Header("Achievements List")]
     public List<Achievement> achievements = new List<Achievement>();
@@ -35,14 +35,8 @@ public class AchievementManager : MonoBehaviour
     public event Action<Achievement> OnAchievementCompleted;
     public event Action OnAchievementsUpdated;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         InitializeDefaultAchievements();
     }

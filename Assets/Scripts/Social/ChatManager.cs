@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,9 +10,8 @@ using Firebase.Extensions;
 
 namespace CatCafe.Social
 {
-    public class ChatManager : MonoBehaviour
+    public class ChatManager : PersistentSingleton<ChatManager>
     {
-        public static ChatManager Instance { get; private set; }
 
         [Header("Chat State")]
         public List<ChatMessage> messages = new List<ChatMessage>();
@@ -24,15 +24,8 @@ namespace CatCafe.Social
 #endif
         private bool isListening = false;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
         }
 
         private void Start()
@@ -198,14 +191,14 @@ namespace CatCafe.Social
         private void ShowSpeechBubbleForSender(string sender, string text)
         {
             // Tìm Player trong scene để hiện bong bóng thoại
-            var player = FindFirstObjectByType<PlayerMove>();
+            var player = PlayerMove.Instance;
             if (player != null)
             {
                 ChatBubble.ShowBubble(player.transform, text);
             }
         }
 
-        private void OnDestroy()
+        protected override void OnSingletonDestroy()
         {
 #if !UNITY_WEBGL || UNITY_EDITOR
             if (chatDbRef != null && isListening)

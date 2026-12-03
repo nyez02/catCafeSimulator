@@ -39,10 +39,10 @@ namespace CatCafe.Tests
             Assert.IsNotNull(decorType);
             Assert.IsNotNull(uiMgrType);
 
-            object moneyMgr = moneyType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object huiMgr = huiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object decorMgr = decorType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object moneyMgr = moneyType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object huiMgr = huiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object decorMgr = decorType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
 
             Assert.IsNotNull(moneyMgr, "MoneyManager.Instance should initialize in CafeScene.");
             Assert.IsNotNull(huiMgr, "LuckyPiggyBank.Instance should initialize in CafeScene.");
@@ -71,7 +71,7 @@ namespace CatCafe.Tests
             yield return null;
 
             Type uiMgrType = FindType("UIManager");
-            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object uiMgr = uiMgrType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(uiMgr);
 
             // Kiểm tra shopPanel được EnsureModernHUD tự tạo & mở được
@@ -107,7 +107,7 @@ namespace CatCafe.Tests
             Assert.IsNotNull(lobbyUiType);
             lobbyUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
             yield return new WaitForSecondsRealtime(0.2f);
-            Assert.IsNotNull(lobbyUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null), "OnlineLobbyUI should open cleanly in MainMenu.");
+            Assert.IsNotNull(lobbyUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null), "OnlineLobbyUI should open cleanly in MainMenu.");
         }
 
         [UnityTest]
@@ -131,15 +131,15 @@ namespace CatCafe.Tests
             Assert.IsNotNull(spaType);
             Assert.IsNotNull(uiType);
 
-            Assert.IsNotNull(bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
-            Assert.IsNotNull(scmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
-            Assert.IsNotNull(aemType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
-            Assert.IsNotNull(spaType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null));
+            Assert.IsNotNull(bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
+            Assert.IsNotNull(scmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
+            Assert.IsNotNull(aemType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
+            Assert.IsNotNull(spaType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
             Assert.IsNotNull(GameObject.Find("LeftBranchBar"), "LeftBranchBar should be created on HUD Canvas.");
 
             uiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { null });
             yield return new WaitForSecondsRealtime(0.25f);
-            object uiInst = uiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object uiInst = uiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(uiInst, "BranchSelectUI.Instance should initialize when opened.");
         }
 
@@ -172,14 +172,14 @@ namespace CatCafe.Tests
             bool useWs = (bool)utpType.GetProperty("UseWebSockets").GetValue(utpComp);
             Assert.IsTrue(useWs, "UnityTransport.UseWebSockets must be enabled for WebGL Co-op compatibility.");
 
-            object osmInst = osmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object osmInst = osmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(osmInst, "OnlineSessionManager.Instance must initialize in CafeScene.");
             object sharedPrefab = osmType.GetField("sharedStatePrefab").GetValue(osmInst);
             Assert.IsNotNull(sharedPrefab, "OnlineSessionManager.sharedStatePrefab must be wired.");
 
             coopUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
             yield return new WaitForSecondsRealtime(0.2f);
-            object coopUiInst = coopUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object coopUiInst = coopUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(coopUiInst, "OnlineCoopUI.Instance should initialize when opened.");
         }
 
@@ -199,12 +199,12 @@ namespace CatCafe.Tests
             Type sUiType = FindType("SettingsUI");
             Assert.IsNotNull(smType);
             Assert.IsNotNull(sUiType);
-            Assert.IsNotNull(smType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null), "SettingsManager must initialize in MainMenu.");
+            Assert.IsNotNull(smType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null), "SettingsManager must initialize in MainMenu.");
 
             sUiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
             yield return new WaitForSecondsRealtime(0.15f);
 
-            object sUiInst = sUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object sUiInst = sUiType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(sUiInst, "SettingsUI.Instance should exist when opened.");
             GameObject panel = sUiType.GetField("settingsPanel", BindingFlags.Public | BindingFlags.Instance)?.GetValue(sUiInst) as GameObject;
             Assert.IsNotNull(panel);
@@ -247,12 +247,12 @@ namespace CatCafe.Tests
             yield return null;
             hubType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { 2 });
             yield return null;
-            object hubInst = hubType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object hubInst = hubType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             hubType.GetMethod("CloseWindow", BindingFlags.Public | BindingFlags.Instance)?.Invoke(hubInst, null);
 
             // Switch to Sakura Zen (branch 2) and verify layout & NavMesh rebuild
             Type bpmType = FindType("CatCafe.Branches.BranchProgressionManager");
-            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
             Assert.IsNotNull(bpm);
 
             object rec2 = bpmType.GetMethod("GetProgress", BindingFlags.Public | BindingFlags.Instance)?.Invoke(bpm, new object[] { "branch_2_sakura" });
@@ -292,11 +292,11 @@ namespace CatCafe.Tests
             Type upgradeUiType = FindType("CatCafe.UI.MenuUpgradeUI");
             Type navSurfaceType = FindType("Unity.AI.Navigation.NavMeshSurface");
 
-            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object lvl = lvlType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object tbl = tableType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object pool = poolType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-            object save = saveType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            object bpm = bpmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object lvl = lvlType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object tbl = tableType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object pool = poolType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object save = saveType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
 
             Assert.IsNotNull(bpm);
             Assert.IsNotNull(lvl);
@@ -396,6 +396,80 @@ namespace CatCafe.Tests
                 Assert.IsTrue(ok && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete,
                     $"Path from entrance to {wp} must be PathComplete (got {path.status}).");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenuToCafeSceneTransitionPreservesAllCafeManagers()
+        {
+            // Simulate real player startup: boot MainMenu first, then transition to CafeScene
+            AsyncOperation menuOp = SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single);
+            Assert.IsNotNull(menuOp, "MainMenu must be loadable.");
+            while (!menuOp.isDone) yield return null;
+            yield return null;
+
+            Type audioType = FindType("CatCafe.Audio.AudioManager");
+            Type settingsType = FindType("SettingsManager");
+            Assert.IsNotNull(audioType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null),
+                "AudioManager.Instance must initialize in MainMenu.");
+            Assert.IsNotNull(settingsType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null),
+                "SettingsManager.Instance must initialize in MainMenu.");
+
+            // Now load CafeScene (real gameplay flow)
+            AsyncOperation cafeOp = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(cafeOp, "CafeScene must be loadable.");
+            while (!cafeOp.isDone) yield return null;
+            yield return null;
+            yield return null; // Allow end-of-frame Destroy() calls to execute
+
+            string[] requiredCafeManagers =
+            {
+                "MoneyManager",
+                "UIManager",
+                "GameManager",
+                "SaveManager",
+                "CatManager",
+                "TableManager",
+                "CustomerManager",
+                "ShopManager",
+                "LuckyPiggyBank",
+                "CatCafe.Branches.BranchProgressionManager"
+            };
+
+            foreach (string mgrName in requiredCafeManagers)
+            {
+                Type t = FindType(mgrName);
+                Assert.IsNotNull(t, $"Type {mgrName} must exist.");
+                UnityEngine.Object inst = t.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null) as UnityEngine.Object;
+                Assert.IsTrue(inst != null, $"{mgrName}.Instance must survive MainMenu -> CafeScene transition (was destroyed!).");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CafeSceneCutsceneDirectorPlaysAndSkipsCleanly()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            Type dirType = FindType("CatCafe.Cinematics.CutsceneDirector");
+            Assert.IsNotNull(dirType);
+            object dir = dirType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            Assert.IsNotNull(dir, "CutsceneDirector.Instance must exist in CafeScene.");
+
+            bool started = (bool)dirType.GetMethod("PlaySequence").Invoke(dir, new object[] { "intro_grand_opening", null });
+            Assert.IsTrue(started, "intro_grand_opening must start cleanly.");
+            Assert.IsTrue((bool)dirType.GetProperty("IsPlaying").GetValue(dir));
+            yield return null;
+
+            dirType.GetMethod("Skip").Invoke(dir, null);
+            yield return null;
+            Assert.IsFalse((bool)dirType.GetProperty("IsPlaying").GetValue(dir), "Cutscene must stop cleanly after Skip().");
+
+            Type playerType = FindType("PlayerMove");
+            Behaviour playerMove = UnityEngine.Object.FindFirstObjectByType(playerType) as Behaviour;
+            Assert.IsNotNull(playerMove);
+            Assert.IsTrue(playerMove.enabled, "PlayerMove must be re-enabled after Cutscene ends/skips.");
         }
     }
 }

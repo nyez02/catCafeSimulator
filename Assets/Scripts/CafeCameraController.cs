@@ -3,6 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 using CatCafe.Branches;
+using CatCafe.Core;
 using CatCafe.UI;
 
 /// <summary>
@@ -13,9 +14,8 @@ using CatCafe.UI;
 /// - Focus Mode: tự động phóng nhẹ vào quầy pha chế khi chơi BaristaMinigameUI, khi vuốt mèo hoặc Check-in Vườn Anh Đào.
 /// - Screen Shake nhẹ qua CinemachineCameraOffset (tắt/bật theo SettingsManager).
 /// </summary>
-public class CafeCameraController : MonoBehaviour
+public class CafeCameraController : MonoSingleton<CafeCameraController>
 {
-    public static CafeCameraController Instance { get; private set; }
 
     public static bool IsDrivingCinemachine =>
         Instance != null &&
@@ -60,14 +60,8 @@ public class CafeCameraController : MonoBehaviour
     private float shakeAmplitude = 0f;
     private float prevPinchDist = 0f;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-            return;
-        }
-        Instance = this;
         EnsureCinemachineHierarchy();
     }
 
@@ -143,7 +137,7 @@ public class CafeCameraController : MonoBehaviour
             if (PlayerMove.Instance != null) followTarget = PlayerMove.Instance.transform;
             else
             {
-                PlayerMove pm = FindFirstObjectByType<PlayerMove>();
+                PlayerMove pm = PlayerMove.Instance;
                 if (pm != null) followTarget = pm.transform;
                 else
                 {

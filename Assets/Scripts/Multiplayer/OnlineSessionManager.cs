@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using CatCafe.Core;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
@@ -23,9 +24,9 @@ namespace CatCafe.Multiplayer
     ///   và Netcode for GameObjects (Client-Hosted Listen Server, MaxPlayers = 4).
     /// - Hỗ trợ WebSocket cho nền tảng WebGL và Direct LAN Fallback cho kiểm thử cục bộ.
     /// </summary>
-    public class OnlineSessionManager : MonoBehaviour
+    public class OnlineSessionManager : PersistentSingleton<OnlineSessionManager>
     {
-        public static OnlineSessionManager Instance { get; private set; }
+        protected override bool ForceDestroyWholeGameObject => true;
 
         [Header("Network Prefabs")]
         public GameObject sharedStatePrefab;
@@ -43,7 +44,7 @@ namespace CatCafe.Multiplayer
         [Header("Reconnect & Host Recovery")]
         public bool autoReconnectOnDisconnect = true;
         public bool autoPromoteHostOnDisconnect = true;
-        public const int MaxReconnectAttempts = 3;
+        public const int MaxReconnectAttempts = GameConstants.Network.DefaultMaxReconnectAttempts;
         public bool isReconnecting { get; private set; }
         public int reconnectAttemptCount { get; private set; }
 
@@ -54,17 +55,8 @@ namespace CatCafe.Multiplayer
         private bool intentionalLeave = false;
         private string lastCloudJoinCode = "";
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                gameObject.SetActive(false);
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
             ConfigureTransportForPlatform();
             HookNetworkCallbacks(true);
         }
@@ -75,7 +67,7 @@ namespace CatCafe.Multiplayer
             HookNetworkCallbacks(true);
         }
 
-        private void OnDestroy()
+        protected override void OnSingletonDestroy()
         {
             HookNetworkCallbacks(false);
         }
@@ -536,10 +528,10 @@ namespace CatCafe.Multiplayer
             bool ok = await CreateCoopRoomAsync(roomName, isPrivate);
             if (!ok) return false;
 
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "CafeScene"&&
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
                 NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
             {
-                NetworkManager.Singleton.SceneManager.LoadScene("CafeScene", UnityEngine.SceneManagement.LoadSceneMode.Single);
+                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
             }
             return true;
         }
@@ -550,10 +542,10 @@ namespace CatCafe.Multiplayer
             if (!ok) return false;
 
             // Nếu QuickJoin vừa tự tạo phòng mới (làm Host) -> chuyển cả phòng sang CafeScene
-            if (IsSessionHost && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "CafeScene"&&
+            if (IsSessionHost && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
                 NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
             {
-                NetworkManager.Singleton.SceneManager.LoadScene("CafeScene", UnityEngine.SceneManagement.LoadSceneMode.Single);
+                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
             }
             return true;
         }
@@ -569,10 +561,10 @@ namespace CatCafe.Multiplayer
             bool ok = StartDirectHost(port);
             if (!ok) return false;
 
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "CafeScene"&&
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
                 NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
             {
-                NetworkManager.Singleton.SceneManager.LoadScene("CafeScene", UnityEngine.SceneManagement.LoadSceneMode.Single);
+                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
             }
             return true;
         }

@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -91,7 +92,7 @@ public class LoadingScreenController : MonoBehaviour
 
         if (!showOnlineLobbyWhenReady)
         {
-            asyncLoad = SceneManager.LoadSceneAsync("CafeScene");
+            asyncLoad = SceneManager.LoadSceneAsync(GameConstants.Scenes.CafeScene);
             if (asyncLoad != null)
             {
                 asyncLoad.allowSceneActivation = false;
@@ -192,7 +193,7 @@ public class LoadingScreenController : MonoBehaviour
         }
         else
         {
-            SceneManager.LoadScene("CafeScene");
+            SceneManager.LoadScene(GameConstants.Scenes.CafeScene);
         }
     }
 }

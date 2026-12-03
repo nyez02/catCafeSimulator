@@ -67,6 +67,19 @@
     { "key": "upgrade.max", "value": "Tối Đa 5★" },
     { "key": "sys.saved", "value": "Đã lưu tiến trình quán cafe!" },
     { "key": "sys.not_enough_money", "value": "Chưa đủ tiền xu!" },
-    { "key": "sys.lang_changed", "value": "Đã chuyển ngôn ngữ sang Tiếng Việt!" }
+    { "key": "sys.lang_changed", "value": "Đã chuyển ngôn ngữ sang Tiếng Việt!" },
+    { "key": "settings.replay_cutscene", "value": "Xem Lại Cutscene Intro" },
+    { "key": "cutscene.skip", "value": "Bỏ Qua [Esc]" },
+    { "key": "cutscene.intro.title", "value": "KHAI TRƯƠNG TIỆM CÀ PHÊ MÈO" },
+    { "key": "cutscene.intro.shot1", "value": "Chào mừng đến với Tiệm Cà Phê Mèo trong mơ của bạn..." },
+    { "key": "cutscene.intro.shot2", "value": "Máy Espresso đã sẵn sàng tỏa hương thơm nồng nàn mỗi sáng." },
+    { "key": "cutscene.intro.shot3", "value": "Những bé mèo cưng đáng yêu đang chờ đón những vị khách đầu tiên." },
+    { "key": "cutscene.intro.shot4", "value": "Mở cửa quán ngay thôi — Chúc Chủ Quán buôn may bán đắt!" },
+    { "key": "cutscene.branch.title", "value": "KHAI TRƯƠNG CHI NHÁNH MỚI" },
+    { "key": "cutscene.branch.shot1", "value": "Một không gian mới đầy cảm hứng vừa chính thức mở cửa đón khách!" },
+    { "key": "cutscene.branch.shot2", "value": "Cùng đàn mèo chinh phục thực đơn mới và 5 thử thách 3 sao nào!" },
+    { "key": "cutscene.gala.title", "value": "TIỆC ĐÊM NIGHT GALA" },
+    { "key": "cutscene.gala.shot1", "value": "Ánh đèn sân khấu Penthouse bừng sáng — Tiệc Đêm chính thức bắt đầu!" },
+    { "key": "cutscene.gala.shot2", "value": "Toàn bộ doanh thu và tiền tip được nhân 3 trong suốt thời gian Tiệc Đêm!" }
   ]
 }

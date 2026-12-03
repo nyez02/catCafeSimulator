@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CatCafe.Core;
+using CatCafe.Data.Configs;
 using UnityEngine;
 
 [System.Serializable]
@@ -17,10 +19,11 @@ public class DailyQuest
     public bool IsCompleted => currentCount >= targetCount;
 }
 
-public class DailyQuestManager : MonoBehaviour
+/// <summary>
+/// Manages daily quests and 25/50/75/100 activity point milestones using ProgressionBalanceConfig.
+/// </summary>
+public class DailyQuestManager : PersistentSingleton<DailyQuestManager>
 {
-    public static DailyQuestManager Instance { get; private set; }
-
     public static readonly int[] MilestoneThresholds = { 25, 50, 75, 100 };
 
     [Header("Today Quests")]
@@ -33,16 +36,8 @@ public class DailyQuestManager : MonoBehaviour
 
     public event Action OnQuestsUpdated;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-
         CheckAndResetDailyQuests();
     }
 
@@ -61,12 +56,25 @@ public class DailyQuestManager : MonoBehaviour
     private void GenerateNewDailyQuests()
     {
         quests.Clear();
-        quests.Add(new DailyQuest { id = "quest_serve", title = "Phục vụ 5 lượt khách cafe", targetCount = 5, currentCount = 0, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 25, isClaimed = false });
-        quests.Add(new DailyQuest { id = "quest_pet", title = "Vuốt ve mèo cưng 5 lần", targetCount = 5, currentCount = 0, rewardMoney = 100f, rewardGems = 5, activityPointsReward = 25, isClaimed = false });
-        quests.Add(new DailyQuest { id = "quest_visit_friend", title = "Ghé thăm 1 quán cafe của bạn bè", targetCount = 1, currentCount = 0, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 20, isClaimed = false });
-        quests.Add(new DailyQuest { id = "quest_coop_pet", title = "Vuốt ve mèo Co-op 2 lần", targetCount = 2, currentCount = 0, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25, isClaimed = false });
-        quests.Add(new DailyQuest { id = "quest_gift", title = "Gửi 1 hộp quà kết thân cho bạn", targetCount = 1, currentCount = 0, rewardMoney = 120f, rewardGems = 5, activityPointsReward = 15, isClaimed = false });
-        quests.Add(new DailyQuest { id = "quest_hui", title = "Tích lũy $50 vào Hũ Hụi Mèo", targetCount = 50, currentCount = 0, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25, isClaimed = false });
+        ProgressionBalanceConfig cfg = ProgressionBalanceConfig.Default;
+        if (cfg != null && cfg.dailyQuests != null && cfg.dailyQuests.Count > 0)
+        {
+            for (int i = 0; i < cfg.dailyQuests.Count; i++)
+            {
+                DailyQuestConfigEntry tpl = cfg.dailyQuests[i];
+                quests.Add(new DailyQuest
+                {
+                    id = tpl.id,
+                    title = tpl.title,
+                    targetCount = tpl.targetCount,
+                    currentCount = 0,
+                    rewardMoney = tpl.rewardMoney,
+                    rewardGems = tpl.rewardGems,
+                    activityPointsReward = tpl.activityPointsReward,
+                    isClaimed = false
+                });
+            }
+        }
 
         OnQuestsUpdated?.Invoke();
     }
@@ -140,6 +148,21 @@ public class DailyQuestManager : MonoBehaviour
         float money = threshold * 6f;
         int gems = threshold / 5;
 
+        ProgressionBalanceConfig cfg = ProgressionBalanceConfig.Default;
+        if (cfg != null && cfg.activityMilestones != null)
+        {
+            for (int i = 0; i < cfg.activityMilestones.Count; i++)
+            {
+                ActivityMilestoneConfigEntry entry = cfg.activityMilestones[i];
+                if (entry != null && entry.pointsThreshold == threshold)
+                {
+                    money = entry.rewardMoney;
+                    gems = entry.rewardGems;
+                    break;
+                }
+            }
+        }
+
         MoneyManager.Instance?.AddMoney(money);
         GameManager.Instance?.AddGems(gems);
         SoundManager.Instance?.PlayUpgrade();
@@ -147,7 +170,10 @@ public class DailyQuestManager : MonoBehaviour
         Camera cam = Camera.main;
         Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
         CatVFXManager.Instance?.SpawnConfettiCelebration(vfxPos);
-        ToastManager.Instance?.ShowToast($"Mở Mốc Năng Động {threshold}: +${money:0} & +{gems}!", "", new Color(0.95f, 0.62f, 0.18f));
+        ToastManager.Instance?.ShowToast(
+            $"Mở Mốc Năng Động {threshold}: +{GameFormatHelper.FormatMoney(money)} & +{GameFormatHelper.FormatGems(gems)} Gems!",
+            "",
+            GameConstants.Colors.ParseHex(GameConstants.Colors.WarningHex, new Color(0.95f, 0.62f, 0.18f)));
 
         OnQuestsUpdated?.Invoke();
         SaveManager.Instance?.SaveGame();

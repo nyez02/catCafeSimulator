@@ -1,11 +1,11 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class LeaderboardUI : MonoBehaviour
+public class LeaderboardUI : MonoSingleton<LeaderboardUI>
 {
-    public static LeaderboardUI Instance { get; private set; }
 
     [Header("Panels & Containers")]
     public GameObject leaderboardPanel;
@@ -23,14 +23,8 @@ public class LeaderboardUI : MonoBehaviour
 
     private readonly List<GameObject> spawnedEntries = new List<GameObject>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         if (entryTemplate != null)
         {
@@ -119,7 +113,7 @@ public class LeaderboardUI : MonoBehaviour
         GameObject inputObj = new GameObject("NameInput");
         inputObj.transform.SetParent(topBar.transform, false);
         inputObj.AddComponent<RectTransform>().sizeDelta = new Vector2(360f, 42f);
-        inputObj.AddComponent<UnityEngine.UI.Image>().color = new Color(0.18f, 0.22f, 0.32f, 0.95f);
+        inputObj.AddComponent<UnityEngine.UI.Image>().color = CatCafe.UI.UIDesignTokens.SurfaceCard;
 
         GameObject txtObj = new GameObject("Text");
         txtObj.transform.SetParent(inputObj.transform, false);
@@ -129,18 +123,18 @@ public class LeaderboardUI : MonoBehaviour
         txtRt.offsetMin = new Vector2(10f, 4f);
         txtRt.offsetMax = new Vector2(-10f, -4f);
         TextMeshProUGUI inputTxt = txtObj.AddComponent<TextMeshProUGUI>();
-        inputTxt.fontSize = 16f;
+        inputTxt.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
         inputTxt.color = Color.white;
         inputTxt.alignment = TextAlignmentOptions.MidlineLeft;
 
         nameInputField = inputObj.AddComponent<TMP_InputField>();
         nameInputField.textComponent = inputTxt;
 
-        updateNameButton = UIModalBuilder.CreateButton(topBar.transform, "UpdateNameBtn", "Lưu Tên", new Color(0.24f, 0.62f, 0.88f), new Vector2(120f, 42f), 14f);
-        refreshButton = UIModalBuilder.CreateButton(topBar.transform, "RefreshBtn", "Tải Lại", new Color(0.92f, 0.58f, 0.20f), new Vector2(115f, 42f), 14f);
+        updateNameButton = UIModalBuilder.CreateButton(topBar.transform, "UpdateNameBtn", "Lưu Tên", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(120f, 42f), 14f);
+        refreshButton = UIModalBuilder.CreateButton(topBar.transform, "RefreshBtn", "Tải Lại", CatCafe.UI.UIDesignTokens.Primary, new Vector2(115f, 42f), 14f);
 
         // Status text ở dưới
-        statusText = UIModalBuilder.CreateTMPText(refs.dialog.transform, "StatusText", "", 15f, new Color(0.85f, 0.88f, 0.95f), TextAlignmentOptions.Center);
+        statusText = UIModalBuilder.CreateTMPText(refs.dialog.transform, "StatusText", "", 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.Center);
         RectTransform stRt = statusText.GetComponent<RectTransform>();
         stRt.anchorMin = new Vector2(0f, 0f);
         stRt.anchorMax = new Vector2(1f, 0f);
@@ -268,7 +262,7 @@ public class LeaderboardUI : MonoBehaviour
             row = new GameObject($"Rank_{rank}");
             row.transform.SetParent(entriesContainer, false);
             row.AddComponent<RectTransform>().sizeDelta = new Vector2(580f, 48f);
-            row.AddComponent<UnityEngine.UI.Image>().color = new Color(0.15f, 0.19f, 0.28f, 0.85f);
+            row.AddComponent<UnityEngine.UI.Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             var text = UIModalBuilder.CreateTMPText(row.transform, "RowText", "", 17f, Color.white, TextAlignmentOptions.MidlineLeft);
             RectTransform trt = text.GetComponent<RectTransform>();
@@ -278,9 +272,9 @@ public class LeaderboardUI : MonoBehaviour
             trt.offsetMax = new Vector2(-14f, -4f);
             text.color = rank switch
             {
-                1 => new Color(1f, 0.85f, 0.2f),
-                2 => new Color(0.85f, 0.85f, 0.9f),
-                3 => new Color(0.8f, 0.5f, 0.2f),
+                1 => CatCafe.UI.UIDesignTokens.TextGold,
+                2 => CatCafe.UI.UIDesignTokens.TextPrimary,
+                3 => CatCafe.UI.UIDesignTokens.Primary,
                 _ => Color.white
             };
         }

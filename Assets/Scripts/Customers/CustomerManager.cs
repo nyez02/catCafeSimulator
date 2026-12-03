@@ -1,10 +1,10 @@
+using CatCafe.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CustomerManager : MonoBehaviour
+public class CustomerManager : MonoSingleton<CustomerManager>
 {
-    public static CustomerManager Instance { get; private set; }
 
     [Header("Customer Settings")]
     public GameObject defaultCustomerPrefab;
@@ -15,14 +15,8 @@ public class CustomerManager : MonoBehaviour
 
     private int currentCustomerCount = 0;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
     }
 
     private void Start()

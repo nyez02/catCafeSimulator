@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TableManager : MonoBehaviour
+public class TableManager : MonoSingleton<TableManager>
 {
-    public static TableManager Instance { get; private set; }
 
     [Header("Tables in Cafe")]
     [SerializeField] private List<TableSeat> allTables = new List<TableSeat>();
@@ -11,14 +11,8 @@ public class TableManager : MonoBehaviour
 
     public System.Action OnTableUpdated;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
 
         // Tự động tìm tất cả bàn trong scene nếu danh sách đang trống
         if (allTables.Count == 0)

@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,9 +11,8 @@ using Firebase.Extensions;
 
 namespace CatCafe.Social
 {
-    public class FriendManager : MonoBehaviour
+    public class FriendManager : PersistentSingleton<FriendManager>
     {
-        public static FriendManager Instance { get; private set; }
 
         [Header("Player Identity")]
         public string myFriendCode = "CAT-8888";
@@ -28,21 +28,14 @@ namespace CatCafe.Social
         public event Action<string> OnCafeVisitStarted;
         public event Action OnCafeVisitEnded;
 
-        private const string PREF_FRIEND_CODE = "CatCafe_MyFriendCode";
-        private const string PREF_FRIENDS_CACHE = "CatCafe_FriendsCache";
+        private const string PREF_FRIEND_CODE = GameConstants.Prefs.FriendCode;
+        private const string PREF_FRIENDS_CACHE = GameConstants.Prefs.FriendsCache;
 
         // Backup dữ liệu quán của chính mình trước khi sang thăm quán bạn
         private string myCafeDataBackup = "";
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             InitializeFriendCode();
             LoadCachedFriends();

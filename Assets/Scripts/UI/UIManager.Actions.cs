@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -7,7 +8,7 @@ using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using CatCafe.Social;
 
-public partial class UIManager : MonoBehaviour
+public partial class UIManager
 {
     public void OnBreakHuiButtonClicked()
     {
@@ -362,7 +363,7 @@ public partial class UIManager : MonoBehaviour
         if (topOnlinePillButton != null)
         {
             Image topPillImg = topOnlinePillButton.GetComponent<Image>();
-            if (topPillImg != null) topPillImg.color = active ? new Color(0.14f, 0.62f, 0.40f, 0.94f) : new Color(0.32f, 0.38f, 0.50f, 0.94f);
+            if (topPillImg != null) topPillImg.color = active ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Secondary;
         }
 
         Canvas canvas = FindFirstObjectByType<Canvas>();
@@ -376,8 +377,8 @@ public partial class UIManager : MonoBehaviour
         if (bg != null)
         {
             bg.color = active
-                ? new Color(0.14f, 0.68f, 0.45f, 0.96f)
-                : new Color(0.84f, 0.54f, 0.18f, 0.96f);
+                ? CatCafe.UI.UIDesignTokens.Success
+                : CatCafe.UI.UIDesignTokens.Primary;
         }
 
         TextMeshProUGUI lbl = btnTr.GetComponentInChildren<TextMeshProUGUI>();
@@ -448,11 +449,11 @@ public partial class UIManager : MonoBehaviour
         {
             if (DecorationManager.Instance != null && DecorationManager.Instance.HasCoolingDecoration())
             {
-                ToastManager.Instance?.ShowToast("Quán Bãi Biển đang mát mẻ! Hệ thống làm mát hoạt động 100%.", "", new Color(0.2f, 0.7f, 0.9f, 0.95f));
+                ToastManager.Instance?.ShowToast("Quán Bãi Biển đang mát mẻ! Hệ thống làm mát hoạt động 100%.", "", CatCafe.UI.UIDesignTokens.Secondary);
             }
             else
             {
-                ToastManager.Instance?.ShowToast("Nắng nóng! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "", new Color(0.95f, 0.5f, 0.2f, 0.95f));
+                ToastManager.Instance?.ShowToast("Nắng nóng! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "", CatCafe.UI.UIDesignTokens.Primary);
                 OnToggleDecorationShopButtonClicked();
             }
         }
@@ -488,7 +489,7 @@ public partial class UIManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SaveManager.Instance?.SaveGame();
-        LoadingScreenUI.LoadScene("MainMenu");
+        LoadingScreenUI.LoadScene(GameConstants.Scenes.MainMenu);
     }
 
     // --- Shift Summary Popup ---

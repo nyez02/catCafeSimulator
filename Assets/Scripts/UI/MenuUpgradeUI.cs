@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -8,9 +9,8 @@ namespace CatCafe.UI
     /// <summary>
     /// Giao diện Nâng Cấp Thực Đơn (1–5) & 3 Thiết Bị Quầy Bar.
     /// </summary>
-    public class MenuUpgradeUI : MonoBehaviour
+    public class MenuUpgradeUI : MonoSingleton<MenuUpgradeUI>
     {
-        public static MenuUpgradeUI Instance { get; private set; }
 
         private GameObject windowRoot;
         private Transform contentRoot;
@@ -18,14 +18,8 @@ namespace CatCafe.UI
         private Button equipTabBtn;
         private int activeTab = 0; // 0=Thực đơn, 1=Thiết bị
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
         }
 
         public static void Show()
@@ -76,7 +70,7 @@ namespace CatCafe.UI
                 scrollRect.GetComponent<RectTransform>().offsetMax = new Vector2(-22f, -116f);
             }
 
-            recipesTabBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "TabRecipesBtn", "Thực Đơn 5 Chi Nhánh (1–5)", new Color(0.92f, 0.52f, 0.24f), new Vector2(360f, 40f), 14f);
+            recipesTabBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "TabRecipesBtn", "Thực Đơn 5 Chi Nhánh (1–5)", CatCafe.UI.UIDesignTokens.Primary, new Vector2(360f, 40f), 14f);
             RectTransform rRt = recipesTabBtn.GetComponent<RectTransform>();
             rRt.anchorMin = new Vector2(0f, 1f);
             rRt.anchorMax = new Vector2(0f, 1f);
@@ -84,7 +78,7 @@ namespace CatCafe.UI
             rRt.anchoredPosition = new Vector2(24f, -66f);
             recipesTabBtn.onClick.AddListener(() => { activeTab = 0; RefreshView(); });
 
-            equipTabBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "TabEquipBtn", "Thiết Bị Quầy Pha Chế (3 Trạm)", new Color(0.22f, 0.30f, 0.44f), new Vector2(360f, 40f), 14f);
+            equipTabBtn = UIModalBuilder.CreateButton(refs.dialog.transform, "TabEquipBtn", "Thiết Bị Quầy Pha Chế (3 Trạm)", CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(360f, 40f), 14f);
             RectTransform eRt = equipTabBtn.GetComponent<RectTransform>();
             eRt.anchorMin = new Vector2(1f, 1f);
             eRt.anchorMax = new Vector2(1f, 1f);
@@ -147,7 +141,7 @@ namespace CatCafe.UI
             GameObject row = new GameObject("UpgradeRow");
             row.transform.SetParent(contentRoot, false);
             row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 72f);
-            row.AddComponent<Image>().color = new Color(0.14f, 0.18f, 0.27f, 0.96f);
+            row.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
 
             TextMeshProUGUI txt = UIModalBuilder.CreateTMPText(row.transform, "Info",
                 $"<b>{title}</b>\n<size=12><color=#C0D8EE>{desc}</color></size>",
@@ -159,7 +153,7 @@ namespace CatCafe.UI
             tRt.offsetMax = new Vector2(-8f, -4f);
 
             Button btn = UIModalBuilder.CreateButton(row.transform, "UpgradeBtn", btnText,
-                interactable ? new Color(0.22f, 0.68f, 0.44f) : new Color(0.32f, 0.36f, 0.42f),
+                interactable ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Neutral,
                 new Vector2(165f, 44f), 14f);
             btn.interactable = interactable;
             RectTransform bRt = btn.GetComponent<RectTransform>();

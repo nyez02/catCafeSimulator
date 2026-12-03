@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,9 +6,8 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
 
-public class LoadingScreenUI : MonoBehaviour
+public class LoadingScreenUI : PersistentSingleton<LoadingScreenUI>
 {
-    public static LoadingScreenUI Instance { get; private set; }
 
     [Header("UI References")]
     public GameObject loadingPanel;
@@ -27,15 +27,8 @@ public class LoadingScreenUI : MonoBehaviour
         "Mẹo: Nhấn nút Theme để đổi không gian quán: Cozy Cafe, Lofi Đêm, Pastel Hoa Anh Đào!"
     };
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         EnsureUIComponents();
     }
@@ -50,7 +43,7 @@ public class LoadingScreenUI : MonoBehaviour
                 var cObj = new GameObject("LoadingCanvas");
                 canvas = cObj.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 998;
+                canvas.sortingOrder = CatCafe.UI.UIDesignTokens.LayerLoading;
 
                 CanvasScaler scaler = cObj.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -71,7 +64,7 @@ public class LoadingScreenUI : MonoBehaviour
             rect.offsetMax = Vector2.zero;
 
             var bg = panel.AddComponent<UnityEngine.UI.Image>();
-            bg.color = new Color(0.12f, 0.11f, 0.16f, 1f);
+            bg.color = CatCafe.UI.UIDesignTokens.Surface;
 
             canvasGroup = panel.AddComponent<CanvasGroup>();
 
@@ -79,9 +72,9 @@ public class LoadingScreenUI : MonoBehaviour
             titleObj.transform.SetParent(panel.transform, false);
             var titleText = titleObj.AddComponent<TextMeshProUGUI>();
             titleText.text = "TIỆM CÀ PHÊ MÈO COZY";
-            titleText.fontSize = 32f;
+            titleText.fontSize = CatCafe.UI.UIDesignTokens.FontTitle;
             titleText.fontStyle = FontStyles.Bold;
-            titleText.color = new Color(1f, 0.85f, 0.5f);
+            titleText.color = CatCafe.UI.UIDesignTokens.TextGold;
             titleText.alignment = TextAlignmentOptions.Center;
             titleText.raycastTarget = false;
             RectTransform titleRt = titleObj.GetComponent<RectTransform>();
@@ -91,7 +84,7 @@ public class LoadingScreenUI : MonoBehaviour
             GameObject tipObj = new GameObject("LoadingTip");
             tipObj.transform.SetParent(panel.transform, false);
             tipText = tipObj.AddComponent<TextMeshProUGUI>();
-            tipText.fontSize = 18f;
+            tipText.fontSize = CatCafe.UI.UIDesignTokens.FontHeading;
             tipText.color = Color.white;
             tipText.alignment = TextAlignmentOptions.Center;
             tipText.raycastTarget = false;
@@ -102,8 +95,8 @@ public class LoadingScreenUI : MonoBehaviour
             GameObject progObj = new GameObject("ProgressText");
             progObj.transform.SetParent(panel.transform, false);
             progressText = progObj.AddComponent<TextMeshProUGUI>();
-            progressText.fontSize = 20f;
-            progressText.color = new Color(1f, 0.9f, 0.3f);
+            progressText.fontSize = CatCafe.UI.UIDesignTokens.FontHeading;
+            progressText.color = CatCafe.UI.UIDesignTokens.TextGold;
             progressText.alignment = TextAlignmentOptions.Center;
             progressText.raycastTarget = false;
             RectTransform progRt = progObj.GetComponent<RectTransform>();

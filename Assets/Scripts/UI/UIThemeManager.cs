@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,9 +16,11 @@ public class UIThemePalette
     public Color textBodyColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 }
 
-public class UIThemeManager : MonoBehaviour
+public class UIThemeManager : PersistentSingleton<UIThemeManager>
 {
-    public static UIThemeManager Instance { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState() => Instance = null;
 
     [Header("Available Themes")]
     public List<UIThemePalette> themes = new List<UIThemePalette>();
@@ -25,17 +28,10 @@ public class UIThemeManager : MonoBehaviour
 
     public event Action<UIThemePalette> OnThemeChanged;
 
-    private const string PREF_THEME_INDEX = "CatCafe_UIThemeIndex";
+    private const string PREF_THEME_INDEX = GameConstants.Prefs.UiThemeIndex;
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         InitializeDefaultThemes();
         currentThemeIndex = PlayerPrefs.GetInt(PREF_THEME_INDEX, 0);
@@ -45,14 +41,15 @@ public class UIThemeManager : MonoBehaviour
     {
         if (themes.Count == 0)
         {
-            // 1. Cozy Cafe (Mặc định: Ấm cúng, mộc mạc)
+            // 1. Cozy Espresso Signature (Mặc định: Đồng điệu Map 3D & Design Tokens)
             themes.Add(new UIThemePalette
             {
-                themeName = "Cozy Cafe (Ấm Áp)",
-                panelBackgroundColor = new Color(0.98f, 0.94f, 0.88f, 0.96f),
-                primaryAccentColor = new Color(0.95f, 0.55f, 0.25f, 1f),
-                buttonNormalColor = new Color(0.88f, 0.58f, 0.28f, 1f),
-                textHeaderColor = new Color(0.32f, 0.18f, 0.1f, 1f)
+                themeName = "Cozy Espresso (Đặc Trưng)",
+                panelBackgroundColor = CatCafe.UI.UIDesignTokens.Surface,
+                primaryAccentColor = CatCafe.UI.UIDesignTokens.Primary,
+                buttonNormalColor = CatCafe.UI.UIDesignTokens.Secondary,
+                textHeaderColor = CatCafe.UI.UIDesignTokens.TextGold,
+                textBodyColor = CatCafe.UI.UIDesignTokens.TextPrimary
             });
 
             // 2. Lofi Midnight (Đêm Lofi: Tím huyền ảo, êm dịu mắt)

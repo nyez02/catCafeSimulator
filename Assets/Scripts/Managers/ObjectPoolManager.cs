@@ -1,9 +1,9 @@
+using CatCafe.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ObjectPoolManager : MonoBehaviour
+public class ObjectPoolManager : PersistentSingleton<ObjectPoolManager>
 {
-    public static ObjectPoolManager Instance { get; private set; }
 
     [Header("Floating Text Pool")]
     public GameObject floatingTextPrefab;
@@ -14,15 +14,8 @@ public class ObjectPoolManager : MonoBehaviour
     public int initialCustomerPoolSizePerPrefab = 4;
     private readonly Dictionary<string, Queue<GameObject>> customerPools = new Dictionary<string, Queue<GameObject>>();
 
-    private void Awake()
+    protected override void OnSingletonAwake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         InitializeFloatingTextPool();
     }

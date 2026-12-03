@@ -1,3 +1,4 @@
+using CatCafe.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,26 +10,18 @@ using Firebase.Extensions;
 
 namespace CatCafe.Social
 {
-    public class GiftManager : MonoBehaviour
+    public class GiftManager : PersistentSingleton<GiftManager>
     {
-        public static GiftManager Instance { get; private set; }
 
         [Header("Mailbox State")]
         public List<GiftItem> inboxGifts = new List<GiftItem>();
 
         public event Action OnMailboxUpdated;
 
-        private const string PREF_GIFTS_CACHE = "CatCafe_InboxGifts";
+        private const string PREF_GIFTS_CACHE = GameConstants.Prefs.GiftsCache;
 
-        private void Awake()
+        protected override void OnSingletonAwake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
 
             LoadCachedGifts();
         }

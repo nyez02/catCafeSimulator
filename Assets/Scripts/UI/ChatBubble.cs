@@ -40,7 +40,7 @@ namespace CatCafe.Social
             // Setup World Space Canvas
             Canvas canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 50;
+            canvas.sortingOrder = CatCafe.UI.UIDesignTokens.LayerWorldBubble;
 
             RectTransform rt = GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(240, 70);
@@ -57,7 +57,7 @@ namespace CatCafe.Social
             bgRt.sizeDelta = Vector2.zero;
 
             Image bgImg = bgObj.AddComponent<Image>();
-            bgImg.color = new Color(0.12f, 0.14f, 0.22f, 0.88f); // Dark glassmorphism
+            bgImg.color = CatCafe.UI.UIDesignTokens.Surface; // Dark glassmorphism
 
             // Text
             GameObject txtObj = new GameObject("Bubble_Text");
@@ -71,7 +71,7 @@ namespace CatCafe.Social
             messageText = txtObj.AddComponent<Text>();
             messageText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (messageText.font == null) messageText.font = Font.CreateDynamicFontFromOSFont("Arial", 16);
-            messageText.fontSize = 18;
+            messageText.fontSize = (int)CatCafe.UI.UIDesignTokens.FontHeading;
             messageText.color = Color.white;
             messageText.alignment = TextAnchor.MiddleCenter;
 
