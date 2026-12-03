@@ -34,8 +34,9 @@ namespace CatCafe.UI
             worldCanvas.sortingOrder = 25;
 
             RectTransform rt = GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(220f, 76f);
-            transform.localScale = Vector3.one * 0.011f;
+            rt.sizeDelta = new Vector2(190f, 54f);
+            transform.localScale = Vector3.one * 0.0065f;
+            transform.localPosition = new Vector3(0f, 2.3f, 0f);
 
             GameObject bgObj = new GameObject("BubbleBg");
             bgObj.transform.SetParent(transform, false);
@@ -44,8 +45,9 @@ namespace CatCafe.UI
             bgRt.anchorMax = Vector2.one;
             bgRt.sizeDelta = Vector2.zero;
             Image bgImg = bgObj.AddComponent<Image>();
-            bgImg.color = new Color(0.08f, 0.11f, 0.18f, 0.86f);
+            bgImg.color = UIDesignTokens.Surface;
             bgImg.raycastTarget = false;
+            UIDesignTokens.ApplyBorder(bgObj, UIDesignTokens.Border, 1.5f);
 
             GameObject txtObj = new GameObject("OrderLabel");
             txtObj.transform.SetParent(transform, false);
@@ -95,7 +97,8 @@ namespace CatCafe.UI
             if (mainCam == null) mainCam = Camera.main;
             if (mainCam != null)
             {
-                transform.rotation = Quaternion.LookRotation(transform.position - mainCam.transform.position);
+                // Billboard thẳng đứng theo trục Camera để bong bóng không bị nghiêng đè lên đầu khách
+                transform.rotation = mainCam.transform.rotation;
             }
         }
 

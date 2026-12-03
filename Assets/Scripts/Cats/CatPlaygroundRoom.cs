@@ -157,7 +157,7 @@ public class CatPlaygroundRoom : MonoSingleton<CatPlaygroundRoom>
         if (showFeedback)
         {
             ToastManager.Instance?.ShowToast(
-                $"{GetStationLabel(stationType)}: +{staminaGain:0} Thể Lực, +{happinessGain:0}% Vui, +{starExpGain:0} Star EXP!",
+                $"{GetStationLabel(stationType)}: +{staminaGain:0} Tinh Lực, +{happinessGain:0}% Vui, +{starExpGain:0} Star EXP!",
                 "",
                 new Color(0.28f, 0.72f, 0.85f, 0.96f));
         }
@@ -334,7 +334,7 @@ public class CatPlaygroundRoom : MonoSingleton<CatPlaygroundRoom>
         int staffCount = StaffManager.Instance != null ? StaffManager.Instance.GetActiveStaffInstances().Count : 0;
         if (statusText != null)
         {
-            statusText.text = $"Đang quản lý {catCount} mèo quán & {staffCount} mèo nhân viên • Dùng các trạm phía trên để hồi Thể lực & nâng cấp Sao!";
+            statusText.text = $"Đang quản lý {catCount} mèo quán & {staffCount} mèo nhân viên • Dùng các trạm phía trên để hồi Tinh Lực & nâng cấp Sao!";
         }
 
         if (CatManager.Instance != null)
@@ -379,7 +379,7 @@ public class CatPlaygroundRoom : MonoSingleton<CatPlaygroundRoom>
             row.transform,
             "UnitTxt",
             $"<b>{title}</b>   <color=#FFD54F>{starLevel}</color>\n"+
-            $"<size=12><color=#81D4FA> Thể lực: {stamina:0}%</color>   •   <color=#F48FB1> Vui vẻ: {happiness:0}%</color></size>",
+            $"<size=12><color=#81D4FA> Tinh Lực: {stamina:0}%</color>   •   <color=#F48FB1> Vui vẻ: {happiness:0}%</color></size>",
             14f,
             Color.white,
             FontStyles.Normal,

@@ -38,6 +38,7 @@ public partial class UIManager
 
         Image bg = pill.AddComponent<Image>();
         bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIDesignTokens.ApplyBorder(pill, CatCafe.UI.UIDesignTokens.Border, 1f);
 
         GameObject textObj = new GameObject("Text");
         textObj.transform.SetParent(pill.transform, false);
@@ -75,10 +76,15 @@ public partial class UIManager
         btnObj.transform.SetParent(parent, false);
 
         RectTransform rt = btnObj.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(165f, 38f);
+        rt.sizeDelta = new Vector2(168f, 36f);
+
+        LayoutElement le = btnObj.AddComponent<LayoutElement>();
+        le.minHeight = 36f;
+        le.preferredHeight = 36f;
 
         Image img = btnObj.AddComponent<Image>();
         img.color = btnColor;
+        CatCafe.UI.UIDesignTokens.ApplyBorder(btnObj, CatCafe.UI.UIDesignTokens.Border, 1f);
 
         Button btn = btnObj.AddComponent<Button>();
         btn.onClick.AddListener(action);
@@ -288,7 +294,7 @@ public partial class UIManager
 
                 UIModalBuilder.CreateButton(col.transform, "ResumeBtn", "▶ Tiếp Tục Chơi", CatCafe.UI.UIDesignTokens.Success, new Vector2(0f, 54f), 18f)
                     .onClick.AddListener(OnResumeButtonClicked);
-                UIModalBuilder.CreateButton(col.transform, "SettingsBtn", "Cài Đặt", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(0f, 54f), 18f)
+                UIModalBuilder.CreateButton(col.transform, "SettingsBtn", "Thiết Lập Thiên Cơ", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(0f, 54f), 18f)
                     .onClick.AddListener(OnOpenSettingsButtonClicked);
                 UIModalBuilder.CreateButton(col.transform, "MenuBtn", "Về Menu Chính", CatCafe.UI.UIDesignTokens.Danger, new Vector2(0f, 54f), 18f)
                     .onClick.AddListener(OnMainMenuButtonClicked);
@@ -327,7 +333,7 @@ public partial class UIManager
                 summaryStarsText.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
                 summaryRevenueText = UIModalBuilder.CreateTMPText(col.transform, "Revenue", "Doanh Thu Ca: $0.00", 20f, Color.white, TextAlignmentOptions.Center);
                 summaryRevenueText.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 36f);
-                summaryGemsText = UIModalBuilder.CreateTMPText(col.transform, "Gems", "+10  Kim Cương", 18f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
+                summaryGemsText = UIModalBuilder.CreateTMPText(col.transform, "Gems", "+10  Ngọc Trảo", 18f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
                 summaryGemsText.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 34f);
 
                 UIModalBuilder.CreateButton(col.transform, "RestartBtn", "Bắt Đầu Ca Mới", CatCafe.UI.UIDesignTokens.Success, new Vector2(0f, 52f), 17f)
@@ -480,7 +486,7 @@ public partial class UIManager
                 bg.color = CatCafe.UI.UIDesignTokens.Danger;
                 bg.raycastTarget = false;
 
-                TextMeshProUGUI rushTxt = UIModalBuilder.CreateTMPText(rushObj.transform, "Text", "GIỜ CAO ĐIỂM! KHÁCH ĐANG TỚI ĐÔNG!", 17f, Color.white, TextAlignmentOptions.Center);
+                TextMeshProUGUI rushTxt = UIModalBuilder.CreateTMPText(rushObj.transform, "Text", "CƠN LỐC THỰC KHÁCH! KHÁCH ĐANG TỚI ĐÔNG!", 17f, Color.white, TextAlignmentOptions.Center);
                 rushTxt.fontStyle = FontStyles.Bold;
                 RectTransform trt = rushTxt.GetComponent<RectTransform>();
                 trt.anchorMin = Vector2.zero;

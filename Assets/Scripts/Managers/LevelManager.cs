@@ -78,7 +78,7 @@ public class LevelManager : MonoSingleton<LevelManager>
             {
                 Camera cam = Camera.main;
                 Vector3 promptPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
-                UIManager.Instance.ShowFloatingText("GIỜ CAO ĐIỂM! KHÁCH TỚI ĐÔNG!", promptPos, Color.red);
+                UIManager.Instance.ShowFloatingText("CƠN LỐC THỰC KHÁCH! KHÁCH TỚI ĐÔNG!", promptPos, Color.red);
             }
 
             if (isRushHour)

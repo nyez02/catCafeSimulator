@@ -163,7 +163,7 @@ namespace CatCafe.Branches
 
             if (cat.happiness < req.minHappiness)
             {
-                reason = $"Cần độ vui vẻ >= {req.minHappiness:0}% (hiện {cat.happiness:0}%)";
+                reason = $"Cần Độ Hoan Hỉ >= {req.minHappiness:0}% (hiện {cat.happiness:0}%)";
                 return false;
             }
 
@@ -174,7 +174,7 @@ namespace CatCafe.Branches
         {
             if (!HasActiveRequest)
             {
-                if (showFailureToast) ToastManager.Instance?.ShowToast("Hiện chưa có sự kiện Ngày Hội Nhận Nuôi đang diễn ra.", "");
+                if (showFailureToast) ToastManager.Instance?.ShowToast("Hiện chưa có sự kiện Hội Duyên Nhận Nuôi đang diễn ra.", "");
                 return false;
             }
 
@@ -364,7 +364,7 @@ namespace CatCafe.Branches
         {
             if (req == null) return "Chưa có yêu cầu nhận nuôi nào.";
             return $"<b>{req.visitorName}</b> muốn kết thân cùng giống mèo: <color=#FFD54F><b>{req.requestedBreed}</b></color>\n"+
-                   $"Điều kiện:  Độ vui vẻ >= <b>{req.minHappiness:0}%</b>  •   Còn lại: <b>{Mathf.Max(0f, req.remainingSeconds):0}s</b>\n"+
+                   $"Điều kiện:  Độ Hoan Hỉ >= <b>{req.minHappiness:0}%</b>  •   Còn lại: <b>{Mathf.Max(0f, req.remainingSeconds):0}s</b>\n"+
                    $"<color=#81C784>Phần thưởng: +${req.rewardMoney:0}  &  +{req.rewardGems}  pawGems  &  +40 Star EXP!</color>";
         }
 

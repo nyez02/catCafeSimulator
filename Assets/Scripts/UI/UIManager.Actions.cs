@@ -453,7 +453,7 @@ public partial class UIManager
             }
             else
             {
-                ToastManager.Instance?.ShowToast("Nắng nóng! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "", CatCafe.UI.UIDesignTokens.Primary);
+                ToastManager.Instance?.ShowToast("Khí Nóng Bức Bối! Hãy mua Ô Che Nắng hoặc Quạt Phun Sương trong Shop Decor!", "", CatCafe.UI.UIDesignTokens.Primary);
                 OnToggleDecorationShopButtonClicked();
             }
         }
@@ -476,7 +476,7 @@ public partial class UIManager
             }
             else
             {
-                ToastManager.Instance?.ShowToast($"Tiệc Đêm Night Gala x3 đang diễn ra ({bpm.nightGalaRemainingSeconds:0}s)!", "");
+                ToastManager.Instance?.ShowToast($"Dạ Tiệc Tinh Tú x3 đang diễn ra ({bpm.nightGalaRemainingSeconds:0}s)!", "");
             }
         }
         else
@@ -516,7 +516,7 @@ public partial class UIManager
             if (summaryGemsText != null && LevelManager.Instance != null && LevelManager.Instance.currentLevel != null)
             {
                 int gemsEarned = stars > 0 ? LevelManager.Instance.currentLevel.completionGems : 0;
-                summaryGemsText.text = $"+{gemsEarned}  Kim Cương";
+                summaryGemsText.text = $"+{gemsEarned}  Ngọc Trảo";
             }
         }
     }

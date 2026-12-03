@@ -139,7 +139,7 @@ public partial class UIManager
             hBg.color = CatCafe.UI.UIDesignTokens.Surface;
             hBg.raycastTarget = false;
             TextMeshProUGUI hTxt = UIModalBuilder.CreateTMPText(hintObj.transform, "HintTxt",
-                "⌨ [E] Pha Cafe  •  [Tab] Cửa Hàng  •  [B] Chi Nhánh  •  [J] Nhiệm Vụ  •  [Q/E hoặc Chuột Phải] Xoay Cam  •  [Esc] Đóng",
+                "⌨ [E] Pha Cafe  •  [Tab] Cửa Hàng  •  [B] Chi Nhánh  •  [J] Ủy Thác Nhật Thường  •  [Q/E hoặc Chuột Phải] Xoay Cam  •  [Esc] Đóng",
                 12f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.Center);
             RectTransform htRt = hTxt.GetComponent<RectTransform>();
             htRt.anchorMin = Vector2.zero; htRt.anchorMax = Vector2.one; htRt.sizeDelta = Vector2.zero;
@@ -201,7 +201,7 @@ public partial class UIManager
             topOnlinePillButton.onClick.AddListener(OnOpenOnlineCoopClicked);
 
             // Nút Cài Đặt góc trên phải Top Bar
-            topSettingsButton = UIModalBuilder.CreateButton(topHUDObj.transform, "Btn_SettingsTop", "Cài Đặt", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(118f, 44f), 14f);
+            topSettingsButton = UIModalBuilder.CreateButton(topHUDObj.transform, "Btn_SettingsTop", "Thiết Lập Thiên Cơ", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(118f, 44f), 14f);
             topSettingsButton.onClick.AddListener(OnOpenSettingsButtonClicked);
         }
         else
@@ -260,15 +260,15 @@ public partial class UIManager
             existingDock = dockObj.transform;
         }
         EnsureDockIconButton(existingDock, "shop", "Shop", OnToggleShopButtonClicked, CatCafe.UI.UIDesignTokens.Primary, false);
-        EnsureDockIconButton(existingDock, "spa", "Mèo & Spa", OnOpenPlaygroundSpaClicked, CatCafe.UI.UIDesignTokens.Secondary, false);
-        EnsureDockIconButton(existingDock, "branch", "Chi Nhánh", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
-        EnsureDockIconButton(existingDock, "quest", "Nhiệm Vụ", OnToggleDailyQuestButtonClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
-        EnsureDockIconButton(existingDock, "ach", "Thành Tựu", OnOpenAchievementsButtonClicked, CatCafe.UI.UIDesignTokens.TextGold, true);
-        EnsureDockIconButton(existingDock, "hui", "Hũ Hụi", OnBreakHuiButtonClicked, CatCafe.UI.UIDesignTokens.Danger, true);
-        EnsureDockIconButton(existingDock, "daily", "Điểm Danh", OnOpenDailyRewardClicked, CatCafe.UI.UIDesignTokens.AccentPurple, true);
-        EnsureDockIconButton(existingDock, "friends", "Quà & Bạn", OnOpenFriendsButtonClicked, CatCafe.UI.UIDesignTokens.Success, true);
+        EnsureDockIconButton(existingDock, "spa", "Dưỡng Tâm Các", OnOpenPlaygroundSpaClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, false);
+        EnsureDockIconButton(existingDock, "branch", "Chi Nhánh", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
+        EnsureDockIconButton(existingDock, "quest", "Ủy Thác Nhật Thường", OnToggleDailyQuestButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
+        EnsureDockIconButton(existingDock, "ach", "Chiến Tích Vinh Quang", OnOpenAchievementsButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
+        EnsureDockIconButton(existingDock, "hui", "Hũ Tụ Bảo", OnBreakHuiButtonClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
+        EnsureDockIconButton(existingDock, "daily", "Điểm Danh Thất Nhật", OnOpenDailyRewardClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
+        EnsureDockIconButton(existingDock, "friends", "Bằng Hữu & Lễ Vật", OnOpenFriendsButtonClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
 
-        // 4. Right Secondary Action Bar (gọn nhẹ bên phải giữa màn hình)
+        // 4. Right Secondary Action Bar (gọn nhẹ bên phải giữa màn hình, nền Cozy Espresso không bị đè chữ)
         Transform existingRightMenu = canvas.transform.Find("RightActionBar");
         if (existingRightMenu == null)
         {
@@ -276,30 +276,37 @@ public partial class UIManager
             rightMenuObj.transform.SetParent(canvas.transform, false);
 
             RectTransform rmRt = rightMenuObj.AddComponent<RectTransform>();
-            rmRt.anchorMin = new Vector2(1f, 0.58f);
-            rmRt.anchorMax = new Vector2(1f, 0.58f);
+            rmRt.anchorMin = new Vector2(1f, 0.56f);
+            rmRt.anchorMax = new Vector2(1f, 0.56f);
             rmRt.pivot = new Vector2(1f, 0.5f);
             rmRt.anchoredPosition = new Vector2(-18f, 0f);
-            rmRt.sizeDelta = new Vector2(170f, 340f);
+            rmRt.sizeDelta = new Vector2(180f, 340f);
+
+            Image rmBg = rightMenuObj.AddComponent<Image>();
+            rmBg.color = CatCafe.UI.UIDesignTokens.Surface;
+            CatCafe.UI.UIDesignTokens.ApplyBorder(rightMenuObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
 
             VerticalLayoutGroup vlg = rightMenuObj.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(5, 5, 5, 5);
-            vlg.spacing = 5f;
-            vlg.childAlignment = TextAnchor.MiddleRight;
+            vlg.padding = new RectOffset(6, 6, 6, 6);
+            vlg.spacing = 6f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
+
+            ContentSizeFitter csf = rightMenuObj.AddComponent<ContentSizeFitter>();
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             existingRightMenu = rightMenuObj.transform;
         }
 
-        EnsureActionBarButton(existingRightMenu, "Album Mèo", OnToggleCatAlbumButtonClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
-        EnsureActionBarButton(existingRightMenu, "Decor Shop", OnToggleDecorationShopButtonClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
-        EnsureActionBarButton(existingRightMenu, "Nhân Viên", OnToggleStaffShopButtonClicked, CatCafe.UI.UIDesignTokens.Success);
-        EnsureActionBarButton(existingRightMenu, "Trò Chuyện", OnOpenChatButtonClicked, CatCafe.UI.UIDesignTokens.Success);
-        EnsureActionBarButton(existingRightMenu, "Hòm Thư", OnOpenMailboxButtonClicked, CatCafe.UI.UIDesignTokens.Danger);
-        EnsureActionBarButton(existingRightMenu, "BXH Quán", OnOpenLeaderboardButtonClicked, CatCafe.UI.UIDesignTokens.Primary);
-        EnsureActionBarButton(existingRightMenu, "Giao Diện", OnToggleThemeButtonClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
+        EnsureActionBarButton(existingRightMenu, "Album Mèo", OnToggleCatAlbumButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingRightMenu, "Decor Shop", OnToggleDecorationShopButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingRightMenu, "Nhân Viên", OnToggleStaffShopButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingRightMenu, "Trò Chuyện Nội Quán", OnOpenChatButtonClicked, CatCafe.UI.UIDesignTokens.Secondary);
+        EnsureActionBarButton(existingRightMenu, "Hòm Thư", OnOpenMailboxButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingRightMenu, "Bảng Vàng Danh Tiếng", OnOpenLeaderboardButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingRightMenu, "Giao Diện", OnToggleThemeButtonClicked, CatCafe.UI.UIDesignTokens.Neutral);
         EnsureActionBarButton(existingRightMenu, "Tạm Dừng", OnPauseButtonClicked, CatCafe.UI.UIDesignTokens.Danger);
 
         // 4a. Thanh nút Chế Độ & Chi Nhánh bên trái (dưới TopHUD)
@@ -313,28 +320,35 @@ public partial class UIManager
             lbRt.anchorMin = new Vector2(0f, 1f);
             lbRt.anchorMax = new Vector2(0f, 1f);
             lbRt.pivot = new Vector2(0f, 1f);
-            lbRt.anchoredPosition = new Vector2(20f, -86f);
-            lbRt.sizeDelta = new Vector2(215f, 200f);
+            lbRt.anchoredPosition = new Vector2(18f, -86f);
+            lbRt.sizeDelta = new Vector2(226f, 260f);
+
+            Image lbBg = leftBarObj.AddComponent<Image>();
+            lbBg.color = CatCafe.UI.UIDesignTokens.Surface;
+            CatCafe.UI.UIDesignTokens.ApplyBorder(leftBarObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
 
             VerticalLayoutGroup lvlg = leftBarObj.AddComponent<VerticalLayoutGroup>();
-            lvlg.padding = new RectOffset(4, 4, 4, 4);
-            lvlg.spacing = 5f;
-            lvlg.childAlignment = TextAnchor.UpperLeft;
+            lvlg.padding = new RectOffset(6, 6, 6, 6);
+            lvlg.spacing = 6f;
+            lvlg.childAlignment = TextAnchor.UpperCenter;
             lvlg.childControlWidth = true;
             lvlg.childControlHeight = true;
             lvlg.childForceExpandWidth = true;
             lvlg.childForceExpandHeight = false;
+
+            ContentSizeFitter lcsf = leftBarObj.AddComponent<ContentSizeFitter>();
+            lcsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             existingLeftBar = leftBarObj.transform;
         }
 
-        EnsureActionBarButton(existingLeftBar, "Chơi Online Co-op", OnOpenOnlineCoopClicked, CatCafe.UI.UIDesignTokens.Secondary);
-        EnsureActionBarButton(existingLeftBar, "5 Chi Nhánh & 25 Màn", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.Secondary);
-        EnsureActionBarButton(existingLeftBar, "Hội Nhận Nuôi", OnOpenAdoptionEventClicked, CatCafe.UI.UIDesignTokens.Success);
-        EnsureActionBarButton(existingLeftBar, "Tủ Đồ Mèo", OnOpenWardrobeClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
-        EnsureActionBarButton(existingLeftBar, "Nâng Cấp Món", OnOpenMenuUpgradeClicked, CatCafe.UI.UIDesignTokens.Primary);
-        EnsureActionBarButton(existingLeftBar, "Kỹ Năng Chi Nhánh", OnBranchSpecialActionClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
+        EnsureActionBarButton(existingLeftBar, "Chơi Online Co-op", OnOpenOnlineCoopClicked, CatCafe.UI.UIDesignTokens.Primary);
+        EnsureActionBarButton(existingLeftBar, "5 Chi Nhánh & 25 Màn", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingLeftBar, "Hội Duyên Nhận Nuôi", OnOpenAdoptionEventClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingLeftBar, "Tủ Đồ Mèo", OnOpenWardrobeClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        EnsureActionBarButton(existingLeftBar, "Nâng Cấp Món", OnOpenMenuUpgradeClicked, CatCafe.UI.UIDesignTokens.Secondary);
+        EnsureActionBarButton(existingLeftBar, "Kỹ Năng Chi Nhánh", OnBranchSpecialActionClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
 
-        // 4a-2. HUD Quest Tracker thu gọn bên trái (dưới LeftBranchBar)
+        // 4a-2. HUD Quest Tracker thu gọn bên trái (dưới LeftBranchBar — không đè lên nhau)
         Transform existingTracker = canvas.transform.Find("HUD_QuestTracker");
         if (existingTracker == null)
         {
@@ -344,8 +358,8 @@ public partial class UIManager
             tRt.anchorMin = new Vector2(0f, 1f);
             tRt.anchorMax = new Vector2(0f, 1f);
             tRt.pivot = new Vector2(0f, 1f);
-            tRt.anchoredPosition = new Vector2(20f, -296f);
-            tRt.sizeDelta = new Vector2(250f, 96f);
+            tRt.anchoredPosition = new Vector2(18f, -360f);
+            tRt.sizeDelta = new Vector2(226f, 96f);
             trk.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Surface;
 
             questTrackerTitleText = UIModalBuilder.CreateTMPText(trk.transform, "QuestTitle", "Đang tải nhiệm vụ...", 13f, Color.white, TextAlignmentOptions.TopLeft);
@@ -450,7 +464,7 @@ public partial class UIManager
             GameObject titleObj = new GameObject("HuiTitle");
             titleObj.transform.SetParent(huiObj.transform, false);
             TextMeshProUGUI titleTxt = titleObj.AddComponent<TextMeshProUGUI>();
-            titleTxt.text = "Hũ Hụi Mèo Tài Lộc";
+            titleTxt.text = "Hũ Tụ Bảo Chiêu Tài";
             titleTxt.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
             titleTxt.fontStyle = FontStyles.Bold;
             titleTxt.color = CatCafe.UI.UIDesignTokens.TextGold;

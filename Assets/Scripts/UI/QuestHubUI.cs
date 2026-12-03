@@ -131,7 +131,7 @@ namespace CatCafe.UI
             thlg.childControlHeight = true;
             thlg.childForceExpandWidth = true;
 
-            string[] names = { "Nhiệm Vụ Ngày", "⭐ 25 Thử Thách 3 Sao", "Thành Tựu Quán"};
+            string[] names = { "Ủy Thác Nhật Thường", "⭐ 25 Thử Thách 3 Sao", "Chiến Tích Vinh Quang Quán"};
             for (int i = 0; i < 3; i++)
             {
                 int captured = i;
@@ -378,7 +378,7 @@ namespace CatCafe.UI
                 _ => "Tất Cả"
             };
 
-            if (subHeaderText != null) subHeaderText.text = $"Danh Mục Thành Tựu: <b>{catLabel}</b>";
+            if (subHeaderText != null) subHeaderText.text = $"Danh Mục Chiến Tích Vinh Quang: <b>{catLabel}</b>";
             if (countdownText != null) countdownText.text = $"{am.achievements.Count} Huy Hiệu";
             if (headerActionBtnText != null) headerActionBtnText.text = $"Lọc: {catLabel}";
 

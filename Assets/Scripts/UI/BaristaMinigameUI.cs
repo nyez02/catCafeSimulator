@@ -229,8 +229,8 @@ namespace CatCafe.UI
                 Camera cam = Camera.main;
                 Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
                 CatVFXManager.Instance?.SpawnConfettiCelebration(pos);
-                UIManager.Instance?.ShowFloatingText($"x2 VIP Tip! +50 Coin! ({score:0}%)", pos, Color.yellow);
-                ToastManager.Instance?.ShowToast($"LATTE ART TUYỆT ĐỈNH ({score:0}%)! x2 Tiền Tip & x2 Điểm Sao VIP!", "", CatCafe.UI.UIDesignTokens.Primary);
+                UIManager.Instance?.ShowFloatingText($"x2 VIP Lộc Thưởng! +50 Coin! ({score:0}%)", pos, Color.yellow);
+                ToastManager.Instance?.ShowToast($"LATTE ART TUYỆT ĐỈNH ({score:0}%)! x2 Lộc Thưởng & x2 Điểm Sao VIP!", "", CatCafe.UI.UIDesignTokens.Primary);
             }
             else if (!skipped)
             {

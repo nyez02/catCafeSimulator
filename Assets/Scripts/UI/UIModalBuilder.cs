@@ -72,6 +72,7 @@ public static class UIModalBuilder
 
         UnityEngine.UI.Image dialogBg = dialog.AddComponent<UnityEngine.UI.Image>();
         dialogBg.color = CatCafe.UI.UIDesignTokens.Surface;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(dialogBg, 24);
 
         CatCafe.UI.UIDesignTokens.ApplyBorder(dialog, CatCafe.UI.UIDesignTokens.Border, 2f);
 
@@ -207,6 +208,7 @@ public static class UIModalBuilder
 
         UnityEngine.UI.Image img = btnObj.AddComponent<UnityEngine.UI.Image>();
         img.color = bgColor;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(img);
 
         UnityEngine.UI.Button btn = btnObj.AddComponent<UnityEngine.UI.Button>();
         btnObj.AddComponent<UIButtonMotion>();

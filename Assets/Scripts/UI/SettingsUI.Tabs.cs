@@ -37,15 +37,15 @@ public partial class SettingsUI
         });
 
         // Friend Code Row
-        friendCodeValueText = CreateCopyCodeRow(tab.transform, "Mã Kết Bạn (Friend Code):", "CAT-8888", () =>
+        friendCodeValueText = CreateCopyCodeRow(tab.transform, "Tín Hiệu Bằng Hữu (Friend Code):", "CAT-8888", () =>
         {
             string fc = EnsureSettingsManager().GetFriendCode();
             GUIUtility.systemCopyBuffer = fc;
-            ToastManager.Instance?.ShowToast($"Đã sao chép Mã Kết Bạn: {fc}", "", Color.cyan);
+            ToastManager.Instance?.ShowToast($"Đã sao chép Tín Hiệu Bằng Hữu: {fc}", "", Color.cyan);
         });
 
         // Room Code Row
-        roomCodeValueText = CreateCopyCodeRow(tab.transform, "Mã Phòng Co-op Hiện Tại:", "Đang Offline", () =>
+        roomCodeValueText = CreateCopyCodeRow(tab.transform, "Mật Lệnh Quán Co-op Hiện Tại:", "Đang Offline", () =>
         {
             string rc = EnsureSettingsManager().GetRoomCode();
             if (string.IsNullOrEmpty(rc))
@@ -55,7 +55,7 @@ public partial class SettingsUI
             else
             {
                 GUIUtility.systemCopyBuffer = rc;
-                ToastManager.Instance?.ShowToast($"Đã sao chép Mã Phòng: {rc}", "", Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã sao chép Mật Lệnh Quán: {rc}", "", Color.cyan);
             }
         });
 

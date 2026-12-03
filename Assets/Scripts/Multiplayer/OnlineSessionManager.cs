@@ -400,7 +400,7 @@ namespace CatCafe.Multiplayer
         {
             if (isBusy) return false;
             isBusy = true;
-            lastStatusMessage = "Đang tìm phòng trống (Quick Join)...";
+            lastStatusMessage = "Đang tìm phòng trống (Du Ngoạn Hữu Duyên)...";
             OnOnlineStateChanged?.Invoke();
 
             try
@@ -429,7 +429,7 @@ namespace CatCafe.Multiplayer
             }
             catch (Exception ex)
             {
-                lastStatusMessage = $"Quick Join lỗi: {ex.Message}";
+                lastStatusMessage = $"Du Ngoạn Hữu Duyên lỗi: {ex.Message}";
                 Debug.LogWarning("[OnlineSessionManager] QuickJoinCoopAsync error: "+ ex.Message);
                 return false;
             }

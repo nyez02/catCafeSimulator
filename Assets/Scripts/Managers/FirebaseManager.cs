@@ -425,7 +425,7 @@ public class FirebaseManager : PersistentSingleton<FirebaseManager>
         {
             if (task.IsCompleted && !task.IsFaulted)
             {
-                Debug.Log("[FirebaseManager] Đã cập nhật Bảng Xếp Hạng thành công!");
+                Debug.Log("[FirebaseManager] Đã cập nhật Bảng Vàng Danh Tiếng thành công!");
             }
         });
 #endif

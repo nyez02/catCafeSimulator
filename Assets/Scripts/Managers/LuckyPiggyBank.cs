@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
 {
-    [Header("Hũ Hụi Mèo Tài Lộc Settings")]
+    [Header("Hũ Tụ Bảo Chiêu Tài Settings")]
     public float currentBalance = 0f;
     public float maxCapacity = 150f;
     [Range(0.05f, 0.5f)] public float tipCutRate = 0.15f;
@@ -69,7 +69,7 @@ public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
 
         if (IsFull())
         {
-            UIManager.Instance?.ShowFloatingTextAtCamera("Hũ Hụi Mèo Đã Đầy!", Color.magenta, 2.5f);
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hũ Tụ Bảo Mèo Đã Đầy!", Color.magenta, 2.5f);
         }
     }
 
@@ -109,7 +109,7 @@ public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
         string moneyFmt = GameFormatHelper.FormatMoney(jackpotMoney);
         string gemsFmt = GameFormatHelper.FormatGems(rewardedGems);
         UIManager.Instance?.ShowFloatingTextAtCamera($"ĐẬP HŨ THÀNH CÔNG! +{moneyFmt} & +{gemsFmt} Gems!", Color.green, 2f);
-        ToastManager.Instance?.ShowToast($"Đã đập Hũ Hụi! Nhận +{moneyFmt} & +{gemsFmt} Gems!", "", GameConstants.Colors.ParseHex(GameConstants.Colors.WarningHex, new Color(0.9f, 0.5f, 0.1f, 0.95f)));
+        ToastManager.Instance?.ShowToast($"Đã đập Hũ Tụ Bảo! Nhận +{moneyFmt} & +{gemsFmt} Gems!", "", GameConstants.Colors.ParseHex(GameConstants.Colors.WarningHex, new Color(0.9f, 0.5f, 0.1f, 0.95f)));
 
         if (CatVFXManager.Instance != null)
         {

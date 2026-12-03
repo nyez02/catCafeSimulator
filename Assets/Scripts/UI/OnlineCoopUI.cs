@@ -203,7 +203,7 @@ namespace CatCafe.UI
             });
 
             // Row 3: Join by Code
-            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, "Mã phòng Online:", "Vào Bằng Mã", "", async code =>
+            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, "Mật Lệnh Quán Online:", "Vào Bằng Mã", "", async code =>
             {
                 if (OnlineSessionManager.Instance != null)
                 {
@@ -401,7 +401,7 @@ namespace CatCafe.UI
                     ? CafeNetworkState.Instance.ConnectedPlayerCount.Value
                     : 1;
                 string codeDisplay = string.IsNullOrEmpty(osm.currentJoinCode) ? "---": osm.currentJoinCode;
-                playersInfoText.text = $"Người chơi trong quán: <b>{count}/4</b>   •    Mã phòng: <b>{codeDisplay}</b>";
+                playersInfoText.text = $"Người chơi trong quán: <b>{count}/4</b>   •    Mật Lệnh Quán: <b>{codeDisplay}</b>";
             }
 
             if (createRoomBtn != null) createRoomBtn.interactable = !busy && !active;

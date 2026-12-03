@@ -1,36 +1,48 @@
 using CatCafe.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 using CatCafe.Multiplayer;
 
 namespace CatCafe.UI
 {
     /// <summary>
-    /// Sảnh Chơi Online chính thức ngay tại MainMenu:
-    /// - Tự động kết nối Unity Gaming Services / Online Auth khi vào game.
-    /// - Đặt chế độ Online-First làm trung tâm: Mở Quán Online (Host), Ghép Nhanh (Quick Join), Vào Bằng Mã Phòng / LAN.
-    /// - Đồng bộ tên người chơi & hiển thị BXH / Điểm danh / Cài đặt.
+    /// Giao diện bước vào game 2 tầng chuẩn Cozy 3D 2026 (Kem Sữa #FFF8F0 - Nâu Espresso #4A3525 - Xanh Matcha #58A57C):
+    /// - Tầng 1: Thoáng >= 75% cảnh 3D quán cà phê nắng ấm (Logo + thẻ tên góc trên trái, 1 nút lớn VÀO QUÁN + 3 nút phụ Pill phía dưới).
+    /// - Tầng 2: Popup Co-op bo tròn khi bấm "Chơi Cùng Bạn" (2 thẻ lớn Mở Quán / Ghé Quán, mã phòng 6 ký tự, mục thu gọn "Kết nối nâng cao").
     /// </summary>
     public class OnlineLobbyUI : MonoSingleton<OnlineLobbyUI>
     {
+        private static readonly Color ColorCream = new Color(1.00f, 0.973f, 0.941f, 0.96f);       // #FFF8F0 Kem Sữa
+        private static readonly Color ColorCreamCard = new Color(0.96f, 0.925f, 0.878f, 0.98f);   // Thẻ Kem ấm
+        private static readonly Color ColorEspresso = new Color(0.290f, 0.208f, 0.145f, 1f);      // #4A3525 Nâu Espresso
+        private static readonly Color ColorEspressoSoft = new Color(0.45f, 0.34f, 0.26f, 1f);     // Chữ phụ ấm
+        private static readonly Color ColorMatcha = new Color(0.345f, 0.647f, 0.486f, 1f);        // #58A57C Xanh Matcha
+        private static readonly Color ColorCaramel = new Color(0.902f, 0.541f, 0.224f, 1f);       // #E68A39 Caramel ấm
+        private static readonly Color ColorSoftBorder = new Color(0.84f, 0.76f, 0.67f, 0.85f);
 
         private GameObject windowRoot;
+        private GameObject coopPopupRoot;
+        private GameObject advancedSectionRoot;
+        private GameObject nameEditorRow;
+
+        private TextMeshProUGUI profileBadgeText;
         private TextMeshProUGUI authStatusText;
         private TextMeshProUGUI lobbyStatusText;
         private TMP_InputField playerNameInput;
         private TMP_InputField joinCodeInput;
 
+        private Button enterCafeBtn;
         private Button hostOnlineBtn;
         private Button quickJoinBtn;
         private Button joinByCodeBtn;
         private Button lanHostBtn;
 
-        private bool authStarted = false;
+        private bool authStarted;
+        private bool advancedExpanded;
 
-        protected override void OnSingletonAwake()
-        {
-        }
+        protected override void OnSingletonAwake() { }
 
         private void OnEnable()
         {
@@ -63,10 +75,13 @@ namespace CatCafe.UI
         public void OpenLobby()
         {
             BuildUIIfNeeded();
-            if (windowRoot != null)
-            {
-                UIAnimationHelper.ShowModal(this, windowRoot, null, 0.24f, 0.94f);
-            }
+            if (windowRoot != null) windowRoot.SetActive(true);
+            if (coopPopupRoot != null) coopPopupRoot.SetActive(false);
+
+            // Ẩn lớp phủ loading cũ để lộ trọn vẹn sân khấu 3D nắng ấm
+            GameObject loadingRoot = GameObject.Find("Loading_Menu_Root");
+            if (loadingRoot != null) loadingRoot.SetActive(false);
+
             RefreshStatus();
             if (!authStarted)
             {
@@ -79,14 +94,11 @@ namespace CatCafe.UI
         {
             if (OnlineSessionManager.Instance == null)
             {
-                if (authStatusText != null)
-                    authStatusText.text = "Chưa khởi tạo Network_System trong MainMenu.";
+                SetTechStatus("Chưa khởi tạo Network_System trong MainMenu.");
                 return;
             }
 
-            if (authStatusText != null)
-                authStatusText.text = "Đang kết nối máy chủ Online (UGS Authentication & Relay)...";
-
+            SetTechStatus("Đang kết nối máy chủ Online (UGS Authentication & Relay)...");
             bool ok = await OnlineSessionManager.Instance.EnsureServicesSignedInAsync();
             if (this == null) return;
 
@@ -96,10 +108,8 @@ namespace CatCafe.UI
                     ? Unity.Services.Authentication.AuthenticationService.Instance.PlayerId
                     : "online_user";
                 string shortId = uid.Length > 10 ? uid.Substring(0, 10) : uid;
-                if (authStatusText != null)
-                    authStatusText.text = $"Đã đăng nhập Online • Player ID: {shortId} • Giao thức: WebSocket/Relay";
+                SetTechStatus($"Đã kết nối Online • Danh Hiệu: {shortId} • Giao thức: Đường Truyền Mầu Nhiệm");
 
-                // Nạp tiến độ Cloud nếu có cấu hình REST / Firebase
                 if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest && SaveManager.Instance != null)
                 {
                     SaveManager.Instance.SyncWithCloud();
@@ -107,9 +117,13 @@ namespace CatCafe.UI
             }
             else
             {
-                if (authStatusText != null)
-                    authStatusText.text = $"Máy chủ UGS Cloud chưa sẵn sàng (có thể thiếu mạng / chưa link Unity Dashboard). Bạn vẫn có thể mở Phòng LAN Direct bên dưới.";
+                SetTechStatus("UGS Cloud chưa sẵn sàng. Bạn vẫn có thể vào quán hoặc mở LAN trong Kết nối nâng cao.");
             }
+        }
+
+        private void SetTechStatus(string msg)
+        {
+            if (authStatusText != null) authStatusText.text = msg;
         }
 
         private void BuildUIIfNeeded()
@@ -117,282 +131,492 @@ namespace CatCafe.UI
             if (windowRoot != null) return;
 
             Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
-            var refs = UIModalBuilder.CreateScrollModal(
-                canvas.transform,
-                "MainMenu_OnlineLobby",
-                "SẢNH CHƠI ONLINE — TIỆM CÀ PHÊ MÈO CO-OP",
-                new Vector2(880f, 620f),
-                out _,
-                withScrollContent: false);
+            windowRoot = new GameObject("MainMenu_Cozy2026_Tier1");
+            windowRoot.transform.SetParent(canvas.transform, false);
+            RectTransform rootRt = windowRoot.AddComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.sizeDelta = Vector2.zero;
 
-            windowRoot = refs.root;
-            // Sảnh chính không đóng hẳn trừ khi bấm mở panel khác; dấu X mở lại sau hoặc làm mới
-            refs.closeButton.onClick.AddListener(() =>
+            BuildTier1Welcome(windowRoot.transform);
+            BuildTier2CoopPopup(canvas.transform);
+        }
+
+        // ============================================================
+        // TẦNG 1: MÀN HÌNH CHÀO THOÁNG 75%+ CẢNH 3D NẮNG ẤM
+        // ============================================================
+        private void BuildTier1Welcome(Transform parent)
+        {
+            // 1. Góc trên trái: Logo tinh gọn + Thẻ tên Pill (bấm để sửa tên nhanh)
+            GameObject topLeft = new GameObject("TopLeft_BrandAndProfile");
+            topLeft.transform.SetParent(parent, false);
+            RectTransform tlRt = topLeft.AddComponent<RectTransform>();
+            tlRt.anchorMin = new Vector2(0f, 1f);
+            tlRt.anchorMax = new Vector2(0f, 1f);
+            tlRt.pivot = new Vector2(0f, 1f);
+            tlRt.anchoredPosition = new Vector2(36f, -28f);
+            tlRt.sizeDelta = new Vector2(460f, 150f);
+
+            // Brand Pill Badge
+            GameObject brandCard = CreateRoundedCard(topLeft.transform, "BrandBadge", new Vector2(390f, 76f), ColorCream, 26);
+            RectTransform bcRt = brandCard.GetComponent<RectTransform>();
+            bcRt.anchorMin = new Vector2(0f, 1f);
+            bcRt.anchorMax = new Vector2(0f, 1f);
+            bcRt.pivot = new Vector2(0f, 1f);
+            bcRt.anchoredPosition = Vector2.zero;
+
+            TextMeshProUGUI titleTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandTitle", "CAT CAFE SIMULATOR", UIDesignTokens.FontTitle, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            titleTxt.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            titleTxt.rectTransform.anchorMax = Vector2.one;
+            titleTxt.rectTransform.offsetMin = new Vector2(22f, 0f);
+            titleTxt.rectTransform.offsetMax = new Vector2(-18f, -4f);
+
+            TextMeshProUGUI subTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandSub", "Mở Quán Mèo Trong Mơ", UIDesignTokens.FontBody, ColorEspressoSoft, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            subTxt.rectTransform.anchorMin = Vector2.zero;
+            subTxt.rectTransform.anchorMax = new Vector2(1f, 0.48f);
+            subTxt.rectTransform.offsetMin = new Vector2(22f, 4f);
+            subTxt.rectTransform.offsetMax = new Vector2(-18f, 0f);
+
+            // Compact Profile Name Pill
+            string currentName = PlayerPrefs.GetString(GameConstants.Prefs.PlayerName, "Chủ Quán Mèo");
+            Button profilePill = CreatePillButton(topLeft.transform, "ProfilePillBtn", $"Chủ quán: {currentName}", ColorCream, ColorEspresso, new Vector2(270f, 42f), UIDesignTokens.FontBody);
+            RectTransform ppRt = profilePill.GetComponent<RectTransform>();
+            ppRt.anchorMin = new Vector2(0f, 1f);
+            ppRt.anchorMax = new Vector2(0f, 1f);
+            ppRt.pivot = new Vector2(0f, 1f);
+            ppRt.anchoredPosition = new Vector2(0f, -86f);
+            profileBadgeText = profilePill.GetComponentInChildren<TextMeshProUGUI>();
+            profilePill.onClick.AddListener(() =>
             {
-                if (windowRoot != null) UIAnimationHelper.HideModal(this, windowRoot, null, 0.16f, 0.92f);
+                if (nameEditorRow != null) nameEditorRow.SetActive(!nameEditorRow.activeSelf);
             });
 
-            Transform dialog = refs.dialog.transform;
+            // Inline Name Editor (ẩn mặc định, hiện khi bấm vào thẻ tên)
+            nameEditorRow = CreateRoundedCard(topLeft.transform, "InlineNameEditor", new Vector2(360f, 48f), ColorCream, 24);
+            RectTransform neRt = nameEditorRow.GetComponent<RectTransform>();
+            neRt.anchorMin = new Vector2(0f, 1f);
+            neRt.anchorMax = new Vector2(0f, 1f);
+            neRt.pivot = new Vector2(0f, 1f);
+            neRt.anchoredPosition = new Vector2(0f, -136f);
 
-            // 1. Auth & Server Badge
-            GameObject authCard = new GameObject("OnlineIdentityCard");
-            authCard.transform.SetParent(dialog, false);
-            RectTransform acRt = authCard.AddComponent<RectTransform>();
-            acRt.anchorMin = new Vector2(0f, 1f);
-            acRt.anchorMax = new Vector2(1f, 1f);
-            acRt.pivot = new Vector2(0.5f, 1f);
-            acRt.anchoredPosition = new Vector2(0f, -66f);
-            acRt.sizeDelta = new Vector2(-48f, 52f);
-            authCard.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceCard;
+            playerNameInput = CreateRoundedInput(nameEditorRow.transform, "PlayerNameInput", currentName, "Nhập tên chủ quán...", new Vector2(246f, 36f));
+            RectTransform pnRt = playerNameInput.GetComponent<RectTransform>();
+            pnRt.anchorMin = new Vector2(0f, 0.5f);
+            pnRt.anchorMax = new Vector2(0f, 0.5f);
+            pnRt.pivot = new Vector2(0f, 0.5f);
+            pnRt.anchoredPosition = new Vector2(8f, 0f);
 
-            authStatusText = UIModalBuilder.CreateText(authCard.transform, "AuthStatusTxt", "Đang kết nối máy chủ Online...", 14f, CatCafe.UI.UIDesignTokens.TextSecondary, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-            RectTransform asRt = authStatusText.GetComponent<RectTransform>();
-            asRt.anchorMin = Vector2.zero;
-            asRt.anchorMax = Vector2.one;
-            asRt.offsetMin = new Vector2(14f, 4f);
-            asRt.offsetMax = new Vector2(-14f, -4f);
-
-            // 2. Player Name Bar
-            TextMeshProUGUI nameLabel = UIModalBuilder.CreateText(dialog, "NameLbl", "Tên Chủ Quán Online:", 15f, Color.white, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
-            RectTransform nlRt = nameLabel.GetComponent<RectTransform>();
-            nlRt.anchorMin = new Vector2(0f, 1f);
-            nlRt.anchorMax = new Vector2(0f, 1f);
-            nlRt.pivot = new Vector2(0f, 1f);
-            nlRt.anchoredPosition = new Vector2(28f, -132f);
-            nlRt.sizeDelta = new Vector2(200f, 38f);
-
-            playerNameInput = CreateInputField(dialog, "LobbyNameInput", "Nhập tên hiển thị...", 236f, -132f, 390f);
-            if (FirebaseManager.Instance != null)
-            {
-                playerNameInput.text = FirebaseManager.Instance.playerName;
-            }
-            playerNameInput.onEndEdit.AddListener(val =>
-            {
-                FirebaseManager.Instance?.SetPlayerName(val);
-            });
-
-            Button saveNameBtn = UIModalBuilder.CreateButton(dialog, "SaveNameBtn", "Lưu Tên", CatCafe.UI.UIDesignTokens.Success, new Vector2(130f, 38f), 14f);
+            Button saveNameBtn = CreatePillButton(nameEditorRow.transform, "SaveNameBtn", "Lưu", ColorMatcha, Color.white, new Vector2(88f, 36f), UIDesignTokens.FontBody);
             RectTransform snRt = saveNameBtn.GetComponent<RectTransform>();
-            snRt.anchorMin = new Vector2(0f, 1f);
-            snRt.anchorMax = new Vector2(0f, 1f);
-            snRt.pivot = new Vector2(0f, 1f);
-            snRt.anchoredPosition = new Vector2(640f, -132f);
-            saveNameBtn.onClick.AddListener(() =>
-            {
-                FirebaseManager.Instance?.SetPlayerName(playerNameInput.text);
-                ToastManager.Instance?.ShowToast("Đã cập nhật tên Chủ Quán Online!", "");
-            });
+            snRt.anchorMin = new Vector2(1f, 0.5f);
+            snRt.anchorMax = new Vector2(1f, 0.5f);
+            snRt.pivot = new Vector2(1f, 0.5f);
+            snRt.anchoredPosition = new Vector2(-8f, 0f);
+            saveNameBtn.onClick.AddListener(SavePlayerName);
+            nameEditorRow.SetActive(false);
 
-            // 3. Main Online Entry Buttons
-            hostOnlineBtn = UIModalBuilder.CreateButton(dialog, "HostOnlineBtn", "MỞ QUÁN ONLINE (HOST PHÒNG 2–4 NGƯỜI)", CatCafe.UI.UIDesignTokens.Success, new Vector2(820f, 62f), 19f);
-            PlaceTopCentered(hostOnlineBtn.GetComponent<RectTransform>(), -192f);
-            hostOnlineBtn.onClick.AddListener(OnHostOnlineClicked);
+            // 2. Phía dưới cùng: 1 nút chính lớn VÀO QUÁN + 3 nút phụ bo tròn Pill
+            GameObject bottomDock = new GameObject("Bottom_WelcomeDock");
+            bottomDock.transform.SetParent(parent, false);
+            RectTransform bdRt = bottomDock.AddComponent<RectTransform>();
+            bdRt.anchorMin = new Vector2(0.5f, 0f);
+            bdRt.anchorMax = new Vector2(0.5f, 0f);
+            bdRt.pivot = new Vector2(0.5f, 0f);
+            bdRt.anchoredPosition = new Vector2(0f, 32f);
+            bdRt.sizeDelta = new Vector2(720f, 134f);
 
-            quickJoinBtn = UIModalBuilder.CreateButton(dialog, "QuickJoinOnlineBtn", "GHÉP QUÁN NGẪU NHIÊN (QUICK JOIN ONLINE)", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(820f, 54f), 17f);
-            PlaceTopCentered(quickJoinBtn.GetComponent<RectTransform>(), -266f);
-            quickJoinBtn.onClick.AddListener(OnQuickJoinClicked);
+            // Primary CTA Pill: VÀO QUÁN (Xanh Matcha #58A57C)
+            enterCafeBtn = CreatePillButton(bottomDock.transform, "Btn_EnterCafe", "VÀO QUÁN", ColorMatcha, Color.white, new Vector2(310f, 62f), UIDesignTokens.FontTitle);
+            RectTransform ecRt = enterCafeBtn.GetComponent<RectTransform>();
+            ecRt.anchorMin = new Vector2(0.5f, 1f);
+            ecRt.anchorMax = new Vector2(0.5f, 1f);
+            ecRt.pivot = new Vector2(0.5f, 1f);
+            ecRt.anchoredPosition = Vector2.zero;
+            enterCafeBtn.onClick.AddListener(OnEnterCafeDirectly);
 
-            // 4. Join by Room Code row
-            joinCodeInput = CreateInputField(dialog, "LobbyJoinCodeInput", "Nhập mã phòng bạn bè (VD: ABCDEF)...", 28f, -338f, 440f);
-            joinByCodeBtn = UIModalBuilder.CreateButton(dialog, "LobbyJoinCodeBtn", "Vào Phòng Mã", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(180f, 44f), 15f);
-            RectTransform jcRt = joinByCodeBtn.GetComponent<RectTransform>();
-            jcRt.anchorMin = new Vector2(0f, 1f);
-            jcRt.anchorMax = new Vector2(0f, 1f);
-            jcRt.pivot = new Vector2(0f, 1f);
-            jcRt.anchoredPosition = new Vector2(482f, -338f);
-            joinByCodeBtn.onClick.AddListener(OnJoinByCodeClicked);
+            // Secondary Row: 3 Pill Buttons (Chơi Cùng Bạn, Bảng Xếp Hạng, Cài Đặt)
+            GameObject subRow = new GameObject("Secondary_PillRow");
+            subRow.transform.SetParent(bottomDock.transform, false);
+            RectTransform srRt = subRow.AddComponent<RectTransform>();
+            srRt.anchorMin = new Vector2(0.5f, 0f);
+            srRt.anchorMax = new Vector2(0.5f, 0f);
+            srRt.pivot = new Vector2(0.5f, 0f);
+            srRt.anchoredPosition = Vector2.zero;
+            srRt.sizeDelta = new Vector2(680f, 52f);
 
-            lanHostBtn = UIModalBuilder.CreateButton(dialog, "LobbyLanHostBtn", "Host LAN", CatCafe.UI.UIDesignTokens.Primary, new Vector2(170f, 44f), 15f);
-            RectTransform lhRt = lanHostBtn.GetComponent<RectTransform>();
-            lhRt.anchorMin = new Vector2(0f, 1f);
-            lhRt.anchorMax = new Vector2(0f, 1f);
-            lhRt.pivot = new Vector2(0f, 1f);
-            lhRt.anchoredPosition = new Vector2(676f, -338f);
-            lanHostBtn.onClick.AddListener(OnLanHostClicked);
+            HorizontalLayoutGroup hlg = subRow.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 14f;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = true;
+            hlg.childForceExpandHeight = true;
 
-            // 5. Status feedback line
-            lobbyStatusText = UIModalBuilder.CreateText(dialog, "LobbyStatusTxt", "Chọn Mở Quán Online, Ghép Nhanh hoặc Nhập Mã Phòng để vào Cafe cùng mọi người!", 14f, CatCafe.UI.UIDesignTokens.TextGold, FontStyles.Normal, TextAlignmentOptions.Center);
-            RectTransform lsRt = lobbyStatusText.GetComponent<RectTransform>();
-            lsRt.anchorMin = new Vector2(0f, 1f);
-            lsRt.anchorMax = new Vector2(1f, 1f);
-            lsRt.pivot = new Vector2(0.5f, 1f);
-            lsRt.anchoredPosition = new Vector2(0f, -402f);
-            lsRt.sizeDelta = new Vector2(-48f, 52f);
+            Button coopBtn = CreatePillButton(subRow.transform, "Btn_CoopFriends", "Chơi Cùng Bạn", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
+            coopBtn.onClick.AddListener(OpenCoopPopup);
 
-            // 6. Bottom Utility Bar
-            Button lbBtn = UIModalBuilder.CreateButton(dialog, "LobbyLeaderboardBtn", "BXH Toàn Cầu", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(195f, 46f), 14f);
-            PlaceBottomLeft(lbBtn.GetComponent<RectTransform>(), 30f, 28f);
+            Button lbBtn = CreatePillButton(subRow.transform, "Btn_Leaderboard", "Bảng Vàng Danh Tiếng", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
             lbBtn.onClick.AddListener(() =>
             {
-                SoundManager.Instance?.PlayClick();
-                if (LeaderboardUI.Instance != null) LeaderboardUI.Instance.OpenLeaderboard();
-                else ToastManager.Instance?.ShowToast("Đang tải Bảng Xếp Hạng Online...", "");
+                LeaderboardUI lb = FindFirstObjectByType<LeaderboardUI>();
+                if (lb != null) lb.OpenLeaderboard();
             });
 
-            Button coopModalBtn = UIModalBuilder.CreateButton(dialog, "LobbyDirectClientBtn", "LAN IP / Tuỳ Chọn", CatCafe.UI.UIDesignTokens.Neutral, new Vector2(215f, 46f), 14f);
-            PlaceBottomLeft(coopModalBtn.GetComponent<RectTransform>(), 239f, 28f);
-            coopModalBtn.onClick.AddListener(() =>
-            {
-                SoundManager.Instance?.PlayClick();
-                OnlineCoopUI.Show();
-            });
-
-            Button retryAuthBtn = UIModalBuilder.CreateButton(dialog, "LobbyRetryBtn", "Kết Nối Lại", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(185f, 46f), 14f);
-            PlaceBottomLeft(retryAuthBtn.GetComponent<RectTransform>(), 468f, 28f);
-            retryAuthBtn.onClick.AddListener(() =>
-            {
-                SoundManager.Instance?.PlayClick();
-                _ = ConnectOnlineIdentityAsync();
-            });
-
-            Button settingsBtn = UIModalBuilder.CreateButton(dialog, "LobbySettingsBtn", "Cài Đặt", CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(178f, 46f), 14f);
-            PlaceBottomLeft(settingsBtn.GetComponent<RectTransform>(), 667f, 28f);
-            settingsBtn.onClick.AddListener(() =>
-            {
-                SoundManager.Instance?.PlayClick();
-                SettingsUI.Show();
-            });
+            Button setBtn = CreatePillButton(subRow.transform, "Btn_Settings", "Thiết Lập Thiên Cơ", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
+            setBtn.onClick.AddListener(() => SettingsUI.Show());
         }
 
-        private async void OnHostOnlineClicked()
+        // ============================================================
+        // TẦNG 2: POPUP CO-OP BO TRÒN KEM SỮA (#FFF8F0)
+        // ============================================================
+        private void BuildTier2CoopPopup(Transform canvasParent)
         {
-            SoundManager.Instance?.PlayClick();
-            FirebaseManager.Instance?.SetPlayerName(playerNameInput != null ? playerNameInput.text : "");
-            if (OnlineSessionManager.Instance == null) return;
+            coopPopupRoot = new GameObject("MainMenu_CoopPopup_Tier2");
+            coopPopupRoot.transform.SetParent(canvasParent, false);
+            RectTransform pRt = coopPopupRoot.AddComponent<RectTransform>();
+            pRt.anchorMin = Vector2.zero;
+            pRt.anchorMax = Vector2.one;
+            pRt.sizeDelta = Vector2.zero;
 
-            string owner = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán";
-            bool ok = await OnlineSessionManager.Instance.HostOnlineCafeAndEnterAsync($"Quán của {owner}", false);
-            RefreshStatus();
-            if (!ok && lobbyStatusText != null)
+            Image dim = coopPopupRoot.AddComponent<Image>();
+            dim.color = new Color(0.14f, 0.09f, 0.06f, 0.52f);
+
+            GameObject dialog = CreateRoundedCard(coopPopupRoot.transform, "Center_Dialog", new Vector2(780f, 540f), ColorCream, 28);
+            RectTransform dRt = dialog.GetComponent<RectTransform>();
+            dRt.anchorMin = new Vector2(0.5f, 0.5f);
+            dRt.anchorMax = new Vector2(0.5f, 0.5f);
+            dRt.pivot = new Vector2(0.5f, 0.5f);
+            dRt.anchoredPosition = Vector2.zero;
+
+            // Header
+            TextMeshProUGUI title = UIModalBuilder.CreateText(dialog.transform, "PopupTitle", "CHƠI CÙNG BẠN BÈ", UIDesignTokens.FontTitle, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.Center);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f);
+            title.rectTransform.anchorMax = new Vector2(1f, 1f);
+            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            title.rectTransform.anchoredPosition = new Vector2(0f, -18f);
+            title.rectTransform.sizeDelta = new Vector2(-120f, 44f);
+
+            Button closeBtn = CreatePillButton(dialog.transform, "CloseCoopBtn", "X", ColorEspresso, ColorCream, new Vector2(42f, 42f), UIDesignTokens.FontHeading);
+            RectTransform cRt = closeBtn.GetComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(1f, 1f);
+            cRt.anchorMax = new Vector2(1f, 1f);
+            cRt.pivot = new Vector2(1f, 1f);
+            cRt.anchoredPosition = new Vector2(-20f, -18f);
+            closeBtn.onClick.AddListener(CloseCoopPopup);
+
+            // 2 Large Action Cards (Mở Quán Đón Bạn / Ghé Quán Ngẫu Nhiên)
+            GameObject cardsRow = new GameObject("CoopCardsRow");
+            cardsRow.transform.SetParent(dialog.transform, false);
+            RectTransform crRt = cardsRow.AddComponent<RectTransform>();
+            crRt.anchorMin = new Vector2(0f, 1f);
+            crRt.anchorMax = new Vector2(1f, 1f);
+            crRt.pivot = new Vector2(0.5f, 1f);
+            crRt.anchoredPosition = new Vector2(0f, -84f);
+            crRt.sizeDelta = new Vector2(-64f, 168f);
+
+            HorizontalLayoutGroup chlg = cardsRow.AddComponent<HorizontalLayoutGroup>();
+            chlg.spacing = 20f;
+            chlg.childControlWidth = true;
+            chlg.childControlHeight = true;
+            chlg.childForceExpandWidth = true;
+            chlg.childForceExpandHeight = true;
+
+            hostOnlineBtn = BuildFeatureCard(cardsRow.transform, "Card_Host", "Khai Quán Đón Bạn", "Tạo phòng 2-4 người cùng pha chế & chăm mèo", "Mở Phòng", ColorMatcha);
+            hostOnlineBtn.onClick.AddListener(OnHostOnline);
+
+            quickJoinBtn = BuildFeatureCard(cardsRow.transform, "Card_QuickJoin", "Du Ngoạn Hữu Duyên", "Tự động ghép vào quán đang mở cửa", "Ghé Ngay", ColorCaramel);
+            quickJoinBtn.onClick.AddListener(OnQuickJoinOnline);
+
+            // 6-Character Room Code Bar
+            GameObject codeCard = CreateRoundedCard(dialog.transform, "RoomCodeBar", new Vector2(716f, 64f), ColorCreamCard, 24);
+            RectTransform ccRt = codeCard.GetComponent<RectTransform>();
+            ccRt.anchorMin = new Vector2(0.5f, 1f);
+            ccRt.anchorMax = new Vector2(0.5f, 1f);
+            ccRt.pivot = new Vector2(0.5f, 1f);
+            ccRt.anchoredPosition = new Vector2(0f, -270f);
+
+            joinCodeInput = CreateRoundedInput(codeCard.transform, "JoinCodeInput", "", "Nhập mã phòng 6 ký tự (VD: ABCDEF)...", new Vector2(490f, 44f));
+            joinCodeInput.characterLimit = 6;
+            RectTransform jcRt = joinCodeInput.GetComponent<RectTransform>();
+            jcRt.anchorMin = new Vector2(0f, 0.5f);
+            jcRt.anchorMax = new Vector2(0f, 0.5f);
+            jcRt.pivot = new Vector2(0f, 0.5f);
+            jcRt.anchoredPosition = new Vector2(14f, 0f);
+
+            joinByCodeBtn = CreatePillButton(codeCard.transform, "JoinCodeBtn", "Vào Phòng", ColorEspresso, ColorCream, new Vector2(180f, 44f), UIDesignTokens.FontBody);
+            RectTransform jbRt = joinByCodeBtn.GetComponent<RectTransform>();
+            jbRt.anchorMin = new Vector2(1f, 0.5f);
+            jbRt.anchorMax = new Vector2(1f, 0.5f);
+            jbRt.pivot = new Vector2(1f, 0.5f);
+            jbRt.anchoredPosition = new Vector2(-14f, 0f);
+            joinByCodeBtn.onClick.AddListener(OnJoinByCode);
+
+            // Friendly Status line
+            lobbyStatusText = UIModalBuilder.CreateText(dialog.transform, "LobbyStatusTxt", "Sẵn sàng kết nối cùng bạn bè", UIDesignTokens.FontBody, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            lobbyStatusText.rectTransform.anchorMin = new Vector2(0f, 1f);
+            lobbyStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            lobbyStatusText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            lobbyStatusText.rectTransform.anchoredPosition = new Vector2(0f, -346f);
+            lobbyStatusText.rectTransform.sizeDelta = new Vector2(-64f, 30f);
+
+            // Collapsible "Kết nối nâng cao" (giấu LAN IP / Host LAN / Player ID / WebSocket)
+            Button advToggleBtn = CreatePillButton(dialog.transform, "AdvancedToggleBtn", "Kết nối nâng cao v", ColorCreamCard, ColorEspressoSoft, new Vector2(220f, 36f), UIDesignTokens.FontCaption);
+            RectTransform atRt = advToggleBtn.GetComponent<RectTransform>();
+            atRt.anchorMin = new Vector2(0.5f, 1f);
+            atRt.anchorMax = new Vector2(0.5f, 1f);
+            atRt.pivot = new Vector2(0.5f, 1f);
+            atRt.anchoredPosition = new Vector2(0f, -384f);
+            advToggleBtn.onClick.AddListener(() =>
             {
-                lobbyStatusText.text = $"Không mở được phòng Cloud Relay ({OnlineSessionManager.Instance.lastStatusMessage}). Thử bấm ' Host LAN' để chạy mạng nội bộ!";
+                advancedExpanded = !advancedExpanded;
+                if (advancedSectionRoot != null) advancedSectionRoot.SetActive(advancedExpanded);
+                TextMeshProUGUI lbl = advToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
+                if (lbl != null) lbl.text = advancedExpanded ? "Kết nối nâng cao ^" : "Kết nối nâng cao v";
+            });
+
+            advancedSectionRoot = CreateRoundedCard(dialog.transform, "AdvancedNetworkSection", new Vector2(716f, 94f), ColorCreamCard, 18);
+            RectTransform advRt = advancedSectionRoot.GetComponent<RectTransform>();
+            advRt.anchorMin = new Vector2(0.5f, 0f);
+            advRt.anchorMax = new Vector2(0.5f, 0f);
+            advRt.pivot = new Vector2(0.5f, 0f);
+            advRt.anchoredPosition = new Vector2(0f, 20f);
+
+            authStatusText = UIModalBuilder.CreateText(advancedSectionRoot.transform, "TechStatusTxt", "Đang kiểm tra kết nối Online...", UIDesignTokens.FontCaption, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            authStatusText.rectTransform.anchorMin = new Vector2(0f, 0.58f);
+            authStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            authStatusText.rectTransform.offsetMin = new Vector2(12f, 0f);
+            authStatusText.rectTransform.offsetMax = new Vector2(-12f, -4f);
+
+            GameObject advRow = new GameObject("AdvButtonsRow");
+            advRow.transform.SetParent(advancedSectionRoot.transform, false);
+            RectTransform arRt = advRow.AddComponent<RectTransform>();
+            arRt.anchorMin = new Vector2(0f, 0f);
+            arRt.anchorMax = new Vector2(1f, 0.56f);
+            arRt.offsetMin = new Vector2(14f, 8f);
+            arRt.offsetMax = new Vector2(-14f, -4f);
+
+            HorizontalLayoutGroup ahlg = advRow.AddComponent<HorizontalLayoutGroup>();
+            ahlg.spacing = 12f;
+            ahlg.childControlWidth = true;
+            ahlg.childControlHeight = true;
+            ahlg.childForceExpandWidth = true;
+            ahlg.childForceExpandHeight = true;
+
+            lanHostBtn = CreatePillButton(advRow.transform, "HostLanBtn", "Khai Quán Nội Mạng", ColorCaramel, Color.white, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
+            lanHostBtn.onClick.AddListener(OnHostLan);
+
+            Button lanOptBtn = CreatePillButton(advRow.transform, "LanIpBtn", "Đường Dẫn Nội Mạng", ColorEspresso, ColorCream, new Vector2(180f, 36f), UIDesignTokens.FontCaption);
+            lanOptBtn.onClick.AddListener(() => OnlineCoopUI.Show());
+
+            Button retryBtn = CreatePillButton(advRow.transform, "RetryAuthBtn", "Kết Nối Lại", ColorMatcha, Color.white, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
+            retryBtn.onClick.AddListener(() => { _ = ConnectOnlineIdentityAsync(); });
+
+            advancedSectionRoot.SetActive(false);
+            UIWindowAnimator.AttachTo(coopPopupRoot, CloseCoopPopup, true);
+            coopPopupRoot.SetActive(false);
+        }
+
+        private Button BuildFeatureCard(Transform parent, string name, string title, string subtitle, string ctaLabel, Color ctaColor)
+        {
+            GameObject card = CreateRoundedCard(parent, name, new Vector2(340f, 164f), ColorCreamCard, 24);
+
+            TextMeshProUGUI t = UIModalBuilder.CreateText(card.transform, "Title", title, UIDesignTokens.FontHeading, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.Center);
+            t.rectTransform.anchorMin = new Vector2(0f, 0.68f);
+            t.rectTransform.anchorMax = new Vector2(1f, 0.96f);
+            t.rectTransform.offsetMin = new Vector2(14f, 0f);
+            t.rectTransform.offsetMax = new Vector2(-14f, 0f);
+
+            TextMeshProUGUI s = UIModalBuilder.CreateText(card.transform, "Sub", subtitle, UIDesignTokens.FontCaption, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            s.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            s.rectTransform.anchorMax = new Vector2(1f, 0.68f);
+            s.rectTransform.offsetMin = new Vector2(16f, 0f);
+            s.rectTransform.offsetMax = new Vector2(-16f, 0f);
+
+            Button btn = CreatePillButton(card.transform, name + "_Btn", ctaLabel, ctaColor, Color.white, new Vector2(210f, 44f), UIDesignTokens.FontBody);
+            RectTransform bRt = btn.GetComponent<RectTransform>();
+            bRt.anchorMin = new Vector2(0.5f, 0f);
+            bRt.anchorMax = new Vector2(0.5f, 0f);
+            bRt.pivot = new Vector2(0.5f, 0f);
+            bRt.anchoredPosition = new Vector2(0f, 14f);
+            return btn;
+        }
+
+        private void OpenCoopPopup()
+        {
+            if (coopPopupRoot != null) UIAnimationHelper.ShowModal(this, coopPopupRoot, null, 0.2f, 0.94f);
+            RefreshStatus();
+        }
+
+        private void CloseCoopPopup()
+        {
+            if (coopPopupRoot != null) UIAnimationHelper.HideModal(this, coopPopupRoot, null, 0.16f, 0.92f);
+        }
+
+        private void OnEnterCafeDirectly()
+        {
+            SavePlayerName();
+            if (OnlineSessionManager.Instance != null)
+            {
+                _ = EnterOrHostAsync();
+            }
+            else
+            {
+                SceneManager.LoadScene(GameConstants.Scenes.CafeScene);
             }
         }
 
-        private async void OnQuickJoinClicked()
+        private async System.Threading.Tasks.Task EnterOrHostAsync()
         {
-            SoundManager.Instance?.PlayClick();
-            FirebaseManager.Instance?.SetPlayerName(playerNameInput != null ? playerNameInput.text : "");
-            if (OnlineSessionManager.Instance == null) return;
+            SetButtonsInteractable(false);
+            bool hosted = await OnlineSessionManager.Instance.HostOnlineCafeAndEnterAsync("Tiệm Mèo Co-op", false);
+            if (!hosted && this != null)
+            {
+                // Fallback mượt vào thẳng CafeScene nếu chưa kết nối mạng
+                SceneManager.LoadScene(GameConstants.Scenes.CafeScene);
+            }
+        }
 
+        private void SavePlayerName()
+        {
+            if (playerNameInput == null) return;
+            string cleanName = string.IsNullOrWhiteSpace(playerNameInput.text) ? "Chủ Quán Mèo" : playerNameInput.text.Trim();
+            PlayerPrefs.SetString(GameConstants.Prefs.PlayerName, cleanName);
+            PlayerPrefs.Save();
+            if (FirebaseManager.Instance != null) FirebaseManager.Instance.playerName = cleanName;
+            if (profileBadgeText != null) profileBadgeText.text = $"Chủ quán: {cleanName}";
+            if (nameEditorRow != null) nameEditorRow.SetActive(false);
+            ToastManager.Instance?.ShowToast($"Đã lưu tên: {cleanName}", "");
+        }
+
+        private async void OnHostOnline()
+        {
+            if (OnlineSessionManager.Instance == null) return;
+            SavePlayerName();
+            SetButtonsInteractable(false);
+            bool ok = await OnlineSessionManager.Instance.HostOnlineCafeAndEnterAsync("Tiệm Mèo Co-op", false);
+            if (!ok && this != null) SetButtonsInteractable(true);
+        }
+
+        private async void OnQuickJoinOnline()
+        {
+            if (OnlineSessionManager.Instance == null) return;
+            SavePlayerName();
+            SetButtonsInteractable(false);
             bool ok = await OnlineSessionManager.Instance.QuickJoinAndEnterAsync();
-            RefreshStatus();
-            if (!ok && lobbyStatusText != null)
-            {
-                lobbyStatusText.text = $"Ghép nhanh thất bại: {OnlineSessionManager.Instance.lastStatusMessage}";
-            }
+            if (!ok && this != null) SetButtonsInteractable(true);
         }
 
-        private async void OnJoinByCodeClicked()
+        private async void OnJoinByCode()
         {
-            SoundManager.Instance?.PlayClick();
-            FirebaseManager.Instance?.SetPlayerName(playerNameInput != null ? playerNameInput.text : "");
             if (OnlineSessionManager.Instance == null || joinCodeInput == null) return;
-
-            bool ok = await OnlineSessionManager.Instance.JoinByCodeAndEnterAsync(joinCodeInput.text);
-            RefreshStatus();
-            if (!ok && lobbyStatusText != null)
+            string code = joinCodeInput.text.Trim().ToUpperInvariant();
+            if (string.IsNullOrEmpty(code))
             {
-                lobbyStatusText.text = $"Không vào được phòng: {OnlineSessionManager.Instance.lastStatusMessage}";
+                if (lobbyStatusText != null) lobbyStatusText.text = "Vui lòng nhập mã phòng 6 ký tự của bạn bè!";
+                return;
             }
+            SavePlayerName();
+            SetButtonsInteractable(false);
+            bool ok = await OnlineSessionManager.Instance.JoinByCodeAndEnterAsync(code);
+            if (!ok && this != null) SetButtonsInteractable(true);
         }
 
-        private void OnLanHostClicked()
+        private void OnHostLan()
         {
-            SoundManager.Instance?.PlayClick();
-            FirebaseManager.Instance?.SetPlayerName(playerNameInput != null ? playerNameInput.text : "");
             if (OnlineSessionManager.Instance == null) return;
-
+            SavePlayerName();
+            SetButtonsInteractable(false);
             bool ok = OnlineSessionManager.Instance.StartDirectHostAndEnter(7777);
-            RefreshStatus();
-            if (!ok && lobbyStatusText != null)
-            {
-                lobbyStatusText.text = "Không khởi động được phòng LAN Host!";
-            }
+            if (!ok) SetButtonsInteractable(true);
+        }
+
+        private void SetButtonsInteractable(bool state)
+        {
+            if (enterCafeBtn != null) enterCafeBtn.interactable = state;
+            if (hostOnlineBtn != null) hostOnlineBtn.interactable = state;
+            if (quickJoinBtn != null) quickJoinBtn.interactable = state;
+            if (joinByCodeBtn != null) joinByCodeBtn.interactable = state;
+            if (lanHostBtn != null) lanHostBtn.interactable = state;
         }
 
         private void RefreshStatus()
         {
-            var osm = OnlineSessionManager.Instance;
-            if (osm == null) return;
-
-            if (lobbyStatusText != null && !string.IsNullOrEmpty(osm.lastStatusMessage))
-            {
-                lobbyStatusText.text = osm.lastStatusMessage;
-            }
-
-            bool busy = osm.isBusy;
-            if (hostOnlineBtn != null) hostOnlineBtn.interactable = !busy;
-            if (quickJoinBtn != null) quickJoinBtn.interactable = !busy;
-            if (joinByCodeBtn != null) joinByCodeBtn.interactable = !busy;
-            if (lanHostBtn != null) lanHostBtn.interactable = !busy;
+            if (lobbyStatusText == null || OnlineSessionManager.Instance == null) return;
+            var mgr = OnlineSessionManager.Instance;
+            lobbyStatusText.text = string.IsNullOrEmpty(mgr.currentJoinCode)
+                ? mgr.lastStatusMessage
+                : $"{mgr.lastStatusMessage} | Mật Lệnh Quán: {mgr.currentJoinCode}";
         }
 
-        private static void PlaceTopCentered(RectTransform rt, float y)
-        {
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, y);
-        }
-
-        private static void PlaceBottomLeft(RectTransform rt, float x, float y)
-        {
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.anchoredPosition = new Vector2(x, y);
-        }
-
-        private static TMP_InputField CreateInputField(Transform parent, string name, string placeholder, float x, float y, float width)
+        private static GameObject CreateRoundedCard(Transform parent, string name, Vector2 size, Color bgColor, int radiusPx)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(x, y);
-            rt.sizeDelta = new Vector2(width, 44f);
-            go.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Surface;
+            rt.sizeDelta = size;
+            Image img = go.AddComponent<Image>();
+            img.color = bgColor;
+            UIRoundedSpriteHelper.ApplyRounded(img, radiusPx);
+            UIDesignTokens.ApplyBorder(go, ColorSoftBorder, 1.5f);
+            return go;
+        }
 
-            GameObject vp = new GameObject("Text Area");
-            vp.transform.SetParent(go.transform, false);
-            RectTransform vpRt = vp.AddComponent<RectTransform>();
-            vpRt.anchorMin = Vector2.zero;
-            vpRt.anchorMax = Vector2.one;
-            vpRt.offsetMin = new Vector2(12f, 4f);
-            vpRt.offsetMax = new Vector2(-12f, -4f);
-            vp.AddComponent<RectMask2D>();
+        private static Button CreatePillButton(Transform parent, string name, string label, Color bgColor, Color textColor, Vector2 size, float fontSize)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = size;
 
-            GameObject phObj = new GameObject("Placeholder");
-            phObj.transform.SetParent(vp.transform, false);
-            RectTransform phRt = phObj.AddComponent<RectTransform>();
-            phRt.anchorMin = Vector2.zero;
-            phRt.anchorMax = Vector2.one;
-            phRt.sizeDelta = Vector2.zero;
-            TextMeshProUGUI phTxt = phObj.AddComponent<TextMeshProUGUI>();
-            phTxt.text = placeholder;
-            phTxt.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
-            phTxt.fontStyle = FontStyles.Italic;
-            phTxt.color = CatCafe.UI.UIDesignTokens.TextSecondary;
-            phTxt.alignment = TextAlignmentOptions.MidlineLeft;
+            Image img = go.AddComponent<Image>();
+            img.color = bgColor;
+            UIRoundedSpriteHelper.ApplyPill(img);
 
-            GameObject txObj = new GameObject("Text");
-            txObj.transform.SetParent(vp.transform, false);
-            RectTransform txRt = txObj.AddComponent<RectTransform>();
-            txRt.anchorMin = Vector2.zero;
-            txRt.anchorMax = Vector2.one;
-            txRt.sizeDelta = Vector2.zero;
-            TextMeshProUGUI tx = txObj.AddComponent<TextMeshProUGUI>();
-            tx.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
-            tx.color = Color.white;
-            tx.alignment = TextAlignmentOptions.MidlineLeft;
+            Button btn = go.AddComponent<Button>();
+            go.AddComponent<UIButtonMotion>();
 
-            TMP_InputField input = go.AddComponent<TMP_InputField>();
-            input.textViewport = vpRt;
-            input.textComponent = tx;
-            input.placeholder = phTxt;
+            TextMeshProUGUI tmp = UIModalBuilder.CreateText(go.transform, "Text", label, fontSize, textColor, FontStyles.Bold, TextAlignmentOptions.Center);
+            tmp.rectTransform.anchorMin = Vector2.zero;
+            tmp.rectTransform.anchorMax = Vector2.one;
+            tmp.rectTransform.sizeDelta = Vector2.zero;
+            return btn;
+        }
+
+        private static TMP_InputField CreateRoundedInput(Transform parent, string name, string initialText, string placeholder, Vector2 size)
+        {
+            GameObject obj = new GameObject(name);
+            obj.transform.SetParent(parent, false);
+            RectTransform rt = obj.AddComponent<RectTransform>();
+            rt.sizeDelta = size;
+
+            Image bg = obj.AddComponent<Image>();
+            bg.color = Color.white;
+            UIRoundedSpriteHelper.ApplyPill(bg);
+
+            TMP_InputField input = obj.AddComponent<TMP_InputField>();
+            GameObject textArea = new GameObject("Text Area");
+            textArea.transform.SetParent(obj.transform, false);
+            RectTransform taRt = textArea.AddComponent<RectTransform>();
+            taRt.anchorMin = Vector2.zero;
+            taRt.anchorMax = Vector2.one;
+            taRt.offsetMin = new Vector2(16f, 4f);
+            taRt.offsetMax = new Vector2(-16f, -4f);
+            textArea.AddComponent<RectMask2D>();
+
+            TextMeshProUGUI ph = UIModalBuilder.CreateText(textArea.transform, "Placeholder", placeholder, UIDesignTokens.FontBody, ColorEspressoSoft, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
+            ph.rectTransform.anchorMin = Vector2.zero;
+            ph.rectTransform.anchorMax = Vector2.one;
+            ph.rectTransform.sizeDelta = Vector2.zero;
+
+            TextMeshProUGUI txt = UIModalBuilder.CreateText(textArea.transform, "Text", initialText, UIDesignTokens.FontBody, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            txt.rectTransform.anchorMin = Vector2.zero;
+            txt.rectTransform.anchorMax = Vector2.one;
+            txt.rectTransform.sizeDelta = Vector2.zero;
+
+            input.textViewport = taRt;
+            input.textComponent = txt;
+            input.placeholder = ph;
+            input.text = initialText;
             return input;
         }
     }

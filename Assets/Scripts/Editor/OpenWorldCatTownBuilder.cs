@@ -1,0 +1,200 @@
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEngine;
+using CatCafe.OpenWorld;
+using CatCafe.VFX;
+
+/// <summary>
+/// Xây dựng Phố Mèo Thế Giới Mở (OpenWorld_CozyCatTown — 136m x 72m) nối liền ngay trước cửa chính quán cafe (z = -16):
+/// - 5 khu vực liên thông: Quảng Trường Phố Mèo, Công Viên Anh Đào (Đông), Bờ Biển Hoàng Hôn (Tây),
+///   Đại Lộ Hoàng Gia (Nam), Tháp Penthouse (Đông Nam) cùng các điểm thu thập nguyên liệu (OpenWorldForageNode)
+///   và đèn phố tự bật ban đêm (WorldTimeWeatherManager).
+/// </summary>
+public static class OpenWorldCatTownBuilder
+{
+    private const string TOWN_ROOT = "OpenWorld_CozyCatTown";
+
+    public static GameObject BuildCozyCatTown()
+    {
+        GameObject existing = GameObject.Find(TOWN_ROOT);
+        if (existing != null) Object.DestroyImmediate(existing);
+
+        GameObject root = new GameObject(TOWN_ROOT);
+
+        // Shared URP Instanced Materials
+        Material grassMat = MakeLit("OW_Grass_Mat", new Color(0.46f, 0.72f, 0.42f));
+        Material cobbleMat = MakeLit("OW_Cobble_Mat", new Color(0.76f, 0.71f, 0.64f));
+        Material sandMat = MakeLit("OW_Sand_Mat", new Color(0.95f, 0.85f, 0.60f));
+        Material marbleMat = MakeLit("OW_Marble_Mat", new Color(0.94f, 0.91f, 0.86f));
+        Material woodMat = MakeLit("OW_Wood_Mat", new Color(0.45f, 0.30f, 0.18f));
+        Material sakuraMat = MakeLit("OW_Sakura_Mat", new Color(0.99f, 0.72f, 0.82f));
+        Material goldMat = MakeLit("OW_Gold_Mat", new Color(0.96f, 0.78f, 0.28f));
+        Material glassTowerMat = MakeShader("OW_TowerGlass_Mat", "CatCafe/CozyWarmWindowGlass", new Color(0.55f, 0.82f, 0.98f, 0.65f));
+        Material oceanMat = MakeShader("OW_Ocean_Mat", "CatCafe/CozyBeachOceanWater", new Color(0.18f, 0.70f, 0.88f, 0.90f));
+
+        // 1. Nền đất thị trấn mở rộng nối liền từ cửa quán (z = -16 đến z = -84, x = -68 đến +68)
+        Box("Town_GrassBase", root.transform, new Vector3(0f, -0.35f, -50f), new Vector3(136f, 0.4f, 70f), grassMat);
+        Box("Main_CobbleBoulevard", root.transform, new Vector3(0f, -0.14f, -44f), new Vector3(12f, 0.08f, 56f), cobbleMat);
+        Box("Cross_Avenue", root.transform, new Vector3(0f, -0.14f, -34f), new Vector3(110f, 0.08f, 9f), cobbleMat);
+
+        // 2. Quảng Trường Phố Mèo trung tâm (Đài phun nước Mèo Vàng + đèn đường tự bật tối)
+        GameObject plaza = new GameObject("District_1_CatPlaza");
+        plaza.transform.SetParent(root.transform, false);
+        Cyl("Plaza_Circle", plaza.transform, new Vector3(0f, -0.12f, -34f), new Vector3(16f, 0.08f, 16f), marbleMat);
+        Cyl("Fountain_Basin", plaza.transform, new Vector3(0f, 0.35f, -34f), new Vector3(5.2f, 0.7f, 5.2f), marbleMat);
+        Cyl("Fountain_Water", plaza.transform, new Vector3(0f, 0.72f, -34f), new Vector3(4.5f, 0.08f, 4.5f), oceanMat);
+        Sphere("GoldenCat_Statue", plaza.transform, new Vector3(0f, 1.45f, -34f), new Vector3(1.4f, 1.4f, 1.4f), goldMat);
+
+        CreateStreetLamp(plaza.transform, "Lamp_Plaza_NW", new Vector3(-8f, 0f, -24f), woodMat, goldMat);
+        CreateStreetLamp(plaza.transform, "Lamp_Plaza_NE", new Vector3(8f, 0f, -24f), woodMat, goldMat);
+        CreateStreetLamp(plaza.transform, "Lamp_Plaza_SW", new Vector3(-8f, 0f, -44f), woodMat, goldMat);
+        CreateStreetLamp(plaza.transform, "Lamp_Plaza_SE", new Vector3(8f, 0f, -44f), woodMat, goldMat);
+
+        // 3. Công Viên Hoa Anh Đào (Hướng Đông: x = +22..+60)
+        GameObject sakura = new GameObject("District_2_SakuraGrove");
+        sakura.transform.SetParent(root.transform, false);
+        // Cổng Torii chào đón
+        Box("Torii_Pillar_L", sakura.transform, new Vector3(22f, 2.2f, -30.5f), new Vector3(0.45f, 4.4f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
+        Box("Torii_Pillar_R", sakura.transform, new Vector3(22f, 2.2f, -37.5f), new Vector3(0.45f, 4.4f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
+        Box("Torii_BeamTop", sakura.transform, new Vector3(22f, 4.3f, -34f), new Vector3(0.75f, 0.45f, 9.2f), new Color(0.80f, 0.22f, 0.20f));
+        // Hàng cây anh đào
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_1", new Vector3(32f, 0f, -24f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_2", new Vector3(44f, 0f, -28f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_3", new Vector3(36f, 0f, -44f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_4", new Vector3(50f, 0f, -40f), woodMat, sakuraMat);
+        CreateForageNode(sakura.transform, "Forage_Matcha", new Vector3(35f, 0.65f, -30f), "Lá Trà Matcha", 40f, new Color(0.35f, 0.78f, 0.45f));
+        CreateForageNode(sakura.transform, "Forage_Sakura", new Vector3(46f, 0.65f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
+
+        // 4. Bờ Biển Hoàng Hôn (Hướng Tây: x = -22..-64)
+        GameObject beach = new GameObject("District_3_SunsetBeach");
+        beach.transform.SetParent(root.transform, false);
+        Box("Beach_SandArea", beach.transform, new Vector3(-38f, -0.14f, -44f), new Vector3(36f, 0.12f, 54f), sandMat);
+        Box("Beach_OceanWaves", beach.transform, new Vector3(-60f, -0.10f, -44f), new Vector3(22f, 0.16f, 64f), oceanMat);
+        Box("Beach_WoodenPier", beach.transform, new Vector3(-52f, 0.20f, -34f), new Vector3(14f, 0.18f, 4.2f), woodMat);
+        CreateForageNode(beach.transform, "Forage_Coconut", new Vector3(-32f, 0.65f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
+        CreateForageNode(beach.transform, "Forage_Shell", new Vector3(-44f, 0.65f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
+
+        // 5. Đại Lộ Hoàng Gia (Hướng Nam: z = -48..-74)
+        GameObject royal = new GameObject("District_4_RoyalBoulevard");
+        royal.transform.SetParent(root.transform, false);
+        Box("Royal_SquareFloor", royal.transform, new Vector3(0f, -0.12f, -62f), new Vector3(32f, 0.10f, 22f), marbleMat);
+        Box("Royal_Arch_L", royal.transform, new Vector3(-6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
+        Box("Royal_Arch_R", royal.transform, new Vector3(6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
+        Box("Royal_Arch_Top", royal.transform, new Vector3(0f, 5.6f, -52f), new Vector3(14f, 0.9f, 1.4f), goldMat);
+        CreateForageNode(royal.transform, "Forage_Cacao", new Vector3(-6f, 0.65f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
+        CreateForageNode(royal.transform, "Forage_Butter", new Vector3(6f, 0.65f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
+
+        // 6. Tháp Thang Máy Penthouse (Landmark cao tầng hướng Đông Nam)
+        GameObject tower = new GameObject("District_5_SkylineTower");
+        tower.transform.SetParent(root.transform, false);
+        Box("Skyline_Base", tower.transform, new Vector3(38f, 6.5f, -60f), new Vector3(8f, 13f, 8f), glassTowerMat);
+        Box("Skyline_Crown", tower.transform, new Vector3(38f, 13.4f, -60f), new Vector3(9.2f, 0.8f, 9.2f), goldMat);
+        CreateForageNode(tower.transform, "Forage_StarBean", new Vector3(32f, 0.65f, -56f), "Hạt Cà Phê Ánh Sao", 80f, new Color(0.74f, 0.54f, 0.98f));
+
+        return root;
+    }
+
+    private static void CreateSakuraTree(Transform parent, string name, Vector3 pos, Material trunkMat, Material leafMat)
+    {
+        GameObject tree = new GameObject(name);
+        tree.transform.SetParent(parent, false);
+        tree.transform.position = pos;
+        Cyl("Trunk", tree.transform, new Vector3(0f, 1.5f, 0f), new Vector3(0.55f, 1.5f, 0.55f), trunkMat);
+        Sphere("Canopy_A", tree.transform, new Vector3(0f, 3.6f, 0f), new Vector3(3.8f, 2.5f, 3.8f), leafMat);
+        Sphere("Canopy_B", tree.transform, new Vector3(1.1f, 3.1f, 0.8f), new Vector3(2.4f, 1.8f, 2.4f), leafMat);
+    }
+
+    private static void CreateStreetLamp(Transform parent, string name, Vector3 pos, Material poleMat, Material glowMat)
+    {
+        GameObject lamp = new GameObject(name);
+        lamp.transform.SetParent(parent, false);
+        lamp.transform.position = pos;
+        Cyl("Pole", lamp.transform, new Vector3(0f, 1.9f, 0f), new Vector3(0.18f, 1.9f, 0.18f), poleMat);
+        Sphere("Lantern", lamp.transform, new Vector3(0f, 3.9f, 0f), new Vector3(0.52f, 0.52f, 0.52f), glowMat);
+        GameObject lightObj = new GameObject("LampLight");
+        lightObj.transform.SetParent(lamp.transform, false);
+        lightObj.transform.localPosition = new Vector3(0f, 3.7f, 0f);
+        Light l = lightObj.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(1f, 0.84f, 0.50f);
+        l.intensity = 2.2f;
+        l.range = 11f;
+        l.enabled = false; // Bật tự động vào ban đêm bởi WorldTimeWeatherManager
+    }
+
+    private static void CreateForageNode(Transform parent, string name, Vector3 pos, string ingredient, float reward, Color color)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.position = pos;
+        go.transform.localScale = new Vector3(0.75f, 0.75f, 0.75f);
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.GetComponent<MeshRenderer>().sharedMaterial = MakeShader($"Mat_{name}", "CatCafe/CozyInteractOutline", color);
+
+        OpenWorldForageNode node = go.AddComponent<OpenWorldForageNode>();
+        node.ingredientName = ingredient;
+        node.rewardCoins = reward;
+        go.AddComponent<InteractableHighlighter>();
+    }
+
+    private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 scale, Color color)
+    {
+        return Box(name, parent, pos, scale, MakeLit($"Mat_{name}", color));
+    }
+
+    private static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    private static GameObject Sphere(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    private static Material MakeLit(string name, Color color)
+    {
+        Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        Material mat = new Material(sh) { name = name, enableInstancing = true };
+        mat.SetColor("_BaseColor", color);
+        mat.color = color;
+        return mat;
+    }
+
+    private static Material MakeShader(string name, string shaderName, Color color)
+    {
+        Shader sh = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        Material mat = new Material(sh) { name = name, enableInstancing = true };
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+        mat.color = color;
+        return mat;
+    }
+}
+#endif

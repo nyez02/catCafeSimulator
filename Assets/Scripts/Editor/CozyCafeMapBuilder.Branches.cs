@@ -83,8 +83,15 @@ public partial class CozyCafeMapBuilder
         beachExterior.transform.SetParent(env3.transform, false);
         MarkIgnoredByNavMesh(beachExterior);
         CreatePrimitiveBox("Sand_Perimeter", beachExterior.transform, new Vector3(0f, -0.42f, 0f), new Vector3(74f, 0.25f, 58f), new Color(0.96f, 0.86f, 0.60f));
-        CreatePrimitiveBox("Ocean_West", beachExterior.transform, new Vector3(-36f, -0.35f, 0f), new Vector3(24f, 0.22f, 80f), new Color(0.14f, 0.72f, 0.92f));
-        CreatePrimitiveBox("Ocean_North", beachExterior.transform, new Vector3(0f, -0.35f, 30f), new Vector3(95f, 0.22f, 22f), new Color(0.14f, 0.72f, 0.92f));
+        GameObject oceanW = CreatePrimitiveBox("Ocean_West", beachExterior.transform, new Vector3(-36f, -0.35f, 0f), new Vector3(24f, 0.22f, 80f), new Color(0.14f, 0.72f, 0.92f));
+        GameObject oceanN = CreatePrimitiveBox("Ocean_North", beachExterior.transform, new Vector3(0f, -0.35f, 30f), new Vector3(95f, 0.22f, 22f), new Color(0.14f, 0.72f, 0.92f));
+        Shader waterShader = Shader.Find("CatCafe/CozyBeachOceanWater");
+        if (waterShader != null)
+        {
+            Material waterMat = new Material(waterShader) { name = "Branch3_CozyBeachOceanWater_Mat" };
+            oceanW.GetComponent<MeshRenderer>().sharedMaterial = waterMat;
+            oceanN.GetComponent<MeshRenderer>().sharedMaterial = waterMat;
+        }
         // Dù che nắng nhiệt đới rải quanh khu vực bàn ăn
         CreateBeachUmbrella(env3.transform, "BeachUmbrella_1", new Vector3(-18.5f, 0f, -1f), new Color(0.20f, 0.78f, 0.94f));
         CreateBeachUmbrella(env3.transform, "BeachUmbrella_2", new Vector3(-18.5f, 0f, -11f), new Color(0.98f, 0.56f, 0.24f));

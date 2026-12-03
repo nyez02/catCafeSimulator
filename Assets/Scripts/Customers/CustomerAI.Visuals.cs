@@ -270,7 +270,7 @@ public partial class CustomerAI
             string galaTag = galaFactor > 1f ? "[x3 GALA!]": "";
             string msg = isVIP
                 ? $"+{totalEarned:0} Coin! (+{30 * vipStarMultiplier} EXP){galaTag}"
-                : (effectiveTip > 0 ? $"+{totalEarned:0} Coin (+${effectiveTip:0} Tip!){galaTag}": $"+{totalEarned:0} Coin!{galaTag}");
+                : (effectiveTip > 0 ? $"+{totalEarned:0} Coin (+${effectiveTip:0} Lộc Thưởng!){galaTag}": $"+{totalEarned:0} Coin!{galaTag}");
             Color textColor = isVIP ? Color.yellow : Color.green;
             UIManager.Instance.ShowFloatingText(msg, transform.position + Vector3.up * 2f, textColor);
         }

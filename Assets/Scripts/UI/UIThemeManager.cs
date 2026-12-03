@@ -41,7 +41,18 @@ public class UIThemeManager : PersistentSingleton<UIThemeManager>
     {
         if (themes.Count == 0)
         {
-            // 1. Cozy Espresso Signature (Mặc định: Đồng điệu Map 3D & Design Tokens)
+            // 1. Cozy Cream 2026 (Kem Sữa #FFF8F0 - Nâu Espresso #4A3525 - Xanh Matcha #58A57C)
+            themes.Add(new UIThemePalette
+            {
+                themeName = "Cozy Cream 2026 (Kem Sữa & Matcha)",
+                panelBackgroundColor = new Color(1.00f, 0.973f, 0.941f, 0.96f),
+                primaryAccentColor = new Color(0.345f, 0.647f, 0.486f, 1f),
+                buttonNormalColor = new Color(0.902f, 0.541f, 0.224f, 1f),
+                textHeaderColor = new Color(0.290f, 0.208f, 0.145f, 1f),
+                textBodyColor = new Color(0.45f, 0.34f, 0.26f, 1f)
+            });
+
+            // 2. Cozy Espresso (Nâu Đậm Đặc Trưng)
             themes.Add(new UIThemePalette
             {
                 themeName = "Cozy Espresso (Đặc Trưng)",

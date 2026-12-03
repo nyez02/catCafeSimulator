@@ -204,7 +204,7 @@ namespace CatCafe.Social
         {
             if (string.IsNullOrWhiteSpace(targetCode))
             {
-                onComplete?.Invoke(false, "Vui lòng nhập Mã Bạn Bè!");
+                onComplete?.Invoke(false, "Vui lòng nhập Mã Bằng Hữu!");
                 return;
             }
 
@@ -228,7 +228,7 @@ namespace CatCafe.Social
                     string targetUid = uidRaw != null ? uidRaw.Trim().Trim('"') : "";
                     if (string.IsNullOrEmpty(targetUid) || targetUid == "null")
                     {
-                        onComplete?.Invoke(false, "Không tìm thấy Mã Bạn Bè này trên máy chủ Online!");
+                        onComplete?.Invoke(false, "Không tìm thấy Mã Bằng Hữu này trên máy chủ Online!");
                         return;
                     }
                     FirebaseManager.Instance.RestGetJson($"profiles/{Uri.EscapeDataString(targetUid)}", profJson =>
@@ -277,13 +277,13 @@ namespace CatCafe.Social
                     }
                     else
                     {
-                        onComplete?.Invoke(false, "Không tìm thấy Mã Bạn Bè này trên hệ thống!");
+                        onComplete?.Invoke(false, "Không tìm thấy Mã Bằng Hữu này trên hệ thống!");
                     }
                 });
                 return;
             }
 #endif
-            onComplete?.Invoke(false, "Cần kết nối Online (Firebase DB / Phòng Co-op) để tra cứu Mã Bạn Bè!");
+            onComplete?.Invoke(false, "Cần kết nối Online (Firebase DB / Phòng Co-op) để tra cứu Mã Bằng Hữu!");
         }
 
         private void AddFriendToList(FriendProfile friend)

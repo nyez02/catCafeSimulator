@@ -53,6 +53,9 @@ public class MainMenuSetupTool : Editor
             esObj.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         }
 
+        // 4.5 Dựng Sân Khấu 3D Quán Cà Phê Nắng Ấm (3 chú mèo + kính ấm + khói cà phê + bụi nắng)
+        MainMenuDioramaBuilder.BuildSunlitDiorama(cam);
+
         // 5. Tìm hoặc tạo Canvas
         Canvas canvas = FindFirstObjectByType<Canvas>();
         if (canvas != null)
@@ -79,7 +82,7 @@ public class MainMenuSetupTool : Editor
         rootRt.sizeDelta = Vector2.zero;
 
         Image bgImg = rootPanel.AddComponent<Image>();
-        bgImg.color = CatCafe.UI.UIDesignTokens.Surface; // Nền tối cafe ấm áp
+        bgImg.color = new Color(0.12f, 0.08f, 0.06f, 0.45f); // Lớp phủ nhẹ khi loading, tự ẩn khi vào Tầng 1 3D
 
         CanvasGroup cg = rootPanel.AddComponent<CanvasGroup>();
 
@@ -259,16 +262,17 @@ public class MainMenuSetupTool : Editor
         if (mmSettingsUI == null) mmSettingsUI = mainManagers.AddComponent<SettingsUI>();
         CatCafeSetupTool.EnsureMultiplayerSetup();
 
-        // Nút Cài đặt (Settings) góc trên phải của MainMenu_Canvas (đồng bộ 4 tab Audio/Graphics/Controls/Online)
+        // Nút Cài đặt (Settings) bo tròn Pill Kem Sữa góc trên phải của MainMenu_Canvas
         Transform oldSettingsBtn = canvasObj.transform.Find("Btn_MainMenuSettings");
         if (oldSettingsBtn != null) DestroyImmediate(oldSettingsBtn.gameObject);
-        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "Cài Đặt", CatCafe.UI.UIDesignTokens.SurfaceElevated, new Vector2(146f, 44f), 15f);
+        Button mmSettingsBtn = UIModalBuilder.CreateButton(canvasObj.transform, "Btn_MainMenuSettings", "Thiết Lập Thiên Cơ", new Color(1.00f, 0.973f, 0.941f, 0.96f), new Vector2(188f, 44f), 15f);
+        TextMeshProUGUI mmSetTxt = mmSettingsBtn.GetComponentInChildren<TextMeshProUGUI>();
+        if (mmSetTxt != null) mmSetTxt.color = new Color(0.290f, 0.208f, 0.145f, 1f);
         RectTransform mmSetRt = mmSettingsBtn.GetComponent<RectTransform>();
         mmSetRt.anchorMin = new Vector2(1f, 1f);
         mmSetRt.anchorMax = new Vector2(1f, 1f);
         mmSetRt.pivot = new Vector2(1f, 1f);
-        mmSetRt.anchoredPosition = new Vector2(-24f, -20f);
-        mmSettingsBtn.gameObject.AddComponent<UIButtonMotion>();
+        mmSetRt.anchoredPosition = new Vector2(-28f, -28f);
         UnityEditor.Events.UnityEventTools.AddPersistentListener(mmSettingsBtn.onClick, mmSettingsUI.OpenSettings);
 
         // Lưu lại Scene

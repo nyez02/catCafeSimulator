@@ -232,7 +232,7 @@ namespace CatCafe.Social
                     senderName = "Hội Trưởng Cafe Mèo Online",
                     giftType = "gems",
                     amount = 10,
-                    message = "Chào mừng bạn gia nhập cộng đồng Cat Cafe Simulator Online! Tặng bạn 10 Kim Cương khởi nghiệp.",
+                    message = "Chào mừng bạn gia nhập cộng đồng Cat Cafe Simulator Online! Tặng bạn 10 Ngọc Trảo khởi nghiệp.",
                     isClaimed = false,
                     timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 });

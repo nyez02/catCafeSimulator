@@ -487,7 +487,7 @@ namespace CatCafe.Tests
 
                 loadLang.Invoke(loc, new object[] { "vi", false });
                 string viTitle = (string)getFn.Invoke(loc, new object[] { "app.title", "" });
-                Assert.IsTrue(viTitle.Contains("MÈO"), $"Expected Vietnamese title, got: {viTitle}");
+                Assert.IsTrue(viTitle.Contains("MIÊU") || viTitle.Contains("MÈO"), $"Expected Vietnamese title, got: {viTitle}");
 
                 loadLang.Invoke(loc, new object[] { "en", false });
                 string enTitle = (string)getFn.Invoke(loc, new object[] { "app.title", "" });
@@ -780,6 +780,33 @@ namespace CatCafe.Tests
             {
                 UnityEngine.Object.DestroyImmediate(go);
             }
+        }
+
+        [Test]
+        public void UrpShadersRoundedHelperAndBranchVfxCompileAndLoad()
+        {
+            string[] shaderFiles =
+            {
+                "Assets/Shaders/CozyWarmWindowGlass.shader",
+                "Assets/Shaders/CozyCatRimLit.shader",
+                "Assets/Shaders/CozyBeachOceanWater.shader",
+                "Assets/Shaders/CozyInteractOutline.shader"
+            };
+            foreach (string sf in shaderFiles)
+            {
+                Assert.IsTrue(System.IO.File.Exists(sf), $"URP shader must exist: {sf}");
+            }
+
+            Assert.IsNotNull(FindType("CatCafe.UI.UIRoundedSpriteHelper"), "UIRoundedSpriteHelper must exist.");
+            Assert.IsNotNull(FindType("CatCafe.VFX.InteractableHighlighter"), "InteractableHighlighter must exist.");
+            Assert.IsNotNull(FindType("CatCafe.VFX.BranchAtmosphereVFXManager"), "BranchAtmosphereVFXManager must exist.");
+            Assert.IsNotNull(FindType("CatCafe.MainMenu.MainMenuDioramaAnimator"), "MainMenuDioramaAnimator must exist.");
+
+            // Open-World Cozy Cat Town & 2.5D HD-2D Anime Character systems
+            Assert.IsTrue(System.IO.File.Exists("Assets/Resources/Characters/anime_barista.png"), "2D Anime character sprite must exist.");
+            Assert.IsNotNull(FindType("CatCafe.OpenWorld.WorldTimeWeatherManager"), "WorldTimeWeatherManager must exist.");
+            Assert.IsNotNull(FindType("CatCafe.OpenWorld.OpenWorldForageNode"), "OpenWorldForageNode must exist.");
+            Assert.IsNotNull(FindType("CatCafe.OpenWorld.Anime2DBillboardCharacter"), "Anime2DBillboardCharacter must exist.");
         }
     }
 }

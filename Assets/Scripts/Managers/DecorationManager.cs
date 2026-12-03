@@ -55,7 +55,7 @@ public class DecorationManager : PersistentSingleton<DecorationManager>
             var item4 = ScriptableObject.CreateInstance<DecorationItem>();
             item4.id = "royal_cat_tree";
             item4.itemName = "Tháp Mèo Hoàng Gia";
-            item4.description = "Đỉnh cao vui chơi cho mèo. Tăng thêm +$100 sức chứa cho Hũ Hụi Mèo.";
+            item4.description = "Đỉnh cao vui chơi cho mèo. Tăng thêm +$100 sức chứa cho Hũ Tụ Bảo Mèo.";
             item4.costMoney = 650f;
             item4.costGems = 10;
             item4.buffType = DecorationBuffType.HuiBankCapacityBonus;
@@ -74,7 +74,7 @@ public class DecorationManager : PersistentSingleton<DecorationManager>
             var item6 = ScriptableObject.CreateInstance<DecorationItem>();
             item6.id = "beach_cooling_fan";
             item6.itemName = "Quạt Phun Sương Biển Xanh";
-            item6.description = "Làm mát hoàn toàn (+100% chống nắng nóng) cho chi nhánh Quán Cà Phê Bãi Biển!";
+            item6.description = "Làm mát hoàn toàn (+100% chống nắng nóng) cho chi nhánh Hải Phong Trà Quán!";
             item6.costMoney = 340f;
             item6.costGems = 5;
             item6.buffType = DecorationBuffType.CoolingProtection;
@@ -109,7 +109,7 @@ public class DecorationManager : PersistentSingleton<DecorationManager>
         // Kiểm tra kim cương (nếu có yêu cầu)
         if (item.costGems > 0 && GameManager.Instance != null && GameManager.Instance.pawGems < item.costGems)
         {
-            UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ Kim Cương Mèo!", Color.red, 2f);
+            UIManager.Instance?.ShowFloatingTextAtCamera("Không đủ Ngọc Trảo Mèo!", Color.red, 2f);
             return false;
         }
 

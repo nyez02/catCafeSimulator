@@ -92,7 +92,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "cozy_vintage",
-                displayName = "Tiệm Nhỏ Đầu Ngõ (Cozy Vintage)",
+                displayName = "Tiểu Quán Đầu Ngõ (Cozy Vintage)",
                 description = "Không gian gỗ sồi ấm, đèn tường vàng mật ong, kệ sách & cửa sổ nhìn ra phố nhỏ.",
                 requiredLevel = 1,
                 floorColor = new Color(0.72f, 0.50f, 0.33f),
@@ -122,8 +122,8 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "sakura_zen",
-                displayName = "Vườn Trà Anh Đào (Sakura Zen)",
-                description = "Chiếu tatami Nhật Bản, cây anh đào hồng, đèn lồng đá và Góc Check-in nhận pawGems.",
+                displayName = "Anh Đào Trà Viên (Sakura Zen)",
+                description = "Chiếu tatami Nhật Bản, cây anh đào hồng, đèn lồng đá và Đài Lưu Ảnh nhận pawGems.",
                 requiredLevel = 2,
                 floorColor = new Color(0.84f, 0.78f, 0.58f),
                 wallColor = new Color(0.98f, 0.91f, 0.94f),
@@ -152,8 +152,8 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "tropical_beach",
-                displayName = "Quán Cà Phê Bãi Biển (Tropical Beach)",
-                description = "Sàn gỗ ngoài trời, dù che nắng, sóng biển cát vàng và Quạt phun sương chống Nắng nóng.",
+                displayName = "Hải Phong Trà Quán (Tropical Beach)",
+                description = "Sàn gỗ ngoài trời, dù che nắng, sóng biển cát vàng và Bảo Vật Tản Nhiệt chống Khí Nóng Bức Bối.",
                 requiredLevel = 3,
                 floorColor = new Color(0.89f, 0.83f, 0.70f),
                 wallColor = new Color(0.84f, 0.94f, 0.98f),
@@ -182,7 +182,7 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "royal_patisserie",
-                displayName = "Tiệm Bánh Hoàng Gia (Royal Patisserie)",
+                displayName = "Hoàng Gia Bính Đường (Royal Patisserie)",
                 description = "Đá cẩm thạch vàng son, đèn chùm pha lê, quầy bánh ngọt & Khu Bàn VIP Quý Tộc.",
                 requiredLevel = 4,
                 floorColor = new Color(0.92f, 0.89f, 0.82f),
@@ -212,8 +212,8 @@ namespace CatCafe.Maps
             availableThemes.Add(new CafeMapTheme
             {
                 id = "skyline_penthouse",
-                displayName = "Penthouse Trên Mây (Skyline Penthouse)",
-                description = "Kính toàn cảnh đêm thành phố, ánh đèn neon & Sân khấu Spotlight Night Gala x3.",
+                displayName = "Vân Đỉnh Các (Skyline Penthouse)",
+                description = "Kính toàn cảnh đêm thành phố, ánh đèn neon & Sân khấu Spotlight Dạ Tiệc Tinh Tú x3.",
                 requiredLevel = 5,
                 floorColor = new Color(0.16f, 0.18f, 0.26f),
                 wallColor = new Color(0.11f, 0.13f, 0.20f),

@@ -84,7 +84,7 @@ namespace CatCafe.VFX
 
         public void SpawnTip(Vector3 worldPos, float tipAmount)
         {
-            SpawnText(worldPos, $"+${Mathf.RoundToInt(tipAmount)} Tip!", new Color(1f, 0.88f, 0.25f));
+            SpawnText(worldPos, $"+${Mathf.RoundToInt(tipAmount)} Lộc Thưởng!", new Color(1f, 0.88f, 0.25f));
             SpawnBurst(FeedbackBurstType.Heart, worldPos);
         }
 
@@ -96,7 +96,7 @@ namespace CatCafe.VFX
 
         public void SpawnNightGalaBonus(Vector3 worldPos)
         {
-            SpawnText(worldPos + Vector3.up * 0.5f, "x3 NIGHT GALA!", new Color(0.55f, 0.85f, 1f));
+            SpawnText(worldPos + Vector3.up * 0.5f, "x3 DẠ TIỆC TINH TÚ!", new Color(0.55f, 0.85f, 1f));
             SpawnBurst(FeedbackBurstType.Confetti, worldPos);
         }
 

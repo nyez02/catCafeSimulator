@@ -540,7 +540,7 @@ namespace CatCafe.Branches
             BranchDefinition branch = GetCurrentBranch();
             if (branch == null || !branch.hasCheckInCorner)
             {
-                ToastManager.Instance?.ShowToast("Góc Check-in hoạt động tại Màn 2: Vườn Trà Anh Đào!", "");
+                ToastManager.Instance?.ShowToast("Đài Lưu Ảnh hoạt động tại Màn 2: Anh Đào Trà Viên!", "");
                 return 0;
             }
 
@@ -571,8 +571,8 @@ namespace CatCafe.Branches
             Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;
             CatVFXManager.Instance?.SpawnHeartBurst(pos);
             CatVFXManager.Instance?.SpawnConfettiCelebration(pos);
-            UIManager.Instance?.ShowFloatingTextAtCamera($"Check-in cùng mèo! +{gemsReward} Gems", new Color(1f, 0.55f, 0.85f), 2.5f);
-            ToastManager.Instance?.ShowToast($"Ảnh Check-in Anh Đào tuyệt đẹp! +{gemsReward} pawGems!", "", new Color(0.92f, 0.45f, 0.68f, 0.96f));
+            UIManager.Instance?.ShowFloatingTextAtCamera($"Ghi Dấu Lưu Niệm cùng mèo! +{gemsReward} Gems", new Color(1f, 0.55f, 0.85f), 2.5f);
+            ToastManager.Instance?.ShowToast($"Ảnh Ghi Dấu Lưu Niệm Anh Đào tuyệt đẹp! +{gemsReward} pawGems!", "", new Color(0.92f, 0.45f, 0.68f, 0.96f));
             SaveManager.Instance?.SaveGame();
             return gemsReward;
         }
@@ -636,13 +636,13 @@ namespace CatCafe.Branches
                     bool isRare = breed.Contains("Ba Tư") || breed.Contains("Xiêm") || cname.Contains("Ba Tư") || cname.Contains("Xiêm");
                     if (isRare && cat.happiness >= 75f)
                     {
-                        feedbackMessage = $"Nhà phê bình hài lòng với {cname} (Vui {cat.happiness:0}%)!";
+                        feedbackMessage = $"Giám Thẩm Quan hài lòng với {cname} (Vui {cat.happiness:0}%)!";
                         return true;
                     }
                 }
             }
 
-            feedbackMessage = "Nhà phê bình Hoàng Gia đang tìm Mèo Ba Tư / Xiêm có độ vui vẻ >= 75%!";
+            feedbackMessage = "Giám Thẩm Quan Hoàng Gia đang tìm Mèo Ba Tư / Xiêm có Độ Hoan Hỉ >= 75%!";
             return false;
         }
 
@@ -667,7 +667,7 @@ namespace CatCafe.Branches
             nightGalaUsedInCurrentShift = true;
             nightGalaRemainingSeconds = Mathf.Max(5f, durationSeconds);
             SetNightGalaActive(true);
-            ToastManager.Instance?.ShowToast("TIỆC ĐÊM NIGHT GALA BẮT ĐẦU! Toàn bộ doanh thu & tip x3!", "", new Color(0.55f, 0.30f, 0.90f, 0.98f));
+            ToastManager.Instance?.ShowToast("DẠ TIỆC TINH TÚ BẮT ĐẦU! Toàn bộ doanh thu & tip x3!", "", new Color(0.55f, 0.30f, 0.90f, 0.98f));
             SoundManager.Instance?.PlayUpgrade();
             Camera cam = Camera.main;
             Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;

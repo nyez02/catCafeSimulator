@@ -76,8 +76,13 @@ public class PlayerMove : MonoBehaviour
     private static readonly int idleTriggerHash = Animator.StringToHash("idle");
 
     private CharacterController characterController;
-    private const float WORLD_BOUND_X = 20.6f;
-    private const float WORLD_BOUND_Z = 15.2f;
+    private const float WORLD_BOUND_X = 64.0f;
+    private const float WORLD_BOUND_MIN_Z = -76.0f;
+    private const float WORLD_BOUND_MAX_Z = 15.2f;
+    private Vector3 smoothMoveVelocity;
+    private Vector3 smoothVelocityRef;
+    private const float ACCEL_SMOOTH_TIME = 0.09f;
+    private const float DECEL_SMOOTH_TIME = 0.12f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState() => Instance = null;
@@ -365,19 +370,42 @@ public class PlayerMove : MonoBehaviour
         }
 
         Vector2 finalInput = (touchInput.sqrMagnitude > keyInput.sqrMagnitude) ? touchInput : keyInput;
-        Vector3 moveDirection = new Vector3(finalInput.x, 0f, finalInput.y);
         float inputStrength = Mathf.Clamp01(finalInput.magnitude);
         bool isMoving = inputStrength > 0.05f;
+
+        // Di chuyển theo hướng Camera hiện tại (mềm mại & trực quan hơn khi xoay camera Q/E)
+        Vector3 moveDirection = Vector3.zero;
+        if (isMoving)
+        {
+            if (mainCam == null) mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                Vector3 camFwd = mainCam.transform.forward;
+                camFwd.y = 0f;
+                camFwd.Normalize();
+                Vector3 camRight = mainCam.transform.right;
+                camRight.y = 0f;
+                camRight.Normalize();
+                moveDirection = (camFwd * finalInput.y + camRight * finalInput.x).normalized;
+            }
+            else
+            {
+                moveDirection = new Vector3(finalInput.x, 0f, finalInput.y).normalized;
+            }
+        }
 
         bool sprintKeyHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || isMobileSprintHeld;
         isSprinting = isMoving && sprintKeyHeld;
 
         float targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
-        float currentSpeed = isMoving ? targetSpeed * inputStrength : 0f;
+        Vector3 targetVelocity = isMoving ? moveDirection * (targetSpeed * inputStrength) : Vector3.zero;
+        float smoothTime = isMoving ? ACCEL_SMOOTH_TIME : DECEL_SMOOTH_TIME;
+        smoothMoveVelocity = Vector3.SmoothDamp(smoothMoveVelocity, targetVelocity, ref smoothVelocityRef, smoothTime);
+        float currentSpeed = smoothMoveVelocity.magnitude;
 
-        if (isMoving)
+        if (currentSpeed > 0.04f)
         {
-            Vector3 displacement = moveDirection.normalized * (currentSpeed * Time.deltaTime);
+            Vector3 displacement = smoothMoveVelocity * Time.deltaTime;
             if (characterController != null && characterController.enabled)
             {
                 characterController.Move(displacement);
@@ -387,11 +415,11 @@ public class PlayerMove : MonoBehaviour
                 transform.Translate(displacement, Space.World);
             }
 
-            // Clamp an toàn trong biên tường quán (không rơi ra rìa thế giới)
+            // Clamp an toàn trong biên Phố Mèo Thế Giới Mở (bước thẳng từ trong quán ra 5 khu phố)
             Vector3 clamped = transform.position;
             clamped.x = Mathf.Clamp(clamped.x, -WORLD_BOUND_X, WORLD_BOUND_X);
             clamped.y = 0f;
-            clamped.z = Mathf.Clamp(clamped.z, -WORLD_BOUND_Z, WORLD_BOUND_Z);
+            clamped.z = Mathf.Clamp(clamped.z, WORLD_BOUND_MIN_Z, WORLD_BOUND_MAX_Z);
             if ((clamped - transform.position).sqrMagnitude > 0.0001f)
             {
                 if (characterController != null && characterController.enabled)
@@ -406,8 +434,12 @@ public class PlayerMove : MonoBehaviour
                 }
             }
 
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection.normalized);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            Vector3 flatVel = new Vector3(smoothMoveVelocity.x, 0f, smoothMoveVelocity.z);
+            if (flatVel.sqrMagnitude > 0.01f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(flatVel.normalized);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            }
         }
 
         float targetBlend = isMoving ? inputStrength : 0f;

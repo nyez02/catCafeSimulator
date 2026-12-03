@@ -167,7 +167,7 @@ MonoBehaviour:
     themeId: skyline_penthouse
     badgeLabel: B5
     description: Tiem ca phe meo dinh cao tren tang thuong thanh pho.
-    specialMechanicDesc: 'Night Gala: Kich hoat su kien x3 doanh thu toan quan.'
+    specialMechanicDesc: 'Dạ Tiệc Tinh Tú: Kich hoat su kien x3 doanh thu toan quan.'
     requiredStars: 12
     requiredRevenue: 7000
     initialUnlockedTables: 6

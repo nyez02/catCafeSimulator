@@ -83,7 +83,7 @@ public class TutorialManager : MonoSingleton<TutorialManager>
             case TutorialStep.BuyTableOrCat:
                 return "Bước 4/5: Mở Cửa Hàng [Tab] để mua thêm 1 bàn hoặc đón bé mèo mới!";
             case TutorialStep.ExploreCoopAndQuests:
-                return "Bước 5/5: Mở Bảng Nhiệm Vụ [J] hoặc Phòng Co-op Online để nhận quà khởi nghiệp!";
+                return "Bước 5/5: Mở Bảng Ủy Thác Nhật Thường [J] hoặc Phòng Co-op Online để nhận quà khởi nghiệp!";
             case TutorialStep.Completed:
                 return "Hoàn tất Tân Thủ! Quán Cà Phê Mèo của bạn chính thức khởi hành!";
             default:

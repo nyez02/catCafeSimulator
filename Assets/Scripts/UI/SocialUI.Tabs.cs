@@ -142,8 +142,8 @@ namespace CatCafe.Social
             tabHlg.childControlWidth = true;
             tabHlg.childControlHeight = true;
 
-            tabFriendsBtn = CreateButton(tabBarObj.transform, "Bạn Bè", Color.gray, 0, 42).GetComponent<Button>();
-            tabChatBtn = CreateButton(tabBarObj.transform, "Trò Chuyện", Color.gray, 0, 42).GetComponent<Button>();
+            tabFriendsBtn = CreateButton(tabBarObj.transform, "Bằng Hữu", Color.gray, 0, 42).GetComponent<Button>();
+            tabChatBtn = CreateButton(tabBarObj.transform, "Trò Chuyện Nội Quán", Color.gray, 0, 42).GetComponent<Button>();
             tabMailboxBtn = CreateButton(tabBarObj.transform, "Hòm Thư", Color.gray, 0, 42).GetComponent<Button>();
             tabCoopBtn = CreateButton(tabBarObj.transform, "Đồng Đội", Color.gray, 0, 42).GetComponent<Button>();
 

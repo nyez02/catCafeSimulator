@@ -83,6 +83,8 @@ public class CatCafeSetupTool : Editor
         CatCafe.Wardrobe.CatWardrobeManager wardrobeMgr = GetOrAddComponent<CatCafe.Wardrobe.CatWardrobeManager>(managersObj);
         CatCafe.Upgrades.RecipeUpgradeManager recipeMgr = GetOrAddComponent<CatCafe.Upgrades.RecipeUpgradeManager>(managersObj);
         CatCafe.VFX.FloatingFeedbackPool feedbackPool = GetOrAddComponent<CatCafe.VFX.FloatingFeedbackPool>(managersObj);
+        CatCafe.VFX.BranchAtmosphereVFXManager branchVfx = GetOrAddComponent<CatCafe.VFX.BranchAtmosphereVFXManager>(managersObj);
+        GetOrAddComponent<CatCafe.OpenWorld.WorldTimeWeatherManager>(managersObj);
         GetOrAddComponent<CatCafe.Cinematics.CutsceneDirector>(managersObj);
         GetOrAddComponent<CatCafe.UI.CatWardrobeUI>(managersObj);
         GetOrAddComponent<CatCafe.UI.MenuUpgradeUI>(managersObj);
@@ -91,8 +93,16 @@ public class CatCafeSetupTool : Editor
         CatCafe.Audio.AudioManager audioMgr = GetOrAddComponent<CatCafe.Audio.AudioManager>(managersObj);
         SettingsManager settingsMgr = GetOrAddComponent<SettingsManager>(managersObj);
 
-        // 3. Tự động xây dựng Map Quán Cafe 3D hoàn chỉnh + Bake NavMesh + Đồng bộ chi nhánh
+        // 3. Tự động xây dựng Map Quán Cafe 3D hoàn chỉnh + Phố Mèo Thế Giới Mở + Bake NavMesh + Đồng bộ chi nhánh
         CozyCafeMapBuilder.BuildCozyCafeMap();
+        OpenWorldCatTownBuilder.BuildCozyCatTown();
+
+        // 3.5 Gắn nhân vật 2.5D HD-2D Anime lên Player
+        PlayerMove playerMoveComp = FindFirstObjectByType<PlayerMove>();
+        if (playerMoveComp != null)
+        {
+            GetOrAddComponent<CatCafe.OpenWorld.Anime2DBillboardCharacter>(playerMoveComp.gameObject);
+        }
         playgroundRoom.ResolveSceneStations();
         branchMgr.EnsureDefaultBranches();
         branchMgr.EnsureProgressRecords();
@@ -199,6 +209,22 @@ public class CatCafeSetupTool : Editor
             }
         }
 
+        // 8.5 Gắn InteractableHighlighter mềm chuẩn URP 17.6 lên Bàn khách, Quầy pha chế, Bát thức ăn & Mèo
+        GameObject barObj = GameObject.Find("Grand_Bar_Kitchen");
+        if (barObj != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(barObj);
+        foreach (TableSeat seat in FindObjectsByType<TableSeat>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (seat != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(seat.gameObject);
+        }
+        foreach (FoodBowl bowl in FindObjectsByType<FoodBowl>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (bowl != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(bowl.gameObject);
+        }
+        foreach (CatAI cat in FindObjectsByType<CatAI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (cat != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(cat.gameObject);
+        }
+
         // 9. Kết nối tham chiếu UI & dựng Modern HUD
         if (uiMgr != null)
         {
@@ -210,6 +236,22 @@ public class CatCafeSetupTool : Editor
             uiMgr.catAlbumUI = GetOrAddComponent<CatAlbumUI>(managersObj);
             uiMgr.achievementUI = GetOrAddComponent<AchievementUI>(managersObj);
             GetOrAddComponent<CatCafe.UI.QuestHubUI>(managersObj);
+
+            // Dọn sạch các HUD container cũ trước khi dựng lại để không còn nút/emoji tồn dư bị chồng chữ
+            Canvas mainCanvas = FindFirstObjectByType<Canvas>();
+            if (mainCanvas != null)
+            {
+                string[] staleHudNames =
+                {
+                    "TopHUD_Bar", "Bottom_ActionDock", "RightActionBar", "LeftBranchBar",
+                    "HUD_QuestTracker", "PiggyBank_Widget", "PC_ShortcutHintBar", "BreakHuiButton"
+                };
+                foreach (string hudName in staleHudNames)
+                {
+                    Transform stale = mainCanvas.transform.Find(hudName);
+                    if (stale != null) DestroyImmediate(stale.gameObject);
+                }
+            }
 
             uiMgr.EnsureModernHUD();
         }

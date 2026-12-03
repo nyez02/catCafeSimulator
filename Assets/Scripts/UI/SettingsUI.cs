@@ -117,7 +117,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "Settings_WindowRoot",
-            "CÀI ĐẶT HỆ THỐNG TOÀN DIỆN",
+            "THIẾT LẬP THIÊN CƠ TOÀN DIỆN",
             new Vector2(820f, 610f),
             out _,
             withScrollContent: false);
@@ -230,7 +230,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         sfxMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetSfxMuted(!m.SfxMuted); RefreshAllValues(); });
 
         TextMeshProUGUI hint = UIModalBuilder.CreateTMPText(tab.transform, "AudioHint",
-            "Mẹo: Kéo thanh Hiệu Ứng (SFX) sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Night Gala!",
+            "Mẹo: Kéo thanh Hiệu Ứng (SFX) sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Dạ Tiệc Tinh Tú!",
             13f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
         hint.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
     }
@@ -321,7 +321,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         qhlg.childControlHeight = true;
         qhlg.childForceExpandWidth = true;
 
-        Button replayTutBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "ReplayTutorialBtn", "Mở lại Hướng Dẫn Tân Thủ", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(220f, 42f), 14f);
+        Button replayTutBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "ReplayTutorialBtn", "Mở lại Cẩm Nang Nhập Môn", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(220f, 42f), 14f);
         replayTutBtn.onClick.AddListener(() =>
         {
             if (TutorialManager.Instance != null)
@@ -331,7 +331,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
                 PlayerPrefs.SetInt(GameConstants.Prefs.TutorialCompleted, 0);
                 PlayerPrefs.Save();
                 CloseSettings();
-                ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("tutorial.step1", "Đã mở lại Hướng dẫn tân thủ!"), "");
+                ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("tutorial.step1", "Đã mở lại Cẩm Nang Nhập Môn!"), "");
             }
         });
 

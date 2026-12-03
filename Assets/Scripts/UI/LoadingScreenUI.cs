@@ -19,11 +19,11 @@ public class LoadingScreenUI : PersistentSingleton<LoadingScreenUI>
     private readonly List<string> cozyTips = new List<string>()
     {
         "Mẹo: Cho mèo ăn no sẽ giúp khách tip nhiều tiền gấp đôi!",
-        "Mẹo: Nhớ đập Hũ Hụi Mèo Tài Lộc khi hũ đầy ắp tiền nhé!",
-        "Mẹo: Thuê Mèo Nhân Viên để tự động hoá việc phục vụ và pha chế.",
-        "Mẹo: Khách VIP hào phóng chi trả gấp 3 lần và mang lại nhiều EXP.",
+        "Mẹo: Nhớ đập Hũ Tụ Bảo Chiêu Tài khi hũ đầy ắp tiền nhé!",
+        "Mẹo: Thuê Miêu Thị Vệ để tự động hoá việc phục vụ và pha chế.",
+        "Mẹo: Thượng Khách Quý Phái hào phóng chi trả gấp 3 lần và mang lại nhiều EXP.",
         "Mẹo: Mua nội thất Decor trong shop để nhận các buff nội tại vĩnh viễn.",
-        "Mẹo: Nhấn 'Đồng bộ đám mây' trong Cài Đặt để không bao giờ mất dữ liệu!",
+        "Mẹo: Nhấn 'Đồng bộ đám mây' trong Thiết Lập Thiên Cơ để không bao giờ mất dữ liệu!",
         "Mẹo: Nhấn nút Theme để đổi không gian quán: Cozy Cafe, Lofi Đêm, Pastel Hoa Anh Đào!"
     };
 

@@ -1,20 +1,20 @@
 {
   "recipes": [
-    { "recipeId": "espresso_classic", "branchId": "branch_1_vintage", "displayName": "Espresso Đậm Đà", "basePrice": 14, "baseUpgradeCost": 45, "starLevel": 1 },
-    { "recipeId": "paw_latte", "branchId": "branch_1_vintage", "displayName": "Latte Chân Mèo", "basePrice": 18, "baseUpgradeCost": 60, "starLevel": 1 },
-    { "recipeId": "butter_croissant", "branchId": "branch_1_vintage", "displayName": "Bánh Sừng Bò Bơ", "basePrice": 16, "baseUpgradeCost": 55, "starLevel": 1 },
-    { "recipeId": "sakura_matcha", "branchId": "branch_2_sakura", "displayName": "Trà Sữa Matcha Anh Đào", "basePrice": 24, "baseUpgradeCost": 85, "starLevel": 1 },
-    { "recipeId": "mochi_sakura", "branchId": "branch_2_sakura", "displayName": "Bánh Mochi Hoa Đào", "basePrice": 22, "baseUpgradeCost": 80, "starLevel": 1 },
-    { "recipeId": "beach_coconut", "branchId": "branch_3_beach", "displayName": "Cà Phê Dừa Bãi Biển", "basePrice": 30, "baseUpgradeCost": 110, "starLevel": 1 },
-    { "recipeId": "mango_smoothie", "branchId": "branch_3_beach", "displayName": "Sinh Tố Xoài Nhiệt Đới", "basePrice": 28, "baseUpgradeCost": 105, "starLevel": 1 },
-    { "recipeId": "royal_macaron", "branchId": "branch_4_royal", "displayName": "Set Macaron Hoàng Gia", "basePrice": 42, "baseUpgradeCost": 160, "starLevel": 1 },
-    { "recipeId": "earl_grey_royal", "branchId": "branch_4_royal", "displayName": "Trà Bá Tước Vàng", "basePrice": 38, "baseUpgradeCost": 150, "starLevel": 1 },
-    { "recipeId": "skyline_mocha", "branchId": "branch_5_penthouse", "displayName": "Mocha Vàng Penthouse", "basePrice": 55, "baseUpgradeCost": 220, "starLevel": 1 },
-    { "recipeId": "gala_champagne_tea", "branchId": "branch_5_penthouse", "displayName": "Trà Tiệc Đêm Gala", "basePrice": 62, "baseUpgradeCost": 250, "starLevel": 1 }
+    { "recipeId": "espresso_classic", "branchId": "branch_1_vintage", "displayName": "Hắc Phê Cổ Điển", "basePrice": 14, "baseUpgradeCost": 45, "starLevel": 1 },
+    { "recipeId": "paw_latte", "branchId": "branch_1_vintage", "displayName": "Sữa Cà Phê Dấu Trảo", "basePrice": 18, "baseUpgradeCost": 60, "starLevel": 1 },
+    { "recipeId": "butter_croissant", "branchId": "branch_1_vintage", "displayName": "Bánh Sừng Bò Bơ Vàng", "basePrice": 16, "baseUpgradeCost": 55, "starLevel": 1 },
+    { "recipeId": "sakura_matcha", "branchId": "branch_2_sakura", "displayName": "Lục Trà Anh Đào Sương Sữa", "basePrice": 24, "baseUpgradeCost": 85, "starLevel": 1 },
+    { "recipeId": "mochi_sakura", "branchId": "branch_2_sakura", "displayName": "Bánh Nếp Hoa Đào", "basePrice": 22, "baseUpgradeCost": 80, "starLevel": 1 },
+    { "recipeId": "beach_coconut", "branchId": "branch_3_beach", "displayName": "Cà Phê Dừa Hải Phong", "basePrice": 30, "baseUpgradeCost": 110, "starLevel": 1 },
+    { "recipeId": "mango_smoothie", "branchId": "branch_3_beach", "displayName": "Sinh Tố Xoài Nắng Biển", "basePrice": 28, "baseUpgradeCost": 105, "starLevel": 1 },
+    { "recipeId": "royal_macaron", "branchId": "branch_4_royal", "displayName": "Bánh Hạnh Nhân Hoàng Gia", "basePrice": 42, "baseUpgradeCost": 160, "starLevel": 1 },
+    { "recipeId": "earl_grey_royal", "branchId": "branch_4_royal", "displayName": "Hồng Trà Bá Tước Kim Quang", "basePrice": 38, "baseUpgradeCost": 150, "starLevel": 1 },
+    { "recipeId": "skyline_mocha", "branchId": "branch_5_penthouse", "displayName": "Cà Phê Sô-cô-la Vân Đỉnh", "basePrice": 55, "baseUpgradeCost": 220, "starLevel": 1 },
+    { "recipeId": "gala_champagne_tea", "branchId": "branch_5_penthouse", "displayName": "Trà Dạ Tiệc Tinh Tú", "basePrice": 62, "baseUpgradeCost": 250, "starLevel": 1 }
   ],
   "equipment": [
-    { "equipmentId": "espresso_machine", "displayName": "Máy Pha Espresso Pro", "effectDesc": "Tăng tốc pha chế (+15%/cấp) cho Chủ Quán và Mèo Nhân Viên", "baseUpgradeCost": 90, "level": 1 },
-    { "equipmentId": "pastry_counter", "displayName": "Quầy Bánh Ngọt Cao Cấp", "effectDesc": "Tăng giá trị bán món (+10%/cấp) và tỷ lệ khách VIP (+4%/cấp)", "baseUpgradeCost": 110, "level": 1 },
-    { "equipmentId": "cooling_unit", "displayName": "Máy Làm Mát Quầy Bar", "effectDesc": "Chống Nắng nóng Bãi Biển và tăng kiên nhẫn khách (+12%/cấp)", "baseUpgradeCost": 100, "level": 1 }
+    { "equipmentId": "espresso_machine", "displayName": "Lò Chiết Cà Phê Thượng Hạng", "effectDesc": "Tăng tốc pha chế (+15%/Phẩm Cấp) cho Chủ Quán và Miêu Thị Vệ", "baseUpgradeCost": 90, "level": 1 },
+    { "equipmentId": "pastry_counter", "displayName": "Tủ Bánh Ngọt Hoàng Gia", "effectDesc": "Tăng Kim Xu bán món (+10%/Phẩm Cấp) và tỷ lệ đón Thượng Khách Quý Phái (+4%/Phẩm Cấp)", "baseUpgradeCost": 110, "level": 1 },
+    { "equipmentId": "cooling_unit", "displayName": "Bảo Vật Tản Nhiệt Quầy Trà", "effectDesc": "Xua tan Khí Nóng Bức Bối tại Hải Phong Trà Quán và tăng kiên nhẫn khách (+12%/Phẩm Cấp)", "baseUpgradeCost": 100, "level": 1 }
   ]
 }

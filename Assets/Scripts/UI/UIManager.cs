@@ -23,11 +23,11 @@ public partial class UIManager : MonoSingleton<UIManager>
     public Button topOnlinePillButton;
     public Button topSettingsButton;
 
-    [Header("Shift & Rush Hour HUD")]
+    [Header("Shift & Cơn Lốc Thực Khách HUD")]
     public TextMeshProUGUI shiftTimerText;
     public GameObject rushHourBanner;
 
-    [Header("Lucky Piggy Bank (Hũ Hụi) HUD")]
+    [Header("Lucky Piggy Bank (Hũ Tụ Bảo) HUD")]
     public TextMeshProUGUI huiBalanceText;
     public Image huiFillImage;
     public Button breakHuiButton;
@@ -43,7 +43,7 @@ public partial class UIManager : MonoSingleton<UIManager>
     public TextMeshProUGUI offlineTimeText;
     private float cachedOfflineMoney = 0f;
 
-    [Header("Tutorial Box (Hướng Dẫn Tân Thủ)")]
+    [Header("Tutorial Box (Cẩm Nang Nhập Môn)")]
     public GameObject tutorialBox;
     public TextMeshProUGUI tutorialInstructionText;
 
@@ -460,7 +460,7 @@ public partial class UIManager : MonoSingleton<UIManager>
             {
                 float boostAmount = LuckyPiggyBank.Instance.maxCapacity * 0.5f;
                 LuckyPiggyBank.Instance.AddTipToHui(boostAmount);
-                ShowFloatingText($"Đã nạp +${boostAmount:0} vào Hũ Hụi!", Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2f : Vector3.zero, Color.cyan);
+                ShowFloatingText($"Đã nạp +${boostAmount:0} vào Hũ Tụ Bảo!", Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2f : Vector3.zero, Color.cyan);
             });
         }
     }

@@ -492,7 +492,7 @@ namespace CatCafe.Multiplayer
             int gems = CatCafe.Branches.BranchProgressionManager.Instance.PerformCheckInPhoto();
             if (gems > 0)
             {
-                BroadcastCoopEffectRpc($"{actorName} Check-in Anh Đào! +{gems}", spotPos, 0);
+                BroadcastCoopEffectRpc($"{actorName} Ghi Dấu Lưu Niệm Anh Đào! +{gems}", spotPos, 0);
             }
         }
 
@@ -510,7 +510,7 @@ namespace CatCafe.Multiplayer
             if (bpm != null && bpm.CanTriggerManualNightGala())
             {
                 bpm.StartNightGala(25f);
-                BroadcastCoopEffectRpc($"{actorName} khai màn Night Gala x3!", Vector3.zero, 1);
+                BroadcastCoopEffectRpc($"{actorName} khai màn Dạ Tiệc Tinh Tú x3!", Vector3.zero, 1);
             }
         }
 
