@@ -10,7 +10,7 @@ public class MainMenuSetupTool : Editor
 {
     private const string SCENE_PATH = GameConstants.Scenes.MainMenuPath;
 
-    [MenuItem("Cat Cafe/ Thiết Lập Màn Hình Loading & Menu Đẹp (Fix Màn Hình Đen)", false, 3)]
+    [MenuItem("Tiểu Quán Miêu Trà/ Thiết Lập Màn Hình Loading & Thực Đơn Đẹp (Fix Màn Hình Đen)", false, 3)]
     public static void SetupMainMenuSceneMenu()
     {
         SetupMainMenuScene(true);
@@ -200,7 +200,7 @@ public class MainMenuSetupTool : Editor
         tipRt.sizeDelta = new Vector2(800f, 45f);
 
         TextMeshProUGUI tipTxt = tipObj.AddComponent<TextMeshProUGUI>();
-        tipTxt.text = "Mẹo: Cho mèo ăn no sẽ giúp khách vui vẻ và tip tiền gấp đôi!";
+        tipTxt.text = "Mẹo: Cho mèo ăn no sẽ giúp khách vui vẻ và lộc thưởng tiền gấp đôi!";
         tipTxt.fontSize = 16f;
         tipTxt.color = CatCafe.UI.UIDesignTokens.TextSecondary;
         tipTxt.alignment = TextAlignmentOptions.Center;
@@ -228,7 +228,7 @@ public class MainMenuSetupTool : Editor
         btrt.sizeDelta = Vector2.zero;
 
         TextMeshProUGUI btnTxt = btnTxtObj.AddComponent<TextMeshProUGUI>();
-        btnTxt.text = "SẢNH CHƠI ONLINE";
+        btnTxt.text = "SẢNH CHƠI TỪ XA";
         btnTxt.fontSize = 22f;
         btnTxt.fontStyle = FontStyles.Bold;
         btnTxt.color = Color.white;
@@ -283,12 +283,12 @@ public class MainMenuSetupTool : Editor
 
         if (showDialog)
         {
-            EditorUtility.DisplayDialog("Cat Cafe Simulator",
-                "Đã thiết lập thành công Màn hình Loading Screen & Menu hoàn chỉnh cho game!\n\n"+
+            EditorUtility.DisplayDialog("Tiểu Quán Miêu Trà",
+                "Đã thiết lập thành công Màn hình Loading Screen & Thực Đơn hoàn chỉnh cho game!\n\n"+
                 "Đã khắc phục triệt để lỗi màn hình đen (bổ sung Camera & UI Canvas chuẩn)\n"+
-                "Đã thêm Logo chú mèo trong ly cafe cực kỳ dễ thương\n"+
+                "Đã thêm Logo chú mèo trong ly trà quán cực kỳ dễ thương\n"+
                 "Đã thêm Thanh Loading tự động nạp từ 0% -> 100%\n"+
-                "Đã thêm các câu mẹo ngẫu nhiên về mèo và quán cafe\n"+
+                "Đã thêm các câu mẹo ngẫu nhiên về mèo và tiểu quán trà\n"+
                 "Tự động chuyển cảnh mượt mà vào CafeScene khi hoàn tất!", "Tuyệt vời!");
         }
     }

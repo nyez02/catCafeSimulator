@@ -1,6 +1,6 @@
 # AUTO IMPLEMENTATION LOG — Cat Cafe Simulator
 
-Cập nhật lần cuối: `2026-12-02`
+Cập nhật lần cuối: `2026-12-03`
 Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-cafe`), `.agent/workflows/expand-cat-cafe-stages.md` (`/expand-cat-cafe-stages`)
 
 ---
@@ -135,3 +135,92 @@ Workflow tái sử dụng: `.agent/workflows/finish-cat-cafe.md` (`/finish-cat-c
   - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`**.
   - [x] `CatCafeEditModeTests` -> **`26/26 Passed`** (`0 failed`), bổ sung 2 test mới (`GameConstantsAndScriptableObjectConfigsAreValid`, `CoreManagersInheritMonoSingletonAndGameFormatHelperFormatsCorrectly`).
   - [x] `CatCafePlayModeTests` -> **`9/9 Passed`** (`0 failed`).
+
+---
+
+## Giai đoạn 10 — Thế Giới Mở Multiplayer, Xã Hội Trực Tuyến, Đồng Tâm Hiệp Lực & Bản Phát Hành (Release Candidate)
+- [x] **Đồng Bộ Thế Giới Mở 10Hz Zero-GC (`Anime2DBillboardCharacter.cs`, `NetworkPlayerController.cs`, `CafeNetworkState.OpenWorld.cs`, `WorldTimeWeatherManager.cs`, `OpenWorldForageNode.cs`):**
+  - [x] Nâng cấp nhân vật đồng đội sang 2.5D HD-2D Anime (`Anime2DBillboardCharacter` Remote Controlled) với đồng bộ 10Hz (`NetPosition` SmoothDamp + snap `> 12m`, `NetFacingSign`, `NetMoveState` 0/1/2, `NetOutfitAndTitle`, `NetZoneId` 0..3) cùng bong bóng trò chuyện (`ChatBubble`) và biểu cảm trên đầu nhân vật.
+  - [x] Đồng bộ chu kỳ Ngày/Đêm & Thời tiết Server-Authoritative (`SyncedWorldHour` 1Hz, `SyncedWorldWeather`) và 7 điểm thu hoạch nguyên liệu Phố Mèo bằng bitmask 7-bit (`ForageAvailabilityMask`, thưởng cả đội +50% cổ vũ).
+- [x] **Cộng Đồng Trực Tuyến, Sảnh Quán Công Khai & Biểu Cảm / Chụp Ảnh Đôi:**
+  - [x] Tạo `FirebaseManager.Social.cs` (hỗ trợ cả WebGL HTTPS REST `?auth=idToken` & Native SDK) cho `public_rooms/` (heartbeat 20s, lọc quá hạn `> 45s`), `presence/` (*Đang mở quán / Đang dạo phố / Ngoại tuyến*) và `invites/`.
+  - [x] Tạo `OnlineLobbyUI.PublicRooms.cs` (danh sách **"Các Quán Đang Mở Cửa"** 1 chạm *"Ghé Thăm"*), `FriendManager.Presence.cs` & nâng cấp `SocialUI.cs` (*Đến Thăm Ngay*, *Gửi Thiệp Mời*).
+  - [x] Tạo `CoopEmoteWheelUI.cs` (Vòng 6 Biểu Cảm phím `B` đồng bộ NGO RPC) và nâng cấp `BranchCheckInSpot.cs` + `OpenWorldCatTownBuilder.cs` (Chụp Ảnh Lưu Niệm Đôi `x2` Ngọc Trảo tại Anh Đào Trà Viên & Quảng Trường Mèo Vàng).
+- [x] **Đồng Tâm Hiệp Lực, Chống Rớt Mạng & Bảo Mật Cloud Save:**
+  - [x] Tạo `CoopSynergyManager.cs` (thanh **Hòa Hợp** `0..100` -> **Phúc Lành Hòa Hợp** `+35%` Kim Xu / `+25%` Lộc Thưởng 20s + Bảng Tổng Kết Đóng Góp).
+  - [x] Tạo `OnlineSessionManager.Resilience.cs` (bảo toàn Kim Xu / Ngọc Trảo / Tu Vi khi Chủ Quán thoát qua `SaveGameAndForceCloudSync()`, tự động kết nối lại tối đa 3 lần, huy hiệu Độ Ổn Định Đường Truyền *Thông Suốt / Ổn Định / Chập Chờn*).
+  - [x] Tạo `SaveManager.Integrity.cs` (mã băm `SHA256` có muối, kiểm tra biên hợp lý chống tăng tài nguyên bất thường, phân giải xung đột Local vs Cloud xác định + hợp nhất an toàn). Sửa lỗi `MissingReferenceException` ở `ToastManager.cs` khi chuyển scene.
+- [x] **Hoàn Thiện Bản Phát Hành & Kiểm Chứng Unity Batchmode:**
+  - [x] Rút ngắn `LoadingScreenController.fakeLoadDuration` về `0.85f`s, bổ sung khóa thuần Hán Việt vào `vi.json`, cập nhật `firebase/database.rules.json`, `NETWORKING.md`, `README.md`, `CatCafeSetupTool.cs`, `CatCafeValidator.cs`.
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`**.
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`**.
+  - [x] `CatCafeEditModeTests` -> **`31/31 Passed`** (`0 failed`, `0 skipped`).
+  - [x] `CatCafePlayModeTests` -> **`13/13 Passed`** (`0 failed`, `0 skipped`).
+  - [x] `CatCafeBuildTool.BuildWebGLBatch` -> **`EXIT:0`** (`Builds/CatCafe_Web/Build/CatCafe_Web.wasm` 53M + `CatCafe_Web.data` 52M).
+
+---
+
+## Giai đoạn 11 — Hệ Thống Gacha (*Miêu Duyên Chiêu Triệu*), Tái Cấu Trúc Thư Mục Modular & Dọn Dẹp Legacy
+- [x] **Hệ thống Gacha (*Miêu Duyên Chiêu Triệu*):**
+  - [x] `Assets/Scripts/Economy/Gacha/` (`CatRarity.cs`, `CatGachaModels.cs`, `CatGachaCatalog.cs`, `CatGachaManager.cs`, `CatGachaManager.Progression.cs`): 4 bậc hiếm (`Thường 55%`, `Hiếm 30%`, `Trân Phẩm 12%`, `Thần Phẩm 3%` kèm hào quang `CozyCatRimLit`), quay 1x (`15 Ngọc Trảo` hoặc `1 Vé Chiêu Mèo`) & 10x (`135 Ngọc Trảo`, bảo đảm `>= 1 Trân Phẩm`), bộ đếm Pity (`10 = Trân Phẩm`, `50 = Thần Phẩm`) lưu trong `GameSaveData`, trùng mèo -> `Linh Hồn Sao` đột phá `1★ -> 5★`, 2 quẻ xoay vòng (*Quẻ Thường Trực* + *Quẻ Sự Kiện Chi Nhánh*).
+  - [x] `Assets/Scripts/UI/Windows/CatGachaUI.cs` & `CatGachaUI.Reveal.cs`: giao diện 3 tab + hiệu ứng lật thẻ / rung màn hình / `CatVFXManager`, 100% thuần Hán Việt qua `LocalizationManager.Tr` + `vi.json`.
+  - [x] Kiểm thử tự động Gacha: `CatGachaEditModeTests.cs` (6 test) & `CatGachaPlayModeTests.cs` (1 test).
+- [x] **Tái cấu trúc thư mục `Assets/Scripts/` chuẩn Modular & Dọn dẹp Legacy:**
+  - [x] Di chuyển toàn bộ 139 file `.cs` kèm `.cs.meta` (bảo toàn 100% GUID Unity) vào cấu trúc: `Core/` (`Core/Save/`), `Data/` (`Data/Configs/`), `Gameplay/` (`Branches/`, `Cats/`, `Cinematics/`, `Customers/`, `Decoration/`, `MainMenu/`, `OpenWorld/`, `Player/`, `Tables/`, `Tutorial/`, `VFX/`), `Economy/` (`Gacha/`), `Progression/`, `Platform/`, `Multiplayer/` (`Social/`), `UI/` (`Core/`, `HUD/`, `Lobby/`, `Windows/`), `Editor/`.
+  - [x] Xóa 3 script UI legacy không còn tham chiếu (`MainMenuUI.cs`, `LevelSelectUI.cs`, `MapSelectionUI.cs` và `.meta`), cập nhật đường dẫn trong `CatCafeEditModeTests.cs`.
+- [x] **Xác minh toàn diện Unity `6000.6.0f1` Batchmode sau refactor:**
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`** (`Logs/refactor_setup.log`, 0 lỗi).
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`** (`Logs/refactor_validator.log`).
+  - [x] `EditMode` tests -> **`37/37 Passed`** (`0 failed`, `Logs/refactor_editmode_results.xml`).
+  - [x] `PlayMode` tests -> **`14/14 Passed`** (`0 failed`, `Logs/refactor_playmode_results.xml`).
+  - [x] `CatCafeBuildTool.BuildWebGLBatch` -> **`EXIT:0`** (`104 MB`, `Logs/refactor_webgl_build.log`).
+
+---
+
+## Giai đoạn 12 — Hợp Nhất Legacy Cuối Cùng, Chuẩn Hóa `Platform/` & Tách Toàn Bộ File >= 500 Dòng
+- [x] **Hợp nhất & Dọn dẹp 3 cặp file trùng lặp:**
+  - [x] Hợp nhất `LoadingScreenUI.cs` (`LoadScene` cross-scene transition overlay) vào `LoadingScreenController.cs`, cập nhật `UIManager.Actions.cs`, `SettingsUI.Tabs.cs`, `CatCafeSetupTool.cs`, `CatCafeValidator.cs`, và xóa `LoadingScreenUI.cs(.meta)`.
+  - [x] Hợp nhất fallback follow của `CameraFollow.cs` vào `CafeCameraController.cs`, cập nhật `CutsceneDirector.cs`, `CozyCafeMapBuilder.cs`, `CatCafeValidator.cs`, và xóa `CameraFollow.cs(.meta)`.
+  - [x] Rút gọn `SoundManager.cs` thành wrapper mỏng ~38 dòng chuyển tiếp 100% sang `AudioManager.Instance` (xóa 300+ dòng procedural audio trùng lặp, cập nhật `AudioManager.cs` & `CatCafeSetupTool.cs`).
+- [x] **Chuẩn hóa cấu trúc `Assets/Scripts/Platform/`:**
+  - [x] Di chuyển kèm `.meta` (bảo toàn 100% GUID): `Platform/Save/`, `Platform/Cloud/` (`FirebaseManager*`), `Platform/Audio/` (`AudioManager*`, `SoundManager`), `Platform/Localization/` (`LocalizationManager`, `LocalizedText`), và `SettingsManager*`, `PerformanceManager` về `Platform/`.
+- [x] **Tách toàn bộ 13 file `>= 500` dòng thành `partial` module `< 500` dòng (0 file vượt ngưỡng):**
+  - [x] `BranchProgressionManager.cs` + `BranchProgressionManager.Runtime.cs`
+  - [x] `FirebaseManager.cs` + `FirebaseManager.CloudData.cs`
+  - [x] `SaveManager.cs` + `SaveManager.Restore.cs`
+  - [x] `OnlineLobbyUI.cs` + `OnlineLobbyUI.Actions.cs`
+  - [x] `OnlineSessionManager.cs` + `OnlineSessionManager.JoinAndHost.cs`
+  - [x] `PlayerMove.cs` + `PlayerMove.Movement.cs`
+  - [x] `CafeNetworkState.cs` + `CafeNetworkState.Rpcs.cs`
+  - [x] `SettingsManager.cs` + `SettingsManager.Apply.cs`
+  - [x] `FriendManager.cs` + `FriendManager.Visit.cs`
+  - [x] `UIManager.cs` + `UIManager.Popups.cs`, `UIManager.Actions.cs` + `UIManager.WindowActions.cs`, `UIManager.HUDBuilder.cs` + `UIManager.HUDTracker.cs`, `UIManager.HUDComponents.cs` + `UIManager.ModalBuilders.cs`
+- [x] **Kiểm chứng toàn diện Unity `6000.6.0f1` Batchmode:**
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`EXIT:0`** (`Logs/refactor_v2_setup.log`).
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`EXIT:0`** (`Logs/refactor_v2_validator.log`).
+  - [x] `EditMode` tests -> **`38/38 Passed`** (`0 failed`, `Logs/refactor_v2_editmode_results.xml`).
+  - [x] `PlayMode` tests -> **`14/14 Passed`** (`0 failed`, `Logs/refactor_v2_playmode_results.xml`).
+  - [x] `CatCafeBuildTool.BuildWebGLBatch` -> **`EXIT:0`** (`Logs/refactor_v2_webgl_build.log`).
+
+
+---
+
+## Giai đoạn 13 — Đại Tu Visual Cozy 3D, Sửa 6 Lỗi Playwright, Nâng Cấp Shader/Asset & Hướng Dẫn Tân Thủ
+- [x] **Khắc phục triệt để 6 lỗi phát hiện qua Playwright (`1280×720` & `390×844`):**
+  - [x] `NetworkQuality_Badge` chồng lên `Btn_SettingsTop`: tách vị trí pill `Thông Suốt (12ms)` xuống dưới cụm nút `?` / `Thiết Lập` ở góc trên phải (`UIManager.HUDBuilder.cs`, `OnlineLobbyUI.cs`).
+  - [x] `CatGachaUI` `BannerHeroCard` chồng chữ: căn chỉnh lại `RectTransform` vùng thông tin banner, nút quay 1x/10x và phân tách `CatGachaUI.Tabs.cs` (`< 500` dòng/file).
+  - [x] Tràn giao diện Mobile `390×844`: bổ sung `UIResponsiveModalFitter.cs` & `UIResponsiveHUDFitter.cs` tự co giãn modal và HUD an toàn theo viewport.
+  - [x] `anime_barista` bị khung nền tối: tạo shader `Assets/Shaders/CozyAnimeBillboard.shader` cắt alpha trong suốt sạch sẽ và nâng cấp `Anime2DBillboardCharacter`.
+  - [x] Ký tự `□` thiếu glyph TMP & nhãn `"Lv.1"`: loại bỏ toàn bộ raw Unicode emoji khỏi 100% file C# (`ZERO_EMOJIS`), chuẩn hóa sang `"Cấp 1"` và khóa thuần Hán Việt trong `vi.json`.
+  - [x] Spam lỗi `401` Firebase REST trên WebGL: bổ sung cơ chế backoff 300s (`_restAuthBackoffUntil`) trong `FirebaseManager.CloudData.cs` chuyển về chế độ Cục Bộ an toàn sau 1 lần phản hồi 401/403.
+- [x] **Nâng cấp Shader Cozy 3D, Mèo/Khách/Cây Cối & Hướng Dẫn Tân Thủ (`PlayGuideOverlayUI`):**
+  - [x] Tạo `Assets/Shaders/CozyStylizedFoliage.shader`, `Assets/Shaders/CozyCatRimLit.shader`, `Assets/Shaders/CozyAnimeBillboard.shader`, tách `CatAI.Visuals.cs` (`< 500` dòng/file).
+  - [x] Bổ sung `PlayGuideOverlayUI.cs` (5 bước trực quan thuần Hán Việt, tự mở lần đầu qua `TutorialManager.StartTutorial()` và mở lại từ nút `?` trên TopHUD hoặc trong `SettingsUI`), bảo vệ bởi `CozyOverhaulEditModeTests.cs`.
+- [x] **Kiểm chứng toàn diện Unity `6000.6.0f1` Batchmode & Live WebGL Playwright:**
+  - [x] `CatCafeBatchSetup.ExecuteFullSceneSetup` -> **`SETUP_EXIT:0`** (`Logs/audit_setup.log`).
+  - [x] `CatCafeValidator.ValidateProjectBatch` -> **`VALIDATOR_EXIT:0`** (`Logs/audit_validator.log`).
+  - [x] `EditMode` tests -> **`42/42 Passed`** (`0 failed`, `Logs/audit_editmode.xml`).
+  - [x] `PlayMode` tests -> **`15/15 Passed`** (`0 failed`, `Logs/audit_playmode.xml`).
+  - [x] `CatCafeBuildTool.BuildWebGLBatch` -> **`BUILD_WEBGL_EXIT:0`** (`Builds/CatCafe_Web/`, `Logs/audit_webgl.log`, kèm `PatchResponsiveWebGLIndex` cho mobile `390×844`).
+  - [x] Sửa lỗi rà soát sau audit: gắn lại listener cho `Btn_HelpGuideTop` (`?`) trong `UIManager.HUDBuilder.cs`, chọn đúng `ScreenSpaceOverlay` Canvas trong `UIModalBuilder.EnsureOverlayCanvas()`, dọn sạch 18 bản sao `Virtual_Joystick` trong `CatCafeSetupTool.cs`, chỉnh kích thước/tương phản `PiggyBank_Widget` (`UIManager.HUDTracker.cs`, `UIManager.WindowActions.cs`), và mở `PlayGuideOverlayUI.ShowIfFirstTime()` sau `intro_opening` cutscene (`CutsceneDirector.cs`).
+  - [x] Kiểm chứng WebGL trực quan bằng Playwright (`1280×720` & `390×844`): MainMenu, CafeScene HUD, và `PlayGuideOverlayUI` hiển thị sắc nét bo tròn 9-Slice trên cả desktop `1280×720` lẫn mobile `390×844` full-screen, `anime_barista` trong suốt sạch sẽ, `Thông Suốt (12ms)` không đè `Thiết Lập`, `PiggyBank_Widget` không cắt chữ, `"Cấp 1"` không lỗi glyph `□`, và Firebase 401 backoff chỉ ghi 1 lần không spam.

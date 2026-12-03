@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+#if !UNITY_WEBGL || UNITY_EDITOR
+using Firebase.Database;
+using Firebase.Extensions;
+#endif
+
+namespace CatCafe.Social
+{
+    public partial class FriendManager
+    {
+        /// <summary>
+        /// Ghé thăm quán Cafe của Bạn Bè
+        /// </summary>
+        public void VisitFriendCafe(FriendProfile friend)
+        {
+            if (friend == null) return;
+            if (isVisitingFriend)
+            {
+                ToastManager.Instance?.ShowToast("Bạn đang ở quán của một người bạn khác!", "");
+                return;
+            }
+
+            isVisitingFriend = true;
+            currentVisitingFriendUid = friend.userId;
+            currentVisitingFriendName = friend.playerName;
+
+            if (SaveManager.Instance != null)
+            {
+                var curSave = SaveManager.Instance.GetCurrentSaveData();
+                myCafeDataBackup = JsonUtility.ToJson(curSave);
+            }
+
+            ToastManager.Instance?.ShowToast($"Đang dịch chuyển sang quán của {friend.playerName}...", "", new Color(0.3f, 0.7f, 1f));
+
+            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            {
+                FirebaseManager.Instance.RestGetJson($"users/{Uri.EscapeDataString(friend.userId)}/saveData", friendSaveJson =>
+                {
+                    if (!string.IsNullOrWhiteSpace(friendSaveJson) && friendSaveJson.Trim() != "null")
+                    {
+                        ApplyFriendCafeData(friendSaveJson);
+                    }
+                    else
+                    {
+                        ApplySnapshotFriendCafe(friend);
+                    }
+                });
+            }
+            else
+            {
+#if !UNITY_WEBGL || UNITY_EDITOR
+                if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized)
+                {
+                    var db = FirebaseDatabase.DefaultInstance.RootReference;
+                    db.Child("users").Child(friend.userId).Child("saveData").GetValueAsync().ContinueWithOnMainThread(task =>
+                    {
+                        if (task.IsCompleted && !task.IsFaulted && task.Result.Exists)
+                        {
+                            string friendSaveJson = task.Result.GetRawJsonValue();
+                            ApplyFriendCafeData(friendSaveJson);
+                        }
+                        else
+                        {
+                            ApplySnapshotFriendCafe(friend);
+                        }
+                    });
+                }
+                else
+#endif
+                {
+                    ApplySnapshotFriendCafe(friend);
+                }
+            }
+
+            OnCafeVisitStarted?.Invoke(friend.playerName);
+            DailyQuestManager.Instance?.AddQuestProgress("quest_visit_friend", 1);
+        }
+
+        private void ApplySnapshotFriendCafe(FriendProfile friend)
+        {
+            if (LevelManager.Instance != null)
+            {
+                LevelManager.Instance.cafeLevel = friend.cafeLevel;
+            }
+            ToastManager.Instance?.ShowToast($"Chào mừng bạn ghé thăm Quán Từ Xa của {friend.playerName}! ", "", new Color(1f, 0.6f, 0.8f));
+        }
+
+        private void ApplyFriendCafeData(string json)
+        {
+            try
+            {
+                if (SaveManager.Instance != null && !string.IsNullOrEmpty(json))
+                {
+                    GameSaveData friendData = JsonUtility.FromJson<GameSaveData>(json);
+                    SaveManager.Instance.ApplyLoadedData(friendData);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[FriendManager] Lỗi nạp quán bạn: " + ex.Message);
+            }
+            ToastManager.Instance?.ShowToast($"Đã đến quán của {currentVisitingFriendName}!", "");
+        }
+
+        /// <summary>
+        /// Trở về quán Cafe của chính mình
+        /// </summary>
+        public void ReturnToOwnCafe()
+        {
+            if (!isVisitingFriend) return;
+
+            isVisitingFriend = false;
+            currentVisitingFriendUid = "";
+            currentVisitingFriendName = "";
+
+            if (!string.IsNullOrEmpty(myCafeDataBackup) && SaveManager.Instance != null)
+            {
+                try
+                {
+                    GameSaveData myData = JsonUtility.FromJson<GameSaveData>(myCafeDataBackup);
+                    SaveManager.Instance.ApplyLoadedData(myData);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[FriendManager] Lỗi khôi phục quán: " + ex.Message);
+                }
+            }
+
+            ToastManager.Instance?.ShowToast("Đã quay trở lại Tiểu Quán Trà của bạn! ", "", new Color(0.4f, 0.8f, 0.4f));
+            OnCafeVisitEnded?.Invoke();
+        }
+
+        /// <summary>
+        /// Ghi lại khi khách ghé thăm vuốt ve hoặc cho mèo ăn
+        /// </summary>
+        public void RecordVisitorInteraction(string catName, string actionType)
+        {
+            var log = new VisitorInteraction
+            {
+                visitorId = myFriendCode,
+                visitorName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Bạn Tốt",
+                targetCatName = catName,
+                actionType = actionType,
+                timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            };
+
+            recentVisitorLogs.Add(log);
+
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.AddGems(1);
+            }
+
+            DailyQuestManager.Instance?.AddQuestProgress("quest_coop_pet", 1);
+            ToastManager.Instance?.ShowToast($"Đã {(actionType == "pet" ? "vuốt ve" : "cho ăn")} bé {catName} giúp bạn! +1 ", "");
+        }
+
+        private void SaveFriendsCache()
+        {
+            try
+            {
+                string json = JsonHelper.ToJson(friendsList.ToArray());
+                PlayerPrefs.SetString(PREF_FRIENDS_CACHE, json);
+                PlayerPrefs.Save();
+            }
+            catch { }
+        }
+
+        private void LoadCachedFriends()
+        {
+            if (PlayerPrefs.HasKey(PREF_FRIENDS_CACHE))
+            {
+                try
+                {
+                    string json = PlayerPrefs.GetString(PREF_FRIENDS_CACHE);
+                    FriendProfile[] arr = JsonHelper.FromJson<FriendProfile>(json);
+                    if (arr != null)
+                    {
+                        friendsList = new List<FriendProfile>(arr);
+                        friendsList.RemoveAll(f => f == null || (!string.IsNullOrEmpty(f.userId) && f.userId.StartsWith("bot_")));
+                    }
+                }
+                catch { }
+            }
+        }
+    }
+
+    public static class JsonHelper
+    {
+        public static T[] FromJson<T>(string json)
+        {
+            Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(json);
+            return wrapper != null ? wrapper.Items : null;
+        }
+
+        public static string ToJson<T>(T[] array)
+        {
+            Wrapper<T> wrapper = new Wrapper<T> { Items = array };
+            return JsonUtility.ToJson(wrapper);
+        }
+
+        [Serializable]
+        private class Wrapper<T>
+        {
+            public T[] Items;
+        }
+    }
+}

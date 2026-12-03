@@ -10,12 +10,11 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
 
 ## Tính năng chính
 
-- **Chơi Online-First & Co-op 2–4 Người (`OnlineLobbyUI`, `OnlineSessionManager`, `CafeNetworkState`, `NetworkPlayerController`)**:
-  - Sảnh vào game Online ngay tại `MainMenu.unity`: tự đăng nhập UGS Authentication, **Mở Quán Online (Host Relay WSS)**, **Ghép Ngẫu Nhiên (`QuickJoin`)**, **Vào Bằng Mã Phòng** hoặc **Host/Client LAN**.
-  - Chạy **Netcode for GameObjects `2.14.0`** + **Unity Multiplayer Services `2.5.0`** qua **WebSocket (`WSS` / `UseWebSockets = true`)** hỗ trợ chơi chéo giữa WebGL và Desktop/Mobile.
-  - Đồng bộ thời gian thực tiền, kim cương, cấp quán, số bàn, chi nhánh, Night Gala, vuốt mèo, pha cafe, đổ bát thức ăn, mua mèo/mở bàn và trò chuyện Co-op.
-- **Cloud Save, BXH & Cộng Đồng Online (`FirebaseManager`, `FriendManager`, `ChatManager`, `GiftManager`)**:
-  - Hỗ trợ cả **Firebase Native SDK** lẫn **HTTPS REST** (tương thích WebGL; sao chép `Assets/Resources/firebase-web-config.example.json` thành `firebase-web-config.json` để bật).
+- **Thế Giới Mở Multiplayer `136m × 72m` & Co-op 2–4 Người (`OnlineLobbyUI`, `OnlineSessionManager`, `CafeNetworkState`, `NetworkPlayerController`, `CoopSynergyManager`, `CoopEmoteWheelUI`)**:
+  - Sảnh vào game Online ngay tại `MainMenu.unity` (< 3 giây): tự đăng nhập UGS Authentication, **Danh sách Các Quán Đang Mở Cửa** (Firebase RTDB), **Khai Quán Đón Bạn (Host Relay WSS)**, **Du Ngoạn Hữu Duyên (`QuickJoin`)**, **Mật Lệnh 6 Ký Tự** hoặc **Nội Mạng**.
+  - Chạy **Netcode for GameObjects `2.14.0`** + **Unity Multiplayer Services `2.5.0`** qua **WebSocket (`WSS` / `UseWebSockets = true`)** đồng bộ nhân vật 2.5D HD-2D Anime ở **10Hz Zero-GC**, chu kỳ Ngày/Đêm + Thời tiết Server-Authoritative, 7 điểm nguyên liệu Phố Mèo (bitmask 7-bit), Vòng Biểu Cảm 6 trạng thái (`[B]`), Chụp Ảnh Lưu Niệm Đôi (`x2` Ngọc Trảo), **Đồng Tâm Hiệp Lực** (*Phúc Lành Hòa Hợp* `+35%` Kim Xu), và **Chống Rớt Mạng + Anti-Cheat Cloud Save (`SHA256`)**.
+- **Cloud Save, BXH & Cộng Đồng Online (`FirebaseManager.Social.cs`, `FriendManager.Presence.cs`, `ChatManager`, `GiftManager`)**:
+  - Hỗ trợ cả **Firebase Native SDK** lẫn **HTTPS REST** (tương thích WebGL; sao chép `Assets/Resources/firebase-web-config.example.json` thành `firebase-web-config.json` — không commit lên Git — để bật). Xem chi tiết triển khai **itch.io / Vercel / Android** tại [NETWORKING.md](NETWORKING.md).
 - **5 Chi nhánh Tiến triển (`BranchProgressionManager`)**:
   1. *Tiệm Nhỏ Đầu Ngõ* (`Cozy Vintage` — 4 bàn)
   2. *Vườn Trà Anh Đào* (`Sakura Zen` — 6 bàn + Góc Check-in chụp ảnh cùng mèo thưởng `pawGems`)
@@ -57,17 +56,18 @@ Game mô phỏng quản lý quán cà phê mèo 3D đa nền tảng (PC, WebGL, 
    ./scripts/build_and_package.sh
    ```
 
-## Cấu trúc thư mục chính
+## Cấu trúc thư mục chính (Modular Architecture)
 
-- `Assets/Scripts/Multiplayer/` — `OnlineSessionManager`, `CafeNetworkState`, `NetworkPlayerController`
-- `Assets/Multiplayer/` — `Net_CoopPlayer.prefab`, `Net_CafeSharedState.prefab` (đăng ký trong `Assets/DefaultNetworkPrefabs.asset`)
-- `Assets/Scripts/Managers/` — `BranchProgressionManager`, `StageChallengeManager`, `AdoptionEventManager`, `LevelManager`, `MoneyManager`, `DecorationManager`, `StaffManager`, `FirebaseManager`, v.v.
-- `Assets/Scripts/Cats/` — `CatAI`, `CatManager`, `CatStaffAI`, `CatPlaygroundRoom`, `CatEmotionBubble`, `FoodBowl`
-- `Assets/Scripts/Customers/` — `CustomerAI`, `CustomerManager`
-- `Assets/Scripts/UI/` — `UIManager`, `UIAnimationHelper`, `OnlineLobbyUI`, `OnlineCoopUI`, `BranchSelectUI`, `BaristaMinigameUI`, các modal tự dựng
-- `Assets/Scripts/Editor/` — `CozyCafeMapBuilder`, `CatCafeSetupTool`, `MainMenuSetupTool`, `CatCafeBatchSetup`, `CatCafeValidator`, `CatCafeBuildTool`
-- `Assets/Tests/` — Bộ kiểm thử tự động `EditMode` (14 test) & `PlayMode` (5 test)
-- `NETWORKING.md` & `Docs/Project_Analysis.md` — Tài liệu kiến trúc mạng và phân tích dự án
+- `Assets/Scripts/Core/` & `Data/` — `GameConstants`, `MonoSingleton`, `GameFormatHelper`, `ObjectPoolManager`, `ScriptableObject` cân bằng hệ thống
+- `Assets/Scripts/Economy/` — `MoneyManager`, `EconomyTransactionHelper`, `ShopManager`, `LuckyPiggyBank`, `RecipeUpgradeManager`, `DecorationManager`, `Gacha/` (*Miêu Duyên Chiêu Triệu*)
+- `Assets/Scripts/Progression/` — `GameManager`, `LevelManager`, `BranchProgressionManager`, `StageChallengeManager`, `DailyQuestManager`, `DailyRewardManager`, `AchievementManager`, `AdoptionEventManager`
+- `Assets/Scripts/Gameplay/` — `Player/` (`PlayerMove`, `CafeCameraController`, `Anime2DBillboardCharacter`), `Cats/`, `Customers/`, `Tables/`, `Branches/`, `OpenWorld/`, `VFX/`, `Cinematics/`, `Tutorial/`
+- `Assets/Scripts/Multiplayer/` — `OnlineSessionManager` (+ Resilience), `CafeNetworkState` (+ OpenWorld), `NetworkPlayerController` (10Hz Zero-GC), `CoopSynergyManager`, `Social/` (`FriendManager`, `ChatManager`, `GiftManager`)
+- `Assets/Scripts/Platform/` — `Audio/`, `Cloud/` (`FirebaseManager`), `Localization/` (`vi.json`, `en.json`), `Save/` (`SaveManager` + SHA256 Integrity), `SettingsManager`, `AdsManager`, `PerformanceManager`
+- `Assets/Scripts/UI/` — `Core/`, `HUD/` (`UIManager`, `CoopEmoteWheelUI`), `Lobby/` (`OnlineLobbyUI`, `LoadingScreenController`), `Windows/` (`CatGachaUI`, `SocialUI`, `BranchSelectUI`, `BaristaMinigameUI`, `SettingsUI`...)
+- `Assets/Scripts/Editor/` — `CozyCafeMapBuilder`, `OpenWorldCatTownBuilder`, `MainMenuDioramaBuilder`, `CatCafeSetupTool`, `CatCafeValidator`, `CatCafeBuildTool`
+- `Assets/Tests/` — Bộ kiểm thử tự động `EditMode` (`38` test) & `PlayMode` (`15` test)
+- `NETWORKING.md` & `Docs/Project_Analysis.md` — Hướng dẫn cấu hình **UGS Relay + Firebase RTDB** cho **itch.io / Vercel / Android Mobile** và kiến trúc dự án
 
 ## Đóng góp & Bảo mật
 

@@ -27,7 +27,10 @@ public static class OpenWorldCatTownBuilder
         Material sandMat = MakeLit("OW_Sand_Mat", new Color(0.95f, 0.85f, 0.60f));
         Material marbleMat = MakeLit("OW_Marble_Mat", new Color(0.94f, 0.91f, 0.86f));
         Material woodMat = MakeLit("OW_Wood_Mat", new Color(0.45f, 0.30f, 0.18f));
-        Material sakuraMat = MakeLit("OW_Sakura_Mat", new Color(0.99f, 0.72f, 0.82f));
+        Material sakuraMat = MakeFoliageMat("OW_Sakura_Foliage_Mat", new Color(0.92f, 0.56f, 0.72f), new Color(1.0f, 0.84f, 0.90f), 1.4f, 0.10f);
+        Material greenTreeMat = MakeFoliageMat("OW_GreenTree_Foliage_Mat", new Color(0.24f, 0.54f, 0.30f), new Color(0.56f, 0.84f, 0.42f), 1.6f, 0.09f);
+        Material bushMat = MakeFoliageMat("OW_Bush_Foliage_Mat", new Color(0.20f, 0.48f, 0.28f), new Color(0.48f, 0.78f, 0.38f), 2.1f, 0.06f);
+        Material flowerWarmMat = MakeFoliageMat("OW_FlowerWarm_Mat", new Color(0.92f, 0.42f, 0.32f), new Color(1.0f, 0.82f, 0.38f), 2.4f, 0.05f);
         Material goldMat = MakeLit("OW_Gold_Mat", new Color(0.96f, 0.78f, 0.28f));
         Material glassTowerMat = MakeShader("OW_TowerGlass_Mat", "CatCafe/CozyWarmWindowGlass", new Color(0.55f, 0.82f, 0.98f, 0.65f));
         Material oceanMat = MakeShader("OW_Ocean_Mat", "CatCafe/CozyBeachOceanWater", new Color(0.18f, 0.70f, 0.88f, 0.90f));
@@ -45,10 +48,27 @@ public static class OpenWorldCatTownBuilder
         Cyl("Fountain_Water", plaza.transform, new Vector3(0f, 0.72f, -34f), new Vector3(4.5f, 0.08f, 4.5f), oceanMat);
         Sphere("GoldenCat_Statue", plaza.transform, new Vector3(0f, 1.45f, -34f), new Vector3(1.4f, 1.4f, 1.4f), goldMat);
 
+        // Đài Lưu Ảnh Đôi tại Quảng Trường Mèo Vàng (thưởng x2 Ngọc Trảo khi 2+ người chơi cùng khung hình)
+        GameObject plazaCheckIn = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        plazaCheckIn.name = "Plaza_CoopCheckInSpot";
+        plazaCheckIn.transform.SetParent(plaza.transform, false);
+        plazaCheckIn.transform.localPosition = new Vector3(0f, 0.15f, -26.5f);
+        plazaCheckIn.transform.localScale = new Vector3(2.2f, 0.15f, 2.2f);
+        plazaCheckIn.GetComponent<MeshRenderer>().sharedMaterial = goldMat;
+        plazaCheckIn.AddComponent<CatCafe.Branches.BranchCheckInSpot>();
+
         CreateStreetLamp(plaza.transform, "Lamp_Plaza_NW", new Vector3(-8f, 0f, -24f), woodMat, goldMat);
         CreateStreetLamp(plaza.transform, "Lamp_Plaza_NE", new Vector3(8f, 0f, -24f), woodMat, goldMat);
         CreateStreetLamp(plaza.transform, "Lamp_Plaza_SW", new Vector3(-8f, 0f, -44f), woodMat, goldMat);
         CreateStreetLamp(plaza.transform, "Lamp_Plaza_SE", new Vector3(8f, 0f, -44f), woodMat, goldMat);
+
+        // Hàng cây xanh đung đưa theo gió & bồn hoa dọc đại lộ trước cửa quán
+        CreateSakuraTree(plaza.transform, "OW_EntranceTree_L", new Vector3(-11f, 0f, -20f), woodMat, greenTreeMat, bushMat);
+        CreateSakuraTree(plaza.transform, "OW_EntranceTree_R", new Vector3(11f, 0f, -20f), woodMat, greenTreeMat, bushMat);
+        CreateFlowerbed(plaza.transform, "OW_Flowerbed_L", new Vector3(-7.5f, 0f, -19.5f), woodMat, bushMat, flowerWarmMat);
+        CreateFlowerbed(plaza.transform, "OW_Flowerbed_R", new Vector3(7.5f, 0f, -19.5f), woodMat, bushMat, flowerWarmMat);
+        CreateCozyBush(plaza.transform, "OW_PlazaBush_1", new Vector3(-9.8f, 0f, -34f), bushMat, 1.3f);
+        CreateCozyBush(plaza.transform, "OW_PlazaBush_2", new Vector3(9.8f, 0f, -34f), bushMat, 1.3f);
 
         // 3. Công Viên Hoa Anh Đào (Hướng Đông: x = +22..+60)
         GameObject sakura = new GameObject("District_2_SakuraGrove");
@@ -62,8 +82,8 @@ public static class OpenWorldCatTownBuilder
         CreateSakuraTree(sakura.transform, "OW_SakuraTree_2", new Vector3(44f, 0f, -28f), woodMat, sakuraMat);
         CreateSakuraTree(sakura.transform, "OW_SakuraTree_3", new Vector3(36f, 0f, -44f), woodMat, sakuraMat);
         CreateSakuraTree(sakura.transform, "OW_SakuraTree_4", new Vector3(50f, 0f, -40f), woodMat, sakuraMat);
-        CreateForageNode(sakura.transform, "Forage_Matcha", new Vector3(35f, 0.65f, -30f), "Lá Trà Matcha", 40f, new Color(0.35f, 0.78f, 0.45f));
-        CreateForageNode(sakura.transform, "Forage_Sakura", new Vector3(46f, 0.65f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
+        CreateForageNode(sakura.transform, 0, "Forage_Matcha", new Vector3(35f, 0.65f, -30f), "Lá Trà Lục Trà", 40f, new Color(0.35f, 0.78f, 0.45f));
+        CreateForageNode(sakura.transform, 1, "Forage_Sakura", new Vector3(46f, 0.65f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
 
         // 4. Bờ Biển Hoàng Hôn (Hướng Tây: x = -22..-64)
         GameObject beach = new GameObject("District_3_SunsetBeach");
@@ -71,8 +91,8 @@ public static class OpenWorldCatTownBuilder
         Box("Beach_SandArea", beach.transform, new Vector3(-38f, -0.14f, -44f), new Vector3(36f, 0.12f, 54f), sandMat);
         Box("Beach_OceanWaves", beach.transform, new Vector3(-60f, -0.10f, -44f), new Vector3(22f, 0.16f, 64f), oceanMat);
         Box("Beach_WoodenPier", beach.transform, new Vector3(-52f, 0.20f, -34f), new Vector3(14f, 0.18f, 4.2f), woodMat);
-        CreateForageNode(beach.transform, "Forage_Coconut", new Vector3(-32f, 0.65f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
-        CreateForageNode(beach.transform, "Forage_Shell", new Vector3(-44f, 0.65f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
+        CreateForageNode(beach.transform, 2, "Forage_Coconut", new Vector3(-32f, 0.65f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
+        CreateForageNode(beach.transform, 3, "Forage_Shell", new Vector3(-44f, 0.65f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
 
         // 5. Đại Lộ Hoàng Gia (Hướng Nam: z = -48..-74)
         GameObject royal = new GameObject("District_4_RoyalBoulevard");
@@ -81,27 +101,69 @@ public static class OpenWorldCatTownBuilder
         Box("Royal_Arch_L", royal.transform, new Vector3(-6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
         Box("Royal_Arch_R", royal.transform, new Vector3(6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
         Box("Royal_Arch_Top", royal.transform, new Vector3(0f, 5.6f, -52f), new Vector3(14f, 0.9f, 1.4f), goldMat);
-        CreateForageNode(royal.transform, "Forage_Cacao", new Vector3(-6f, 0.65f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
-        CreateForageNode(royal.transform, "Forage_Butter", new Vector3(6f, 0.65f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
+        CreateForageNode(royal.transform, 4, "Forage_Cacao", new Vector3(-6f, 0.65f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
+        CreateForageNode(royal.transform, 5, "Forage_Butter", new Vector3(6f, 0.65f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
 
         // 6. Tháp Thang Máy Penthouse (Landmark cao tầng hướng Đông Nam)
         GameObject tower = new GameObject("District_5_SkylineTower");
         tower.transform.SetParent(root.transform, false);
         Box("Skyline_Base", tower.transform, new Vector3(38f, 6.5f, -60f), new Vector3(8f, 13f, 8f), glassTowerMat);
         Box("Skyline_Crown", tower.transform, new Vector3(38f, 13.4f, -60f), new Vector3(9.2f, 0.8f, 9.2f), goldMat);
-        CreateForageNode(tower.transform, "Forage_StarBean", new Vector3(32f, 0.65f, -56f), "Hạt Cà Phê Ánh Sao", 80f, new Color(0.74f, 0.54f, 0.98f));
+        CreateForageNode(tower.transform, 6, "Forage_StarBean", new Vector3(32f, 0.65f, -56f), "Hạt Cà Phê Ánh Sao", 80f, new Color(0.74f, 0.54f, 0.98f));
 
         return root;
     }
 
-    private static void CreateSakuraTree(Transform parent, string name, Vector3 pos, Material trunkMat, Material leafMat)
+    private static void CreateSakuraTree(Transform parent, string name, Vector3 pos, Material trunkMat, Material leafMat, Material grassTuftMat = null)
     {
         GameObject tree = new GameObject(name);
         tree.transform.SetParent(parent, false);
         tree.transform.position = pos;
         Cyl("Trunk", tree.transform, new Vector3(0f, 1.5f, 0f), new Vector3(0.55f, 1.5f, 0.55f), trunkMat);
-        Sphere("Canopy_A", tree.transform, new Vector3(0f, 3.6f, 0f), new Vector3(3.8f, 2.5f, 3.8f), leafMat);
-        Sphere("Canopy_B", tree.transform, new Vector3(1.1f, 3.1f, 0.8f), new Vector3(2.4f, 1.8f, 2.4f), leafMat);
+        Cyl("RootFlare", tree.transform, new Vector3(0f, 0.25f, 0f), new Vector3(0.95f, 0.25f, 0.95f), trunkMat);
+        Sphere("Canopy_A", tree.transform, new Vector3(0f, 3.8f, 0f), new Vector3(4.0f, 2.6f, 4.0f), leafMat);
+        Sphere("Canopy_B", tree.transform, new Vector3(1.15f, 3.2f, 0.85f), new Vector3(2.6f, 1.9f, 2.6f), leafMat);
+        Sphere("Canopy_C", tree.transform, new Vector3(-1.1f, 3.3f, -0.75f), new Vector3(2.4f, 1.8f, 2.4f), leafMat);
+        Sphere("Canopy_Crown", tree.transform, new Vector3(0.15f, 4.7f, -0.2f), new Vector3(2.3f, 1.6f, 2.3f), leafMat);
+        if (grassTuftMat != null)
+        {
+            CreateCozyBush(tree.transform, "RootTuft", Vector3.zero, grassTuftMat, 0.85f);
+        }
+    }
+
+    private static void CreateCozyBush(Transform parent, string name, Vector3 pos, Material bushMat, float scale = 1f)
+    {
+        GameObject bush = new GameObject(name);
+        bush.transform.SetParent(parent, false);
+        bush.transform.localPosition = pos;
+        Sphere("Bush_Center", bush.transform, new Vector3(0f, 0.45f * scale, 0f), new Vector3(1.35f, 0.95f, 1.35f) * scale, bushMat);
+        Sphere("Bush_SideL", bush.transform, new Vector3(-0.55f * scale, 0.35f * scale, 0.25f * scale), new Vector3(0.95f, 0.72f, 0.95f) * scale, bushMat);
+        Sphere("Bush_SideR", bush.transform, new Vector3(0.52f * scale, 0.38f * scale, -0.22f * scale), new Vector3(0.90f, 0.75f, 0.90f) * scale, bushMat);
+    }
+
+    private static void CreateFlowerbed(Transform parent, string name, Vector3 pos, Material borderMat, Material bushMat, Material flowerMat)
+    {
+        GameObject bed = new GameObject(name);
+        bed.transform.SetParent(parent, false);
+        bed.transform.localPosition = pos;
+        Box("BedFrame", bed.transform, new Vector3(0f, 0.16f, 0f), new Vector3(3.4f, 0.32f, 1.6f), borderMat);
+        CreateCozyBush(bed.transform, "BedFoliage_L", new Vector3(-0.85f, 0.22f, 0f), bushMat, 0.75f);
+        CreateCozyBush(bed.transform, "BedFoliage_R", new Vector3(0.85f, 0.22f, 0f), bushMat, 0.75f);
+        Sphere("FlowerCluster_1", bed.transform, new Vector3(-0.85f, 0.72f, 0.1f), new Vector3(0.45f, 0.32f, 0.45f), flowerMat);
+        Sphere("FlowerCluster_2", bed.transform, new Vector3(0f, 0.65f, -0.1f), new Vector3(0.52f, 0.35f, 0.52f), flowerMat);
+        Sphere("FlowerCluster_3", bed.transform, new Vector3(0.85f, 0.72f, 0.1f), new Vector3(0.45f, 0.32f, 0.45f), flowerMat);
+    }
+
+    private static Material MakeFoliageMat(string name, Color baseCol, Color tipCol, float windSpeed, float windStrength)
+    {
+        Shader sh = Shader.Find("CatCafe/CozyStylizedFoliage") ?? Shader.Find("Universal Render Pipeline/Lit");
+        Material mat = new Material(sh) { name = name, enableInstancing = true };
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseCol);
+        if (mat.HasProperty("_TipColor")) mat.SetColor("_TipColor", tipCol);
+        if (mat.HasProperty("_WindSpeed")) mat.SetFloat("_WindSpeed", windSpeed);
+        if (mat.HasProperty("_WindStrength")) mat.SetFloat("_WindStrength", windStrength);
+        mat.color = baseCol;
+        return mat;
     }
 
     private static void CreateStreetLamp(Transform parent, string name, Vector3 pos, Material poleMat, Material glowMat)
@@ -122,7 +184,7 @@ public static class OpenWorldCatTownBuilder
         l.enabled = false; // Bật tự động vào ban đêm bởi WorldTimeWeatherManager
     }
 
-    private static void CreateForageNode(Transform parent, string name, Vector3 pos, string ingredient, float reward, Color color)
+    private static void CreateForageNode(Transform parent, int nodeIndex, string name, Vector3 pos, string ingredient, float reward, Color color)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         go.name = name;
@@ -133,6 +195,7 @@ public static class OpenWorldCatTownBuilder
         go.GetComponent<MeshRenderer>().sharedMaterial = MakeShader($"Mat_{name}", "CatCafe/CozyInteractOutline", color);
 
         OpenWorldForageNode node = go.AddComponent<OpenWorldForageNode>();
+        node.nodeIndex = nodeIndex;
         node.ingredientName = ingredient;
         node.rewardCoins = reward;
         go.AddComponent<InteractableHighlighter>();

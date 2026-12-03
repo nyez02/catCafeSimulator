@@ -6,6 +6,7 @@ public class CatData : ScriptableObject
     public string catName;
     public string breed;
     public int purchaseCost;
+    public CatCafe.Gacha.CatRarity rarity = CatCafe.Gacha.CatRarity.Common;
     
     [Header("Base Stats")]
     public float maxHappiness = 100f;

@@ -471,5 +471,174 @@ namespace CatCafe.Tests
             Assert.IsNotNull(playerMove);
             Assert.IsTrue(playerMove.enabled, "PlayerMove must be re-enabled after Cutscene ends/skips.");
         }
+
+        [UnityTest]
+        public IEnumerator OpenWorldForageAndTimeWeatherSyncZeroNullGate()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            Type forageType = FindType("CatCafe.OpenWorld.OpenWorldForageNode");
+            Type wtwType = FindType("CatCafe.OpenWorld.WorldTimeWeatherManager");
+            Type playerType = FindType("PlayerMove");
+            Assert.IsNotNull(forageType);
+            Assert.IsNotNull(wtwType);
+            Assert.IsNotNull(playerType);
+
+            UnityEngine.Object[] nodes = UnityEngine.Object.FindObjectsByType(forageType, FindObjectsSortMode.None);
+            Assert.GreaterOrEqual(nodes.Length, 7, "OpenWorld_CozyCatTown must contain 7 OpenWorldForageNode instances.");
+
+            Component player = UnityEngine.Object.FindFirstObjectByType(playerType) as Component;
+            Assert.IsNotNull(player);
+
+            // Simulate splitting across Cafe interior -> Sunset Beach -> Skyline Tower and collecting all 7 nodes
+            Vector3[] testPositions =
+            {
+                new Vector3(0f, 0f, 0f),
+                new Vector3(-38f, 0f, -40f),
+                new Vector3(38f, 0f, -60f)
+            };
+            for (int i = 0; i < testPositions.Length; i++)
+            {
+                player.transform.position = testPositions[i];
+                yield return null;
+            }
+
+            MethodInfo collectMethod = forageType.GetMethod("Collect", BindingFlags.Public | BindingFlags.Instance);
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                collectMethod.Invoke(nodes[i], null);
+            }
+            yield return null;
+
+            object wtw = wtwType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            Assert.IsNotNull(wtw, "WorldTimeWeatherManager.Instance must be active in CafeScene.");
+            wtwType.GetMethod("SetHour").Invoke(wtw, new object[] { 20.5f });
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CoopSynergyAndDisconnectSaveIntegrityGate()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            Type synType = FindType("CatCafe.Multiplayer.CoopSynergyManager");
+            Type actionEnum = FindType("CatCafe.Multiplayer.CoopActionKind");
+            Type osmType = FindType("CatCafe.Multiplayer.OnlineSessionManager");
+            Type saveType = FindType("SaveManager");
+            Assert.IsNotNull(synType);
+            Assert.IsNotNull(actionEnum);
+            Assert.IsNotNull(osmType);
+            Assert.IsNotNull(saveType);
+
+            object syn = synType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            Assert.IsNotNull(syn, "CoopSynergyManager.Instance must exist in CafeScene.");
+
+            MethodInfo resetFn = synType.GetMethod("ResetSessionContributions", BindingFlags.Public | BindingFlags.Instance);
+            MethodInfo recordFn = synType.GetMethod("RecordAction", BindingFlags.Public | BindingFlags.Instance);
+            resetFn.Invoke(syn, null);
+
+            object serveKind = Enum.ToObject(actionEnum, 0);
+            object petKind = Enum.ToObject(actionEnum, 1);
+
+            // Alternate 2 distinct players to trigger Đồng Tâm Hiệp Lực blessing
+            for (int i = 0; i < 6; i++)
+            {
+                ulong cid = (ulong)(i % 2 == 0 ? 1 : 2);
+                string actor = i % 2 == 0 ? "Chủ Quán A" : "Bằng Hữu B";
+                recordFn.Invoke(syn, new object[] { cid, actor, i % 2 == 0 ? serveKind : petKind });
+            }
+            yield return null;
+
+            bool blessingActive = (bool)synType.GetProperty("IsBlessingActive").GetValue(syn);
+            float coinMult = (float)synType.GetMethod("GetCoinBonusMultiplier").Invoke(syn, null);
+            Assert.IsTrue(blessingActive, "Co-op alternating actions should trigger Phúc Lành Hòa Hợp.");
+            Assert.Greater(coinMult, 1.3f, "Blessing should grant +35% coin bonus.");
+
+            synType.GetMethod("ShowContributionSummaryPanel").Invoke(syn, null);
+            yield return null;
+            synType.GetMethod("HideContributionSummaryPanel").Invoke(syn, null);
+
+            // Simulate graceful host disconnect save preservation
+            object osm = osmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            Assert.IsNotNull(osm);
+            osmType.GetMethod("SaveProgressBeforeNetworkTransition").Invoke(osm, new object[] { "host_disconnected" });
+            yield return null;
+
+            object saveMgr = saveType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object savedData = saveType.GetMethod("GetCurrentSaveData").Invoke(saveMgr, null);
+            Assert.IsNotNull(savedData, "SaveManager must have a valid GameSaveData after disconnect preservation.");
+            bool hashOk = (bool)saveType.GetMethod("VerifyIntegrityHash", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { savedData });
+            Assert.IsTrue(hashOk, "Saved GameSaveData after disconnect must carry a valid SHA256 integrityHash.");
+        }
+
+        [UnityTest]
+        public IEnumerator ConsolidatedLoadingTransitionCameraFallbackAndSoundForwardingWorkCleanly()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            // 1. Verify SoundManager forwards to AudioManager without errors
+            Type soundType = FindType("SoundManager");
+            Type audioType = FindType("CatCafe.Audio.AudioManager");
+            Assert.IsNotNull(soundType);
+            Assert.IsNotNull(audioType);
+            object soundInst = soundType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            object audioInst = audioType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null);
+            Assert.IsNotNull(soundInst, "SoundManager.Instance must exist.");
+            Assert.IsNotNull(audioInst, "AudioManager.Instance must exist.");
+            soundType.GetMethod("SetBGMVolume")?.Invoke(soundInst, new object[] { 0.42f });
+            float bgmVol = (float)audioType.GetProperty("BgmVolume").GetValue(audioInst);
+            Assert.AreEqual(0.42f, bgmVol, 0.01f, "SoundManager.SetBGMVolume must forward to AudioManager.");
+            soundType.GetMethod("PlayClick")?.Invoke(soundInst, null);
+
+            // 2. Verify CafeCameraController fallback LateUpdate when CinemachineBrain is disabled
+            Camera mainCam = Camera.main;
+            Assert.IsNotNull(mainCam);
+            Type camCtrlType = FindType("CafeCameraController");
+            Component camCtrl = mainCam.GetComponent(camCtrlType);
+            Assert.IsNotNull(camCtrl);
+            Behaviour brain = camCtrlType.GetField("brain")?.GetValue(camCtrl) as Behaviour;
+            Assert.IsNotNull(brain);
+            brain.enabled = false;
+            Vector3 startPos = mainCam.transform.position;
+            mainCam.transform.position = startPos + new Vector3(15f, 5f, -10f);
+            yield return null;
+            yield return null;
+            float movedDist = Vector3.Distance(mainCam.transform.position, startPos + new Vector3(15f, 5f, -10f));
+            Assert.Greater(movedDist, 0.01f, "CafeCameraController fallback LateUpdate must move camera toward followTarget when Cinemachine is disabled.");
+            brain.enabled = true;
+
+            // 3. Verify LoadingScreenController.LoadScene uses a DontDestroyOnLoad LoadingCanvas and survives CafeScene -> MainMenu transition
+            Type loadingType = FindType("LoadingScreenController");
+            Assert.IsNotNull(loadingType);
+            loadingType.GetMethod("LoadScene", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { "MainMenu" });
+            yield return new WaitForSecondsRealtime(0.15f);
+
+            GameObject loadingCanvasObj = GameObject.Find("LoadingCanvas");
+            Assert.IsNotNull(loadingCanvasObj, "LoadingScreenController.LoadScene must create a dedicated LoadingCanvas.");
+            Assert.AreEqual("DontDestroyOnLoad", loadingCanvasObj.scene.name, "LoadingCanvas must be DontDestroyOnLoad so it survives scene unload.");
+
+            float waitTimeout = Time.realtimeSinceStartup + 8f;
+            while (SceneManager.GetActiveScene().name != "MainMenu" && Time.realtimeSinceStartup < waitTimeout)
+            {
+                yield return null;
+            }
+            Assert.AreEqual("MainMenu", SceneManager.GetActiveScene().name, "LoadingScreenController.LoadScene must transition to MainMenu.");
+
+            // Wait for fade-out to complete
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsNotNull(loadingCanvasObj, "LoadingCanvas must still exist after MainMenu loads.");
+            Transform panelTr = loadingCanvasObj.transform.Find("LoadingScreenPanel");
+            Assert.IsNotNull(panelTr, "LoadingScreenPanel must survive scene transition.");
+            Assert.IsFalse(panelTr.gameObject.activeSelf, "LoadingScreenPanel must deactivate cleanly after fade-out.");
+        }
     }
 }

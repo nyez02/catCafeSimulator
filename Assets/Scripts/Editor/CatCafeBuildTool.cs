@@ -286,6 +286,7 @@ public class CatCafeBuildTool : Editor
         {
             // Hỗ trợ GitHub Pages & static hosts không bỏ qua file đặc biệt
             File.WriteAllText(Path.Combine(buildPath, ".nojekyll"), string.Empty);
+            PatchResponsiveWebGLIndex(buildPath);
             Debug.Log($"[BuildTool] Đóng gói WebGL thành công! Kích thước: {summary.totalSize / (1024 * 1024)} MB");
             if (interactive)
             {
@@ -357,6 +358,24 @@ public class CatCafeBuildTool : Editor
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new Texture2D[] { iconTex });
             PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Standalone, new Texture2D[] { iconTex });
 #pragma warning restore CS0618
+        }
+    }
+
+    private static void PatchResponsiveWebGLIndex(string buildPath)
+    {
+        string indexPath = Path.Combine(buildPath, "index.html");
+        if (!File.Exists(indexPath)) return;
+
+        string html = File.ReadAllText(indexPath);
+        const string oldCheck = "if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))";
+        const string newCheck = "if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 960)";
+        if (html.Contains(oldCheck))
+        {
+            html = html.Replace(oldCheck, newCheck);
+            html = html.Replace(
+                "canvas.className = \"unity-mobile\";",
+                "canvas.className = \"unity-mobile\";\n        fullscreenContainer.style.width = \"100vw\";\n        fullscreenContainer.style.height = \"100vh\";\n        canvas.style.width = \"100%\";\n        canvas.style.height = \"100%\";");
+            File.WriteAllText(indexPath, html);
         }
     }
 

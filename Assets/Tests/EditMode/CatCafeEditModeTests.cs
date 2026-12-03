@@ -277,8 +277,8 @@ namespace CatCafe.Tests
         [Test]
         public void SocialManagersHaveNoFakeBotAutoFriendsOrFakeReplies()
         {
-            string friendSrc = System.IO.File.ReadAllText("Assets/Scripts/Social/FriendManager.cs");
-            string chatSrc = System.IO.File.ReadAllText("Assets/Scripts/Social/ChatManager.cs");
+            string friendSrc = System.IO.File.ReadAllText("Assets/Scripts/Multiplayer/Social/FriendManager.cs");
+            string chatSrc = System.IO.File.ReadAllText("Assets/Scripts/Multiplayer/Social/ChatManager.cs");
             Assert.IsFalse(friendSrc.Contains("bot_1"), "FriendManager must not seed fake bot friends.");
             Assert.IsFalse(chatSrc.Contains("SimulateFriendlyReply"), "ChatManager must not simulate fake bot replies.");
         }
@@ -807,6 +807,171 @@ namespace CatCafe.Tests
             Assert.IsNotNull(FindType("CatCafe.OpenWorld.WorldTimeWeatherManager"), "WorldTimeWeatherManager must exist.");
             Assert.IsNotNull(FindType("CatCafe.OpenWorld.OpenWorldForageNode"), "OpenWorldForageNode must exist.");
             Assert.IsNotNull(FindType("CatCafe.OpenWorld.Anime2DBillboardCharacter"), "Anime2DBillboardCharacter must exist.");
+        }
+
+        [Test]
+        public void VietnameseLocalizationValuesContainZeroRawEnglishTerms()
+        {
+            var banned = new System.Text.RegularExpressions.Regex(
+                @"\b(Cat Cafe|Simulator|Co-op|Online|Offline|Shop|Decor|Album|MainMenu|Quick Join|Host|Client|LAN|WebSocket|Relay|Player ID|Rush Hour|Night Gala|Check-in|Spa|VIP|Master|BGM|SFX|Mute|FPS|URP|Post-Processing|Shadows|Particles|Cloud|Theme|Cutscene|Intro|Barista|Espresso|Latte|Matcha|Mocha|Macaron|Penthouse|Gala|Tip|Cafe|UGS|Preset|Unlimited|Copy|Sync|Server|Lobby|Skip)\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            // Kiểm tra toàn bộ giá trị "value" trong vi.json, "displayName"/"effectDesc" trong recipes.json & wardrobe.json
+            string viJson = System.IO.File.ReadAllText("Assets/Resources/Localization/vi.json");
+            var valMatches = System.Text.RegularExpressions.Regex.Matches(viJson, @"""value""\s*:\s*""([^""]+)""");
+            Assert.GreaterOrEqual(valMatches.Count, 80, "vi.json must contain comprehensive pure Han-Viet dictionary entries.");
+            foreach (System.Text.RegularExpressions.Match m in valMatches)
+            {
+                string val = m.Groups[1].Value;
+                Assert.IsFalse(banned.IsMatch(val), $"Raw English term found in vi.json value: '{val}'");
+            }
+
+            foreach (string dataPath in new[] { "Assets/Resources/Data/recipes.json", "Assets/Resources/Data/wardrobe.json" })
+            {
+                string raw = System.IO.File.ReadAllText(dataPath);
+                var nameMatches = System.Text.RegularExpressions.Regex.Matches(raw, @"""(?:displayName|effectDesc)""\s*:\s*""([^""]+)""");
+                foreach (System.Text.RegularExpressions.Match m in nameMatches)
+                {
+                    string val = m.Groups[1].Value;
+                    Assert.IsFalse(banned.IsMatch(val), $"Raw English term found in {dataPath}: '{val}'");
+                }
+            }
+        }
+
+        [Test]
+        public void SaveManagerIntegrityChecksumAndAntiCheatSanityGate()
+        {
+            Type saveType = FindType("SaveManager");
+            Type dataType = FindType("GameSaveData");
+            Assert.IsNotNull(saveType);
+            Assert.IsNotNull(dataType);
+
+            MethodInfo computeHash = saveType.GetMethod("ComputeIntegrityHash", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo verifyHash = saveType.GetMethod("VerifyIntegrityHash", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo validateSanity = saveType.GetMethod("ValidateEconomySanity", BindingFlags.Public | BindingFlags.Static);
+            MethodInfo resolveConflict = saveType.GetMethod("ResolveSaveConflict", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(computeHash);
+            Assert.IsNotNull(verifyHash);
+            Assert.IsNotNull(validateSanity);
+            Assert.IsNotNull(resolveConflict);
+
+            object prev = Activator.CreateInstance(dataType);
+            dataType.GetField("currentMoney").SetValue(prev, 500f);
+            dataType.GetField("pawGems").SetValue(prev, 25);
+            dataType.GetField("cafeLevel").SetValue(prev, 3);
+            dataType.GetField("totalPlayTimeSeconds").SetValue(prev, 120f);
+            dataType.GetField("lastSaveTimestamp").SetValue(prev, 1000L);
+            string prevHash = (string)computeHash.Invoke(null, new object[] { prev });
+            dataType.GetField("integrityHash").SetValue(prev, prevHash);
+            Assert.IsTrue((bool)verifyHash.Invoke(null, new object[] { prev }), "Valid checksum must verify.");
+
+            // Tampering detection
+            object tampered = Activator.CreateInstance(dataType);
+            dataType.GetField("currentMoney").SetValue(tampered, 999999f);
+            dataType.GetField("cafeLevel").SetValue(tampered, 3);
+            dataType.GetField("integrityHash").SetValue(tampered, prevHash);
+            Assert.IsFalse((bool)verifyHash.Invoke(null, new object[] { tampered }), "Tampered money with old hash must fail verification.");
+
+            // Anti-cheat burst sanity check (+1,000,000 money in 2 seconds must be blocked even with recomputed hash)
+            object unrealistic = Activator.CreateInstance(dataType);
+            dataType.GetField("currentMoney").SetValue(unrealistic, 1000500f);
+            dataType.GetField("pawGems").SetValue(unrealistic, 25);
+            dataType.GetField("cafeLevel").SetValue(unrealistic, 3);
+            dataType.GetField("totalPlayTimeSeconds").SetValue(unrealistic, 122f);
+            dataType.GetField("lastSaveTimestamp").SetValue(unrealistic, 1002L);
+            dataType.GetField("integrityHash").SetValue(unrealistic, (string)computeHash.Invoke(null, new object[] { unrealistic }));
+
+            object[] sanityArgs = new object[] { prev, unrealistic, null };
+            bool isSane = (bool)validateSanity.Invoke(null, sanityArgs);
+            Assert.IsFalse(isSane, "Unrealistic +1,000,000 money gain in 2s must be blocked by Anti-Cheat.");
+
+            // Deterministic Local vs Cloud conflict resolution & merge
+            object local = Activator.CreateInstance(dataType);
+            dataType.GetField("currentMoney").SetValue(local, 1200f);
+            dataType.GetField("cafeLevel").SetValue(local, 6);
+            dataType.GetField("lifetimeRevenue").SetValue(local, 5000f);
+            dataType.GetField("lastSaveTimestamp").SetValue(local, 2000L);
+            dataType.GetField("integrityHash").SetValue(local, (string)computeHash.Invoke(null, new object[] { local }));
+
+            object cloud = Activator.CreateInstance(dataType);
+            dataType.GetField("currentMoney").SetValue(cloud, 2400f);
+            dataType.GetField("cafeLevel").SetValue(cloud, 4);
+            dataType.GetField("lifetimeRevenue").SetValue(cloud, 9000f);
+            dataType.GetField("lastSaveTimestamp").SetValue(cloud, 2100L);
+            dataType.GetField("integrityHash").SetValue(cloud, (string)computeHash.Invoke(null, new object[] { cloud }));
+
+            object[] conflictArgs = new object[] { local, cloud, false };
+            object merged = resolveConflict.Invoke(null, conflictArgs);
+            Assert.IsNotNull(merged);
+            Assert.IsTrue((bool)conflictArgs[2], "Divergent valid Local vs Cloud progress must merge safely.");
+            Assert.AreEqual(6, (int)dataType.GetField("cafeLevel").GetValue(merged), "Merged cafeLevel must keep Max.");
+            Assert.AreEqual(9000f, (float)dataType.GetField("lifetimeRevenue").GetValue(merged), 0.01f, "Merged lifetimeRevenue must keep Max.");
+        }
+
+        [Test]
+        public void OpenWorldMultiplayerAndPublicRoomsContractGate()
+        {
+            Type npcType = FindType("CatCafe.Multiplayer.NetworkPlayerController");
+            Type osmType = FindType("CatCafe.Multiplayer.OnlineSessionManager");
+            Type fbType = FindType("FirebaseManager");
+            Type roomInfoType = FindType("PublicCafeRoomInfo");
+            Assert.IsNotNull(npcType);
+            Assert.IsNotNull(osmType);
+            Assert.IsNotNull(fbType);
+            Assert.IsNotNull(roomInfoType);
+            Assert.IsNotNull(FindType("CatCafe.Multiplayer.CoopSynergyManager"));
+            Assert.IsNotNull(FindType("CatCafe.UI.CoopEmoteWheelUI"));
+
+            MethodInfo evalZone = npcType.GetMethod("EvaluateZoneFromPosition", BindingFlags.Public | BindingFlags.Static);
+            Assert.AreEqual((byte)0, (byte)evalZone.Invoke(null, new object[] { new Vector3(0f, 0f, 0f) }));
+            Assert.AreEqual((byte)1, (byte)evalZone.Invoke(null, new object[] { new Vector3(0f, 0f, -34f) }));
+            Assert.AreEqual((byte)2, (byte)evalZone.Invoke(null, new object[] { new Vector3(-38f, 0f, -40f) }));
+            Assert.AreEqual((byte)3, (byte)evalZone.Invoke(null, new object[] { new Vector3(38f, 0f, -60f) }));
+
+            MethodInfo evalTier = osmType.GetMethod("EvaluateQualityTier", BindingFlags.Public | BindingFlags.Static);
+            Assert.AreEqual(0, Convert.ToInt32(evalTier.Invoke(null, new object[] { 45UL })));
+            Assert.AreEqual(1, Convert.ToInt32(evalTier.Invoke(null, new object[] { 130UL })));
+            Assert.AreEqual(2, Convert.ToInt32(evalTier.Invoke(null, new object[] { 260UL })));
+
+            // Public rooms filtering: expired & full rooms excluded
+            Type listType = typeof(System.Collections.Generic.List<>).MakeGenericType(roomInfoType);
+            IList rawRooms = (IList)Activator.CreateInstance(listType);
+            long now = 10000L;
+
+            object activeRoom = Activator.CreateInstance(roomInfoType);
+            roomInfoType.GetField("roomId").SetValue(activeRoom, "r1");
+            roomInfoType.GetField("joinCode").SetValue(activeRoom, "ABC123");
+            roomInfoType.GetField("playerCount").SetValue(activeRoom, 2);
+            roomInfoType.GetField("maxPlayers").SetValue(activeRoom, 4);
+            roomInfoType.GetField("lastHeartbeatUnix").SetValue(activeRoom, now - 10);
+            rawRooms.Add(activeRoom);
+
+            object expiredRoom = Activator.CreateInstance(roomInfoType);
+            roomInfoType.GetField("roomId").SetValue(expiredRoom, "r2");
+            roomInfoType.GetField("joinCode").SetValue(expiredRoom, "OLD999");
+            roomInfoType.GetField("playerCount").SetValue(expiredRoom, 1);
+            roomInfoType.GetField("maxPlayers").SetValue(expiredRoom, 4);
+            roomInfoType.GetField("lastHeartbeatUnix").SetValue(expiredRoom, now - 120);
+            rawRooms.Add(expiredRoom);
+
+            object fullRoom = Activator.CreateInstance(roomInfoType);
+            roomInfoType.GetField("roomId").SetValue(fullRoom, "r3");
+            roomInfoType.GetField("joinCode").SetValue(fullRoom, "FUL444");
+            roomInfoType.GetField("playerCount").SetValue(fullRoom, 4);
+            roomInfoType.GetField("maxPlayers").SetValue(fullRoom, 4);
+            roomInfoType.GetField("lastHeartbeatUnix").SetValue(fullRoom, now - 5);
+            rawRooms.Add(fullRoom);
+
+            MethodInfo filterFn = fbType.GetMethod("FilterActivePublicRooms", BindingFlags.Public | BindingFlags.Static);
+            IList filtered = filterFn.Invoke(null, new object[] { rawRooms, now }) as IList;
+            Assert.IsNotNull(filtered);
+            Assert.AreEqual(1, filtered.Count, "Only non-expired, non-full public rooms should remain.");
+            Assert.AreEqual("r1", roomInfoType.GetField("roomId").GetValue(filtered[0]));
+
+            // Firebase RTDB rules ownership hardening for public_rooms & invites
+            string rulesJson = System.IO.File.ReadAllText("firebase/database.rules.json");
+            Assert.IsTrue(rulesJson.Contains("$roomId == 'room_' + auth.uid"), "public_rooms write rule must restrict to host auth.uid.");
+            Assert.IsTrue(rulesJson.Contains("newData.child('fromUserId').val() == auth.uid"), "invites validate rule must enforce fromUserId == auth.uid.");
         }
     }
 }

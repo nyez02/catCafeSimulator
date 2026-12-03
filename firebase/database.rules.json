@@ -49,6 +49,30 @@
           ".validate": "newData.hasChildren(['giftId', 'senderId', 'senderName', 'giftType', 'amount']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 5000"
         }
       }
+    },
+    "public_rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["lastHeartbeatUnix"],
+      "$roomId": {
+        ".write": "auth != null && $roomId == 'room_' + auth.uid",
+        ".validate": "newData.hasChildren(['roomId', 'hostName', 'playerCount', 'maxPlayers', 'joinCode', 'lastHeartbeatUnix']) && newData.child('playerCount').isNumber() && newData.child('playerCount').val() >= 1 && newData.child('playerCount').val() <= 4"
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['userId', 'statusCode', 'lastUpdatedUnix']) && newData.child('statusCode').isNumber() && newData.child('statusCode').val() >= 0 && newData.child('statusCode').val() <= 2"
+      }
+    },
+    "invites": {
+      "$targetUid": {
+        ".read": "auth != null && auth.uid == $targetUid",
+        "$inviteId": {
+          ".write": "auth != null && (!data.exists() || auth.uid == $targetUid)",
+          ".validate": "newData.hasChildren(['inviteId', 'fromUserId', 'fromPlayerName', 'joinCode', 'sentAtUnix']) && newData.child('fromUserId').val() == auth.uid"
+        }
+      }
     }
   }
 }

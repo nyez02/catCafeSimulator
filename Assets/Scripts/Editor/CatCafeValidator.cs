@@ -223,12 +223,9 @@ public static class CatCafeValidator
         }
         else
         {
-            CameraFollow camFollow = Camera.main.GetComponent<CameraFollow>();
-            if (camFollow == null) warnings.Add("[CafeScene] MainCamera chưa gắn CameraFollow.");
-            else if (camFollow.player == null) errors.Add("[CafeScene] CameraFollow.player chưa được gán.");
-
             CafeCameraController camCtrl = Camera.main.GetComponent<CafeCameraController>();
             if (camCtrl == null) errors.Add("[CafeScene] MainCamera chưa gắn CafeCameraController (Cinemachine 6.6).");
+            else if (camCtrl.followTarget == null) errors.Add("[CafeScene] CafeCameraController.followTarget chưa được gán.");
         }
 
         var globalVolume = UnityEngine.Object.FindFirstObjectByType<UnityEngine.Rendering.Volume>();
@@ -275,7 +272,7 @@ public static class CatCafeValidator
                 typeof(ObjectPoolManager), typeof(PerformanceManager), typeof(PlatformManager),
                 typeof(FirebaseManager), typeof(AdsManager), typeof(DecorationManager),
                 typeof(DecorationVisualSpawner), typeof(DailyQuestManager), typeof(CatVFXManager),
-                typeof(UIThemeManager), typeof(StaffManager), typeof(ToastManager), typeof(LoadingScreenUI),
+                typeof(UIThemeManager), typeof(StaffManager), typeof(ToastManager),
                 typeof(CatAlbumUI), typeof(AchievementUI),
                 typeof(CatCafe.Social.FriendManager), typeof(CatCafe.Social.ChatManager),
                 typeof(CatCafe.Social.GiftManager), typeof(CatCafe.Maps.CafeMapThemeManager),
@@ -284,8 +281,16 @@ public static class CatCafeValidator
                 typeof(CatCafe.Audio.AudioManager), typeof(SettingsManager),
                 typeof(SettingsUI), typeof(CatCafe.UI.QuestHubUI),
                 typeof(CatCafe.Localization.LocalizationManager), typeof(CatCafe.Wardrobe.CatWardrobeManager),
-                typeof(CatCafe.Upgrades.RecipeUpgradeManager), typeof(CatCafe.VFX.FloatingFeedbackPool)
+                typeof(CatCafe.Upgrades.RecipeUpgradeManager), typeof(CatCafe.VFX.FloatingFeedbackPool),
+                typeof(CatCafe.OpenWorld.WorldTimeWeatherManager), typeof(CatCafe.Multiplayer.CoopSynergyManager),
+                typeof(CatCafe.UI.CoopEmoteWheelUI)
             };
+
+            var forageNodes = UnityEngine.Object.FindObjectsByType<CatCafe.OpenWorld.OpenWorldForageNode>(FindObjectsSortMode.None);
+            if (forageNodes == null || forageNodes.Length < 7)
+            {
+                errors.Add($"[CafeScene] Phải có đủ 7 OpenWorldForageNode ngoài Phố Mèo (hiện có {(forageNodes != null ? forageNodes.Length : 0)}).");
+            }
 
             foreach (Type t in requiredManagers)
             {

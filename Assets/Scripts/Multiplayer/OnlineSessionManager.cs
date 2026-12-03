@@ -24,7 +24,7 @@ namespace CatCafe.Multiplayer
     ///   và Netcode for GameObjects (Client-Hosted Listen Server, MaxPlayers = 4).
     /// - Hỗ trợ WebSocket cho nền tảng WebGL và Direct LAN Fallback cho kiểm thử cục bộ.
     /// </summary>
-    public class OnlineSessionManager : PersistentSingleton<OnlineSessionManager>
+    public partial class OnlineSessionManager : PersistentSingleton<OnlineSessionManager>
     {
         protected override bool ForceDestroyWholeGameObject => true;
 
@@ -34,7 +34,7 @@ namespace CatCafe.Multiplayer
         [Header("Runtime Status")]
         public OnlineConnectionMode connectionMode = OnlineConnectionMode.Offline;
         public string currentJoinCode = "";
-        public string lastStatusMessage = "Chưa kết nối phòng Online";
+        public string lastStatusMessage = "Chưa kết nối phòng Từ Xa";
         public bool isBusy = false;
 
         public ISession CurrentSession { get; private set; }
@@ -74,6 +74,8 @@ namespace CatCafe.Multiplayer
 
         private void OnApplicationQuit()
         {
+            RemovePublishedPublicRoomIfAny();
+            SaveProgressBeforeNetworkTransition("app_quit");
             if (CurrentSession != null)
             {
                 _ = CurrentSession.LeaveAsync();
@@ -110,11 +112,14 @@ namespace CatCafe.Multiplayer
             reconnectAttemptCount = 0;
             EnsureSharedCafeStateSpawned();
             AchievementManager.Instance?.AddProgress("coop_host_1", 1);
+            BeginPublicRoomHeartbeat();
             OnOnlineStateChanged?.Invoke();
         }
 
         private void HandleServerStopped(bool _)
         {
+            RemovePublishedPublicRoomIfAny();
+            SaveProgressBeforeNetworkTransition("server_stopped");
             if (spawnedSharedState != null)
             {
                 spawnedSharedState = null;
@@ -145,9 +150,13 @@ namespace CatCafe.Multiplayer
                                       !NetworkManager.Singleton.IsServer &&
                                       clientId == NetworkManager.Singleton.LocalClientId;
 
-            if (localClientDropped && !intentionalLeave && autoReconnectOnDisconnect && !isReconnecting)
+            if (localClientDropped && !intentionalLeave)
             {
-                _ = TryAutoReconnectAndRecoverAsync();
+                SaveProgressBeforeNetworkTransition("host_disconnected");
+                if (autoReconnectOnDisconnect && !isReconnecting)
+                {
+                    _ = TryAutoReconnectAndRecoverAsync();
+                }
             }
 
             OnOnlineStateChanged?.Invoke();
@@ -168,7 +177,7 @@ namespace CatCafe.Multiplayer
                     {
                         if (intentionalLeave || this == null) return false;
                         reconnectAttemptCount = attempt;
-                        lastStatusMessage = $"Mất kết nối Host — đang thử kết nối lại ({attempt}/{MaxReconnectAttempts})...";
+                        lastStatusMessage = $"Mất kết nối Chủ Phòng — đang thử kết nối lại ({attempt}/{MaxReconnectAttempts})...";
                         ToastManager.Instance?.ShowToast(lastStatusMessage, "", new Color(0.95f, 0.72f, 0.22f, 0.96f));
                         OnOnlineStateChanged?.Invoke();
 
@@ -178,7 +187,7 @@ namespace CatCafe.Multiplayer
                         bool rejoined = await JoinCoopRoomByCodeAsync(targetCode);
                         if (rejoined)
                         {
-                            ToastManager.Instance?.ShowToast("Đã kết nối lại phòng Co-op thành công!", "", new Color(0.22f, 0.72f, 0.50f, 0.96f));
+                            ToastManager.Instance?.ShowToast("Đã kết nối lại phòng Bằng Hữu thành công!", "", new Color(0.22f, 0.72f, 0.50f, 0.96f));
                             return true;
                         }
                     }
@@ -187,15 +196,15 @@ namespace CatCafe.Multiplayer
                 // Nếu Host đã đóng phòng hẳn -> tự động chuyển thành Host mới để không văng khỏi game
                 if (autoPromoteHostOnDisconnect && !intentionalLeave && this != null)
                 {
-                    lastStatusMessage = "Host đã rời phòng — đang khởi tạo phòng Online mới cho bạn...";
-                    ToastManager.Instance?.ShowToast("Host đã rời phòng — tự động mở phòng mới để bạn tiếp tục!", "", new Color(0.22f, 0.68f, 0.85f, 0.96f));
+                    lastStatusMessage = "Chủ Phòng đã rời phòng — đang khởi tạo phòng Từ Xa mới cho bạn...";
+                    ToastManager.Instance?.ShowToast("Chủ Phòng đã rời phòng — tự động mở phòng mới để bạn tiếp tục!", "", new Color(0.22f, 0.68f, 0.85f, 0.96f));
                     OnOnlineStateChanged?.Invoke();
 
-                    bool hosted = await CreateCoopRoomAsync("Tiệm Mèo Co-op (Host Mới)", false);
+                    bool hosted = await CreateCoopRoomAsync("Tiệm Mèo Bằng Hữu (Chủ Phòng Mới)", false);
                     if (hosted) return true;
                 }
 
-                lastStatusMessage = "Đã mất kết nối phòng Online. Hãy tạo phòng hoặc tham gia mã khác.";
+                lastStatusMessage = "Đã mất kết nối phòng Từ Xa. Hãy tạo phòng hoặc tham gia mã khác.";
                 return false;
             }
             finally
@@ -288,7 +297,7 @@ namespace CatCafe.Multiplayer
 
             var options = new SessionOptions
             {
-                Name = string.IsNullOrWhiteSpace(sessionName) ? "Tiệm Mèo Co-op": sessionName.Trim(),
+                Name = string.IsNullOrWhiteSpace(sessionName) ? "Tiệm Mèo Bằng Hữu": sessionName.Trim(),
                 MaxPlayers = Mathf.Clamp(maxPlayers, 2, 4),
                 IsPrivate = isPrivate,
                 SessionProperties = new Dictionary<string, SessionProperty>
@@ -307,11 +316,11 @@ namespace CatCafe.Multiplayer
             return options;
         }
 
-        public async Task<bool> CreateCoopRoomAsync(string roomName = "Tiệm Mèo Co-op", bool isPrivate = false)
+        public async Task<bool> CreateCoopRoomAsync(string roomName = "Tiệm Mèo Bằng Hữu", bool isPrivate = false)
         {
             if (isBusy) return false;
             isBusy = true;
-            lastStatusMessage = "Đang tạo phòng Online Relay...";
+            lastStatusMessage = "Đang tạo phòng Từ Xa Đường Truyền...";
             OnOnlineStateChanged?.Invoke();
 
             try
@@ -324,20 +333,27 @@ namespace CatCafe.Multiplayer
                     return false;
                 }
 
+                _isCurrentRoomPrivate = isPrivate;
                 SessionOptions options = BuildCoopSessionOptions(roomName, 4, isPrivate);
                 // MultiplayerService.Instance.CreateSessionAsync với WithRelayNetwork tự động khởi động NGO Host
                 IHostSession hostSession = await MultiplayerService.Instance.CreateSessionAsync(options);
                 CurrentSession = hostSession;
                 currentJoinCode = hostSession.Code;
                 connectionMode = OnlineConnectionMode.CloudRelaySession;
-                lastStatusMessage = $"Đã mở phòng Online! Mã tham gia: {currentJoinCode}";
+                lastStatusMessage = $"Đã mở phòng Từ Xa! Mã tham gia: {currentJoinCode}";
 
-                ToastManager.Instance?.ShowToast($"Đã tạo phòng Online! Mã: {currentJoinCode}", "", new Color(0.22f, 0.72f, 0.55f, 0.96f));
+                // CreateSessionAsync gọi HandleServerStarted trước khi trả về hostSession.Code -> kích hoạt heartbeat lại khi đã có mã phòng.
+                if (!isPrivate)
+                {
+                    BeginPublicRoomHeartbeat();
+                }
+
+                ToastManager.Instance?.ShowToast($"Đã tạo phòng Từ Xa! Mã: {currentJoinCode}", "", new Color(0.22f, 0.72f, 0.55f, 0.96f));
                 return true;
             }
             catch (Exception ex)
             {
-                lastStatusMessage = $"Không thể tạo phòng Cloud Relay ({ex.Message}). Bạn vẫn có thể dùng Chơi LAN Direct!";
+                lastStatusMessage = $"Không thể tạo phòng Vân Khố Đường Truyền ({ex.Message}). Bạn vẫn có thể dùng Chơi Nội Mạng Direct!";
                 Debug.LogWarning("[OnlineSessionManager] CreateCoopRoomAsync error: "+ ex.Message);
                 return false;
             }
@@ -348,225 +364,5 @@ namespace CatCafe.Multiplayer
             }
         }
 
-        public async Task<bool> JoinCoopRoomByCodeAsync(string joinCode)
-        {
-            if (isBusy || string.IsNullOrWhiteSpace(joinCode)) return false;
-            isBusy = true;
-            string cleanCode = joinCode.Trim().ToUpperInvariant();
-            lastStatusMessage = $"Đang tham gia phòng {cleanCode}...";
-            OnOnlineStateChanged?.Invoke();
-
-            try
-            {
-                await LeaveSessionAsync(false);
-                ConfigureTransportForPlatform();
-
-                if (!await EnsureServicesSignedInAsync())
-                {
-                    return false;
-                }
-
-                JoinSessionOptions joinOptions = new JoinSessionOptions();
-#if !UNITY_SERVER
-                joinOptions = joinOptions.WithNetworkOptions(new NetworkOptions
-                {
-                    RelayProtocol = RelayProtocol.WSS
-                });
-#endif
-                CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(cleanCode, joinOptions);
-                intentionalLeave = false;
-                currentJoinCode = CurrentSession.Code;
-                lastCloudJoinCode = currentJoinCode;
-                connectionMode = OnlineConnectionMode.CloudRelaySession;
-                lastStatusMessage = $"Đã vào phòng {currentJoinCode}!";
-
-                ToastManager.Instance?.ShowToast($"Đã tham gia quán Online #{currentJoinCode}!", "", new Color(0.25f, 0.65f, 0.95f, 0.96f));
-                return true;
-            }
-            catch (Exception ex)
-            {
-                lastStatusMessage = $"Không thể vào phòng {cleanCode}: {ex.Message}";
-                Debug.LogWarning("[OnlineSessionManager] JoinCoopRoomByCodeAsync error: "+ ex.Message);
-                return false;
-            }
-            finally
-            {
-                isBusy = false;
-                OnOnlineStateChanged?.Invoke();
-            }
-        }
-
-        public async Task<bool> QuickJoinCoopAsync()
-        {
-            if (isBusy) return false;
-            isBusy = true;
-            lastStatusMessage = "Đang tìm phòng trống (Du Ngoạn Hữu Duyên)...";
-            OnOnlineStateChanged?.Invoke();
-
-            try
-            {
-                await LeaveSessionAsync(false);
-                ConfigureTransportForPlatform();
-
-                if (!await EnsureServicesSignedInAsync())
-                {
-                    return false;
-                }
-
-                SessionOptions sessionOptions = BuildCoopSessionOptions("Tiệm Mèo Cộng Đồng", 4, false);
-                QuickJoinOptions quickOptions = new QuickJoinOptions
-                {
-                    CreateSession = true
-                };
-
-                CurrentSession = await MultiplayerService.Instance.MatchmakeSessionAsync(quickOptions, sessionOptions);
-                currentJoinCode = CurrentSession.Code;
-                connectionMode = OnlineConnectionMode.CloudRelaySession;
-                lastStatusMessage = $"Đã ghép phòng thành công! Mã: {currentJoinCode}";
-
-                ToastManager.Instance?.ShowToast($"Ghép trận Online thành công! Mã: {currentJoinCode}", "", new Color(0.25f, 0.72f, 0.55f, 0.96f));
-                return true;
-            }
-            catch (Exception ex)
-            {
-                lastStatusMessage = $"Du Ngoạn Hữu Duyên lỗi: {ex.Message}";
-                Debug.LogWarning("[OnlineSessionManager] QuickJoinCoopAsync error: "+ ex.Message);
-                return false;
-            }
-            finally
-            {
-                isBusy = false;
-                OnOnlineStateChanged?.Invoke();
-            }
-        }
-
-        public bool StartDirectHost(ushort port = 7777)
-        {
-            if (NetworkManager.Singleton == null) return false;
-            if (NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
-
-            ConfigureTransportForPlatform();
-            UnityTransport utp = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            if (utp != null)
-            {
-                utp.SetConnectionData("127.0.0.1", port, "0.0.0.0");
-            }
-
-            HookNetworkCallbacks(true);
-            bool started = NetworkManager.Singleton.StartHost();
-            if (started)
-            {
-                connectionMode = OnlineConnectionMode.DirectLAN;
-                currentJoinCode = $"LAN:{port}";
-                lastStatusMessage = $"Đang mở phòng Direct LAN trên cổng {port}";
-                ToastManager.Instance?.ShowToast(lastStatusMessage, "");
-            }
-            OnOnlineStateChanged?.Invoke();
-            return started;
-        }
-
-        public bool StartDirectClient(string ipAddress = "127.0.0.1", ushort port = 7777)
-        {
-            if (NetworkManager.Singleton == null) return false;
-            if (NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
-
-            ConfigureTransportForPlatform();
-            UnityTransport utp = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            if (utp != null)
-            {
-                utp.SetConnectionData(string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1": ipAddress.Trim(), port);
-            }
-
-            HookNetworkCallbacks(true);
-            bool started = NetworkManager.Singleton.StartClient();
-            if (started)
-            {
-                connectionMode = OnlineConnectionMode.DirectLAN;
-                currentJoinCode = $"{ipAddress}:{port}";
-                lastStatusMessage = $"Đang kết nối tới {currentJoinCode}...";
-                ToastManager.Instance?.ShowToast(lastStatusMessage, "");
-            }
-            OnOnlineStateChanged?.Invoke();
-            return started;
-        }
-
-        public async Task LeaveSessionAsync(bool userInitiated = true)
-        {
-            if (userInitiated)
-            {
-                intentionalLeave = true;
-                isReconnecting = false;
-                reconnectAttemptCount = 0;
-            }
-            try
-            {
-                if (CurrentSession != null)
-                {
-                    ISession toLeave = CurrentSession;
-                    CurrentSession = null;
-                    await toLeave.LeaveAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[OnlineSessionManager] LeaveSession error: "+ ex.Message);
-            }
-
-            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-            {
-                NetworkManager.Singleton.Shutdown();
-            }
-
-            connectionMode = OnlineConnectionMode.Offline;
-            currentJoinCode = "";
-            lastStatusMessage = "Đã rời phòng Online (Chưa kết nối)";
-            OnOnlineStateChanged?.Invoke();
-        }
-
-        public async Task<bool> HostOnlineCafeAndEnterAsync(string roomName = "Tiệm Mèo Co-op", bool isPrivate = false)
-        {
-            bool ok = await CreateCoopRoomAsync(roomName, isPrivate);
-            if (!ok) return false;
-
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
-                NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
-            {
-                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
-            }
-            return true;
-        }
-
-        public async Task<bool> QuickJoinAndEnterAsync()
-        {
-            bool ok = await QuickJoinCoopAsync();
-            if (!ok) return false;
-
-            // Nếu QuickJoin vừa tự tạo phòng mới (làm Host) -> chuyển cả phòng sang CafeScene
-            if (IsSessionHost && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
-                NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
-            {
-                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
-            }
-            return true;
-        }
-
-        public async Task<bool> JoinByCodeAndEnterAsync(string joinCode)
-        {
-            bool ok = await JoinCoopRoomByCodeAsync(joinCode);
-            return ok;
-        }
-
-        public bool StartDirectHostAndEnter(ushort port = 7777)
-        {
-            bool ok = StartDirectHost(port);
-            if (!ok) return false;
-
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != GameConstants.Scenes.CafeScene&&
-                NetworkManager.Singleton != null && NetworkManager.Singleton.SceneManager != null)
-            {
-                NetworkManager.Singleton.SceneManager.LoadScene(GameConstants.Scenes.CafeScene, UnityEngine.SceneManagement.LoadSceneMode.Single);
-            }
-            return true;
-        }
     }
 }

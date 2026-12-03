@@ -202,6 +202,16 @@ public partial class CozyCafeMapBuilder : Editor
         SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(20.5f, 0f, 14.5f), Quaternion.identity);
         SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(11.5f, 0f, 14.5f), Quaternion.identity);
 
+        // Cây xanh, thảm ấm & chậu cảnh trang trí quanh sảnh chính và lối vào
+        GameObject centerRug = SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", root.transform, new Vector3(0f, 0.014f, 0f), Quaternion.identity);
+        if (centerRug != null) centerRug.transform.localScale = new Vector3(2.2f, 1f, 2.2f);
+        RemoveColliderAndIgnoreNav(centerRug);
+        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-20.2f, 0f, 14.5f), Quaternion.identity);
+        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-5.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(5.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot1.prefab", root.transform, new Vector3(-20.2f, 0f, -14.2f), Quaternion.identity);
+        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", root.transform, new Vector3(20.2f, 0f, -14.2f), Quaternion.identity);
+
         BuildPlaygroundAndSpaZone(root.transform);
 
         // ==========================================
@@ -272,12 +282,6 @@ public partial class CozyCafeMapBuilder : Editor
             Camera mainCam = Camera.main;
             if (mainCam != null)
             {
-                CameraFollow camFollow = mainCam.GetComponent<CameraFollow>();
-                if (camFollow == null) camFollow = mainCam.gameObject.AddComponent<CameraFollow>();
-                camFollow.player = player.transform;
-                camFollow.offset = new Vector3(0f, 14f, -13f);
-                camFollow.smoothSpeed = 7f;
-
                 var camData = mainCam.GetComponent<UniversalAdditionalCameraData>();
                 if (camData == null) camData = mainCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
                 camData.renderPostProcessing = true;

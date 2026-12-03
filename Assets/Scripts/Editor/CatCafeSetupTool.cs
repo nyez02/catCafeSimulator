@@ -46,10 +46,11 @@ public class CatCafeSetupTool : Editor
         TableManager tableMgr = GetOrAddComponent<TableManager>(managersObj);
         ShopManager shopMgr = GetOrAddComponent<ShopManager>(managersObj);
         SoundManager soundMgr = GetOrAddComponent<SoundManager>(managersObj);
-        if (soundMgr.backgroundMusic == null) soundMgr.backgroundMusic = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lofi.wav");
-        if (soundMgr.meowSound == null) soundMgr.meowSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/cat_meow.wav");
-        if (soundMgr.coinSound == null) soundMgr.coinSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/coin.wav");
-        if (soundMgr.clickSound == null) soundMgr.clickSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/click.wav");
+        CatCafe.Audio.AudioManager audioMgr = GetOrAddComponent<CatCafe.Audio.AudioManager>(managersObj);
+        if (audioMgr.defaultBgmClip == null) audioMgr.defaultBgmClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lofi.wav");
+        if (audioMgr.meowClip == null) audioMgr.meowClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/cat_meow.wav");
+        if (audioMgr.coinClip == null) audioMgr.coinClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/coin.wav");
+        if (audioMgr.clickClip == null) audioMgr.clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/click.wav");
         CustomerManager customerMgr = GetOrAddComponent<CustomerManager>(managersObj);
         LuckyPiggyBank piggyBank = GetOrAddComponent<LuckyPiggyBank>(managersObj);
         AchievementManager achMgr = GetOrAddComponent<AchievementManager>(managersObj);
@@ -68,7 +69,6 @@ public class CatCafeSetupTool : Editor
         UIThemeManager themeMgr = GetOrAddComponent<UIThemeManager>(managersObj);
         StaffManager staffMgr = GetOrAddComponent<StaffManager>(managersObj);
         ToastManager toastMgr = GetOrAddComponent<ToastManager>(managersObj);
-        LoadingScreenUI loadingUI = GetOrAddComponent<LoadingScreenUI>(managersObj);
 
         CatCafe.Social.FriendManager friendMgr = GetOrAddComponent<CatCafe.Social.FriendManager>(managersObj);
         CatCafe.Social.ChatManager chatMgr = GetOrAddComponent<CatCafe.Social.ChatManager>(managersObj);
@@ -85,12 +85,16 @@ public class CatCafeSetupTool : Editor
         CatCafe.VFX.FloatingFeedbackPool feedbackPool = GetOrAddComponent<CatCafe.VFX.FloatingFeedbackPool>(managersObj);
         CatCafe.VFX.BranchAtmosphereVFXManager branchVfx = GetOrAddComponent<CatCafe.VFX.BranchAtmosphereVFXManager>(managersObj);
         GetOrAddComponent<CatCafe.OpenWorld.WorldTimeWeatherManager>(managersObj);
+        GetOrAddComponent<CatCafe.Multiplayer.CoopSynergyManager>(managersObj);
+        GetOrAddComponent<CatCafe.UI.CoopEmoteWheelUI>(managersObj);
         GetOrAddComponent<CatCafe.Cinematics.CutsceneDirector>(managersObj);
         GetOrAddComponent<CatCafe.UI.CatWardrobeUI>(managersObj);
         GetOrAddComponent<CatCafe.UI.MenuUpgradeUI>(managersObj);
+        CatCafe.Gacha.CatGachaManager gachaMgr = GetOrAddComponent<CatCafe.Gacha.CatGachaManager>(managersObj);
+        gachaMgr.EnsurePoolInitialized();
+        GetOrAddComponent<CatCafe.UI.CatGachaUI>(managersObj);
         wardrobeMgr.EnsureDefaultCatalog();
         recipeMgr.EnsureDefaults();
-        CatCafe.Audio.AudioManager audioMgr = GetOrAddComponent<CatCafe.Audio.AudioManager>(managersObj);
         SettingsManager settingsMgr = GetOrAddComponent<SettingsManager>(managersObj);
 
         // 3. Tự động xây dựng Map Quán Cafe 3D hoàn chỉnh + Phố Mèo Thế Giới Mở + Bake NavMesh + Đồng bộ chi nhánh
@@ -151,16 +155,32 @@ public class CatCafeSetupTool : Editor
             }
         }
 
-        // 6. Tự động nạp Khách Hàng (Customer Prefabs)
-        string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/FREE/Pack_FREE_PartyCharacters/Prefabs"});
+        // 6. Tự động nạp Khách Hàng (Ưu tiên Chibi 3D Cookii Studio, fallback PartyCharacters)
         customerMgr.customerPrefabs.Clear();
-        foreach (string guid in customerGuids)
+        string[] chibiPaths =
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (prefab != null)
+            "Assets/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_01.prefab",
+            "Assets/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_02.prefab"
+        };
+        for (int i = 0; i < chibiPaths.Length; i++)
+        {
+            GameObject chibiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(chibiPaths[i]);
+            if (chibiPrefab != null && !customerMgr.customerPrefabs.Contains(chibiPrefab))
             {
-                customerMgr.customerPrefabs.Add(prefab);
+                customerMgr.customerPrefabs.Add(chibiPrefab);
+            }
+        }
+        if (customerMgr.customerPrefabs.Count == 0)
+        {
+            string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/FREE/Pack_FREE_PartyCharacters/Prefabs"});
+            foreach (string guid in customerGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null)
+                {
+                    customerMgr.customerPrefabs.Add(prefab);
+                }
             }
         }
         if (customerMgr.customerPrefabs.Count > 0)
@@ -244,12 +264,16 @@ public class CatCafeSetupTool : Editor
                 string[] staleHudNames =
                 {
                     "TopHUD_Bar", "Bottom_ActionDock", "RightActionBar", "LeftBranchBar",
-                    "HUD_QuestTracker", "PiggyBank_Widget", "PC_ShortcutHintBar", "BreakHuiButton"
+                    "HUD_QuestTracker", "PiggyBank_Widget", "PC_ShortcutHintBar", "BreakHuiButton",
+                    "Virtual_Joystick", "NetworkQuality_Badge"
                 };
                 foreach (string hudName in staleHudNames)
                 {
-                    Transform stale = mainCanvas.transform.Find(hudName);
-                    if (stale != null) DestroyImmediate(stale.gameObject);
+                    Transform stale;
+                    while ((stale = mainCanvas.transform.Find(hudName)) != null)
+                    {
+                        DestroyImmediate(stale.gameObject);
+                    }
                 }
             }
 

@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.coffee.ui-effect": {
+      "version": "https://github.com/mob-sakai/UIEffect.git?path=Packages/src",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ugui": "1.0.0"
+      },
+      "hash": "d6c363cc479e3a77623828c839ef6a62eb065cbf"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,
