@@ -1,4 +1,5 @@
 using System.Collections;
+using CatCafe.Animation;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,6 +12,7 @@ public partial class CustomerAI
 
         if (hasIdleTrigger) animator.ResetTrigger(HASH_IDLE_TRIGGER);
         if (hasFeelTrigger) animator.ResetTrigger(HASH_FEEL_TRIGGER);
+        if (hasIsSittingBool) animator.SetBool(AnimatorHashContract.IsSitting, false);
         if (hasIsMovingBool) animator.SetBool(HASH_IS_MOVING, true);
         if (hasRunTrigger) animator.SetTrigger(HASH_RUN_TRIGGER);
     }
@@ -21,12 +23,33 @@ public partial class CustomerAI
         if (!hasAnimatorController || animator == null) return;
 
         if (hasRunTrigger) animator.ResetTrigger(HASH_RUN_TRIGGER);
+        if (hasIsSittingBool) animator.SetBool(AnimatorHashContract.IsSitting, false);
         if (hasIsMovingBool) animator.SetBool(HASH_IS_MOVING, false);
         if (hasSpeedFloat) animator.SetFloat(HASH_SPEED, 0f);
         if (hasIdleTrigger) animator.SetTrigger(HASH_IDLE_TRIGGER);
     }
 
-    private void PlayCelebrateAnimation(float duration = 1.4f)
+    private void PlaySitAnimation()
+    {
+        currentAnimState = CustomerAnimState.Sitting;
+        if (!hasAnimatorController || animator == null) return;
+
+        if (hasRunTrigger) animator.ResetTrigger(HASH_RUN_TRIGGER);
+        if (hasIsMovingBool) animator.SetBool(HASH_IS_MOVING, false);
+        if (hasSpeedFloat) animator.SetFloat(HASH_SPEED, 0f);
+        if (hasIsSittingBool) animator.SetBool(AnimatorHashContract.IsSitting, true);
+    }
+
+    private void PlayEatingAnimation()
+    {
+        currentAnimState = CustomerAnimState.Eating;
+        if (!hasAnimatorController || animator == null) return;
+
+        if (hasIsMovingBool) animator.SetBool(HASH_IS_MOVING, false);
+        if (hasIsSittingBool) animator.SetBool(AnimatorHashContract.IsSitting, true);
+    }
+
+    private void PlayCelebrateAnimation(float duration = 1.9f)
     {
         currentAnimState = CustomerAnimState.Celebrating;
         celebrateUntilTime = Time.time + duration;
@@ -35,7 +58,7 @@ public partial class CustomerAI
 
         if (hasRunTrigger) animator.ResetTrigger(HASH_RUN_TRIGGER);
         if (hasIdleTrigger) animator.ResetTrigger(HASH_IDLE_TRIGGER);
-        if (hasBlendFeelingFloat) animator.SetFloat(HASH_BLEND_FEELING, 1f); // 1.0 = Win/Happy trong char_AC
+        if (hasBlendFeelingFloat) animator.SetFloat(HASH_BLEND_FEELING, 0f); // 0.0 = Win/Happy trong char_AC (1.0 = Lose)
         if (hasFeelTrigger) animator.SetTrigger(HASH_FEEL_TRIGGER);
     }
 
@@ -45,9 +68,10 @@ public partial class CustomerAI
 
         if (isCelebrating)
         {
-            float hop = Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.12f;
+            float hop = Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.14f;
+            float cheerTilt = Mathf.Sin(Time.time * 12f) * 6f;
             visualModel.localPosition = initialVisualLocalPos + new Vector3(0f, hop, 0f);
-            visualModel.localRotation = initialVisualLocalRot;
+            visualModel.localRotation = initialVisualLocalRot * Quaternion.Euler(0f, 0f, cheerTilt);
         }
         else if (isMoving)
         {
@@ -55,7 +79,27 @@ public partial class CustomerAI
             float bob = Mathf.Abs(Mathf.Sin(procWalkTimer)) * 0.06f;
             float sway = Mathf.Sin(procWalkTimer) * 4f;
             visualModel.localPosition = initialVisualLocalPos + new Vector3(0f, bob, 0f);
-            visualModel.localRotation = initialVisualLocalRot * Quaternion.Euler(0f, 0f, sway);
+            visualModel.localRotation = initialVisualLocalRot * Quaternion.Euler(4f, 0f, sway);
+        }
+        else if (currentAnimState == CustomerAnimState.Eating)
+        {
+            // Ngồi thưởng thức trà bánh: hạ thấp người ngồi ghế, gật đầu nhấp trà định kỳ
+            float sipCycle = Mathf.Max(0f, Mathf.Sin(Time.time * 2.8f));
+            float nodPitch = sipCycle * 11f;
+            float gentleBob = Mathf.Sin(Time.time * 4.5f) * 0.012f;
+            Vector3 sitTarget = initialVisualLocalPos + new Vector3(0f, -0.18f + gentleBob, 0f);
+            Quaternion sitRot = initialVisualLocalRot * Quaternion.Euler(nodPitch, 0f, Mathf.Sin(Time.time * 1.8f) * 2.5f);
+            visualModel.localPosition = Vector3.Lerp(visualModel.localPosition, sitTarget, Time.deltaTime * 8f);
+            visualModel.localRotation = Quaternion.Slerp(visualModel.localRotation, sitRot, Time.deltaTime * 8f);
+        }
+        else if (currentAnimState == CustomerAnimState.Sitting)
+        {
+            // Ngồi chờ gọi món: hạ thấp người ngồi ghế, nghiêng nhẹ thư giãn
+            float relaxSway = Mathf.Sin(Time.time * 1.6f) * 2f;
+            Vector3 sitTarget = initialVisualLocalPos + new Vector3(0f, -0.18f, 0f);
+            Quaternion sitRot = initialVisualLocalRot * Quaternion.Euler(0f, 0f, relaxSway);
+            visualModel.localPosition = Vector3.Lerp(visualModel.localPosition, sitTarget, Time.deltaTime * 8f);
+            visualModel.localRotation = Quaternion.Slerp(visualModel.localRotation, sitRot, Time.deltaTime * 8f);
         }
         else
         {
@@ -86,7 +130,7 @@ public partial class CustomerAI
             {
                 if (UIManager.Instance != null)
                 {
-                    UIManager.Instance.ShowFloatingText("Hết bàn rồi! :(", transform.position + Vector3.up * 2f, Color.red);
+                    UIManager.Instance.ShowFloatingText("Hết bàn rồi! Chờ chút nhé.", transform.position + Vector3.up * 2f, Color.red);
                 }
                 CatCafe.Branches.StageChallengeManager.Instance?.RecordCustomerServed(0f, 0f, true, isVIP, 1);
                 yield return LeaveCafe();
@@ -126,6 +170,8 @@ public partial class CustomerAI
             }
             transform.rotation = targetRot;
         }
+
+        PlaySitAnimation();
 
         // 3. Gọi món từ thực đơn Chi Nhánh & Chờ phục vụ
         float menuPrice = basePayment;
@@ -184,10 +230,11 @@ public partial class CustomerAI
         currentTable.ServeFood();
         SoundManager.Instance?.PlayCoffeeMachine();
         TutorialManager.Instance?.OnCoffeeServed();
-        PlayCelebrateAnimation(1.2f);
+        float celebrateDuration = hasAnimatorController ? celebrateClipDuration : 1.4f;
+        PlayCelebrateAnimation(celebrateDuration);
         EnsureStatusBubble().SetOrderState($"{vipTag} Ngon tuyệt!", 1f, false);
-        yield return new WaitForSeconds(1.2f);
-        PlayIdleAnimation();
+        yield return new WaitForSeconds(celebrateDuration);
+        PlayEatingAnimation();
 
         // 4. Thưởng thức cafe & chơi với mèo (Chịu ảnh hưởng Nắng nóng ở Chi Nhánh 3 nếu thiếu vật phẩm làm mát)
         float heatStayFactor = CatCafe.Branches.BranchProgressionManager.Instance != null
@@ -198,7 +245,7 @@ public partial class CustomerAI
             UIManager.Instance?.ShowFloatingText("Nóng quá! Thiếu Quạt/Ô làm mát!", transform.position + Vector3.up * 2.1f, new Color(1f, 0.45f, 0.2f));
         }
 
-        float effectiveStay = Mathf.Max(1f, (cafeStayTime * heatStayFactor) - 1.2f);
+        float effectiveStay = Mathf.Max(1f, (cafeStayTime * heatStayFactor) - celebrateDuration);
         float enjoyElapsed = 0f;
         while (enjoyElapsed < effectiveStay)
         {
@@ -257,6 +304,7 @@ public partial class CustomerAI
         }
 
         CatCafe.Branches.BranchProgressionManager.Instance?.AddRevenueProgress(totalEarned);
+        LevelManager.Instance?.AddShiftRevenue(totalEarned);
         CatCafe.Branches.StageChallengeManager.Instance?.RecordCustomerServed(totalEarned, effectiveTip, false, isVIP, vipStarMultiplier);
 
         DailyQuestManager.Instance?.AddQuestProgress("quest_serve", 1);
@@ -296,6 +344,20 @@ public partial class CustomerAI
         currentTable = null;
 
         yield return LeaveCafe();
+    }
+
+    public void ForceLeaveTable()
+    {
+        if (currentTable != null)
+        {
+            currentTable.ReleaseSeat();
+            currentTable = null;
+        }
+        StopAllCoroutines();
+        if (gameObject.activeInHierarchy)
+        {
+            StartCoroutine(LeaveCafe());
+        }
     }
 
     private IEnumerator LeaveCafe()

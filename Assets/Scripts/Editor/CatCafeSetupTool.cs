@@ -101,11 +101,21 @@ public class CatCafeSetupTool : Editor
         CozyCafeMapBuilder.BuildCozyCafeMap();
         OpenWorldCatTownBuilder.BuildCozyCatTown();
 
-        // 3.5 Gắn nhân vật 2.5D HD-2D Anime lên Player
+        // 3.5 Đảm bảo nhân vật chính dùng mô hình 3D di chuyển tay & chân thật (gỡ Anime2DBillboardCharacter nếu còn từ bản cũ)
         PlayerMove playerMoveComp = FindFirstObjectByType<PlayerMove>();
         if (playerMoveComp != null)
         {
-            GetOrAddComponent<CatCafe.OpenWorld.Anime2DBillboardCharacter>(playerMoveComp.gameObject);
+            var oldBb = playerMoveComp.GetComponent<CatCafe.OpenWorld.Anime2DBillboardCharacter>();
+            if (oldBb != null) Undo.DestroyObjectImmediate(oldBb);
+            Transform oldPivot = playerMoveComp.transform.Find("Anime2D_BillboardPivot");
+            if (oldPivot != null) Undo.DestroyObjectImmediate(oldPivot.gameObject);
+            Transform oldShadow = playerMoveComp.transform.Find("Anime2D_GroundShadow");
+            if (oldShadow != null) Undo.DestroyObjectImmediate(oldShadow.gameObject);
+            Renderer[] playerRenderers = playerMoveComp.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < playerRenderers.Length; i++)
+            {
+                if (playerRenderers[i] != null) playerRenderers[i].enabled = true;
+            }
         }
         playgroundRoom.ResolveSceneStations();
         branchMgr.EnsureDefaultBranches();
@@ -133,7 +143,7 @@ public class CatCafeSetupTool : Editor
         customerMgr.spawnPoint = entranceObj.transform;
 
         // 5. Tự động nạp Prefab Mèo & Toàn bộ danh mục giống mèo
-        GameObject defaultCat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab");
+        GameObject defaultCat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab");
         if (defaultCat != null)
         {
             catMgr.defaultCatPrefab = defaultCat;
@@ -159,8 +169,8 @@ public class CatCafeSetupTool : Editor
         customerMgr.customerPrefabs.Clear();
         string[] chibiPaths =
         {
-            "Assets/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_01.prefab",
-            "Assets/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_02.prefab"
+            "Assets/ThirdParty/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_01.prefab",
+            "Assets/ThirdParty/Cookii Studio/3D Low-Poly Modular Chibi Everyday Citizens/Prefabs/Characters/PFB_Chibi_Demo_02.prefab"
         };
         for (int i = 0; i < chibiPaths.Length; i++)
         {
@@ -172,7 +182,7 @@ public class CatCafeSetupTool : Editor
         }
         if (customerMgr.customerPrefabs.Count == 0)
         {
-            string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/FREE/Pack_FREE_PartyCharacters/Prefabs"});
+            string[] customerGuids = AssetDatabase.FindAssets("Character_ t:Prefab", new[] { "Assets/ThirdParty/FREE/Pack_FREE_PartyCharacters/Prefabs"});
             foreach (string guid in customerGuids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -257,20 +267,21 @@ public class CatCafeSetupTool : Editor
             uiMgr.achievementUI = GetOrAddComponent<AchievementUI>(managersObj);
             GetOrAddComponent<CatCafe.UI.QuestHubUI>(managersObj);
 
-            // Dọn sạch các HUD container cũ trước khi dựng lại để không còn nút/emoji tồn dư bị chồng chữ
-            Canvas mainCanvas = FindFirstObjectByType<Canvas>();
-            if (mainCanvas != null)
+            // Dọn sạch các HUD container cũ trên TẤT CẢ Canvas trước khi dựng lại để không còn bản trùng đè chữ
+            Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            string[] staleHudNames =
             {
-                string[] staleHudNames =
-                {
-                    "TopHUD_Bar", "Bottom_ActionDock", "RightActionBar", "LeftBranchBar",
-                    "HUD_QuestTracker", "PiggyBank_Widget", "PC_ShortcutHintBar", "BreakHuiButton",
-                    "Virtual_Joystick", "NetworkQuality_Badge"
-                };
+                "TopHUD_Bar", "Bottom_ActionDock", "RightActionBar", "LeftBranchBar",
+                "HUD_QuestTracker", "PiggyBank_Widget", "PC_ShortcutHintBar", "BreakHuiButton",
+                "Virtual_Joystick", "NetworkQuality_Badge"
+            };
+            for (int c = 0; c < allCanvases.Length; c++)
+            {
+                if (allCanvases[c] == null) continue;
                 foreach (string hudName in staleHudNames)
                 {
                     Transform stale;
-                    while ((stale = mainCanvas.transform.Find(hudName)) != null)
+                    while ((stale = allCanvases[c].transform.Find(hudName)) != null)
                     {
                         DestroyImmediate(stale.gameObject);
                     }

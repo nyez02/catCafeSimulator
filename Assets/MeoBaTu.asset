@@ -15,6 +15,10 @@ MonoBehaviour:
   catName: "M\xE8o Ba T\u01B0 Tuy\u1EBFt"
   breed: "Ba T\u01B0"
   purchaseCost: 350
+  personality: Kiêu kỳ nhưng rất quấn chủ
+  favoriteDrink: Hồng Trà Bá Tước Kim Quang
+  bio: Hậu duệ dòng mèo quý tộc từng canh giữ lò bánh Hoàng Gia suốt ba đời.
+  loreQuote: Hương trà chuẩn vị thì bản miêu mới gật đầu tán thưởng.
   maxHappiness: 120
   maxHunger: 100
   baseMovementSpeed: 1.8

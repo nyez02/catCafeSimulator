@@ -25,7 +25,7 @@ Shader "CatCafe/CozyBeachOceanWater"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "Packages/unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             struct Attributes
             {
@@ -79,10 +79,17 @@ Shader "CatCafe/CozyBeachOceanWater"
                 half foamWave = shoreDist + (ripple - 0.5h) * 0.14h;
                 half foamMask = 1.0h - smoothstep(0.02h, _FoamWidth, foamWave);
 
+                // Shallow underwater caustics shimmer (pure math, WebGL 2.0 safe)
+                half c1 = sin(IN.posWS.x * 2.4 + t * 1.9 + cos(IN.posWS.z * 2.1 - t * 1.3));
+                half c2 = cos(IN.posWS.z * 2.6 - t * 1.5 + sin(IN.posWS.x * 1.9 + t * 1.1));
+                half caustic = smoothstep(0.55h, 0.98h, (c1 * c2) * 0.5h + 0.5h) * (1.0h - shoreDist * 0.65h) * 0.28h;
+
                 // Soft sunlight sparkles on crests
                 half sparkle = smoothstep(0.84h, 0.98h, r1 * r2) * _SparkleStrength;
 
-                half3 finalRgb = lerp(waterCol.rgb, _FoamColor.rgb, foamMask) + half3(1.0h, 0.96h, 0.82h) * sparkle;
+                half3 finalRgb = lerp(waterCol.rgb, _FoamColor.rgb, foamMask)
+                    + half3(0.72h, 0.96h, 1.0h) * caustic
+                    + half3(1.0h, 0.96h, 0.82h) * sparkle;
                 half finalAlpha = saturate(lerp(waterCol.a, _FoamColor.a, foamMask));
                 return half4(finalRgb, finalAlpha);
             }

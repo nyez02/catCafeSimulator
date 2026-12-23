@@ -100,11 +100,11 @@ namespace CatCafe.Data.Configs
                 {
                     branchId = GameConstants.Branches.Vintage,
                     branchNumber = 1,
-                    branchName = "Tiem Nho Dau Ngo",
+                    branchName = "Tiểu Quán Đầu Ngõ",
                     themeId = "cozy_vintage",
                     badgeLabel = "B1",
-                    description = "Quan ca phe meo am cung dau tien trong con hem nho.",
-                    specialMechanicDesc = "Co ban: Phuc vu khach, vuot ve meo va mo rong 4 ban.",
+                    description = "Quán cà phê mèo ấm cúng đầu tiên trong con hẻm nhỏ gia truyền.",
+                    specialMechanicDesc = "Cơ bản: Phục vụ khách, vuốt ve mèo và mở rộng 4 bàn.",
                     requiredStars = 0,
                     requiredRevenue = 0f,
                     initialUnlockedTables = 2,
@@ -120,20 +120,20 @@ namespace CatCafe.Data.Configs
                     completionBonusMoney = 60f,
                     menuItems = new List<BranchConfigMenuEntry>
                     {
-                        new BranchConfigMenuEntry { itemId = "espresso", displayName = "Espresso Co Dien", iconLabel = "ESP", price = 15f },
-                        new BranchConfigMenuEntry { itemId = "latte_meo", displayName = "Latte Ve Meo", iconLabel = "LAT", price = 22f },
-                        new BranchConfigMenuEntry { itemId = "croissant_bo", displayName = "Banh Sung Bo", iconLabel = "CRO", price = 18f }
+                        new BranchConfigMenuEntry { itemId = "espresso", displayName = "Hắc Phê Cổ Điển", iconLabel = "ESP", price = 15f },
+                        new BranchConfigMenuEntry { itemId = "latte_meo", displayName = "Sữa Cà Phê Dấu Trảo", iconLabel = "LAT", price = 22f },
+                        new BranchConfigMenuEntry { itemId = "croissant_bo", displayName = "Bánh Sừng Bò Bơ Vàng", iconLabel = "CRO", price = 18f }
                     }
                 },
                 new BranchConfigEntry
                 {
                     branchId = GameConstants.Branches.Sakura,
                     branchNumber = 2,
-                    branchName = "Vuon Tra Anh Dao",
+                    branchName = "Vườn Trà Anh Đào",
                     themeId = "sakura_zen",
                     badgeLabel = "B2",
-                    description = "Khong gian tra dao thanh tinh duoi tan hoa anh dao.",
-                    specialMechanicDesc = "Goc Ghi Dấu Lưu Niệm: Tuong tac nhan them Kim Cuong Meo.",
+                    description = "Không gian trà đạo thanh tịnh dưới tán hoa anh đào rơi nhẹ.",
+                    specialMechanicDesc = "Góc Ghi Dấu Lưu Niệm: Tương tác nhận thêm Ngọc Trảo.",
                     requiredStars = 3,
                     requiredRevenue = 500f,
                     initialUnlockedTables = 3,
@@ -150,20 +150,20 @@ namespace CatCafe.Data.Configs
                     hasCheckInCorner = true,
                     menuItems = new List<BranchConfigMenuEntry>
                     {
-                        new BranchConfigMenuEntry { itemId = "matcha_latte", displayName = "Matcha Latte", iconLabel = "MAT", price = 28f },
-                        new BranchConfigMenuEntry { itemId = "sakura_mochi", displayName = "Banh Mochi Anh Dao", iconLabel = "MOC", price = 32f },
-                        new BranchConfigMenuEntry { itemId = "houjicha_tea", displayName = "Tra Houjicha Rang", iconLabel = "HOU", price = 26f }
+                        new BranchConfigMenuEntry { itemId = "matcha_latte", displayName = "Lục Trà Anh Đào Sương Sữa", iconLabel = "MAT", price = 28f },
+                        new BranchConfigMenuEntry { itemId = "sakura_mochi", displayName = "Bánh Nếp Hoa Đào", iconLabel = "MOC", price = 32f },
+                        new BranchConfigMenuEntry { itemId = "houjicha_tea", displayName = "Hồng Trà Rang Thanh Hương", iconLabel = "HOU", price = 26f }
                     }
                 },
                 new BranchConfigEntry
                 {
                     branchId = GameConstants.Branches.Beach,
                     branchNumber = 3,
-                    branchName = "Quan Ca Phe Bai Bien",
+                    branchName = "Hải Phong Trà Quán",
                     themeId = "tropical_beach",
                     badgeLabel = "B3",
-                    description = "Quan ven bien ruc nang voi do uong nhiet doi mat lanh.",
-                    specialMechanicDesc = "Nang Nong: Kich hoat may lam mat de giu khach va meo vui ve.",
+                    description = "Quán ven biển rực nắng với thức uống nhiệt đới mát lạnh.",
+                    specialMechanicDesc = "Nắng Nóng: Kích hoạt bảo vật làm mát để giữ khách và mèo hoan hỉ.",
                     requiredStars = 6,
                     requiredRevenue = 1500f,
                     initialUnlockedTables = 4,
@@ -180,20 +180,20 @@ namespace CatCafe.Data.Configs
                     hasHeatwaveMechanic = true,
                     menuItems = new List<BranchConfigMenuEntry>
                     {
-                        new BranchConfigMenuEntry { itemId = "cold_brew_coconut", displayName = "Cold Brew Dua Tuoi", iconLabel = "CLD", price = 36f },
-                        new BranchConfigMenuEntry { itemId = "mango_smoothie", displayName = "Sinh To Xoai Bien", iconLabel = "MNG", price = 42f },
-                        new BranchConfigMenuEntry { itemId = "passion_soda", displayName = "Soda Chanh Day", iconLabel = "PAS", price = 34f }
+                        new BranchConfigMenuEntry { itemId = "cold_brew_coconut", displayName = "Cà Phê Dừa Hải Phong", iconLabel = "CLD", price = 36f },
+                        new BranchConfigMenuEntry { itemId = "mango_smoothie", displayName = "Sinh Tố Xoài Nắng Biển", iconLabel = "MNG", price = 42f },
+                        new BranchConfigMenuEntry { itemId = "passion_soda", displayName = "Trà Chanh Dây Sủi Bọt", iconLabel = "PAS", price = 34f }
                     }
                 },
                 new BranchConfigEntry
                 {
                     branchId = GameConstants.Branches.Royal,
                     branchNumber = 4,
-                    branchName = "Tiem Banh Hoang Gia",
+                    branchName = "Tiệm Bánh Hoàng Gia",
                     themeId = "royal_patisserie",
                     badgeLabel = "B4",
-                    description = "Phong tra kieu Phap sang trong voi banh ngot thuong hang.",
-                    specialMechanicDesc = "VIP Nha Phe Binh: Meo quy toc vui ve nhan doi tip.",
+                    description = "Phòng trà quý tộc sang trọng với bánh ngọt thượng hạng.",
+                    specialMechanicDesc = "Giám Thẩm Quan VIP: Mèo quý tộc hoan hỉ nhân đôi lộc thưởng.",
                     requiredStars = 9,
                     requiredRevenue = 3500f,
                     initialUnlockedTables = 5,
@@ -210,20 +210,20 @@ namespace CatCafe.Data.Configs
                     hasRoyalCriticVIP = true,
                     menuItems = new List<BranchConfigMenuEntry>
                     {
-                        new BranchConfigMenuEntry { itemId = "royal_macaron", displayName = "Set Macaron Hoang Gia", iconLabel = "MAC", price = 52f },
-                        new BranchConfigMenuEntry { itemId = "earl_grey_gold", displayName = "Tra Ba Tuoc Dat Vang", iconLabel = "TEA", price = 60f },
-                        new BranchConfigMenuEntry { itemId = "truffle_tiramisu", displayName = "Tiramisu Truffle", iconLabel = "TIR", price = 56f }
+                        new BranchConfigMenuEntry { itemId = "royal_macaron", displayName = "Bánh Hạnh Nhân Hoàng Gia", iconLabel = "MAC", price = 52f },
+                        new BranchConfigMenuEntry { itemId = "earl_grey_gold", displayName = "Hồng Trà Bá Tước Kim Quang", iconLabel = "TEA", price = 60f },
+                        new BranchConfigMenuEntry { itemId = "truffle_tiramisu", displayName = "Bánh Kem Tiramisu Hoàng Kim", iconLabel = "TIR", price = 56f }
                     }
                 },
                 new BranchConfigEntry
                 {
                     branchId = GameConstants.Branches.Penthouse,
                     branchNumber = 5,
-                    branchName = "Penthouse Tren May",
+                    branchName = "Vân Đỉnh Trà Các",
                     themeId = "skyline_penthouse",
                     badgeLabel = "B5",
-                    description = "Tiem ca phe meo dinh cao tren tang thuong thanh pho.",
-                    specialMechanicDesc = "Dạ Tiệc Tinh Tú: Kich hoat su kien x3 doanh thu toan quan.",
+                    description = "Tiệm trà mèo đỉnh cao trên tầng mây nhìn xuống toàn thành phố.",
+                    specialMechanicDesc = "Dạ Tiệc Tinh Tú: Kích hoạt sự kiện x3 doanh thu toàn quán.",
                     requiredStars = 12,
                     requiredRevenue = 7000f,
                     initialUnlockedTables = 6,
@@ -240,9 +240,9 @@ namespace CatCafe.Data.Configs
                     hasNightGalaEvent = true,
                     menuItems = new List<BranchConfigMenuEntry>
                     {
-                        new BranchConfigMenuEntry { itemId = "skyline_gold_latte", displayName = "Skyline Gold Latte", iconLabel = "SKY", price = 75f },
-                        new BranchConfigMenuEntry { itemId = "gala_champagne_tea", displayName = "Tra Gala Thuong Hang", iconLabel = "GAL", price = 90f },
-                        new BranchConfigMenuEntry { itemId = "starlight_parfait", displayName = "Parfait Anh Sao", iconLabel = "PAR", price = 82f }
+                        new BranchConfigMenuEntry { itemId = "skyline_gold_latte", displayName = "Cà Phê Kim Quang Vân Đỉnh", iconLabel = "SKY", price = 75f },
+                        new BranchConfigMenuEntry { itemId = "gala_champagne_tea", displayName = "Trà Dạ Tiệc Tinh Tú", iconLabel = "GAL", price = 90f },
+                        new BranchConfigMenuEntry { itemId = "starlight_parfait", displayName = "Bánh Kem Ly Ánh Sao", iconLabel = "PAR", price = 82f }
                     }
                 }
             };

@@ -58,6 +58,29 @@ public class GameSaveData
     // Bảo toàn & Chống giả mạo dữ liệu Cloud Save / Bảng Vàng (tương thích ngược với save cũ)
     public string integrityHash = "";
     public float totalPlayTimeSeconds = 0f;
+
+    // Thành tựu & Nhiệm vụ ngày (tương thích ngược với save cũ)
+    public List<AchievementSaveRecord> achievementRecords = new List<AchievementSaveRecord>();
+    public List<DailyQuestSaveRecord> dailyQuestRecords = new List<DailyQuestSaveRecord>();
+    public string lastQuestDateStr = "";
+    public int dailyActivityPoints = 0;
+    public List<int> claimedDailyMilestones = new List<int>();
+}
+
+[System.Serializable]
+public class AchievementSaveRecord
+{
+    public string id;
+    public int currentProgress;
+    public bool isClaimed;
+}
+
+[System.Serializable]
+public class DailyQuestSaveRecord
+{
+    public string id;
+    public int currentCount;
+    public bool isClaimed;
 }
 
 public partial class SaveManager : PersistentSingleton<SaveManager>
@@ -149,6 +172,19 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
 
     private void SaveGameInternal(bool forceCloudSync)
     {
+        // Bảo vệ dữ liệu cá nhân: không ghi đè save khi đang ghé thăm quán bạn bè hoặc đang là khách trong phòng Co-op
+        if (CatCafe.Social.FriendManager.Instance != null && CatCafe.Social.FriendManager.Instance.isVisitingFriend)
+        {
+            return;
+        }
+        if (CatCafe.Multiplayer.OnlineSessionManager.Instance != null
+            && CatCafe.Multiplayer.OnlineSessionManager.Instance.IsOnlineActive
+            && Unity.Netcode.NetworkManager.Singleton != null
+            && !Unity.Netcode.NetworkManager.Singleton.IsServer)
+        {
+            return;
+        }
+
         GameSaveData previousSnapshot = lastVerifiedSnapshot ?? currentLocalData;
         GameSaveData data = new GameSaveData();
 
@@ -201,16 +237,16 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
             data.tutorialCompleted = (TutorialManager.Instance.currentStep == TutorialStep.Completed) || !TutorialManager.Instance.isTutorialActive;
         }
 
-        // 8. Nội thất trang trí
+        // 8. Nội thất trang trí (clone để tránh reference aliasing)
         if (DecorationManager.Instance != null)
         {
-            data.unlockedDecorations = DecorationManager.Instance.unlockedDecorationIds;
+            data.unlockedDecorations = new List<string>(DecorationManager.Instance.unlockedDecorationIds);
         }
 
-        // 9. Nhân viên mèo đã thuê & Giá bàn
+        // 9. Nhân viên mèo đã thuê & Giá bàn (clone để tránh reference aliasing)
         if (StaffManager.Instance != null)
         {
-            data.hiredStaffIds = StaffManager.Instance.hiredStaffIds;
+            data.hiredStaffIds = new List<string>(StaffManager.Instance.hiredStaffIds);
             data.staffStaminaList.Clear();
             foreach (var st in StaffManager.Instance.GetActiveStaffInstances())
             {
@@ -259,6 +295,7 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
         {
             data.gachaState = CatCafe.Gacha.CatGachaManager.Instance.ExportState();
         }
+        CaptureAchievementsAndQuests(data);
         if (CatManager.Instance != null)
         {
             data.catProgressList.Clear();

@@ -1,7 +1,72 @@
+using CatCafe.Animation;
 using UnityEngine;
 
 public partial class CatAI
 {
+    private bool hasIsMovingParam;
+    private bool hasSpeedParam;
+    private float eatClipDuration = 1f;
+    private float greetClipDuration = 1f;
+
+    private void CacheAnimatorCapabilities()
+    {
+        if (animator == null) return;
+        if (animator.runtimeAnimatorController == null)
+        {
+            RuntimeAnimatorController catAc = Resources.Load<RuntimeAnimatorController>("Animations/Cat_GrandAnimator");
+            if (catAc != null)
+            {
+                animator.runtimeAnimatorController = catAc;
+            }
+        }
+        if (animator.runtimeAnimatorController == null) return;
+
+        hasIsMovingParam = false;
+        hasSpeedParam = false;
+        foreach (AnimatorControllerParameter param in animator.parameters)
+        {
+            if (param.nameHash == AnimatorHashContract.IsMoving && param.type == AnimatorControllerParameterType.Bool)
+                hasIsMovingParam = true;
+            else if (param.nameHash == AnimatorHashContract.Speed && param.type == AnimatorControllerParameterType.Float)
+                hasSpeedParam = true;
+        }
+
+        AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            AnimationClip clip = clips[i];
+            if (clip == null || clip.length <= 0.05f) continue;
+            if (clip.name.Contains("Eat")) eatClipDuration = clip.length;
+            else if (clip.name.Contains("Greeting")) greetClipDuration = clip.length;
+        }
+    }
+
+    private void UpdateLocomotionParams(bool isMoving, float speed)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        if (hasIsMovingParam) animator.SetBool(AnimatorHashContract.IsMoving, isMoving);
+        if (hasSpeedParam) animator.SetFloat(AnimatorHashContract.Speed, isMoving ? speed : 0f);
+    }
+
+    private void PlayLocomotionAnimation(int fallbackStateHash)
+    {
+        if (hasIsMovingParam && hasSpeedParam) return;
+        PlayAnimation(fallbackStateHash);
+    }
+
+    private bool HasState(int stateHash)
+    {
+        return animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, stateHash);
+    }
+
+    private void PlayAnimation(int stateHash)
+    {
+        if (HasState(stateHash))
+        {
+            animator.CrossFade(stateHash, 0.2f);
+        }
+    }
+
     private void ApplyCozyCatVisualPolish()
     {
         Shader rimShader = Shader.Find("CatCafe/CozyCatRimLit");

@@ -26,6 +26,12 @@ public static class CatCafeBatchSetup
             // 0b. Đảm bảo bộ ScriptableObject Config mặc định tồn tại trong Assets/Resources/Configs/
             EnsureDefaultConfigAssets();
 
+            // 0b2. Gom các asset pack bên ngoài vào Assets/ThirdParty/ (giữ nguyên GUID)
+            CatCafe.EditorTools.CatCafeThirdPartyOrganizer.EnsureOrganized();
+
+            // 0c. Dựng bộ Animation Suite (3 Grand AnimatorControllers + Clips + UpperBody Mask)
+            CatCafe.EditorTools.CatCafeAnimationSuiteBuilder.BuildOrUpdateAnimationSuite();
+
             // 1. Đảm bảo TMP Essential Resources tồn tại
             if (!AssetDatabase.IsValidFolder("Assets/TextMesh Pro"))
             {

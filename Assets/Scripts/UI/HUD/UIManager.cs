@@ -302,15 +302,39 @@ public partial class UIManager : MonoSingleton<UIManager>
         }
         else if (Keyboard.current.tabKey.wasPressedThisFrame)
         {
-            OnToggleShopButtonClicked();
+            CatCafe.UI.SanctuaryHubUI.Toggle();
         }
-        else if (Keyboard.current.bKey.wasPressedThisFrame)
+        else if (Keyboard.current.mKey.wasPressedThisFrame)
         {
-            OnOpenBranchSelectClicked();
+            CatCafe.UI.WorldMapUI.Toggle();
+        }
+        else if (Keyboard.current.gKey.wasPressedThisFrame)
+        {
+            OnOpenGachaClicked();
         }
         else if (Keyboard.current.jKey.wasPressedThisFrame)
         {
             OnToggleDailyQuestButtonClicked();
+        }
+        else if (Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            OnOpenFriendsButtonClicked();
+        }
+        else if (Keyboard.current.slashKey.wasPressedThisFrame && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed))
+        {
+            CatCafe.UI.PlayGuideOverlayUI.Show();
+        }
+        else if (Keyboard.current.pKey.wasPressedThisFrame)
+        {
+            OnPauseButtonClicked();
+        }
+        else if (Keyboard.current.uKey.wasPressedThisFrame)
+        {
+            OnOpenMenuUpgradeClicked();
+        }
+        else if (Keyboard.current.cKey.wasPressedThisFrame)
+        {
+            OnToggleCatAlbumButtonClicked();
         }
     }
 
@@ -351,6 +375,10 @@ public partial class UIManager : MonoSingleton<UIManager>
         if (AchievementManager.Instance != null) AchievementManager.Instance.OnAchievementsUpdated -= RefreshActionBadges;
         if (DailyRewardManager.Instance != null) DailyRewardManager.Instance.OnDailyRewardUpdated -= RefreshActionBadges;
         if (GiftManager.Instance != null) GiftManager.Instance.OnMailboxUpdated -= RefreshActionBadges;
+        if (CatCafe.Multiplayer.OnlineSessionManager.Instance != null)
+            CatCafe.Multiplayer.OnlineSessionManager.Instance.OnOnlineStateChanged -= RefreshOnlineStatusPill;
+        if (CatCafe.Multiplayer.CafeNetworkState.Instance != null)
+            CatCafe.Multiplayer.CafeNetworkState.Instance.OnSharedStateUpdated -= RefreshOnlineStatusPill;
     }
 
 }

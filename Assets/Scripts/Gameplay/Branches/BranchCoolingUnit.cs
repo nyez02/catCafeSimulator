@@ -41,6 +41,8 @@ namespace CatCafe.Branches
 
         private void OnMouseDown()
         {
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+                return;
             ActivateCoolingPulse();
         }
 
@@ -57,7 +59,7 @@ namespace CatCafe.Branches
             {
                 string actor = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Partner";
                 CatCafe.Multiplayer.CafeNetworkState.Instance.RequestCoopActivateCoolingRpc(
-                    new Unity.Collections.FixedString64Bytes(actor), transform.position);
+                    new Unity.Collections.FixedString64Bytes(CatCafe.Multiplayer.NetworkPlayerController.TrimForFixed64(actor)), transform.position);
                 return;
             }
 

@@ -132,11 +132,17 @@ namespace CatCafe.Social
             OnCafeVisitEnded?.Invoke();
         }
 
+        private float _lastVisitorInteractionTime = -10f;
+
         /// <summary>
         /// Ghi lại khi khách ghé thăm vuốt ve hoặc cho mèo ăn
         /// </summary>
         public void RecordVisitorInteraction(string catName, string actionType)
         {
+            if (!isVisitingFriend) return;
+            if (Time.unscaledTime - _lastVisitorInteractionTime < 1.0f) return;
+            _lastVisitorInteractionTime = Time.unscaledTime;
+
             var log = new VisitorInteraction
             {
                 visitorId = myFriendCode,
@@ -154,7 +160,7 @@ namespace CatCafe.Social
             }
 
             DailyQuestManager.Instance?.AddQuestProgress("quest_coop_pet", 1);
-            ToastManager.Instance?.ShowToast($"Đã {(actionType == "pet" ? "vuốt ve" : "cho ăn")} bé {catName} giúp bạn! +1 ", "");
+            ToastManager.Instance?.ShowToast($"Đã {(actionType == "pet" ? "vuốt ve" : "cho ăn")} bé {catName} giúp bạn! +1 Ngọc Trảo", "[OK]");
         }
 
         private void SaveFriendsCache()

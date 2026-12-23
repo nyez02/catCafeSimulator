@@ -81,13 +81,13 @@ namespace CatCafe.Data.Configs
             {
                 dailyRewards = new List<DailyRewardConfigEntry>
                 {
-                    new DailyRewardConfigEntry { day = 1, rewardName = "$100 Khoi nghiep", rewardMoney = 100f, rewardGems = 5 },
-                    new DailyRewardConfigEntry { day = 2, rewardName = "15 Kim Cuong Meo", rewardMoney = 50f, rewardGems = 15 },
-                    new DailyRewardConfigEntry { day = 3, rewardName = "Thuc An Meo Hoang Gia", rewardMoney = 150f, rewardGems = 10 },
-                    new DailyRewardConfigEntry { day = 4, rewardName = "$250 Doanh Thu", rewardMoney = 250f, rewardGems = 15 },
-                    new DailyRewardConfigEntry { day = 5, rewardName = "30 Kim Cuong Meo", rewardMoney = 100f, rewardGems = 30 },
-                    new DailyRewardConfigEntry { day = 6, rewardName = "$500 Quy Mo Quan", rewardMoney = 500f, rewardGems = 25 },
-                    new DailyRewardConfigEntry { day = 7, rewardName = "JACKPOT: $1000 & 50 Gems", rewardMoney = 1000f, rewardGems = 50 }
+                    new DailyRewardConfigEntry { day = 1, rewardName = "100 Kim Xu Khởi Nghiệp", rewardMoney = 100f, rewardGems = 5 },
+                    new DailyRewardConfigEntry { day = 2, rewardName = "15 Ngọc Trảo Linh Miêu", rewardMoney = 50f, rewardGems = 15 },
+                    new DailyRewardConfigEntry { day = 3, rewardName = "Thức Ăn Mèo Hoàng Gia", rewardMoney = 150f, rewardGems = 10 },
+                    new DailyRewardConfigEntry { day = 4, rewardName = "250 Kim Xu Doanh Thu", rewardMoney = 250f, rewardGems = 15 },
+                    new DailyRewardConfigEntry { day = 5, rewardName = "30 Ngọc Trảo Linh Miêu", rewardMoney = 100f, rewardGems = 30 },
+                    new DailyRewardConfigEntry { day = 6, rewardName = "500 Kim Xu Quy Mô Quán", rewardMoney = 500f, rewardGems = 25 },
+                    new DailyRewardConfigEntry { day = 7, rewardName = "Đại Lễ: 1000 Kim Xu & 50 Ngọc Trảo", rewardMoney = 1000f, rewardGems = 50 }
                 };
             }
 
@@ -95,12 +95,14 @@ namespace CatCafe.Data.Configs
             {
                 dailyQuests = new List<DailyQuestConfigEntry>
                 {
-                    new DailyQuestConfigEntry { id = "quest_serve", title = "Phuc vu 5 luot khach cafe", targetCount = 5, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 25 },
-                    new DailyQuestConfigEntry { id = "quest_pet", title = "Vuot ve meo cung 5 lan", targetCount = 5, rewardMoney = 100f, rewardGems = 5, activityPointsReward = 25 },
-                    new DailyQuestConfigEntry { id = "quest_visit_friend", title = "Ghe tham 1 quan cafe cua ban be", targetCount = 1, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 20 },
-                    new DailyQuestConfigEntry { id = "quest_coop_pet", title = "Vuot ve meo Co-op 2 lan", targetCount = 2, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25 },
-                    new DailyQuestConfigEntry { id = "quest_gift", title = "Gui 1 hop qua ket than cho ban", targetCount = 1, rewardMoney = 120f, rewardGems = 5, activityPointsReward = 15 },
-                    new DailyQuestConfigEntry { id = "quest_hui", title = "Tich luy $50 vao Hu Hui Meo", targetCount = 50, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25 }
+                    new DailyQuestConfigEntry { id = "quest_serve", title = "Phục vụ 5 lượt khách trà quán", targetCount = 5, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 25 },
+                    new DailyQuestConfigEntry { id = "quest_pet", title = "Vuốt ve mèo cưng 5 lần", targetCount = 5, rewardMoney = 100f, rewardGems = 5, activityPointsReward = 25 },
+                    new DailyQuestConfigEntry { id = "quest_visit_friend", title = "Ghé thăm 1 trà quán bằng hữu", targetCount = 1, rewardMoney = 150f, rewardGems = 5, activityPointsReward = 20 },
+                    new DailyQuestConfigEntry { id = "quest_coop_pet", title = "Vuốt ve mèo Đồng Tâm 2 lần", targetCount = 2, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25 },
+                    new DailyQuestConfigEntry { id = "quest_gift", title = "Gửi 1 hộp quà kết thân cho bằng hữu", targetCount = 1, rewardMoney = 120f, rewardGems = 5, activityPointsReward = 15 },
+                    new DailyQuestConfigEntry { id = "quest_hui", title = "Tích lũy 50 Kim Xu vào Hũ Tụ Bảo", targetCount = 50, rewardMoney = 200f, rewardGems = 10, activityPointsReward = 25 },
+                    new DailyQuestConfigEntry { id = "quest_chat", title = "Gửi 1 lời chào trên kênh trà quán", targetCount = 1, rewardMoney = 80f, rewardGems = 3, activityPointsReward = 10 },
+                    new DailyQuestConfigEntry { id = "quest_friend", title = "Kết giao 1 bằng hữu mới", targetCount = 1, rewardMoney = 120f, rewardGems = 5, activityPointsReward = 15 }
                 };
             }
 

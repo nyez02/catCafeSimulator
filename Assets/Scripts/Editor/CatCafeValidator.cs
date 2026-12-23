@@ -380,7 +380,7 @@ public static class CatCafeValidator
         {
             ValidateCanvasScaler(GameConstants.Scenes.CafeScene, canvas, errors);
             if (canvas.transform.Find("TopHUD_Bar") == null) errors.Add("[CafeScene] Canvas thiếu TopHUD_Bar.");
-            if (canvas.transform.Find("Bottom_ActionDock") == null) errors.Add("[CafeScene] Canvas thiếu Bottom_ActionDock.");
+            if (UnityEngine.Object.FindFirstObjectByType<CatCafe.UI.OpenWorldMinimapHUD>() == null) errors.Add("[CafeScene] Scene thiếu OpenWorld_MinimapHUD.");
             if (canvas.transform.Find("HUD_QuestTracker") == null) errors.Add("[CafeScene] Canvas thiếu HUD_QuestTracker.");
         }
 

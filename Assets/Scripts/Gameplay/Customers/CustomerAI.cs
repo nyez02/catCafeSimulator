@@ -1,4 +1,5 @@
 using System.Collections;
+using CatCafe.Animation;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -20,11 +21,15 @@ public partial class CustomerAI : MonoBehaviour
     private bool hasBlendFeelingFloat;
     private bool hasIsMovingBool;
     private bool hasSpeedFloat;
+    private bool hasIsSittingBool;
+    private float celebrateClipDuration = 1.9f;
 
     private enum CustomerAnimState
     {
         Idle,
         Walking,
+        Sitting,
+        Eating,
         Celebrating
     }
 
@@ -122,6 +127,7 @@ public partial class CustomerAI : MonoBehaviour
         hasBlendFeelingFloat = false;
         hasIsMovingBool = false;
         hasSpeedFloat = false;
+        hasIsSittingBool = false;
 
         foreach (AnimatorControllerParameter param in animator.parameters)
         {
@@ -137,6 +143,18 @@ public partial class CustomerAI : MonoBehaviour
                 hasIsMovingBool = true;
             else if (param.nameHash == HASH_SPEED && param.type == AnimatorControllerParameterType.Float)
                 hasSpeedFloat = true;
+            else if (param.nameHash == AnimatorHashContract.IsSitting && param.type == AnimatorControllerParameterType.Bool)
+                hasIsSittingBool = true;
+        }
+
+        AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            if (clips[i] != null && clips[i].name.Contains("Win") && clips[i].length > 0.1f)
+            {
+                celebrateClipDuration = clips[i].length;
+                break;
+            }
         }
     }
 
@@ -431,6 +449,7 @@ public partial class CustomerAI : MonoBehaviour
         if (hasRunTrigger) animator.ResetTrigger(HASH_RUN_TRIGGER);
         if (hasFeelTrigger) animator.ResetTrigger(HASH_FEEL_TRIGGER);
         if (hasIsMovingBool) animator.SetBool(HASH_IS_MOVING, false);
+        if (hasIsSittingBool) animator.SetBool(AnimatorHashContract.IsSitting, false);
         if (hasSpeedFloat) animator.SetFloat(HASH_SPEED, 0f);
         if (hasIdleTrigger) animator.SetTrigger(HASH_IDLE_TRIGGER);
     }

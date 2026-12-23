@@ -1,3 +1,4 @@
+using CatCafe.Animation;
 using UnityEngine;
 using TMPro;
 
@@ -37,8 +38,17 @@ namespace CatCafe.OpenWorld
         private TextMeshPro _statusBadgeText;
         private TextMeshPro _emoteText;
         private float _emoteTimer;
+        private PlayerActionKind _activeAction = PlayerActionKind.None;
+        private PlayerActionKind _lastTriggeredAction = PlayerActionKind.None;
+        private float _actionTimer;
+        private float _actionDuration = 0.65f;
+        private byte _localActionSequence;
+        private byte _lastSyncedRemoteSeq;
 
         public float CurrentFacingSign => _facingSign;
+        public PlayerActionKind CurrentAction => _actionTimer > 0f ? _activeAction : PlayerActionKind.None;
+        public PlayerActionKind LastTriggeredAction => _lastTriggeredAction;
+        public byte ActionSequence => _localActionSequence;
 
         private void Start()
         {
@@ -181,6 +191,26 @@ namespace CatCafe.OpenWorld
             _remoteMoveState = moveState;
         }
 
+        public void SetRemoteActionState(PlayerActionKind action, byte sequence)
+        {
+            if (sequence == 0 || sequence == _lastSyncedRemoteSeq) return;
+            _lastSyncedRemoteSeq = sequence;
+            if (action != PlayerActionKind.None)
+            {
+                TriggerAction(action);
+            }
+        }
+
+        public void TriggerAction(PlayerActionKind action, float duration = 0.65f)
+        {
+            if (action == PlayerActionKind.None) return;
+            _activeAction = action;
+            _lastTriggeredAction = action;
+            _actionDuration = Mathf.Max(0.25f, duration);
+            _actionTimer = _actionDuration;
+            _localActionSequence = (byte)(_localActionSequence >= 254 ? 1 : _localActionSequence + 1);
+        }
+
         public void SetOutfitAccent(Color tintColor)
         {
             if (_spriteMaterial == null) return;
@@ -259,11 +289,56 @@ namespace CatCafe.OpenWorld
             float breath = Mathf.Sin(Time.time * 2.4f) * 0.025f * (1f - _moveBlend);
             float squash = 1f + Mathf.Cos(_hopPhase * 2f) * 0.06f * _moveBlend;
 
-            float signedScaleX = Mathf.Sign(_currentScaleX) * Mathf.Max(0.15f, Mathf.Abs(_currentScaleX)) * _baseSpriteWidth;
-            _spriteQuad.localScale = new Vector3(signedScaleX, spriteHeight * (squash + breath), 1f);
-            _spriteQuad.localPosition = new Vector3(0f, spriteHeight * 0.5f + hopY, 0f);
+            EvaluateActionPose(out float actionY, out float actionScaleX, out float actionScaleY, out float actionTiltZ);
+
+            float signedScaleX = Mathf.Sign(_currentScaleX) * Mathf.Max(0.15f, Mathf.Abs(_currentScaleX)) * _baseSpriteWidth * actionScaleX;
+            _spriteQuad.localScale = new Vector3(signedScaleX, spriteHeight * (squash + breath) * actionScaleY, 1f);
+            _spriteQuad.localPosition = new Vector3(0f, spriteHeight * 0.5f + hopY + actionY, 0f);
+            _spriteQuad.localRotation = Quaternion.Euler(0f, 0f, actionTiltZ * Mathf.Sign(_currentScaleX));
 
             UpdateEmoteTimer();
+        }
+
+        private void EvaluateActionPose(out float offsetY, out float scaleXMult, out float scaleYMult, out float tiltZDeg)
+        {
+            offsetY = 0f;
+            scaleXMult = 1f;
+            scaleYMult = 1f;
+            tiltZDeg = 0f;
+
+            if (_actionTimer <= 0f || _activeAction == PlayerActionKind.None)
+            {
+                _activeAction = PlayerActionKind.None;
+                return;
+            }
+
+            _actionTimer = Mathf.Max(0f, _actionTimer - Time.deltaTime);
+            float p = 1f - (_actionTimer / Mathf.Max(0.01f, _actionDuration));
+            float arch = Mathf.Sin(p * Mathf.PI);
+
+            switch (_activeAction)
+            {
+                case PlayerActionKind.Serve:
+                    offsetY = arch * 0.12f;
+                    scaleYMult = 1f + arch * 0.08f;
+                    tiltZDeg = -arch * 9f;
+                    break;
+                case PlayerActionKind.Pet:
+                    offsetY = -arch * 0.09f;
+                    scaleYMult = 1f - arch * 0.10f;
+                    tiltZDeg = Mathf.Sin(p * Mathf.PI * 3f) * 7f;
+                    break;
+                case PlayerActionKind.Forage:
+                    offsetY = -arch * 0.14f;
+                    scaleYMult = 1f - arch * 0.14f;
+                    tiltZDeg = -arch * 12f;
+                    break;
+                case PlayerActionKind.Emote:
+                    offsetY = arch * 0.22f;
+                    scaleXMult = 1f + arch * 0.06f;
+                    tiltZDeg = Mathf.Sin(p * Mathf.PI * 2f) * 10f;
+                    break;
+            }
         }
 
         private void UpdateEmoteTimer()

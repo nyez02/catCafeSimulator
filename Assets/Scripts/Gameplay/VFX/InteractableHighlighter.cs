@@ -27,8 +27,24 @@ namespace CatCafe.VFX
             _mpb = new MaterialPropertyBlock();
         }
 
-        private void OnMouseEnter() => _isHovered = true;
+        private void OnMouseEnter()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+                return;
+            _isHovered = true;
+        }
+
         private void OnMouseExit() => _isHovered = false;
+
+        private void OnDisable()
+        {
+            _isHovered = false;
+            if (_currentIntensity > 0f)
+            {
+                _currentIntensity = 0f;
+                ApplyHighlight(0f);
+            }
+        }
 
         private void Update()
         {
@@ -54,7 +70,7 @@ namespace CatCafe.VFX
             for (int i = 0; i < _renderers.Length; i++)
             {
                 Renderer r = _renderers[i];
-                if (r == null) continue;
+                if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is SpriteRenderer) continue;
                 r.GetPropertyBlock(_mpb);
                 _mpb.SetFloat(PropHighlightIntensity, intensity);
                 _mpb.SetColor(PropOutlineColor, highlightColor);

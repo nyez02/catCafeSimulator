@@ -12,7 +12,7 @@ public partial class SaveManager
             MoneyManager.Instance.LoadMoney(data.currentMoney);
         }
 
-        if (GameManager.Instance != null && data.pawGems > 0)
+        if (GameManager.Instance != null && data.pawGems >= 0)
         {
             GameManager.Instance.pawGems = data.pawGems;
             GameManager.Instance.AddGems(0);
@@ -65,12 +65,12 @@ public partial class SaveManager
 
         if (DecorationManager.Instance != null && data.unlockedDecorations != null)
         {
-            DecorationManager.Instance.unlockedDecorationIds = data.unlockedDecorations;
+            DecorationManager.Instance.unlockedDecorationIds = new System.Collections.Generic.List<string>(data.unlockedDecorations);
         }
 
         if (StaffManager.Instance != null && data.hiredStaffIds != null)
         {
-            StaffManager.Instance.hiredStaffIds = data.hiredStaffIds;
+            StaffManager.Instance.hiredStaffIds = new System.Collections.Generic.List<string>(data.hiredStaffIds);
             if (data.staffStaminaList != null)
             {
                 foreach (var stRec in data.staffStaminaList)
@@ -139,6 +139,7 @@ public partial class SaveManager
         {
             CatCafe.Gacha.CatGachaManager.Instance.ImportState(data.gachaState);
         }
+        RestoreAchievementsAndQuests(data);
 
         CheckOfflineEarnings(data);
     }

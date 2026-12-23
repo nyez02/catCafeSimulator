@@ -92,6 +92,11 @@ mono_crash.*
 
 # Local tooling & OS junk
 .playwright-mcp/
+pw_*.png
+graphify-out/.graphify_*
+graphify-out/cache/
+graphify-out/graph.html
+graphify-out/graph.json
 .DS_Store
 Thumbs.db
 *.swp

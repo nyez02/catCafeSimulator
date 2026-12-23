@@ -41,31 +41,40 @@ namespace CatCafe.UI
             SetScale("RightActionBar", sideScale);
             SetScale("Bottom_ActionDock", isPortraitMobile ? 0.52f : 1f);
             SetScale("PiggyBank_Widget", isPortraitMobile ? 0.62f : 1f);
+            SetScale("OpenWorld_MinimapHUD", isPortraitMobile ? 0.64f : 1f);
             SetScale("NetworkQuality_Badge", isPortraitMobile ? 0.72f : 1f);
             SetScale("Virtual_Joystick", isPortraitMobile ? 0.76f : 1f);
+
+            if (OpenWorldMinimapHUD.Instance != null)
+            {
+                RectTransform mmRt = OpenWorldMinimapHUD.Instance.GetComponent<RectTransform>();
+                if (mmRt != null)
+                {
+                    mmRt.anchoredPosition = isPortraitMobile ? new Vector2(18f, 254f) : new Vector2(18f, 146f);
+                }
+            }
 
             Transform topHud = transform.Find("TopHUD_Bar");
             if (topHud != null)
             {
-                SetChildActive(topHud, "CatsPill", !isPortraitMobile);
-                SetChildActive(topHud, "TablesPill", !isPortraitMobile);
-                SetChildActive(topHud, "TimerPill", !isPortraitMobile);
-                SetChildActive(topHud, "BranchPill", !isPortraitMobile);
-
-                LayoutElement[] les = topHud.GetComponentsInChildren<LayoutElement>(true);
-                for (int i = 0; i < les.Length; i++)
+                Transform leftCluster = topHud.Find("TopLeft_Cluster");
+                Transform rightMedallions = topHud.Find("TopRight_Medallions");
+                if (leftCluster != null)
                 {
-                    if (les[i] != null && isPortraitMobile)
-                    {
-                        les[i].minWidth = Mathf.Min(les[i].minWidth, 30f);
-                    }
+                    leftCluster.localScale = isPortraitMobile ? new Vector3(0.72f, 0.72f, 1f) : Vector3.one;
+                    SetChildActive(leftCluster, "BranchPill", !isPortraitMobile);
+                    SetChildActive(leftCluster, "GemsPill", !isPortraitMobile);
+                }
+                if (rightMedallions != null)
+                {
+                    rightMedallions.localScale = isPortraitMobile ? new Vector3(0.68f, 0.68f, 1f) : Vector3.one;
                 }
             }
 
             Transform pcHint = transform.Find("PC_ShortcutHintBar");
             if (pcHint != null)
             {
-                pcHint.gameObject.SetActive(!isPortraitMobile && !Application.isMobilePlatform);
+                pcHint.gameObject.SetActive(false);
             }
         }
 

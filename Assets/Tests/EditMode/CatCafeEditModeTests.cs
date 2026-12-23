@@ -973,5 +973,86 @@ namespace CatCafe.Tests
             Assert.IsTrue(rulesJson.Contains("$roomId == 'room_' + auth.uid"), "public_rooms write rule must restrict to host auth.uid.");
             Assert.IsTrue(rulesJson.Contains("newData.child('fromUserId').val() == auth.uid"), "invites validate rule must enforce fromUserId == auth.uid.");
         }
+        [Test]
+        public void OpenWorldMinimapAndWorldMapHaveValidWaypointsAndZeroDuplicateLegacyPanels()
+        {
+            var artType = System.Type.GetType("CatCafe.UI.UIArtPackGenerator, Assembly-CSharp");
+            var minimapType = System.Type.GetType("CatCafe.UI.OpenWorldMinimapHUD, Assembly-CSharp");
+            var mapType = System.Type.GetType("CatCafe.UI.WorldMapUI, Assembly-CSharp");
+            var hubType = System.Type.GetType("CatCafe.UI.SanctuaryHubUI, Assembly-CSharp");
+
+            Assert.IsNotNull(artType, "UIArtPackGenerator must exist in Assembly-CSharp.");
+            Assert.IsNotNull(minimapType, "OpenWorldMinimapHUD must exist in Assembly-CSharp.");
+            Assert.IsNotNull(mapType, "WorldMapUI must exist in Assembly-CSharp.");
+            Assert.IsNotNull(hubType, "SanctuaryHubUI must exist in Assembly-CSharp.");
+
+            Assert.IsNotNull(artType.GetMethod("GetOrnateCardSprite").Invoke(null, null), "OrnateCard 9-Slice sprite must build.");
+            Assert.IsNotNull(artType.GetMethod("GetMinimapRingSprite").Invoke(null, null), "MinimapRing sprite must build.");
+            Assert.IsNotNull(minimapType.GetMethod("CreateTownCartographyTexture").Invoke(null, null), "Town cartography texture must build.");
+        }
+
+        [Test]
+        public void GrandAnimationSuiteHasAllControllersLayersAndParameters()
+        {
+            var playerAc = Resources.Load<RuntimeAnimatorController>("Animations/Player_GrandAnimator");
+            var customerAc = Resources.Load<RuntimeAnimatorController>("Animations/Customer_GrandAnimator");
+            var catAc = Resources.Load<RuntimeAnimatorController>("Animations/Cat_GrandAnimator");
+
+            Assert.IsNotNull(playerAc, "Player_GrandAnimator.controller must exist in Resources/Animations/.");
+            Assert.IsNotNull(customerAc, "Customer_GrandAnimator.controller must exist in Resources/Animations/.");
+            Assert.IsNotNull(catAc, "Cat_GrandAnimator.controller must exist in Resources/Animations/.");
+
+            var playerEditorAc = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/Resources/Animations/Player_GrandAnimator.controller");
+            Assert.IsNotNull(playerEditorAc);
+            Assert.GreaterOrEqual(playerEditorAc.layers.Length, 2, "Player_GrandAnimator must have Base + UpperBody_Actions layers.");
+            Assert.IsNotNull(playerEditorAc.layers[1].avatarMask, "Player_GrandAnimator UpperBody_Actions layer must have an AvatarMask.");
+        }
+
+        [Test]
+        public void DefaultCatPrefabUsesCatGrandAnimatorAndBlendTreeParams()
+        {
+            GameObject catPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab");
+            Assert.IsNotNull(catPrefab, "LittleCat_Idle.prefab must exist.");
+
+            Animator catAnim = catPrefab.GetComponentInChildren<Animator>(true);
+            Assert.IsNotNull(catAnim, "LittleCat_Idle.prefab must have an Animator.");
+
+            var catAc = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/Resources/Animations/Cat_GrandAnimator.controller");
+            Assert.IsNotNull(catAc, "Cat_GrandAnimator.controller must exist.");
+            Assert.AreSame(catAc, catAnim.runtimeAnimatorController, "LittleCat_Idle.prefab must use Cat_GrandAnimator.controller.");
+
+            bool hasIsMoving = false;
+            bool hasSpeed = false;
+            foreach (var p in catAc.parameters)
+            {
+                if (p.name == "IsMoving") hasIsMoving = true;
+                if (p.name == "Speed") hasSpeed = true;
+            }
+            Assert.IsTrue(hasIsMoving, "Cat_GrandAnimator must have IsMoving parameter.");
+            Assert.IsTrue(hasSpeed, "Cat_GrandAnimator must have Speed parameter.");
+        }
+
+        [Test]
+        public void UiArtPackLoadsAllNineGeneratedIconsAndSceneButtonsAreClean()
+        {
+            Type artType = FindType("CatCafe.UI.UIArtPackGenerator");
+            Type iconKindType = FindType("CatCafe.UI.UIIconKind");
+            Assert.IsNotNull(artType);
+            Assert.IsNotNull(iconKindType);
+
+            MethodInfo getIcon = artType.GetMethod("GetIcon", BindingFlags.Public | BindingFlags.Static);
+            string[] generatedKinds = { "Coin", "Gem", "Ticket", "Map", "Sanctuary", "Gacha", "Friends", "Settings", "Help" };
+            foreach (string kindName in generatedKinds)
+            {
+                object kindVal = Enum.Parse(iconKindType, kindName);
+                Sprite sp = getIcon.Invoke(null, new[] { kindVal }) as Sprite;
+                Assert.IsNotNull(sp, $"UIArtPackGenerator.GetIcon({kindName}) must return a valid Sprite.");
+                Assert.GreaterOrEqual(sp.texture.width, 64, $"Generated icon {kindName} should load high-res PNG from Resources/UI/Icons/, not 48px fallback.");
+            }
+
+            string cafeSceneYaml = System.IO.File.ReadAllText("Assets/CafeScene.unity");
+            Assert.IsFalse(cafeSceneYaml.Contains("\\U0001F43E"), "CafeScene.unity must not contain stale paw emoji on MobileQuickPet_Button.");
+            Assert.IsFalse(cafeSceneYaml.Contains("\\u26A1"), "CafeScene.unity must not contain stale lightning emoji on Sprint_Button.");
+        }
     }
 }

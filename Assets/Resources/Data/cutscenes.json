@@ -54,7 +54,7 @@
     {
       "id": "branch_grand_opening",
       "titleKey": "cutscene.branch.title",
-      "bgmMood": "",
+      "bgmMood": "cozy_vintage",
       "shots": [
         {
           "shotId": "branch_01_sweep",
@@ -77,6 +77,122 @@
           "subtitleKey": "cutscene.branch.shot2",
           "stingerSfx": "doorbell",
           "playConfetti": false
+        }
+      ]
+    },
+    {
+      "id": "branch_open_sakura",
+      "titleKey": "cutscene.branch_sakura.title",
+      "bgmMood": "sakura_zen",
+      "shots": [
+        {
+          "shotId": "sakura_01_petals",
+          "duration": 2.8,
+          "startPos": [-13.0, 6.5, -12.0],
+          "endPos": [12.0, 4.8, -8.0],
+          "lookAt": [0.0, 1.6, 2.0],
+          "fov": 52.0,
+          "subtitleKey": "cutscene.branch_sakura.shot1",
+          "stingerSfx": "doorbell",
+          "playConfetti": true
+        },
+        {
+          "shotId": "sakura_02_checkin",
+          "duration": 2.6,
+          "startPos": [10.0, 4.2, -4.0],
+          "endPos": [14.5, 3.0, -10.0],
+          "lookAt": [13.5, 1.4, -8.5],
+          "fov": 46.0,
+          "subtitleKey": "cutscene.branch_sakura.shot2",
+          "stingerSfx": "meow",
+          "playConfetti": false
+        }
+      ]
+    },
+    {
+      "id": "branch_open_beach",
+      "titleKey": "cutscene.branch_beach.title",
+      "bgmMood": "tropical_beach",
+      "shots": [
+        {
+          "shotId": "beach_01_horizon",
+          "duration": 2.8,
+          "startPos": [-14.0, 7.2, -14.0],
+          "endPos": [14.0, 6.2, -11.0],
+          "lookAt": [0.0, 1.5, 1.0],
+          "fov": 54.0,
+          "subtitleKey": "cutscene.branch_beach.shot1",
+          "stingerSfx": "doorbell",
+          "playConfetti": true
+        },
+        {
+          "shotId": "beach_02_breeze",
+          "duration": 2.6,
+          "startPos": [6.0, 4.4, 5.0],
+          "endPos": [-4.0, 10.5, -9.0],
+          "lookAt": [0.0, 1.2, 3.0],
+          "fov": 56.0,
+          "subtitleKey": "cutscene.branch_beach.shot2",
+          "stingerSfx": "coffee",
+          "playConfetti": false
+        }
+      ]
+    },
+    {
+      "id": "branch_open_royal",
+      "titleKey": "cutscene.branch_royal.title",
+      "bgmMood": "royal_patisserie",
+      "shots": [
+        {
+          "shotId": "royal_01_hall",
+          "duration": 2.8,
+          "startPos": [-12.0, 6.8, -11.0],
+          "endPos": [0.0, 5.2, -10.5],
+          "lookAt": [0.0, 1.8, 4.0],
+          "fov": 50.0,
+          "subtitleKey": "cutscene.branch_royal.shot1",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        },
+        {
+          "shotId": "royal_02_critic",
+          "duration": 2.6,
+          "startPos": [9.0, 4.8, 2.0],
+          "endPos": [0.0, 11.5, -8.5],
+          "lookAt": [0.0, 1.2, 4.0],
+          "fov": 55.0,
+          "subtitleKey": "cutscene.branch_royal.shot2",
+          "stingerSfx": "meow",
+          "playConfetti": false
+        }
+      ]
+    },
+    {
+      "id": "branch_open_penthouse",
+      "titleKey": "cutscene.branch_penthouse.title",
+      "bgmMood": "skyline_penthouse",
+      "shots": [
+        {
+          "shotId": "penthouse_01_sky",
+          "duration": 2.8,
+          "startPos": [-14.0, 8.2, -12.0],
+          "endPos": [14.0, 7.2, -10.0],
+          "lookAt": [0.0, 2.0, 2.0],
+          "fov": 54.0,
+          "subtitleKey": "cutscene.branch_penthouse.shot1",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        },
+        {
+          "shotId": "penthouse_02_stars",
+          "duration": 2.6,
+          "startPos": [6.0, 5.0, 3.0],
+          "endPos": [0.0, 12.8, -10.0],
+          "lookAt": [0.0, 1.4, 4.0],
+          "fov": 58.0,
+          "subtitleKey": "cutscene.branch_penthouse.shot2",
+          "stingerSfx": "coin",
+          "playConfetti": true
         }
       ]
     },
@@ -105,6 +221,35 @@
           "fov": 58.0,
           "subtitleKey": "cutscene.gala.shot2",
           "stingerSfx": "coin",
+          "playConfetti": true
+        }
+      ]
+    },
+    {
+      "id": "finale_mastery_epilogue",
+      "titleKey": "cutscene.finale.title",
+      "bgmMood": "night_gala",
+      "shots": [
+        {
+          "shotId": "finale_01_sanctuary",
+          "duration": 3.0,
+          "startPos": [-14.0, 6.0, -14.0],
+          "endPos": [14.0, 6.0, -12.0],
+          "lookAt": [0.0, 1.8, 2.0],
+          "fov": 54.0,
+          "subtitleKey": "cutscene.finale.shot1",
+          "stingerSfx": "chest",
+          "playConfetti": true
+        },
+        {
+          "shotId": "finale_02_blessing",
+          "duration": 3.0,
+          "startPos": [0.0, 4.2, -10.0],
+          "endPos": [0.0, 13.0, -13.0],
+          "lookAt": [0.0, 1.5, 4.0],
+          "fov": 58.0,
+          "subtitleKey": "cutscene.finale.shot2",
+          "stingerSfx": "meow",
           "playConfetti": true
         }
       ]

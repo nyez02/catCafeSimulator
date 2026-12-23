@@ -37,7 +37,7 @@
         ".indexOn": ["timestamp"],
         "$msgId": {
           ".write": "auth != null && !data.exists()",
-          ".validate": "newData.hasChildren(['messageId', 'senderId', 'senderName', 'content', 'timestamp']) && newData.child('content').isString() && newData.child('content').val().length > 0 && newData.child('content').val().length <= 200"
+          ".validate": "newData.hasChildren(['messageId', 'senderId', 'senderName', 'content', 'timestamp']) && newData.child('senderId').val() == auth.uid && newData.child('content').isString() && newData.child('content').val().length > 0 && newData.child('content').val().length <= 200"
         }
       }
     },
@@ -46,7 +46,7 @@
         ".read": "auth != null && auth.uid == $targetUid",
         "$giftId": {
           ".write": "auth != null && (!data.exists() || auth.uid == $targetUid)",
-          ".validate": "newData.hasChildren(['giftId', 'senderId', 'senderName', 'giftType', 'amount']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 5000"
+          ".validate": "newData.hasChildren(['giftId', 'senderId', 'senderName', 'giftType', 'amount']) && newData.child('senderId').val() == auth.uid && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 5000"
         }
       }
     },

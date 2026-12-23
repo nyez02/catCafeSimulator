@@ -1,0 +1,31 @@
+{
+  "singleCostGems": 15,
+  "tenCostGems": 135,
+  "epicPityThreshold": 10,
+  "mythicPityThreshold": 50,
+  "rates": {
+    "Common": 0.55,
+    "Rare": 0.30,
+    "Epic": 0.12,
+    "Mythic": 0.03
+  },
+  "duplicateShards": {
+    "Common": 10,
+    "Rare": 20,
+    "Epic": 40,
+    "Mythic": 80
+  },
+  "starBreakthroughShardCost": {
+    "1": 20,
+    "2": 40,
+    "3": 70,
+    "4": 120
+  },
+  "pool": [
+    { "id": "cat_tam_the", "kind": "Cat", "rarity": "Common", "nameKey": "cat.tam_the" },
+    { "id": "cat_muop_vang", "kind": "Cat", "rarity": "Common", "nameKey": "cat.muop_vang" },
+    { "id": "cat_xiem", "kind": "Cat", "rarity": "Rare", "nameKey": "cat.xiem" },
+    { "id": "cat_ba_tu", "kind": "Cat", "rarity": "Epic", "nameKey": "cat.ba_tu" },
+    { "id": "cat_van_dinh_thien_mieu", "kind": "Cat", "rarity": "Mythic", "nameKey": "cat.van_dinh" }
+  ]
+}

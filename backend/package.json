@@ -1,0 +1,16 @@
+{
+  "name": "cat-cafe-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend module containing Cat Cafe Simulator business logic (economy, gacha, progression, save integrity, i18next i18n).",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "sync:i18n": "node scripts/sync-i18n.mjs",
+    "check": "node scripts/sync-i18n.mjs --check && node --test tests/*.test.mjs"
+  }
+}

@@ -79,8 +79,9 @@ namespace CatCafe.MainMenu
                     if (cat == null) continue;
                     float phase = t * breathSpeed + i * 1.4f;
                     float breath = 1f + Mathf.Sin(phase) * 0.035f;
+                    float invSqrt = 1f / Mathf.Sqrt(Mathf.Max(0.25f, breath));
                     Vector3 b = _catBaseScales[i];
-                    cat.localScale = new Vector3(b.x * (2f - breath), b.y * breath, b.z * breath);
+                    cat.localScale = new Vector3(b.x * invSqrt, b.y * breath, b.z * invSqrt);
                 }
             }
 

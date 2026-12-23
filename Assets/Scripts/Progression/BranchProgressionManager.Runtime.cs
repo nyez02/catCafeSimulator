@@ -139,10 +139,13 @@ namespace CatCafe.Branches
                 }
             }
 
-            int gemsReward = 3 + Mathf.Min(3, happyCats);
-            if (catCount == 0) gemsReward = 2;
+            var bCfg = CatCafe.Data.Configs.BranchBalanceConfig.Default;
+            int baseGem = (bCfg != null && bCfg.checkInGemReward > 0) ? bCfg.checkInGemReward : 2;
+            int gemsReward = baseGem + Mathf.Min(3, happyCats);
+            if (catCount == 0) gemsReward = baseGem;
 
-            checkInCooldownUntil = Time.time + 18f;
+            float cd = (bCfg != null && bCfg.checkInCooldownSeconds > 0f) ? bCfg.checkInCooldownSeconds : 20f;
+            checkInCooldownUntil = Time.time + cd;
             GameManager.Instance?.AddGems(gemsReward);
             SoundManager.Instance?.PlayUpgrade();
 
@@ -150,8 +153,8 @@ namespace CatCafe.Branches
             Vector3 pos = cam != null ? cam.transform.position + cam.transform.forward * 3f : Vector3.zero;
             CatVFXManager.Instance?.SpawnHeartBurst(pos);
             CatVFXManager.Instance?.SpawnConfettiCelebration(pos);
-            UIManager.Instance?.ShowFloatingTextAtCamera($"Ghi Dấu Lưu Niệm cùng mèo! +{gemsReward} Gems", new Color(1f, 0.55f, 0.85f), 2.5f);
-            ToastManager.Instance?.ShowToast($"Ảnh Ghi Dấu Lưu Niệm Anh Đào tuyệt đẹp! +{gemsReward} pawGems!", "", new Color(0.92f, 0.45f, 0.68f, 0.96f));
+            UIManager.Instance?.ShowFloatingTextAtCamera($"Ghi Dấu Lưu Niệm cùng mèo! +{gemsReward} Ngọc Trảo", new Color(1f, 0.55f, 0.85f), 2.5f);
+            ToastManager.Instance?.ShowToast($"Ảnh Ghi Dấu Lưu Niệm Anh Đào tuyệt đẹp! +{gemsReward} Ngọc Trảo!", "[OK]", new Color(0.92f, 0.45f, 0.68f, 0.96f));
             SaveManager.Instance?.SaveGame();
             return gemsReward;
         }
@@ -212,7 +215,10 @@ namespace CatCafe.Branches
                     if (cat == null) continue;
                     string breed = cat.catData != null ? cat.catData.breed : "";
                     string cname = cat.catName ?? "";
-                    bool isRare = breed.Contains("Ba Tư") || breed.Contains("Xiêm") || cname.Contains("Ba Tư") || cname.Contains("Xiêm");
+                    bool isRare = cat.rarity >= CatCafe.Gacha.CatRarity.Epic
+                        || breed.Contains("Ba Tư") || breed.Contains("Xiêm")
+                        || breed.Contains("Persian") || breed.Contains("Siamese")
+                        || cname.Contains("Ba Tư") || cname.Contains("Xiêm");
                     if (isRare && cat.happiness >= 75f)
                     {
                         feedbackMessage = $"Giám Thẩm Quan hài lòng với {cname} (Vui {cat.happiness:0}%)!";
@@ -231,7 +237,9 @@ namespace CatCafe.Branches
             BranchDefinition branch = GetCurrentBranch();
             if (branch != null && branch.hasNightGalaEvent && !nightGalaUsedInCurrentShift)
             {
-                StartNightGala(25f);
+                var bCfg = CatCafe.Data.Configs.BranchBalanceConfig.Default;
+                float dur = (bCfg != null && bCfg.nightGalaDurationSeconds > 0f) ? bCfg.nightGalaDurationSeconds : 25f;
+                StartNightGala(dur);
             }
         }
 

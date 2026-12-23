@@ -22,14 +22,23 @@ public class CatVFXManager : PersistentSingleton<CatVFXManager>
         PrewarmPools();
     }
 
+    private Material GetSharedParticleMaterialForName(string objName)
+    {
+        if (objName.Contains("Heart"))
+            return CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.HeartTexture, false);
+        if (objName.Contains("Coin") || objName.Contains("Star") || objName.Contains("Summon"))
+            return CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.StarSparkleTexture, true);
+        if (objName.Contains("Steam") || objName.Contains("Mist"))
+            return CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.SoftPuffTexture, false);
+        if (objName.Contains("Confetti"))
+            return CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.ConfettiQuadTexture, false);
+        return CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.SoftGlowTexture, true);
+    }
+
     private Material GetSharedParticleMaterial()
     {
         if (sharedParticleMat != null) return sharedParticleMat;
-        Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
-        if (sh != null)
-        {
-            sharedParticleMat = new Material(sh) { enableInstancing = true, name = "CatVFX_SharedParticleMat"};
-        }
+        sharedParticleMat = CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.SoftGlowTexture, false);
         return sharedParticleMat;
     }
 
@@ -77,9 +86,9 @@ public class CatVFXManager : PersistentSingleton<CatVFXManager>
         emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0.0f, (short)burstCount) });
 
         var psr = vfxObj.GetComponent<ParticleSystemRenderer>();
-        if (psr != null && GetSharedParticleMaterial() != null)
+        if (psr != null)
         {
-            psr.sharedMaterial = GetSharedParticleMaterial();
+            psr.sharedMaterial = GetSharedParticleMaterialForName(objName);
         }
 
         return ps;
@@ -258,10 +267,10 @@ public class CatVFXManager : PersistentSingleton<CatVFXManager>
 
     private IEnumerator ReturnToPoolRoutine(ParticleSystem ps, Queue<ParticleSystem> targetPool, float delay)
     {
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSecondsRealtime(delay);
         if (ps != null)
         {
-            ps.Stop();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ps.gameObject.SetActive(false);
             ps.transform.SetParent(transform);
             targetPool.Enqueue(ps);

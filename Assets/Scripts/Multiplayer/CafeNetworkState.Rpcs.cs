@@ -6,11 +6,15 @@ namespace CatCafe.Multiplayer
 {
     public partial class CafeNetworkState
     {
+        private readonly System.Collections.Generic.Dictionary<ulong, float> _lastPetByClient = new System.Collections.Generic.Dictionary<ulong, float>();
+        private readonly System.Collections.Generic.Dictionary<ulong, float> _lastServeByClient = new System.Collections.Generic.Dictionary<ulong, float>();
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RequestCoopPetCatRpc(FixedString64Bytes actorName, Vector3 worldPos, RpcParams rpcParams = default)
         {
-            if (Time.time - lastPetRpcServerTime < 0.6f) return;
-            lastPetRpcServerTime = Time.time;
+            ulong senderId = rpcParams.Receive.SenderClientId;
+            if (_lastPetByClient.TryGetValue(senderId, out float lastT) && Time.time - lastT < 0.6f) return;
+            _lastPetByClient[senderId] = Time.time;
 
             float mult = CoopSynergyManager.Instance != null ? CoopSynergyManager.Instance.GetCoinBonusMultiplier() : 1f;
             float bonus = 8f * mult;
@@ -18,7 +22,7 @@ namespace CatCafe.Multiplayer
             GameManager.Instance?.AddGems(1);
             DailyQuestManager.Instance?.AddQuestProgress("quest_coop_pet", 1);
             AchievementManager.Instance?.AddProgress("coop_serve_5", 1);
-            CoopSynergyManager.Instance?.RecordAction(rpcParams.Receive.SenderClientId, actorName.ToString(), CoopActionKind.PetOrClean);
+            CoopSynergyManager.Instance?.RecordAction(senderId, actorName.ToString(), CoopActionKind.PetOrClean);
 
             if (CatManager.Instance != null)
             {
@@ -28,22 +32,23 @@ namespace CatCafe.Multiplayer
                 }
             }
 
-            BroadcastCoopEffectRpc($"{actorName} vuốt mèo Bằng Hữu! +${bonus:0} +1", worldPos, 0);
+            BroadcastCoopEffectRpc($"{actorName} vuốt mèo Bằng Hữu! +{bonus:0} Kim Xu +1 Ngọc Trảo", worldPos, 0);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RequestCoopServeCoffeeRpc(FixedString64Bytes actorName, Vector3 worldPos, RpcParams rpcParams = default)
         {
-            if (Time.time - lastServeRpcServerTime < 0.8f) return;
-            lastServeRpcServerTime = Time.time;
+            ulong senderId = rpcParams.Receive.SenderClientId;
+            if (_lastServeByClient.TryGetValue(senderId, out float lastT) && Time.time - lastT < 0.8f) return;
+            _lastServeByClient[senderId] = Time.time;
 
             float mult = CoopSynergyManager.Instance != null ? CoopSynergyManager.Instance.GetCoinBonusMultiplier() : 1f;
             float bonus = 15f * mult;
             MoneyManager.Instance?.AddMoney(bonus);
             CatCafe.Branches.BranchProgressionManager.Instance?.AddRevenueProgress(bonus);
             AchievementManager.Instance?.AddProgress("coop_serve_5", 1);
-            CoopSynergyManager.Instance?.RecordAction(rpcParams.Receive.SenderClientId, actorName.ToString(), CoopActionKind.BrewOrServe);
-            BroadcastCoopEffectRpc($"{actorName} phụ pha trà quán! +${bonus:0}", worldPos, 1);
+            CoopSynergyManager.Instance?.RecordAction(senderId, actorName.ToString(), CoopActionKind.BrewOrServe);
+            BroadcastCoopEffectRpc($"{actorName} phụ pha trà quán! +{bonus:0} Kim Xu", worldPos, 1);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]

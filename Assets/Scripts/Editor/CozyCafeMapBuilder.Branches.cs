@@ -137,8 +137,8 @@ public partial class CozyCafeMapBuilder
         CreatePrimitiveBox("MarblePedestal", royalProp.transform, new Vector3(0f, 0.52f, 0f), new Vector3(3.4f, 1.04f, 1.35f), new Color(0.96f, 0.93f, 0.84f));
         CreatePrimitiveBox("GoldTrim", royalProp.transform, new Vector3(0f, 1.06f, 0f), new Vector3(3.5f, 0.08f, 1.42f), new Color(0.95f, 0.78f, 0.22f), metallic: 0.8f, smoothness: 0.85f);
         CreatePrimitiveBox("RoyalGlassTop", royalProp.transform, new Vector3(0f, 1.48f, 0f), new Vector3(3.1f, 0.75f, 1.15f), new Color(0.82f, 0.95f, 1f));
-        SpawnPrefab("Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/ChocolateCake.prefab", royalProp.transform, new Vector3(-0.75f, 1.15f, 0f), Quaternion.identity);
-        SpawnPrefab("Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/StrawberrySpongeCake.prefab", royalProp.transform, new Vector3(0.75f, 1.15f, 0f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/ChocolateCake.prefab", royalProp.transform, new Vector3(-0.75f, 1.15f, 0f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/StrawberrySpongeCake.prefab", royalProp.transform, new Vector3(0.75f, 1.15f, 0f), Quaternion.identity);
         CreatePointLight(royalProp.transform, "Light_PastryCase", new Vector3(0f, 2.2f, 0f), new Color(1f, 0.90f, 0.65f), 2.0f, 8f, false);
 
         // Khu vực Bàn VIP riêng biệt (bọc thảm đỏ vàng cho Bàn 9 & 10)

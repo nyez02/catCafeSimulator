@@ -254,6 +254,7 @@ namespace CatCafe.Multiplayer
             {
                 Anime2DBillboardCharacter bb = PlayerMove.Instance.GetComponent<Anime2DBillboardCharacter>();
                 if (bb != null) bb.ShowEmoteOverhead(label, tint);
+                else UIManager.Instance?.ShowFloatingText(label, PlayerMove.Instance.transform.position + Vector3.up * 2.1f, tint);
                 fxPos = PlayerMove.Instance.transform.position;
             }
 
@@ -276,7 +277,8 @@ namespace CatCafe.Multiplayer
             int baseGems = bpm != null ? bpm.PerformCheckInPhoto() : 3;
             if (baseGems <= 0) return;
 
-            bool isDouble = participantCount >= 2;
+            int connectedCount = NetworkManager.Singleton != null ? NetworkManager.Singleton.ConnectedClientsIds.Count : 1;
+            bool isDouble = participantCount >= 2 && connectedCount >= 2;
             int finalGems = isDouble ? baseGems * 2 : baseGems;
             if (isDouble)
             {
@@ -293,7 +295,7 @@ namespace CatCafe.Multiplayer
                 ? string.Format(template, finalGems)
                 : string.Format(template, actorName.ToString(), finalGems);
 
-            BroadcastCoopEffectRpc(new FixedString128Bytes(formatted.Length > 60 ? formatted.Substring(0, 60) : formatted), spotPos, 0);
+            BroadcastCoopEffectRpc(new FixedString128Bytes(NetworkPlayerController.TrimForFixed64(formatted)), spotPos, 0);
         }
 
         public static string GetEmoteLocalizedLabel(byte emoteId)

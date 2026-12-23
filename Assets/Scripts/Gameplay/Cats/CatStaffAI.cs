@@ -1,4 +1,5 @@
 using System.Collections;
+using CatCafe.Animation;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -26,8 +27,8 @@ public class CatStaffAI : MonoBehaviour
 
     private bool hasController;
     private bool hasIsMovingParam;
+    private bool hasSpeedParam;
 
-    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
     private static readonly int HASH_IDLE = Animator.StringToHash("02_Idle_Cat_Copy");
     private static readonly int HASH_WALK = Animator.StringToHash("03_Walk_Cat_Copy");
     private static readonly int HASH_GREET = Animator.StringToHash("06_Greeting_Cat_Copy");
@@ -56,17 +57,22 @@ public class CatStaffAI : MonoBehaviour
 
     private void CacheAnimator()
     {
+        if (animator != null && animator.runtimeAnimatorController == null)
+        {
+            RuntimeAnimatorController catAc = Resources.Load<RuntimeAnimatorController>("Animations/Cat_GrandAnimator");
+            if (catAc != null) animator.runtimeAnimatorController = catAc;
+        }
         hasController = animator != null && animator.runtimeAnimatorController != null;
         hasIsMovingParam = false;
+        hasSpeedParam = false;
         if (!hasController) return;
 
         foreach (AnimatorControllerParameter param in animator.parameters)
         {
-            if (param.nameHash == IsMovingHash && param.type == AnimatorControllerParameterType.Bool)
-            {
+            if (param.nameHash == AnimatorHashContract.IsMoving && param.type == AnimatorControllerParameterType.Bool)
                 hasIsMovingParam = true;
-                break;
-            }
+            else if (param.nameHash == AnimatorHashContract.Speed && param.type == AnimatorControllerParameterType.Float)
+                hasSpeedParam = true;
         }
     }
 
@@ -78,6 +84,13 @@ public class CatStaffAI : MonoBehaviour
 
     private void Update()
     {
+        if (hasController && animator != null)
+        {
+            float spd = (isMovingFlag && agent != null && agent.enabled && agent.isOnNavMesh) ? agent.velocity.magnitude : 0f;
+            if (hasIsMovingParam) animator.SetBool(AnimatorHashContract.IsMoving, isMovingFlag && spd > 0.05f);
+            if (hasSpeedParam) animator.SetFloat(AnimatorHashContract.Speed, spd);
+        }
+
         if (!hasController && visualModel != null && visualModel != transform)
         {
             float amp = isMovingFlag ? 0.06f : 0.015f;
@@ -168,7 +181,9 @@ public class CatStaffAI : MonoBehaviour
 
         if (hasIsMovingParam)
         {
-            animator.SetBool(IsMovingHash, moving);
+            animator.SetBool(AnimatorHashContract.IsMoving, moving);
+            if (hasSpeedParam) animator.SetFloat(AnimatorHashContract.Speed, moving ? moveSpeed : 0f);
+            return;
         }
 
         int targetState = moving ? HASH_WALK : HASH_IDLE;
@@ -195,7 +210,8 @@ public class CatStaffAI : MonoBehaviour
         isMovingFlag = false;
         if (!hasController || animator == null) return;
 
-        if (hasIsMovingParam) animator.SetBool(IsMovingHash, false);
+        if (hasIsMovingParam) animator.SetBool(AnimatorHashContract.IsMoving, false);
+        if (hasSpeedParam) animator.SetFloat(AnimatorHashContract.Speed, 0f);
         if (animator.HasState(0, HASH_IDLE))
         {
             animator.CrossFade(HASH_IDLE, 0.2f);

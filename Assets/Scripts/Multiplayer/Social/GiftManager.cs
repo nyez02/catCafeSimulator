@@ -39,6 +39,32 @@ namespace CatCafe.Social
                 return;
             }
 
+            if (amount <= 0)
+            {
+                onComplete?.Invoke(false);
+                return;
+            }
+
+            // Chống phát sinh tài nguyên vô hạn: kiểm tra và trừ chi phí gửi quà tương ứng
+            if (giftType == "gems")
+            {
+                if (GameManager.Instance != null && !GameManager.Instance.SpendGems(amount))
+                {
+                    ToastManager.Instance?.ShowToast($"Không đủ Ngọc Trảo để tặng {amount} Ngọc Trảo!", "");
+                    onComplete?.Invoke(false);
+                    return;
+                }
+            }
+            else if (giftType == "money")
+            {
+                if (MoneyManager.Instance != null && !MoneyManager.Instance.SpendMoney(amount))
+                {
+                    ToastManager.Instance?.ShowToast($"Không đủ Kim Xu để tặng {amount} Kim Xu!", "");
+                    onComplete?.Invoke(false);
+                    return;
+                }
+            }
+
             string myUid = FirebaseManager.Instance != null ? FirebaseManager.Instance.currentUserId : "my_uid";
             string myName = FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Bạn Tốt";
 
@@ -222,9 +248,12 @@ namespace CatCafe.Social
                 catch {}
             }
 
-            // Quà chào mừng tân thủ nếu rỗng
-            if (inboxGifts.Count == 0)
+            // Quà chào mừng tân thủ chỉ cấp đúng một lần duy nhất
+            const string welcomePref = "CatCafe_WelcomeGift_Claimed_v1";
+            if (inboxGifts.Count == 0 && PlayerPrefs.GetInt(welcomePref, 0) == 0)
             {
+                PlayerPrefs.SetInt(welcomePref, 1);
+                PlayerPrefs.Save();
                 inboxGifts.Add(new GiftItem
                 {
                     giftId = "gift_welcome_1",

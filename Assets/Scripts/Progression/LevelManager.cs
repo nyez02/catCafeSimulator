@@ -59,11 +59,8 @@ public class LevelManager : MonoSingleton<LevelManager>
             OnShiftTimeUpdated?.Invoke(currentShiftTimer, currentLevel.shiftDurationSeconds);
         }
 
-        // Tính doanh thu trong ca
-        if (MoneyManager.Instance != null)
-        {
-            currentShiftRevenue = Mathf.Max(0, MoneyManager.Instance.CurrentMoney - shiftStartingRevenue);
-        }
+        // Doanh thu ca làm được cộng dồn trực tiếp khi phục vụ khách qua AddShiftRevenue()
+        // để việc mua sắm/nâng cấp giữa ca không làm tụt số sao ca làm.
 
         // Kiểm tra Giờ cao điểm (Rush Hour)
         bool rushHourActive = currentShiftTimer >= currentLevel.rushHourStartTime &&
@@ -166,8 +163,26 @@ public class LevelManager : MonoSingleton<LevelManager>
         return 0;
     }
 
+    public void AddShiftRevenue(float amount)
+    {
+        if (!isShiftRunning || amount <= 0f) return;
+        currentShiftRevenue += amount;
+    }
+
+    public void RecalculateExpRequirement()
+    {
+        int req = 100;
+        int targetLv = Mathf.Max(1, cafeLevel);
+        for (int i = 1; i < targetLv; i++)
+        {
+            req = Mathf.RoundToInt(req * 1.35f);
+        }
+        expToNextLevel = req;
+    }
+
     public void NotifyLevelChanged()
     {
+        RecalculateExpRequirement();
         OnLevelChanged?.Invoke(cafeLevel);
     }
 

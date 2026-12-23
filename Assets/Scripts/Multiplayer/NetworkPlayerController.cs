@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CatCafe.Animation;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -51,6 +52,12 @@ namespace CatCafe.Multiplayer
         public NetworkVariable<byte> NetZoneId = new NetworkVariable<byte>(
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        public NetworkVariable<byte> NetActionKind = new NetworkVariable<byte>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        public NetworkVariable<byte> NetActionSeq = new NetworkVariable<byte>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
         private PlayerMove _localPlayerMove;
         private Anime2DBillboardCharacter _localBillboard;
         private Anime2DBillboardCharacter _remoteBillboard;
@@ -60,6 +67,7 @@ namespace CatCafe.Multiplayer
         private Vector3 _lastOwnerSamplePos;
         private Vector3 _remoteSmoothVel;
         private bool _hasRemotePos;
+        private byte _lastOwnerActionSeq;
 
         public Vector3 CurrentWorldPosition => IsOwner && _localPlayerMove != null
             ? _localPlayerMove.transform.position
@@ -130,6 +138,7 @@ namespace CatCafe.Multiplayer
             NetOutfitAndTitle.OnValueChanged += HandleNameOrTitleChanged;
             NetZoneId.OnValueChanged += HandleZoneChanged;
             NetPosition.OnValueChanged += HandleRemotePositionChanged;
+            NetActionSeq.OnValueChanged += HandleRemoteActionSeqChanged;
 
             if (IsOwner)
             {
@@ -151,6 +160,7 @@ namespace CatCafe.Multiplayer
             NetOutfitAndTitle.OnValueChanged -= HandleNameOrTitleChanged;
             NetZoneId.OnValueChanged -= HandleZoneChanged;
             NetPosition.OnValueChanged -= HandleRemotePositionChanged;
+            NetActionSeq.OnValueChanged -= HandleRemoteActionSeqChanged;
             base.OnNetworkDespawn();
         }
 
@@ -246,9 +256,11 @@ namespace CatCafe.Multiplayer
             {
                 facing = _localBillboard.CurrentFacingSign >= 0f ? (sbyte)1 : (sbyte)-1;
             }
-            else if (Mathf.Abs(delta.x) > 0.01f)
+            else if (delta.sqrMagnitude > 0.0001f)
             {
-                facing = delta.x >= 0f ? (sbyte)1 : (sbyte)-1;
+                Camera mainCam = Camera.main;
+                float proj = mainCam != null ? Vector3.Dot(delta, mainCam.transform.right) : delta.x;
+                if (Mathf.Abs(proj) > 0.01f) facing = proj >= 0f ? (sbyte)1 : (sbyte)-1;
             }
             if (facing != 0 && NetFacingSign.Value != facing)
             {
@@ -259,6 +271,17 @@ namespace CatCafe.Multiplayer
             if (NetZoneId.Value != zone)
             {
                 NetZoneId.Value = zone;
+            }
+
+            if (_localBillboard != null)
+            {
+                byte localSeq = _localBillboard.ActionSequence;
+                if (localSeq != 0 && localSeq != _lastOwnerActionSeq)
+                {
+                    _lastOwnerActionSeq = localSeq;
+                    NetActionKind.Value = (byte)_localBillboard.LastTriggeredAction;
+                    NetActionSeq.Value = localSeq;
+                }
             }
         }
 
@@ -313,6 +336,10 @@ namespace CatCafe.Multiplayer
             if (_remoteBillboard != null)
             {
                 _remoteBillboard.ShowEmoteOverhead(emoteLabel, accentColor);
+            }
+            else
+            {
+                UIManager.Instance?.ShowFloatingText(emoteLabel, transform.position + Vector3.up * 2.1f, accentColor);
             }
         }
 
@@ -371,6 +398,14 @@ namespace CatCafe.Multiplayer
             }
         }
 
+        private void HandleRemoteActionSeqChanged(byte prev, byte next)
+        {
+            if (!IsOwner && next != 0 && _remoteBillboard != null)
+            {
+                _remoteBillboard.SetRemoteActionState((PlayerActionKind)NetActionKind.Value, next);
+            }
+        }
+
         private void RefreshRemoteHeader()
         {
             if (_nameplateText != null)
@@ -397,7 +432,7 @@ namespace CatCafe.Multiplayer
             }
         }
 
-        private static string TrimForFixed64(string value)
+        public static string TrimForFixed64(string value)
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;
             return value.Length > 28 ? value.Substring(0, 28) : value;

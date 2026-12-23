@@ -1,7 +1,32 @@
+using CatCafe.Animation;
+using CatCafe.OpenWorld;
 using UnityEngine;
 
 public partial class PlayerMove
 {
+    public void PlayActionFeedback(PlayerActionKind action)
+    {
+        if (action == PlayerActionKind.None) return;
+
+        Anime2DBillboardCharacter billboard = GetComponent<Anime2DBillboardCharacter>();
+        if (billboard != null)
+        {
+            billboard.TriggerAction(action);
+        }
+
+        if (hasAnimatorController && animator != null)
+        {
+            int triggerHash = action switch
+            {
+                PlayerActionKind.Serve when hasServeTrigger => AnimatorHashContract.Serve,
+                PlayerActionKind.Pet when hasPetTrigger => AnimatorHashContract.Pet,
+                PlayerActionKind.Forage when hasForageTrigger => AnimatorHashContract.Forage,
+                PlayerActionKind.Emote when hasEmoteTrigger => AnimatorHashContract.Emote,
+                _ => 0
+            };
+            if (triggerHash != 0) animator.SetTrigger(triggerHash);
+        }
+    }
     private void Update()
     {
         float h = Input.GetAxisRaw("Horizontal");
@@ -218,8 +243,19 @@ public partial class PlayerMove
         if (sprintTrailRight != null) sprintTrailRight.emitting = emitTrail;
     }
 
+    private float currentFovBoost;
+
     private void UpdateCameraFOV()
     {
+        float targetBoost = isSprinting ? sprintFOVBonus : 0f;
+        currentFovBoost = Mathf.Lerp(currentFovBoost, targetBoost, Time.deltaTime * 6f);
+
+        if (CafeCameraController.Instance != null)
+        {
+            CafeCameraController.Instance.SetSprintFovBoost(currentFovBoost);
+            return;
+        }
+
         if (mainCam == null)
         {
             mainCam = Camera.main;
@@ -228,8 +264,7 @@ public partial class PlayerMove
 
         if (mainCam != null)
         {
-            float targetFOV = isSprinting ? defaultCameraFOV + sprintFOVBonus : defaultCameraFOV;
-            mainCam.fieldOfView = Mathf.Lerp(mainCam.fieldOfView, targetFOV, Time.deltaTime * 6f);
+            mainCam.fieldOfView = defaultCameraFOV + currentFovBoost;
         }
     }
 }

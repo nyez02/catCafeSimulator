@@ -106,8 +106,9 @@ public class CatPlaygroundRoom : MonoSingleton<CatPlaygroundRoom>
         {
             staff.RestoreStamina(staminaGain);
             staff.isRestingAtSpa = false;
-            if (stationType == PlaygroundStationType.SpaBathtub)
+            if (stationType == PlaygroundStationType.SpaBathtub && staff.stamina >= 99.9f && staff.starLevel < 5)
             {
+                // Chỉ thăng sao khi nhân viên được phục hồi trọn vẹn thể lực ở Bồn Tắm Spa
                 staff.UpgradeStar();
             }
             affectedCount++;

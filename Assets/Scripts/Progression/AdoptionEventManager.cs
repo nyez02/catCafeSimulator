@@ -202,7 +202,7 @@ namespace CatCafe.Branches
             CatVFXManager.Instance?.SpawnConfettiCelebration(cat.transform.position + Vector3.up * 1.2f);
             UIManager.Instance?.ShowFloatingText($"Kết nối thành công! +${totalMoney:0} +{currentRequest.rewardGems}", cat.transform.position + Vector3.up * 1.8f, Color.green);
             ToastManager.Instance?.ShowToast(
-                $"Chúc mừng! {currentRequest.visitorName} đã kết thân cùng {cat.catName}! +${totalMoney:0} & +{currentRequest.rewardGems} pawGems!",
+                $"Chúc mừng! {currentRequest.visitorName} đã kết thân cùng {cat.catName}! +{totalMoney:0} Kim Xu & +{currentRequest.rewardGems} Ngọc Trảo!",
                 "",
                 new Color(0.25f, 0.72f, 0.42f, 0.98f));
 
@@ -365,7 +365,7 @@ namespace CatCafe.Branches
             if (req == null) return "Chưa có yêu cầu nhận nuôi nào.";
             return $"<b>{req.visitorName}</b> muốn kết thân cùng giống mèo: <color=#FFD54F><b>{req.requestedBreed}</b></color>\n"+
                    $"Điều kiện:  Độ Hoan Hỉ >= <b>{req.minHappiness:0}%</b>  •   Còn lại: <b>{Mathf.Max(0f, req.remainingSeconds):0}s</b>\n"+
-                   $"<color=#81C784>Phần thưởng: +${req.rewardMoney:0}  &  +{req.rewardGems}  pawGems  &  +40 Star Tu Vi!</color>";
+                   $"<color=#81C784>Phần thưởng: +{req.rewardMoney:0} Kim Xu & +{req.rewardGems} Ngọc Trảo & +40 Tu Vi!</color>";
         }
 
         private void RefreshPanel()

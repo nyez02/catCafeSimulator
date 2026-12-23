@@ -7,7 +7,7 @@ public partial class UIManager
 {
     private void BuildQuestTrackerAndBottomWidgets(Canvas canvas)
     {
-        // 4a-2. HUD Quest Tracker thu gọn bên trái (dưới LeftBranchBar — không đè lên nhau)
+        // 4a-2. HUD Quest Tracker thu gọn góc trên trái (dưới TopHUD_Bar)
         Transform existingTracker = canvas.transform.Find("HUD_QuestTracker");
         if (existingTracker == null)
         {
@@ -17,8 +17,8 @@ public partial class UIManager
             tRt.anchorMin = new Vector2(0f, 1f);
             tRt.anchorMax = new Vector2(0f, 1f);
             tRt.pivot = new Vector2(0f, 1f);
-            tRt.anchoredPosition = new Vector2(18f, -404f);
-            tRt.sizeDelta = new Vector2(226f, 96f);
+            tRt.anchoredPosition = new Vector2(18f, -88f);
+            tRt.sizeDelta = new Vector2(236f, 92f);
             Image trkBg = trk.AddComponent<Image>();
             trkBg.color = CatCafe.UI.UIDesignTokens.Surface;
             CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(trkBg, 16);

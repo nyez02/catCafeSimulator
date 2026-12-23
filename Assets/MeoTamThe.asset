@@ -15,6 +15,10 @@ MonoBehaviour:
   catName: "M\xE8o Tam Th\u1EC3 May M\u1EAFn"
   breed: "Tam Th\u1EC3"
   purchaseCost: 140
+  personality: Dịu dàng, may mắn và thích ngắm hoa
+  favoriteDrink: Lục Trà Anh Đào Sương Sữa
+  bio: Linh miêu tam thể mang điềm lành chiêu tài, rất thích ngủ trưa dưới tán anh đào.
+  loreQuote: Một cái xoa đầu sẽ đổi lấy cả ngày êm ấm.
   maxHappiness: 100
   maxHunger: 100
   baseMovementSpeed: 2.3

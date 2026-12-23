@@ -35,18 +35,21 @@ public static class OpenWorldCatTownBuilder
         Material glassTowerMat = MakeShader("OW_TowerGlass_Mat", "CatCafe/CozyWarmWindowGlass", new Color(0.55f, 0.82f, 0.98f, 0.65f));
         Material oceanMat = MakeShader("OW_Ocean_Mat", "CatCafe/CozyBeachOceanWater", new Color(0.18f, 0.70f, 0.88f, 0.90f));
 
-        // 1. Nền đất thị trấn mở rộng nối liền từ cửa quán (z = -16 đến z = -84, x = -68 đến +68)
-        Box("Town_GrassBase", root.transform, new Vector3(0f, -0.35f, -50f), new Vector3(136f, 0.4f, 70f), grassMat);
-        Box("Main_CobbleBoulevard", root.transform, new Vector3(0f, -0.14f, -44f), new Vector3(12f, 0.08f, 56f), cobbleMat);
-        Box("Cross_Avenue", root.transform, new Vector3(0f, -0.14f, -34f), new Vector3(110f, 0.08f, 9f), cobbleMat);
+        // 1. Nền địa hình phân 4 tầng cao độ + Tuyến đường lát đá có gờ viền dẫn hướng (không bằng phẳng)
+        WalkableBox("Town_GrassBase", root.transform, new Vector3(0f, -0.35f, -50f), new Vector3(136f, 0.4f, 70f), grassMat);
+        WalkableBox("Main_CobbleBoulevard", root.transform, new Vector3(0f, -0.10f, -31f), new Vector3(11.5f, 0.14f, 30f), cobbleMat);
+        Box("Main_Curb_L", root.transform, new Vector3(-6.0f, 0.05f, -31f), new Vector3(0.45f, 0.24f, 30f), marbleMat);
+        Box("Main_Curb_R", root.transform, new Vector3(6.0f, 0.05f, -31f), new Vector3(0.45f, 0.24f, 30f), marbleMat);
+        WalkableBox("Cross_Avenue", root.transform, new Vector3(0f, -0.10f, -34f), new Vector3(38f, 0.14f, 9f), cobbleMat);
 
-        // 2. Quảng Trường Phố Mèo trung tâm (Đài phun nước Mèo Vàng + đèn đường tự bật tối)
+        // 2. Quảng Trường Phố Mèo trung tâm (Tầng 1: y = 0.0m — Đài phun nước Mèo Vàng + Biển chỉ đường 3 hướng)
         GameObject plaza = new GameObject("District_1_CatPlaza");
         plaza.transform.SetParent(root.transform, false);
-        Cyl("Plaza_Circle", plaza.transform, new Vector3(0f, -0.12f, -34f), new Vector3(16f, 0.08f, 16f), marbleMat);
+        Cyl("Plaza_Circle", plaza.transform, new Vector3(0f, -0.08f, -34f), new Vector3(16f, 0.12f, 16f), marbleMat);
         Cyl("Fountain_Basin", plaza.transform, new Vector3(0f, 0.35f, -34f), new Vector3(5.2f, 0.7f, 5.2f), marbleMat);
         Cyl("Fountain_Water", plaza.transform, new Vector3(0f, 0.72f, -34f), new Vector3(4.5f, 0.08f, 4.5f), oceanMat);
         Sphere("GoldenCat_Statue", plaza.transform, new Vector3(0f, 1.45f, -34f), new Vector3(1.4f, 1.4f, 1.4f), goldMat);
+        CreateSignpost(plaza.transform, "Signpost_PlazaCenter", new Vector3(-5.5f, 0f, -25.5f), woodMat, goldMat);
 
         // Đài Lưu Ảnh Đôi tại Quảng Trường Mèo Vàng (thưởng x2 Ngọc Trảo khi 2+ người chơi cùng khung hình)
         GameObject plazaCheckIn = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -70,46 +73,59 @@ public static class OpenWorldCatTownBuilder
         CreateCozyBush(plaza.transform, "OW_PlazaBush_1", new Vector3(-9.8f, 0f, -34f), bushMat, 1.3f);
         CreateCozyBush(plaza.transform, "OW_PlazaBush_2", new Vector3(9.8f, 0f, -34f), bushMat, 1.3f);
 
-        // 3. Công Viên Hoa Anh Đào (Hướng Đông: x = +22..+60)
+        // 3. Đồi Trà & Công Viên Hoa Anh Đào (Tầng 2: y = +1.8m, Hướng Đông: x = +28..+60)
         GameObject sakura = new GameObject("District_2_SakuraGrove");
         sakura.transform.SetParent(root.transform, false);
-        // Cổng Torii chào đón
-        Box("Torii_Pillar_L", sakura.transform, new Vector3(22f, 2.2f, -30.5f), new Vector3(0.45f, 4.4f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
-        Box("Torii_Pillar_R", sakura.transform, new Vector3(22f, 2.2f, -37.5f), new Vector3(0.45f, 4.4f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
-        Box("Torii_BeamTop", sakura.transform, new Vector3(22f, 4.3f, -34f), new Vector3(0.75f, 0.45f, 9.2f), new Color(0.80f, 0.22f, 0.20f));
-        // Hàng cây anh đào
-        CreateSakuraTree(sakura.transform, "OW_SakuraTree_1", new Vector3(32f, 0f, -24f), woodMat, sakuraMat);
-        CreateSakuraTree(sakura.transform, "OW_SakuraTree_2", new Vector3(44f, 0f, -28f), woodMat, sakuraMat);
-        CreateSakuraTree(sakura.transform, "OW_SakuraTree_3", new Vector3(36f, 0f, -44f), woodMat, sakuraMat);
-        CreateSakuraTree(sakura.transform, "OW_SakuraTree_4", new Vector3(50f, 0f, -40f), woodMat, sakuraMat);
-        CreateForageNode(sakura.transform, 0, "Forage_Matcha", new Vector3(35f, 0.65f, -30f), "Lá Trà Lục Trà", 40f, new Color(0.35f, 0.78f, 0.45f));
-        CreateForageNode(sakura.transform, 1, "Forage_Sakura", new Vector3(46f, 0.65f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
+        WalkableBox("Sakura_HillTerrace", sakura.transform, new Vector3(44f, 0.80f, -34f), new Vector3(34f, 1.80f, 36f), grassMat);
+        WalkableBox("Sakura_StoneTrail", sakura.transform, new Vector3(41f, 1.72f, -34f), new Vector3(22f, 0.14f, 6.5f), cobbleMat);
+        CreateRamp("Ramp_PlazaToSakura", sakura.transform, new Vector3(17f, -0.05f, -34f), new Vector3(28f, 1.72f, -34f), 7.5f, cobbleMat, woodMat);
+        // Cổng Torii chào đón ngay chân dốc lên đồi
+        Box("Torii_Pillar_L", sakura.transform, new Vector3(21f, 2.5f, -30.2f), new Vector3(0.45f, 5.0f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
+        Box("Torii_Pillar_R", sakura.transform, new Vector3(21f, 2.5f, -37.8f), new Vector3(0.45f, 5.0f, 0.45f), new Color(0.80f, 0.22f, 0.20f));
+        Box("Torii_BeamTop", sakura.transform, new Vector3(21f, 4.9f, -34f), new Vector3(0.75f, 0.48f, 9.6f), new Color(0.80f, 0.22f, 0.20f));
+        // Hàng cây anh đào trên tầng đồi +1.8m
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_1", new Vector3(32f, 1.75f, -24f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_2", new Vector3(44f, 1.75f, -26f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_3", new Vector3(36f, 1.75f, -43f), woodMat, sakuraMat);
+        CreateSakuraTree(sakura.transform, "OW_SakuraTree_4", new Vector3(50f, 1.75f, -40f), woodMat, sakuraMat);
+        CreateStreetLamp(sakura.transform, "Lamp_Sakura_1", new Vector3(33f, 1.75f, -30f), woodMat, goldMat);
+        CreateStreetLamp(sakura.transform, "Lamp_Sakura_2", new Vector3(46f, 1.75f, -38f), woodMat, goldMat);
+        CreateForageNode(sakura.transform, 0, "Forage_Matcha", new Vector3(35f, 2.45f, -30f), "Lá Trà Lục Trà", 40f, new Color(0.35f, 0.78f, 0.45f));
+        CreateForageNode(sakura.transform, 1, "Forage_Sakura", new Vector3(46f, 2.45f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
 
-        // 4. Bờ Biển Hoàng Hôn (Hướng Tây: x = -22..-64)
+        // 4. Bờ Biển Hoàng Hôn (Tầng 0: y = -1.2m, Hướng Tây: x = -26..-64)
         GameObject beach = new GameObject("District_3_SunsetBeach");
         beach.transform.SetParent(root.transform, false);
-        Box("Beach_SandArea", beach.transform, new Vector3(-38f, -0.14f, -44f), new Vector3(36f, 0.12f, 54f), sandMat);
-        Box("Beach_OceanWaves", beach.transform, new Vector3(-60f, -0.10f, -44f), new Vector3(22f, 0.16f, 64f), oceanMat);
-        Box("Beach_WoodenPier", beach.transform, new Vector3(-52f, 0.20f, -34f), new Vector3(14f, 0.18f, 4.2f), woodMat);
-        CreateForageNode(beach.transform, 2, "Forage_Coconut", new Vector3(-32f, 0.65f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
-        CreateForageNode(beach.transform, 3, "Forage_Shell", new Vector3(-44f, 0.65f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
+        WalkableBox("Beach_SandArea", beach.transform, new Vector3(-42f, -1.30f, -42f), new Vector3(34f, 0.20f, 50f), sandMat);
+        Box("Beach_OceanWaves", beach.transform, new Vector3(-63f, -1.38f, -42f), new Vector3(24f, 0.18f, 64f), oceanMat);
+        WalkableBox("Beach_WoodenPier", beach.transform, new Vector3(-54f, -0.75f, -34f), new Vector3(15f, 0.22f, 4.4f), woodMat);
+        CreateRamp("Ramp_PlazaToBeach", beach.transform, new Vector3(-16f, -0.05f, -34f), new Vector3(-27f, -1.20f, -34f), 7.0f, woodMat, goldMat);
+        CreateStreetLamp(beach.transform, "Lamp_Beach_Pier", new Vector3(-48f, -0.65f, -31.8f), woodMat, goldMat);
+        CreateForageNode(beach.transform, 2, "Forage_Coconut", new Vector3(-32f, -0.55f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
+        CreateForageNode(beach.transform, 3, "Forage_Shell", new Vector3(-44f, -0.55f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
 
-        // 5. Đại Lộ Hoàng Gia (Hướng Nam: z = -48..-74)
+        // 5. Đại Lộ Hoàng Gia & Đài Quan Sát (Tầng 3: y = +3.6m, Hướng Nam: z = -56..-76)
         GameObject royal = new GameObject("District_4_RoyalBoulevard");
         royal.transform.SetParent(root.transform, false);
-        Box("Royal_SquareFloor", royal.transform, new Vector3(0f, -0.12f, -62f), new Vector3(32f, 0.10f, 22f), marbleMat);
-        Box("Royal_Arch_L", royal.transform, new Vector3(-6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
-        Box("Royal_Arch_R", royal.transform, new Vector3(6f, 2.8f, -52f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
-        Box("Royal_Arch_Top", royal.transform, new Vector3(0f, 5.6f, -52f), new Vector3(14f, 0.9f, 1.4f), goldMat);
-        CreateForageNode(royal.transform, 4, "Forage_Cacao", new Vector3(-6f, 0.65f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
-        CreateForageNode(royal.transform, 5, "Forage_Butter", new Vector3(6f, 0.65f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
+        WalkableBox("Royal_SquareFloor", royal.transform, new Vector3(12f, 1.75f, -64f), new Vector3(68f, 3.60f, 24f), marbleMat);
+        CreateRamp("Ramp_PlazaToRoyal", royal.transform, new Vector3(0f, -0.05f, -44f), new Vector3(0f, 3.55f, -54f), 9.0f, marbleMat, goldMat);
+        // Tuyến đường vòng khép kín: Đồi Anh Đào (+1.8m) -> Tháp Mây (+3.6m) & Bờ Biển (-1.2m) -> Đại Lộ Hoàng Gia (+3.6m)
+        CreateRamp("Loop_SakuraToTower", royal.transform, new Vector3(36f, 1.72f, -46f), new Vector3(36f, 3.55f, -54f), 6.0f, cobbleMat, woodMat);
+        CreateRamp("Loop_BeachToRoyal", royal.transform, new Vector3(-29f, -1.20f, -56f), new Vector3(-16f, 3.55f, -62f), 5.2f, woodMat, goldMat);
+        Box("Royal_Arch_L", royal.transform, new Vector3(-6f, 6.4f, -55f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
+        Box("Royal_Arch_R", royal.transform, new Vector3(6f, 6.4f, -55f), new Vector3(1.1f, 5.6f, 1.1f), marbleMat);
+        Box("Royal_Arch_Top", royal.transform, new Vector3(0f, 9.2f, -55f), new Vector3(14f, 0.9f, 1.4f), goldMat);
+        CreateStreetLamp(royal.transform, "Lamp_Royal_L", new Vector3(-9f, 3.55f, -60f), woodMat, goldMat);
+        CreateStreetLamp(royal.transform, "Lamp_Royal_R", new Vector3(9f, 3.55f, -60f), woodMat, goldMat);
+        CreateForageNode(royal.transform, 4, "Forage_Cacao", new Vector3(-6f, 4.25f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
+        CreateForageNode(royal.transform, 5, "Forage_Butter", new Vector3(6f, 4.25f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
 
-        // 6. Tháp Thang Máy Penthouse (Landmark cao tầng hướng Đông Nam)
+        // 6. Tháp Thang Máy Penthouse (Landmark cao tầng hướng Đông Nam trên Tầng 3: y = +3.6m)
         GameObject tower = new GameObject("District_5_SkylineTower");
         tower.transform.SetParent(root.transform, false);
-        Box("Skyline_Base", tower.transform, new Vector3(38f, 6.5f, -60f), new Vector3(8f, 13f, 8f), glassTowerMat);
-        Box("Skyline_Crown", tower.transform, new Vector3(38f, 13.4f, -60f), new Vector3(9.2f, 0.8f, 9.2f), goldMat);
-        CreateForageNode(tower.transform, 6, "Forage_StarBean", new Vector3(32f, 0.65f, -56f), "Hạt Cà Phê Ánh Sao", 80f, new Color(0.74f, 0.54f, 0.98f));
+        Box("Skyline_Base", tower.transform, new Vector3(38f, 10.1f, -62f), new Vector3(8f, 13f, 8f), glassTowerMat);
+        Box("Skyline_Crown", tower.transform, new Vector3(38f, 17.0f, -62f), new Vector3(9.2f, 0.8f, 9.2f), goldMat);
+        CreateForageNode(tower.transform, 6, "Forage_StarBean", new Vector3(32f, 4.25f, -58f), "Hạt Cà Phê Ánh Sao", 80f, new Color(0.74f, 0.54f, 0.98f));
 
         return root;
     }
@@ -199,6 +215,57 @@ public static class OpenWorldCatTownBuilder
         node.ingredientName = ingredient;
         node.rewardCoins = reward;
         go.AddComponent<InteractableHighlighter>();
+    }
+
+    private static GameObject WalkableBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        go.isStatic = true;
+        go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    private static void CreateRamp(string name, Transform parent, Vector3 start, Vector3 end, float width, Material deckMat, Material railMat)
+    {
+        Vector3 delta = end - start;
+        float length = delta.magnitude;
+        Vector3 mid = (start + end) * 0.5f;
+        GameObject ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        ramp.name = name;
+        ramp.transform.SetParent(parent, false);
+        ramp.transform.localPosition = mid + new Vector3(0f, -0.14f, 0f);
+        ramp.transform.localRotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+        ramp.transform.localScale = new Vector3(width, 0.28f, length + 0.6f);
+        ramp.isStatic = true;
+        ramp.GetComponent<MeshRenderer>().sharedMaterial = deckMat;
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject rail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            rail.name = name + (side < 0 ? "_RailL" : "_RailR");
+            rail.transform.SetParent(ramp.transform, false);
+            rail.transform.localPosition = new Vector3(side * 0.48f, 1.35f, 0f);
+            rail.transform.localScale = new Vector3(0.05f, 1.8f, 1.0f);
+            Object.DestroyImmediate(rail.GetComponent<Collider>());
+            rail.GetComponent<MeshRenderer>().sharedMaterial = railMat;
+        }
+    }
+
+    private static void CreateSignpost(Transform parent, string name, Vector3 pos, Material woodMat, Material goldMat)
+    {
+        GameObject post = new GameObject(name);
+        post.transform.SetParent(parent, false);
+        post.transform.localPosition = pos;
+        Cyl("PostPole", post.transform, new Vector3(0f, 1.35f, 0f), new Vector3(0.24f, 1.35f, 0.24f), woodMat);
+        GameObject arrowW = Box("Arrow_Beach", post.transform, new Vector3(-0.45f, 2.35f, 0f), new Vector3(1.1f, 0.28f, 0.16f), goldMat);
+        arrowW.transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+        GameObject arrowE = Box("Arrow_Sakura", post.transform, new Vector3(0.45f, 2.00f, 0f), new Vector3(1.1f, 0.28f, 0.16f), goldMat);
+        arrowE.transform.localRotation = Quaternion.Euler(0f, -8f, 0f);
+        Box("Arrow_Royal", post.transform, new Vector3(0f, 1.65f, -0.45f), new Vector3(0.16f, 0.28f, 1.1f), goldMat);
     }
 
     private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)

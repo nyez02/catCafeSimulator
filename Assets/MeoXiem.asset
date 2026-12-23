@@ -15,6 +15,10 @@ MonoBehaviour:
   catName: "M\xE8o Xi\xEAm Qu\xFD T\u1ED9c"
   breed: "Xi\xEAm"
   purchaseCost: 180
+  personality: Tinh anh, nhanh nhẹn và mê pha chế
+  favoriteDrink: Hắc Phê Cổ Điển
+  bio: Chuyên gia giám sát hương cà phê, luôn ngồi cạnh quầy bar lắng nghe tiếng chiết trà.
+  loreQuote: Nhiệt độ nước đúng tám chín độ là tuyệt nhất.
   maxHappiness: 100
   maxHunger: 100
   baseMovementSpeed: 2.2

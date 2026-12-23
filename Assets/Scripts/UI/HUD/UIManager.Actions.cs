@@ -19,13 +19,22 @@ public partial class UIManager
         }
     }
 
+    private float _lastServeActionTime = -10f;
+    private float _lastQuickPetTime = -10f;
+
     public void OnServeCoffeeButtonClicked()
     {
+        if (Time.unscaledTime - _lastServeActionTime < 1.2f) return;
+        _lastServeActionTime = Time.unscaledTime;
+
+        PlayerMove.Instance?.PlayActionFeedback(CatCafe.Animation.PlayerActionKind.Serve);
+
         if (MoneyManager.Instance != null)
         {
             MoneyManager.Instance.AddMoney(15f);
+            LevelManager.Instance?.AddShiftRevenue(15f);
             Vector3 promptPos = Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2.5f : Vector3.zero;
-            ShowFloatingText("+$15 Coin! (+10 Tu Vi)", promptPos, Color.green);
+            ShowFloatingText("+15 Kim Xu (+10 Tu Vi)", promptPos, Color.green);
         }
 
         LevelManager.Instance?.AddExp(10);
@@ -49,15 +58,36 @@ public partial class UIManager
 
     public void OnMobileQuickPetButtonClicked()
     {
+        if (Time.unscaledTime - _lastQuickPetTime < 0.7f) return;
+        _lastQuickPetTime = Time.unscaledTime;
+
         if (CatManager.Instance != null)
         {
             var cats = CatManager.Instance.GetAllCats();
             if (cats.Count > 0)
             {
                 CatAI nearestCat = cats[0];
-                nearestCat.Pet();
-                AchievementManager.Instance?.AddProgress("pet_10", 1);
-                AchievementManager.Instance?.AddProgress("pet_50", 1);
+                if (PlayerMove.Instance != null)
+                {
+                    Vector3 pPos = PlayerMove.Instance.transform.position;
+                    float bestDist = float.MaxValue;
+                    for (int i = 0; i < cats.Count; i++)
+                    {
+                        if (cats[i] == null) continue;
+                        float d = (cats[i].transform.position - pPos).sqrMagnitude;
+                        if (d < bestDist)
+                        {
+                            bestDist = d;
+                            nearestCat = cats[i];
+                        }
+                    }
+                }
+                if (nearestCat != null)
+                {
+                    nearestCat.Pet();
+                    AchievementManager.Instance?.AddProgress("pet_10", 1);
+                    AchievementManager.Instance?.AddProgress("pet_50", 1);
+                }
             }
         }
     }

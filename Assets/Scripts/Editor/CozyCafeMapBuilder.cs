@@ -105,23 +105,23 @@ public partial class CozyCafeMapBuilder : Editor
         GameObject barGroup = new GameObject("Grand_Bar_Kitchen");
         barGroup.transform.SetParent(root.transform, false);
 
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-16f, 0f, 8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-13.5f, 0f, 8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-11f, 0f, 8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-9.5f, 0f, 10.5f), Quaternion.Euler(0, 90, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-9.5f, 0f, 13f), Quaternion.Euler(0, 90, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-16f, 0f, 15f), Quaternion.Euler(0, 180, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-13.5f, 0f, 15f), Quaternion.Euler(0, 180, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-16f, 0f, 8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-13.5f, 0f, 8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-11f, 0f, 8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-9.5f, 0f, 10.5f), Quaternion.Euler(0, 90, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-9.5f, 0f, 13f), Quaternion.Euler(0, 90, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_1.prefab", barGroup.transform, new Vector3(-16f, 0f, 15f), Quaternion.Euler(0, 180, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cabinet_2.prefab", barGroup.transform, new Vector3(-13.5f, 0f, 15f), Quaternion.Euler(0, 180, 0));
 
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Machine_1.prefab", barGroup.transform, new Vector3(-16f, 0.95f, 14.8f), Quaternion.Euler(0, 180, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Machine_1.prefab", barGroup.transform, new Vector3(-13.5f, 0.95f, 14.8f), Quaternion.Euler(0, 180, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cafe_Cash_Register_1.prefab", barGroup.transform, new Vector3(-16f, 0.95f, 7.8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cafe_Cash_Register_1.prefab", barGroup.transform, new Vector3(-11f, 0.95f, 7.8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cookie_Stand_1.prefab", barGroup.transform, new Vector3(-13.5f, 0.95f, 7.8f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cup_Stand_1.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 10.5f), Quaternion.Euler(0, 90, 0));
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Bottle_with_Coffee_1.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 12.5f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Bottle_with_Coffee_2.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 13.2f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Board_1.prefab", barGroup.transform, new Vector3(-14f, 3.2f, 15.55f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Machine_1.prefab", barGroup.transform, new Vector3(-16f, 0.95f, 14.8f), Quaternion.Euler(0, 180, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Machine_1.prefab", barGroup.transform, new Vector3(-13.5f, 0.95f, 14.8f), Quaternion.Euler(0, 180, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cafe_Cash_Register_1.prefab", barGroup.transform, new Vector3(-16f, 0.95f, 7.8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cafe_Cash_Register_1.prefab", barGroup.transform, new Vector3(-11f, 0.95f, 7.8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cookie_Stand_1.prefab", barGroup.transform, new Vector3(-13.5f, 0.95f, 7.8f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cup_Stand_1.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 10.5f), Quaternion.Euler(0, 90, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Bottle_with_Coffee_1.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 12.5f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Bottle_with_Coffee_2.prefab", barGroup.transform, new Vector3(-9.5f, 0.95f, 13.2f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Board_1.prefab", barGroup.transform, new Vector3(-14f, 3.2f, 15.55f), Quaternion.identity);
 
         // ==========================================
         // 4. HỆ THỐNG 12 BÀN CAFE (Tương thích 5 Chi Nhánh)
@@ -135,16 +135,16 @@ public partial class CozyCafeMapBuilder : Editor
             int tableIndex = i + 1;
             Vector3 pos = defaultPositions[i];
 
-            GameObject tableObj = SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Table_1.prefab", tablesGroup.transform, pos, Quaternion.identity);
+            GameObject tableObj = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Table_1.prefab", tablesGroup.transform, pos, Quaternion.identity);
             if (tableObj == null)
-                tableObj = SpawnPrefab("Assets/Interior Asset/Prefabs/Table.prefab", tablesGroup.transform, pos, Quaternion.identity);
+                tableObj = SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Table.prefab", tablesGroup.transform, pos, Quaternion.identity);
 
             if (tableObj != null)
             {
                 tableObj.name = "Table_"+ tableIndex;
 
-                SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(-1.15f, 0f, 0f), Quaternion.Euler(0, 90, 0));
-                SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(1.15f, 0f, 0f), Quaternion.Euler(0, -90, 0));
+                SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(-1.15f, 0f, 0f), Quaternion.Euler(0, 90, 0));
+                SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", tableObj.transform, pos + new Vector3(1.15f, 0f, 0f), Quaternion.Euler(0, -90, 0));
 
                 TableSeat seat = tableObj.GetComponent<TableSeat>();
                 if (seat == null) seat = tableObj.AddComponent<TableSeat>();
@@ -185,32 +185,32 @@ public partial class CozyCafeMapBuilder : Editor
         GameObject catZoneGroup = new GameObject("Grand_Cat_Paradise");
         catZoneGroup.transform.SetParent(root.transform, false);
 
-        GameObject rug1 = SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(14f, 0.015f, 10.5f), Quaternion.identity);
-        GameObject rug2 = SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(18f, 0.015f, 10.5f), Quaternion.identity);
+        GameObject rug1 = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(14f, 0.015f, 10.5f), Quaternion.identity);
+        GameObject rug2 = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(18f, 0.015f, 10.5f), Quaternion.identity);
         RemoveColliderAndIgnoreNav(rug1);
         RemoveColliderAndIgnoreNav(rug2);
 
-        SpawnPrefab("Assets/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(12.5f, 0f, 13.5f), Quaternion.Euler(0, -30, 0));
-        SpawnPrefab("Assets/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(16f, 0f, 14.2f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(19.5f, 0f, 13.5f), Quaternion.Euler(0, 30, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(12.5f, 0f, 13.5f), Quaternion.Euler(0, -30, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(16f, 0f, 14.2f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(19.5f, 0f, 13.5f), Quaternion.Euler(0, 30, 0));
 
         CreateFoodBowl(catZoneGroup.transform, new Vector3(12.5f, 0f, 8.0f), "FoodBowl_1");
         CreateFoodBowl(catZoneGroup.transform, new Vector3(14.0f, 0f, 8.0f), "FoodBowl_2");
         CreateFoodBowl(catZoneGroup.transform, new Vector3(15.5f, 0f, 8.0f), "FoodBowl_3");
         CreateFoodBowl(catZoneGroup.transform, new Vector3(17.0f, 0f, 8.0f), "FoodBowl_4");
 
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(20.5f, 0f, 14.5f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(11.5f, 0f, 14.5f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(20.5f, 0f, 14.5f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(11.5f, 0f, 14.5f), Quaternion.identity);
 
         // Cây xanh, thảm ấm & chậu cảnh trang trí quanh sảnh chính và lối vào
-        GameObject centerRug = SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", root.transform, new Vector3(0f, 0.014f, 0f), Quaternion.identity);
+        GameObject centerRug = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", root.transform, new Vector3(0f, 0.014f, 0f), Quaternion.identity);
         if (centerRug != null) centerRug.transform.localScale = new Vector3(2.2f, 1f, 2.2f);
         RemoveColliderAndIgnoreNav(centerRug);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-20.2f, 0f, 14.5f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-5.5f, 0f, -14.4f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(5.5f, 0f, -14.4f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot1.prefab", root.transform, new Vector3(-20.2f, 0f, -14.2f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", root.transform, new Vector3(20.2f, 0f, -14.2f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-20.2f, 0f, 14.5f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-5.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(5.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot1.prefab", root.transform, new Vector3(-20.2f, 0f, -14.2f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", root.transform, new Vector3(20.2f, 0f, -14.2f), Quaternion.identity);
 
         BuildPlaygroundAndSpaZone(root.transform);
 
@@ -225,19 +225,19 @@ public partial class CozyCafeMapBuilder : Editor
         GameObject decorGroup = new GameObject("Reading_And_Decor");
         decorGroup.transform.SetParent(root.transform, false);
 
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, 3f), Quaternion.Euler(0, -90, 0));
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, -3f), Quaternion.Euler(0, -90, 0));
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, -9f), Quaternion.Euler(0, -90, 0));
-        SpawnPrefab("Assets/Interior Asset/Prefabs/ArmChair.prefab", decorGroup.transform, new Vector3(19f, 0f, -6f), Quaternion.Euler(0, -90, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, 3f), Quaternion.Euler(0, -90, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, -3f), Quaternion.Euler(0, -90, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Shelf.prefab", decorGroup.transform, new Vector3(21.1f, 0f, -9f), Quaternion.Euler(0, -90, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", decorGroup.transform, new Vector3(19f, 0f, -6f), Quaternion.Euler(0, -90, 0));
 
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(-20.4f, 0f, -14.4f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(20.4f, 0f, -14.4f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(-4.5f, 0f, -14.4f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(4.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(-20.4f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(20.4f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(-4.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", decorGroup.transform, new Vector3(4.5f, 0f, -14.4f), Quaternion.identity);
 
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pic1.prefab", decorGroup.transform, new Vector3(2f, 3.2f, 15.55f), Quaternion.identity);
-        SpawnPrefab("Assets/Interior Asset/Prefabs/Pic2.prefab", decorGroup.transform, new Vector3(6f, 3.2f, 15.55f), Quaternion.identity);
-        SpawnPrefab("Assets/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Bean_Sign_1.prefab", decorGroup.transform, new Vector3(-21.55f, 3.5f, 5f), Quaternion.Euler(0, 90, 0));
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pic1.prefab", decorGroup.transform, new Vector3(2f, 3.2f, 15.55f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pic2.prefab", decorGroup.transform, new Vector3(6f, 3.2f, 15.55f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Bean_Sign_1.prefab", decorGroup.transform, new Vector3(-21.55f, 3.5f, 5f), Quaternion.Euler(0, 90, 0));
 
         // ==========================================
         // 7. ÁNH SÁNG & URP 17.6 POST-PROCESSING VOLUME

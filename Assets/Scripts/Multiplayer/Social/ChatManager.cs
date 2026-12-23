@@ -21,8 +21,8 @@ namespace CatCafe.Social
 
 #if !UNITY_WEBGL || UNITY_EDITOR
         private DatabaseReference chatDbRef;
-#endif
         private bool isListening = false;
+#endif
 
         protected override void OnSingletonAwake()
         {

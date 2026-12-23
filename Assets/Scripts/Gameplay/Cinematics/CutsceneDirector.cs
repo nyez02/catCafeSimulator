@@ -100,21 +100,25 @@ namespace CatCafe.Cinematics
             // Tự phát Intro lần đầu khi người chơi mới mở quán (không tự chặn trong PlayMode test trừ khi được gọi)
             if (!Application.isBatchMode && PlayerPrefs.GetInt(GameConstants.Prefs.IntroCutscenePlayed, 0) == 0)
             {
-                PlayerPrefs.SetInt(GameConstants.Prefs.IntroCutscenePlayed, 1);
-                PlayerPrefs.Save();
-                PlaySequence(IdIntroOpening);
+                if (PlaySequence(IdIntroOpening))
+                {
+                    PlayerPrefs.SetInt(GameConstants.Prefs.IntroCutscenePlayed, 1);
+                    PlayerPrefs.Save();
+                }
             }
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
             HookBranchEvents(false);
+            base.OnDestroy();
         }
 
         private void Update()
         {
             if (!IsPlaying) return;
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space))
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
             {
                 Skip();
             }
@@ -195,11 +199,38 @@ namespace CatCafe.Cinematics
             if (branch == null) return;
             string prefKey = GameConstants.Prefs.BranchCutscenePrefix + branch.branchId;
             if (PlayerPrefs.GetInt(prefKey, 0) == 1) return;
-            PlayerPrefs.SetInt(prefKey, 1);
-            PlayerPrefs.Save();
 
-            string header = LocalizationManager.Tr("cutscene.branch.title", "KHAI TRƯƠNG CHI NHÁNH MỚI") + " — " + branch.branchName;
-            PlaySequence(IdBranchOpening, header);
+            string seqId = branch.branchId switch
+            {
+                GameConstants.Branches.Sakura => "branch_open_sakura",
+                GameConstants.Branches.Beach => "branch_open_beach",
+                GameConstants.Branches.Royal => "branch_open_royal",
+                GameConstants.Branches.Penthouse => "branch_open_penthouse",
+                _ => IdBranchOpening
+            };
+            if (GetSequence(seqId) == null) seqId = IdBranchOpening;
+
+            string header = LocalizationManager.Tr("cutscene.branch.title", "KHAI QUÁN CHI NHÁNH MỚI") + " — " + branch.branchName;
+            if (PlaySequence(seqId, header))
+            {
+                PlayerPrefs.SetInt(prefKey, 1);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public bool PlayFinaleIfMastered()
+        {
+            BranchProgressionManager bpm = BranchProgressionManager.Instance;
+            if (bpm == null || bpm.GetTotalStarsEarned() < 75) return false;
+            const string finalePref = "Cutscene_Finale_75Stars_Played";
+            if (PlayerPrefs.GetInt(finalePref, 0) == 1) return false;
+            if (PlaySequence("finale_mastery_epilogue"))
+            {
+                PlayerPrefs.SetInt(finalePref, 1);
+                PlayerPrefs.Save();
+                return true;
+            }
+            return false;
         }
 
         public void PlayNightGalaOpening()

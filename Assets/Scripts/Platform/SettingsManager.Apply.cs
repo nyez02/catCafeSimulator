@@ -120,9 +120,10 @@ public partial class SettingsManager
                         rt.sizeDelta = new Vector2(112f, 112f);
                         break;
                     case 2:
-                        rt.anchorMin = new Vector2(0f, 0f);
-                        rt.anchorMax = new Vector2(0f, 0f);
-                        rt.anchoredPosition = new Vector2(175f, 225f);
+                        // Phải thuận tay: neo joystick về góc dưới phải
+                        rt.anchorMin = new Vector2(1f, 0f);
+                        rt.anchorMax = new Vector2(1f, 0f);
+                        rt.anchoredPosition = new Vector2(-175f, 225f);
                         rt.sizeDelta = new Vector2(126f, 126f);
                         break;
                     default:

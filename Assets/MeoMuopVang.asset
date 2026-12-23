@@ -15,6 +15,10 @@ MonoBehaviour:
   catName: "M\xE8o M\u01B0\u1EDBp V\xE0ng"
   breed: "M\u01B0\u1EDBp V\xE0ng"
   purchaseCost: 80
+  personality: Nhiệt tình, háu ăn và hay đón khách
+  favoriteDrink: Sữa Cà Phê Dấu Trảo
+  bio: Chú mèo mướp đầu tiên tìm thấy chiếc chuông đồng gia truyền trong hẻm nhỏ.
+  loreQuote: Cứ có tiếng mở cửa là mình chạy ra trước!
   maxHappiness: 100
   maxHunger: 100
   baseMovementSpeed: 2.5

@@ -266,7 +266,7 @@ public partial class FirebaseManager
 
         if (limit > 0 && list.Count > limit)
         {
-            list.RemoveRange(list.Count - limit, list.Count - limit);
+            list.RemoveRange(0, list.Count - limit);
         }
         return list;
     }

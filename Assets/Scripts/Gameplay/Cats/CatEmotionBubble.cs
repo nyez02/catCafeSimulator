@@ -35,7 +35,7 @@ public class CatEmotionBubble : MonoBehaviour
     {
         // Xóa TextMeshPro 3D cũ nếu có từ phiên bản trước
         TextMeshPro legacy = GetComponent<TextMeshPro>();
-        if (legacy != null) DestroyImmediate(legacy);
+        if (legacy != null) Destroy(legacy);
 
         worldCanvas = GetComponent<Canvas>();
         if (worldCanvas == null) worldCanvas = gameObject.AddComponent<Canvas>();
@@ -104,7 +104,7 @@ public class CatEmotionBubble : MonoBehaviour
         if (mainCam == null) mainCam = Camera.main;
         if (mainCam != null)
         {
-            transform.rotation = Quaternion.LookRotation(transform.position - mainCam.transform.position);
+            transform.rotation = mainCam.transform.rotation;
         }
 
         if (tmpText != null && !string.IsNullOrEmpty(tmpText.text))
@@ -164,7 +164,7 @@ public class CatEmotionBubble : MonoBehaviour
                 }
                 else if (catAI.happiness >= 75f)
                 {
-                    nextText = catAI.starLevel > 1 ? $"{catAI.starLevel}": "Vui";
+                    nextText = catAI.starLevel > 1 ? $"{catAI.starLevel} sao" : "Vui";
                     nextColor = new Color(0.55f, 0.96f, 0.62f);
                 }
                 break;

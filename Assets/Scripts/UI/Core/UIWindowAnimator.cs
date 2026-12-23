@@ -62,16 +62,27 @@ namespace CatCafe.UI
             }
         }
 
+        private static readonly System.Collections.Generic.List<UIWindowAnimator> ModalStack = new System.Collections.Generic.List<UIWindowAnimator>();
+
         private void OnEnable()
         {
             openedFrame = Time.frameCount;
             isClosing = false;
+            ModalStack.Remove(this);
+            ModalStack.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ModalStack.Remove(this);
         }
 
         private void Update()
         {
             if (!closeOnEscape || isClosing || !gameObject.activeInHierarchy) return;
             if (Time.frameCount == openedFrame) return;
+            // Chỉ modal trên cùng trong ngăn xếp mới xử lý phím ESC
+            if (ModalStack.Count > 0 && ModalStack[ModalStack.Count - 1] != this) return;
 
             bool escPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
             if (escPressed)

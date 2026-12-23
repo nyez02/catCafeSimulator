@@ -78,8 +78,8 @@ public class TutorialManager : MonoSingleton<TutorialManager>
             case TutorialStep.ServeCustomer:
                 return "Bước 2/5: Tuyệt! Hãy phục vụ cà phê cho khách đang ngồi bàn!";
             case TutorialStep.FeedAndPetCat:
-                string bTag = step3BowlDone ? "": "chưa";
-                string pTag = step3PetDone ? "": "chưa";
+                string bTag = step3BowlDone ? "xong" : "chưa";
+                string pTag = step3PetDone ? "xong" : "chưa";
                 return $"Bước 3/5: Cho mèo ăn ({bTag}) & vuốt ve 1 bé mèo ({pTag})!";
             case TutorialStep.BuyTableOrCat:
                 return "Bước 4/5: Mở Cửa Hàng [Tab] để mua thêm 1 bàn hoặc đón bé mèo mới!";
@@ -172,8 +172,8 @@ public class TutorialManager : MonoSingleton<TutorialManager>
         GameManager.Instance?.AddGems(15);
         SoundManager.Instance?.PlayUpgrade();
 
-        UIManager.Instance?.ShowFloatingTextAtCamera("Quà Khởi Nghiệp Tân Thủ: +$80 & +15 !", Color.green, 2.5f);
-        ToastManager.Instance?.ShowToast("Hoàn tất Tân Thủ 5 bước! Nhận thưởng +$80 & +15 pawGems!", "", new Color(0.22f, 0.72f, 0.45f));
+        UIManager.Instance?.ShowFloatingTextAtCamera("Quà Khởi Nghiệp Tân Thủ: +80 Kim Xu & +15 Ngọc Trảo!", Color.green, 2.5f);
+        ToastManager.Instance?.ShowToast("Hoàn tất Tân Thủ 5 bước! Nhận thưởng +80 Kim Xu & +15 Ngọc Trảo!", "[OK]", new Color(0.22f, 0.72f, 0.45f));
 
         OnTutorialFinished?.Invoke();
         SaveManager.Instance?.SaveGame();

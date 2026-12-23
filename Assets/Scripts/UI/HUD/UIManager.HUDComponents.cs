@@ -331,7 +331,7 @@ public partial class UIManager
                 vlg.childControlWidth = true;
                 vlg.childControlHeight = false;
 
-                UIModalBuilder.CreateButton(col.transform, "ResumeBtn", "▶ Tiếp Tục Chơi", CatCafe.UI.UIDesignTokens.Success, new Vector2(0f, 54f), 18f)
+                UIModalBuilder.CreateButton(col.transform, "ResumeBtn", "Tiếp Tục Chơi", CatCafe.UI.UIDesignTokens.Success, new Vector2(0f, 54f), 18f)
                     .onClick.AddListener(OnResumeButtonClicked);
                 UIModalBuilder.CreateButton(col.transform, "SettingsBtn", "Thiết Lập Thiên Cơ", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(0f, 54f), 18f)
                     .onClick.AddListener(OnOpenSettingsButtonClicked);

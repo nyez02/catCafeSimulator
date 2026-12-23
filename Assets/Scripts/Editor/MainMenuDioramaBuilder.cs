@@ -125,26 +125,35 @@ public static class MainMenuDioramaBuilder
 
     private static void SpawnDioramaCat(Transform parent, string name, Vector3 pos, Quaternion rot, Color furColor, List<Transform> cats, List<Transform> tails)
     {
+        GameObject catPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CatCafe.Core.GameConstants.AssetPaths.DefaultCatPrefab);
+        if (catPrefab != null)
+        {
+            GameObject catInst = (GameObject)PrefabUtility.InstantiatePrefab(catPrefab, parent);
+            catInst.name = name;
+            catInst.transform.position = pos;
+            catInst.transform.rotation = rot;
+            catInst.transform.localScale = Vector3.one * 1.15f;
+
+            var ai = catInst.GetComponent<CatAI>();
+            if (ai != null) Object.DestroyImmediate(ai);
+            var nav = catInst.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (nav != null) Object.DestroyImmediate(nav);
+            var animComp = catInst.GetComponentInChildren<Animator>();
+            RuntimeAnimatorController catGrand = Resources.Load<RuntimeAnimatorController>("Animations/Cat_GrandAnimator");
+            if (animComp != null && catGrand != null) animComp.runtimeAnimatorController = catGrand;
+
+            cats.Add(catInst.transform);
+            return;
+        }
+
         Material rimMat = CreateShaderMat($"Mat_{name}", "CatCafe/CozyCatRimLit", furColor);
         GameObject catRoot = new GameObject(name);
         catRoot.transform.SetParent(parent, false);
         catRoot.transform.position = pos;
         catRoot.transform.rotation = rot;
-
-        // Stylized cozy curled cat silhouette with warm Fresnel rim highlight
         CreateSphere("Body", catRoot.transform, new Vector3(0f, 0.24f, 0f), new Vector3(0.54f, 0.36f, 0.62f), rimMat);
         CreateSphere("Head", catRoot.transform, new Vector3(0f, 0.42f, 0.28f), new Vector3(0.38f, 0.34f, 0.36f), rimMat);
-        CreateBox("Ear_L", catRoot.transform, new Vector3(-0.12f, 0.59f, 0.30f), new Vector3(0.10f, 0.13f, 0.08f), rimMat);
-        CreateBox("Ear_R", catRoot.transform, new Vector3(0.12f, 0.59f, 0.30f), new Vector3(0.10f, 0.13f, 0.08f), rimMat);
-
-        GameObject tailPivot = new GameObject("TailPivot");
-        tailPivot.transform.SetParent(catRoot.transform, false);
-        tailPivot.transform.localPosition = new Vector3(0f, 0.22f, -0.28f);
-        CreateCyl("TailMesh", tailPivot.transform, new Vector3(0f, 0.12f, -0.14f), new Vector3(0.08f, 0.24f, 0.08f), rimMat)
-            .transform.localRotation = Quaternion.Euler(-48f, 0f, 0f);
-
         cats.Add(catRoot.transform);
-        tails.Add(tailPivot.transform);
     }
 
     private static void BuildCoffeeSteamVFX(Transform parent, Vector3 pos)

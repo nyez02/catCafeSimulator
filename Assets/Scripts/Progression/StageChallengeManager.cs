@@ -386,7 +386,7 @@ namespace CatCafe.Branches
             Camera cam = Camera.main;
             Vector3 vfxPos = cam != null ? cam.transform.position + cam.transform.forward * 2.5f : Vector3.zero;
             CatVFXManager.Instance?.SpawnConfettiCelebration(vfxPos);
-            ToastManager.Instance?.ShowToast($"Mở Rương Mèo thành công! +${coinBonus:0} & +{gemBonus} pawGems +35 Star Tu Vi!", "", new Color(0.95f, 0.68f, 0.15f, 0.98f));
+            ToastManager.Instance?.ShowToast($"Mở Rương Mèo thành công! +{coinBonus:0} Kim Xu & +{gemBonus} Ngọc Trảo & +35 Tu Vi!", "[OK]", new Color(0.95f, 0.68f, 0.15f, 0.98f));
 
             OnChallengesUpdated?.Invoke();
             SaveManager.Instance?.SaveGame();

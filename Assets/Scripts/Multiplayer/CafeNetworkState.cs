@@ -45,8 +45,6 @@ namespace CatCafe.Multiplayer
         public event Action OnSharedStateUpdated;
 
         private bool applyingFromNetwork = false;
-        private float lastPetRpcServerTime = -10f;
-        private float lastServeRpcServerTime = -10f;
         private float nextActorSnapshotTime = 0f;
         private CatNetSnapshot[] reusableCatSnapshots = new CatNetSnapshot[0];
         private CustomerNetSnapshot[] reusableCustomerSnapshots = new CustomerNetSnapshot[0];

@@ -1,39 +1,667 @@
 {
   "entries": [
     {
-      "key": "app.title",
-      "value": "COZY CAT CAFE SIMULATOR"
+      "key": "ach.break_hui",
+      "value": "Break the Lucky Piggy Bank"
+    },
+    {
+      "key": "ach.first_cat",
+      "value": "First Furry Friend"
     },
     {
       "key": "app.subtitle",
       "value": "Brew Coffee • Care for Cats • Play Online Co-op"
     },
     {
-      "key": "lobby.title",
-      "value": "ONLINE LOBBY — CAT CAFE CO-OP"
+      "key": "app.title",
+      "value": "COZY CAT CAFE SIMULATOR"
     },
     {
-      "key": "lobby.host",
-      "value": "OPEN ONLINE CAFE (HOST 2–4 PLAYERS)"
+      "key": "app_title_upper",
+      "value": "CAT AROMA TEAHOUSE"
     },
     {
-      "key": "lobby.quick_join",
-      "value": "QUICK JOIN ONLINE CAFE"
+      "key": "barista_minigame_title",
+      "value": "ROYAL BARISTA CHALLENGE (15 SEC)"
     },
     {
-      "key": "lobby.join_code",
-      "value": "Join by Code"
+      "key": "barista_vip_order",
+      "value": "VIP ORDER"
     },
     {
-      "key": "lobby.lan_host",
-      "value": "Host LAN"
+      "key": "branch.1.desc",
+      "value": "Warm vintage wooden cafe with 4 cozy tables."
     },
     {
-      "key": "lobby.leaderboard",
-      "value": "Global Leaderboard"
+      "key": "branch.1.name",
+      "value": "Cozy Alley Cafe"
     },
     {
-      "key": "lobby.settings",
+      "key": "branch.2.desc",
+      "value": "6 tables with a Cat Photo Check-in Corner for Paw Gems."
+    },
+    {
+      "key": "branch.2.name",
+      "value": "Sakura Tea Garden"
+    },
+    {
+      "key": "branch.3.desc",
+      "value": "8 coastal tables with Heatwave mechanic needing Cooling decor."
+    },
+    {
+      "key": "branch.3.name",
+      "value": "Tropical Beach Cafe"
+    },
+    {
+      "key": "branch.4.desc",
+      "value": "10 tables welcoming VIP Critics seeking happy Persian/Siamese cats."
+    },
+    {
+      "key": "branch.4.name",
+      "value": "Royal Patisserie"
+    },
+    {
+      "key": "branch.5.desc",
+      "value": "12 rooftop tables featuring Night Gala x3 revenue events."
+    },
+    {
+      "key": "branch.5.name",
+      "value": "Skyline Penthouse"
+    },
+    {
+      "key": "branch_1_name",
+      "value": "Vintage Alley Cafe"
+    },
+    {
+      "key": "btn_close_nice",
+      "value": "Close"
+    },
+    {
+      "key": "btn_refresh",
+      "value": "Refresh"
+    },
+    {
+      "key": "btn_send_gift",
+      "value": "Send Gift"
+    },
+    {
+      "key": "btn_send_invite",
+      "value": "Send Invite"
+    },
+    {
+      "key": "btn_visit_friend_now",
+      "value": "Visit Now"
+    },
+    {
+      "key": "btn_visit_now",
+      "value": "Visit"
+    },
+    {
+      "key": "checkin_coop_double_toast",
+      "value": "Co-op Photo Memory — Double Paw Gems! +{0}"
+    },
+    {
+      "key": "checkin_solo_toast",
+      "value": "{0} snapped a lovely memory! +{1} Paw Gems"
+    },
+    {
+      "key": "cloud_save_merged_notice",
+      "value": "Safely merged latest progress across your devices!"
+    },
+    {
+      "key": "coop_partner_default",
+      "value": "Partner"
+    },
+    {
+      "key": "coop_pet_btn",
+      "value": "Co-op Pet (+8 Gold)"
+    },
+    {
+      "key": "coop_serve_btn",
+      "value": "Co-op Brew (+15 Gold)"
+    },
+    {
+      "key": "currency_gold",
+      "value": "Gold"
+    },
+    {
+      "key": "cutscene.branch.shot1",
+      "value": "A brand-new signature branch has officially opened its doors!"
+    },
+    {
+      "key": "cutscene.branch.shot2",
+      "value": "Serve new VIP guests and master all 5 three-star challenges!"
+    },
+    {
+      "key": "cutscene.branch.title",
+      "value": "NEW BRANCH GRAND OPENING"
+    },
+    {
+      "key": "cutscene.branch_beach.shot1",
+      "value": "Ocean breeze blends with fresh coconut espresso along the sunlit shore."
+    },
+    {
+      "key": "cutscene.branch_beach.shot2",
+      "value": "Activate the cooling mist relic to keep guests refreshed under the summer sun."
+    },
+    {
+      "key": "cutscene.branch_beach.title",
+      "value": "SUNSET BEACH CAFE"
+    },
+    {
+      "key": "cutscene.branch_penthouse.shot1",
+      "value": "High above the glowing city skyline, our lifelong dream reaches the clouds."
+    },
+    {
+      "key": "cutscene.branch_penthouse.shot2",
+      "value": "The Starlight Gala awaits your toast with friends beneath the night sky."
+    },
+    {
+      "key": "cutscene.branch_penthouse.title",
+      "value": "SKYLINE PENTHOUSE"
+    },
+    {
+      "key": "cutscene.branch_royal.shot1",
+      "value": "Crystal chandeliers shimmer as the Royal Critic and distinguished guests arrive."
+    },
+    {
+      "key": "cutscene.branch_royal.shot2",
+      "value": "Happy noble cats are the key to winning priceless double tips."
+    },
+    {
+      "key": "cutscene.branch_royal.title",
+      "value": "ROYAL PATISSERIE"
+    },
+    {
+      "key": "cutscene.branch_sakura.shot1",
+      "value": "Under drifting cherry blossoms, our second family sanctuary opens its wooden doors."
+    },
+    {
+      "key": "cutscene.branch_sakura.shot2",
+      "value": "Snap a keepsake photo with the kittens to earn blessed Paw Gems."
+    },
+    {
+      "key": "cutscene.branch_sakura.title",
+      "value": "SAKURA TEA GARDEN"
+    },
+    {
+      "key": "cutscene.finale.shot1",
+      "value": "All Five Grand Branches shine with fragrant tea and laughter — the heirloom legacy is reborn."
+    },
+    {
+      "key": "cutscene.finale.shot2",
+      "value": "Thank you for walking this warm journey with our kittens. May every cup stay cozy forever."
+    },
+    {
+      "key": "cutscene.finale.title",
+      "value": "GRAND FINALE — 75 STAR MASTER"
+    },
+    {
+      "key": "cutscene.gala.shot1",
+      "value": "Penthouse spotlights are blazing — Night Gala has begun!"
+    },
+    {
+      "key": "cutscene.gala.shot2",
+      "value": "Enjoy 3x revenue and tips across the entire cafe during Night Gala!"
+    },
+    {
+      "key": "cutscene.gala.title",
+      "value": "NIGHT GALA SHOWTIME"
+    },
+    {
+      "key": "cutscene.intro.shot1",
+      "value": "The heirloom brass bell chimes — Grandma's little cat teahouse finally opens once more."
+    },
+    {
+      "key": "cutscene.intro.shot2",
+      "value": "The espresso machine warms up, carrying an old promise: restore the Five Grand Branches across Cat Town."
+    },
+    {
+      "key": "cutscene.intro.shot3",
+      "value": "Spirit kittens gather in the sunlit corner, ready to warm every traveler's heart."
+    },
+    {
+      "key": "cutscene.intro.shot4",
+      "value": "Flip the Open sign and begin writing the next chapter of Cat Cafe!"
+    },
+    {
+      "key": "cutscene.intro.title",
+      "value": "CAT CAFE GRAND OPENING"
+    },
+    {
+      "key": "cutscene.skip",
+      "value": "Skip [Esc]"
+    },
+    {
+      "key": "decor_shop_title",
+      "value": "DECORATION EMPORIUM & BUFFS"
+    },
+    {
+      "key": "default_owner_name",
+      "value": "Cafe Owner"
+    },
+    {
+      "key": "disconnect_saved_notice",
+      "value": "Host closed the cafe — all your Gold, Paw Gems, and EXP are safely saved!"
+    },
+    {
+      "key": "emote_cheer",
+      "value": "Cheer"
+    },
+    {
+      "key": "emote_clap",
+      "value": "Applaud"
+    },
+    {
+      "key": "emote_happy_cat",
+      "value": "Happy Cat"
+    },
+    {
+      "key": "emote_heart",
+      "value": "Send Heart"
+    },
+    {
+      "key": "emote_sorry",
+      "value": "Sorry"
+    },
+    {
+      "key": "emote_wave",
+      "value": "Wave Hello"
+    },
+    {
+      "key": "emote_wheel_title",
+      "value": "Co-op Emotes"
+    },
+    {
+      "key": "forage_default_item",
+      "value": "Cat Town Specialty"
+    },
+    {
+      "key": "forage_team_reward_toast",
+      "value": "{0} gathered {1}! Everyone earns +{2} Gold"
+    },
+    {
+      "key": "gacha.acc.flower_collar",
+      "value": "Daisy Flower Collar"
+    },
+    {
+      "key": "gacha.acc.gold_bell",
+      "value": "Golden Fortune Bell"
+    },
+    {
+      "key": "gacha.acc.royal_crown",
+      "value": "Royal Crown"
+    },
+    {
+      "key": "gacha.banner.event_royal_sub",
+      "value": "Rate-up for Golden Fortune Cat and Royal Persian Cat."
+    },
+    {
+      "key": "gacha.banner.event_royal_title",
+      "value": "Event Fortune • Royal Golden Pavilion"
+    },
+    {
+      "key": "gacha.banner.event_sakura_sub",
+      "value": "Rate-up for Sakura Spirit Cat and Sakura White Cat."
+    },
+    {
+      "key": "gacha.banner.event_sakura_title",
+      "value": "Event Fortune • Sakura Spirit Fate"
+    },
+    {
+      "key": "gacha.banner.event_skyline_sub",
+      "value": "Rate-up for Celestial Cloud Cat and Sea Breeze Cat."
+    },
+    {
+      "key": "gacha.banner.event_skyline_title",
+      "value": "Event Fortune • Skyline Cloud Spirit"
+    },
+    {
+      "key": "gacha.banner.permanent_sub",
+      "value": "Gather all spirit cats, precious accessories, and Cultivation Elixirs across 4 tiers."
+    },
+    {
+      "key": "gacha.banner.permanent_title",
+      "value": "Permanent Fortune • Fated Cat Teahouse"
+    },
+    {
+      "key": "gacha.breakthrough.btn",
+      "value": "Breakthrough"
+    },
+    {
+      "key": "gacha.breakthrough.btn_max",
+      "value": "Max 5★"
+    },
+    {
+      "key": "gacha.breakthrough.empty",
+      "value": "No Spirit Cats or Star Shards yet. Summon in Cat Fortune to bond with cats!"
+    },
+    {
+      "key": "gacha.breakthrough.intro",
+      "value": "Use Star Shards from duplicate cats to breakthrough from 1★ to 5★."
+    },
+    {
+      "key": "gacha.breakthrough.max",
+      "value": "Reached Peak 5★ Mastery"
+    },
+    {
+      "key": "gacha.breakthrough.progress",
+      "value": "Current Star: {0}★  •  Star Shards: {1}/{2}"
+    },
+    {
+      "key": "gacha.breakthrough.success",
+      "value": "{0} successfully broke through to {1}★!"
+    },
+    {
+      "key": "gacha.btn.pull_single_gem",
+      "value": "Single Summon (15 Paw Gems)"
+    },
+    {
+      "key": "gacha.btn.pull_single_ticket",
+      "value": "Single Summon (1 Summon Ticket)"
+    },
+    {
+      "key": "gacha.btn.pull_ten_gem",
+      "value": "10x Summon (135 Paw Gems • Guaranteed Precious)"
+    },
+    {
+      "key": "gacha.btn.pull_ten_ticket",
+      "value": "10x Summon (10 Tickets • Guaranteed Precious)"
+    },
+    {
+      "key": "gacha.cat.anh_dao_tien_mieu",
+      "value": "Sakura Spirit Cat"
+    },
+    {
+      "key": "gacha.cat.anh_long_ngan",
+      "value": "British Blue Jade Cat"
+    },
+    {
+      "key": "gacha.cat.bach_mieu_anh_dao",
+      "value": "Sakura White Cat"
+    },
+    {
+      "key": "gacha.cat.hai_phong_mieu",
+      "value": "Sea Breeze Cat"
+    },
+    {
+      "key": "gacha.cat.hoang_kim_chieu_tai",
+      "value": "Golden Fortune Cat"
+    },
+    {
+      "key": "gacha.cat.muop",
+      "value": "Alley Tabby Cat"
+    },
+    {
+      "key": "gacha.cat.ngoc_lo_hoang_gia",
+      "value": "Royal Persian Cat"
+    },
+    {
+      "key": "gacha.cat.tai_cup",
+      "value": "Snow White Fold Cat"
+    },
+    {
+      "key": "gacha.cat.tam_the",
+      "value": "Little Calico Cat"
+    },
+    {
+      "key": "gacha.cat.thien_van_linh_mieu",
+      "value": "Celestial Cloud Spirit Cat"
+    },
+    {
+      "key": "gacha.cat.xiem",
+      "value": "Graceful Siamese Cat"
+    },
+    {
+      "key": "gacha.currency_bar",
+      "value": "Paw Gems: {0}  •  Summon Tickets: {1}"
+    },
+    {
+      "key": "gacha.duplicate_hint",
+      "value": "Duplicate cats automatically convert into Star Shards for 1★ to 5★ Breakthrough."
+    },
+    {
+      "key": "gacha.err.not_enough_single",
+      "value": "Need 15 Paw Gems or 1 Summon Ticket to summon!"
+    },
+    {
+      "key": "gacha.err.not_enough_ten",
+      "value": "Need 135 Paw Gems or 10 Summon Tickets for 10x Summon!"
+    },
+    {
+      "key": "gacha.item.elixir_medium",
+      "value": "Serene Tea Elixir"
+    },
+    {
+      "key": "gacha.item.elixir_medium_desc",
+      "value": "Grants +40 Cultivation EXP and restores Cat Happiness."
+    },
+    {
+      "key": "gacha.item.elixir_minor",
+      "value": "Minor Cultivation Elixir"
+    },
+    {
+      "key": "gacha.item.elixir_minor_desc",
+      "value": "Grants +25 Cultivation EXP to all cats in the cafe."
+    },
+    {
+      "key": "gacha.passive.acc_common",
+      "value": "Elegant 3D fashion accessory for your cats."
+    },
+    {
+      "key": "gacha.passive.common",
+      "value": "Nurtures Cultivation EXP and warms the teahouse."
+    },
+    {
+      "key": "gacha.passive.epic",
+      "value": "Skill: +20% revenue at affinity branch."
+    },
+    {
+      "key": "gacha.passive.epic_beach",
+      "value": "Sea Breeze Skill: +20% revenue and heat relief."
+    },
+    {
+      "key": "gacha.passive.epic_royal",
+      "value": "Royal Bakery Skill: +20% revenue and Critic delight."
+    },
+    {
+      "key": "gacha.passive.epic_sakura",
+      "value": "Sakura Garden Skill: +20% revenue and guest charm."
+    },
+    {
+      "key": "gacha.passive.mythic",
+      "value": "Spirit Aura: x1.5 revenue and Cat Happiness."
+    },
+    {
+      "key": "gacha.passive.rare",
+      "value": "Passive: +10% Tip Bonus from guests."
+    },
+    {
+      "key": "gacha.pity_bar",
+      "value": "Fated Pity: {0} pulls to Precious • {1} pulls to Mythic"
+    },
+    {
+      "key": "gacha.pool_header",
+      "value": "Spirit Cats & Treasures in Fortune Pool"
+    },
+    {
+      "key": "gacha.rarity.common",
+      "value": "Common"
+    },
+    {
+      "key": "gacha.rarity.epic",
+      "value": "Precious"
+    },
+    {
+      "key": "gacha.rarity.mythic",
+      "value": "Mythic"
+    },
+    {
+      "key": "gacha.rarity.rare",
+      "value": "Rare"
+    },
+    {
+      "key": "gacha.rates_summary",
+      "value": "Fortune Rates: Common 55%  •  Rare 30%  •  Precious 12%  •  Mythic 3%"
+    },
+    {
+      "key": "gacha.reveal.confirm",
+      "value": "Claim Blessings"
+    },
+    {
+      "key": "gacha.reveal.dup_shards",
+      "value": "Duplicate • +{0} Star Shards"
+    },
+    {
+      "key": "gacha.reveal.header_fmt",
+      "value": "FATED FORTUNE REVEAL • HIGHEST TIER: {0}"
+    },
+    {
+      "key": "gacha.reveal.new_accessory",
+      "value": "New Accessory!"
+    },
+    {
+      "key": "gacha.reveal.new_cat",
+      "value": "New Spirit Cat!"
+    },
+    {
+      "key": "gacha.reveal.pity_epic",
+      "value": "\n[Pity 10]"
+    },
+    {
+      "key": "gacha.reveal.pity_mythic",
+      "value": "\n[Pity 50]"
+    },
+    {
+      "key": "gacha.reveal.star_exp",
+      "value": "+{0:0} All-Cat Cultivation EXP"
+    },
+    {
+      "key": "gacha.reveal.title",
+      "value": "FATED FORTUNE REVEAL"
+    },
+    {
+      "key": "gacha.subtitle",
+      "value": "Fated Cat Fortune"
+    },
+    {
+      "key": "gacha.tab.breakthrough",
+      "value": "Star Breakthrough"
+    },
+    {
+      "key": "gacha.tab.event",
+      "value": "Branch Event Fortune"
+    },
+    {
+      "key": "gacha.tab.permanent",
+      "value": "Permanent Fortune"
+    },
+    {
+      "key": "gacha.tag.owned",
+      "value": " [Owned]"
+    },
+    {
+      "key": "gacha.title",
+      "value": "CAT FORTUNE SUMMON"
+    },
+    {
+      "key": "gift_default_note",
+      "value": "Sending you a tuna gift box for the kitties!"
+    },
+    {
+      "key": "guide.title",
+      "value": "TEAHOUSE STARTER GUIDE"
+    },
+    {
+      "key": "hub.title",
+      "value": "SANCTUARY HUB"
+    },
+    {
+      "key": "hud.achievements",
+      "value": "Achievements"
+    },
+    {
+      "key": "hud.adoption",
+      "value": "Adoption Fair"
+    },
+    {
+      "key": "hud.album",
+      "value": "Cat Album"
+    },
+    {
+      "key": "hud.branch_skill",
+      "value": "Branch Skill"
+    },
+    {
+      "key": "hud.branches",
+      "value": "5 Branches & 25 Stages"
+    },
+    {
+      "key": "hud.chat",
+      "value": "Cafe Chat"
+    },
+    {
+      "key": "hud.daily",
+      "value": "7-Day Login"
+    },
+    {
+      "key": "hud.decor",
+      "value": "Decor Shop"
+    },
+    {
+      "key": "hud.friends",
+      "value": "Friends & Gifts"
+    },
+    {
+      "key": "hud.gacha",
+      "value": "Cat Fortune Summon"
+    },
+    {
+      "key": "hud.leaderboard",
+      "value": "Leaderboard"
+    },
+    {
+      "key": "hud.mailbox",
+      "value": "Mailbox"
+    },
+    {
+      "key": "hud.menu_upgrade",
+      "value": "Menu Upgrades"
+    },
+    {
+      "key": "hud.night_gala",
+      "value": "NIGHT GALA — x3 REVENUE!"
+    },
+    {
+      "key": "hud.online_coop",
+      "value": "Online Co-op"
+    },
+    {
+      "key": "hud.pause",
+      "value": "Pause"
+    },
+    {
+      "key": "hud.piggy",
+      "value": "Lucky Bank"
+    },
+    {
+      "key": "hud.piggy_full",
+      "value": "Full Lucky Bank"
+    },
+    {
+      "key": "hud.quests",
+      "value": "Daily Quests"
+    },
+    {
+      "key": "hud.rush_hour",
+      "value": "RUSH HOUR! Double customer traffic!"
+    },
+    {
+      "key": "hud.serve",
+      "value": "Serve Tea"
+    },
+    {
+      "key": "hud.settings",
       "value": "Settings"
     },
     {
@@ -41,88 +669,320 @@
       "value": "Shop"
     },
     {
-      "key": "hud.album",
-      "value": "Cat Album"
+      "key": "hud.spa",
+      "value": "Playground & Spa"
+    },
+    {
+      "key": "hud.staff",
+      "value": "Cat Staff"
+    },
+    {
+      "key": "hud.theme",
+      "value": "Cafe Theme"
     },
     {
       "key": "hud.wardrobe",
       "value": "Cat Wardrobe"
     },
     {
-      "key": "hud.menu_upgrade",
-      "value": "Menu Upgrades"
+      "key": "hud_album",
+      "value": "Cat Album"
     },
     {
-      "key": "hud.branches",
-      "value": "5 Branches & 25 Stages"
+      "key": "hud_coop",
+      "value": "Co-op Party"
     },
     {
-      "key": "hud.spa",
-      "value": "Playground & Spa"
+      "key": "hud_decor",
+      "value": "Decorate"
     },
     {
-      "key": "hud.adoption",
-      "value": "Adoption Fair"
+      "key": "hud_offline_coop",
+      "value": "Solo • Co-op"
     },
     {
-      "key": "hud.online_coop",
-      "value": "Online Co-op"
+      "key": "hud_quick_pet",
+      "value": "Pet Cat"
     },
     {
-      "key": "hud.settings",
+      "key": "hud_return_lobby",
+      "value": "Return to Lobby"
+    },
+    {
+      "key": "hud_shop",
+      "value": "Shop"
+    },
+    {
+      "key": "hud_sprint",
+      "value": "Sprint"
+    },
+    {
+      "key": "i18n.backend_mode_offline",
+      "value": "Running in safe local fallback mode"
+    },
+    {
+      "key": "i18n.backend_mode_online",
+      "value": "Connected to Backend logic at {{url}}"
+    },
+    {
+      "key": "i18n.cats_count_one",
+      "value": "{{count}} kitten is waiting for pets"
+    },
+    {
+      "key": "i18n.cats_count_other",
+      "value": "{{count}} kittens are waiting for pets"
+    },
+    {
+      "key": "i18n.error_insufficient_currency",
+      "value": "Requires {{required}} {{currency}}, currently have {{actual}}."
+    },
+    {
+      "key": "i18n.greeting_owner",
+      "value": "Welcome back, {{ownerName}}, to {{branchName}}!"
+    },
+    {
+      "key": "i18n.stars_earned_one",
+      "value": "Earned {{count}} shift star"
+    },
+    {
+      "key": "i18n.stars_earned_other",
+      "value": "Earned {{count}} shift stars"
+    },
+    {
+      "key": "invite_need_host_room",
+      "value": "Host an online room before sending invites!"
+    },
+    {
+      "key": "invite_received_toast",
+      "value": "{0} invited you to visit {1}!"
+    },
+    {
+      "key": "invite_sent_fail",
+      "value": "Could not send invite right now, please try again."
+    },
+    {
+      "key": "invite_sent_ok",
+      "value": "Invite sent to {0}!"
+    },
+    {
+      "key": "loading.tip_1",
+      "value": "Tip: Well-fed cats double customer tips!"
+    },
+    {
+      "key": "loading.tip_2",
+      "value": "Tip: Break the Lucky Bank when it is full for bonus gems!"
+    },
+    {
+      "key": "loading.tip_3",
+      "value": "Tip: Hire Cat Staff to automate brewing and serving."
+    },
+    {
+      "key": "loading.tip_4",
+      "value": "Tip: VIP Guests pay triple and grant bonus EXP."
+    },
+    {
+      "key": "loading.tip_5",
+      "value": "Tip: Buy Decor items for permanent passive buffs."
+    },
+    {
+      "key": "loading.tip_6",
+      "value": "Tip: Tap 'Sync Cloud' in Settings to keep your save safe!"
+    },
+    {
+      "key": "loading.tip_7",
+      "value": "Tip: Switch themes between Vintage Cozy, Moonlight Zen, and Sakura!"
+    },
+    {
+      "key": "loading_online_ready",
+      "value": "Ready to connect Online! 100%"
+    },
+    {
+      "key": "loading_opening_cafe",
+      "value": "Opening Cat Cafe..."
+    },
+    {
+      "key": "loading_ready",
+      "value": "Cat Aroma Teahouse is ready! 100%"
+    },
+    {
+      "key": "loading_step_cats",
+      "value": "Feeding the kittens... {0}%"
+    },
+    {
+      "key": "loading_step_clean",
+      "value": "Tidying up the teahouse... {0}%"
+    },
+    {
+      "key": "loading_step_open",
+      "value": "Opening doors for guests... {0}%"
+    },
+    {
+      "key": "lobby.advanced_closed",
+      "value": "Advanced options v"
+    },
+    {
+      "key": "lobby.advanced_open",
+      "value": "Advanced options ^"
+    },
+    {
+      "key": "lobby.code_placeholder",
+      "value": "Enter 6-char friend room code..."
+    },
+    {
+      "key": "lobby.coop_title",
+      "value": "CO-OP GATHERING"
+    },
+    {
+      "key": "lobby.default_name",
+      "value": "Cafe Owner"
+    },
+    {
+      "key": "lobby.enter_cafe",
+      "value": "ENTER CAFE"
+    },
+    {
+      "key": "lobby.host",
+      "value": "OPEN ONLINE CAFE (HOST 2–4 PLAYERS)"
+    },
+    {
+      "key": "lobby.host_btn",
+      "value": "Host Room"
+    },
+    {
+      "key": "lobby.host_desc",
+      "value": "Host 2-4 owners together to brew tea and care for cats"
+    },
+    {
+      "key": "lobby.join_code",
+      "value": "Join by Code"
+    },
+    {
+      "key": "lobby.join_code_btn",
+      "value": "Join Cafe"
+    },
+    {
+      "key": "lobby.lan_host",
+      "value": "Host LAN"
+    },
+    {
+      "key": "lobby.lan_options",
+      "value": "Local Network (LAN)"
+    },
+    {
+      "key": "lobby.leaderboard",
+      "value": "Global Leaderboard"
+    },
+    {
+      "key": "lobby.name_placeholder",
+      "value": "Enter your owner name..."
+    },
+    {
+      "key": "lobby.play_friends",
+      "value": "Play With Friends"
+    },
+    {
+      "key": "lobby.profile_prefix",
+      "value": "Owner: "
+    },
+    {
+      "key": "lobby.quick_join",
+      "value": "QUICK JOIN ONLINE CAFE"
+    },
+    {
+      "key": "lobby.quick_join_btn",
+      "value": "Quick Join"
+    },
+    {
+      "key": "lobby.quick_join_desc",
+      "value": "Automatically visit an open public cat cafe"
+    },
+    {
+      "key": "lobby.reconnect",
+      "value": "Reconnect"
+    },
+    {
+      "key": "lobby.save_name",
+      "value": "Save"
+    },
+    {
+      "key": "lobby.settings",
       "value": "Settings"
     },
     {
-      "key": "hud.pause",
-      "value": "Pause"
+      "key": "lobby.status_ready",
+      "value": "Ready to meet friends online"
     },
     {
-      "key": "hud.rush_hour",
-      "value": "RUSH HOUR! Double customer traffic!"
+      "key": "lobby.title",
+      "value": "ONLINE LOBBY — CAT CAFE CO-OP"
     },
     {
-      "key": "hud.night_gala",
-      "value": "NIGHT GALA — x3 REVENUE!"
+      "key": "lobby_advanced_collapsed",
+      "value": "Advanced options v"
     },
     {
-      "key": "branch.1.name",
-      "value": "Cozy Alley Cafe"
+      "key": "lobby_host_btn",
+      "value": "Host Cafe"
     },
     {
-      "key": "branch.1.desc",
-      "value": "Warm vintage wooden cafe with 4 cozy tables."
+      "key": "lobby_lan_host_btn",
+      "value": "Host LAN :7777"
     },
     {
-      "key": "branch.2.name",
+      "key": "lobby_lan_join_btn",
+      "value": "Join LAN"
+    },
+    {
+      "key": "lobby_quick_join_btn",
+      "value": "Quick Join Cafe"
+    },
+    {
+      "key": "lobby_ready_status",
+      "value": "Ready to connect with friends"
+    },
+    {
+      "key": "map.arrived_fmt",
+      "value": "Fast traveled to {0}!"
+    },
+    {
+      "key": "map.fast_travel",
+      "value": "Fast Travel"
+    },
+    {
+      "key": "map.free_travel_hint",
+      "value": "Free instant travel across all Cat Town landmarks."
+    },
+    {
+      "key": "map.title",
+      "value": "CAT TOWN WORLD MAP"
+    },
+    {
+      "key": "map.toggle_forage",
+      "value": "Toggle Forage Markers"
+    },
+    {
+      "key": "map.wp_beach",
+      "value": "Sunset Beach"
+    },
+    {
+      "key": "map.wp_cafe",
+      "value": "Starter Teahouse"
+    },
+    {
+      "key": "map.wp_plaza",
+      "value": "Golden Cat Plaza"
+    },
+    {
+      "key": "map.wp_sakura",
       "value": "Sakura Tea Garden"
     },
     {
-      "key": "branch.2.desc",
-      "value": "6 tables with a Cat Photo Check-in Corner for Paw Gems."
+      "key": "map.wp_tower",
+      "value": "Skyline Tower"
     },
     {
-      "key": "branch.3.name",
-      "value": "Tropical Beach Cafe"
-    },
-    {
-      "key": "branch.3.desc",
-      "value": "8 coastal tables with Heatwave mechanic needing Cooling decor."
-    },
-    {
-      "key": "branch.4.name",
-      "value": "Royal Patisserie"
-    },
-    {
-      "key": "branch.4.desc",
-      "value": "10 tables welcoming VIP Critics seeking happy Persian/Siamese cats."
-    },
-    {
-      "key": "branch.5.name",
-      "value": "Skyline Penthouse"
-    },
-    {
-      "key": "branch.5.desc",
-      "value": "12 rooftop tables featuring Night Gala x3 revenue events."
+      "key": "menu.coconut_coffee",
+      "value": "Beach Coconut Coffee"
     },
     {
       "key": "menu.espresso",
@@ -137,10 +997,6 @@
       "value": "Sakura Matcha Latte"
     },
     {
-      "key": "menu.coconut_coffee",
-      "value": "Beach Coconut Coffee"
-    },
-    {
       "key": "menu.royal_macaron",
       "value": "Royal Macaron Set"
     },
@@ -149,24 +1005,200 @@
       "value": "Golden Skyline Mocha"
     },
     {
-      "key": "quest.serve",
-      "value": "Serve customers"
+      "key": "net_quality_smooth",
+      "value": "Smooth"
+    },
+    {
+      "key": "net_quality_stable",
+      "value": "Stable"
+    },
+    {
+      "key": "net_quality_unstable",
+      "value": "Unstable"
+    },
+    {
+      "key": "presence_hosting",
+      "value": "Hosting cafe"
+    },
+    {
+      "key": "presence_offline",
+      "value": "Offline"
+    },
+    {
+      "key": "presence_strolling",
+      "value": "Strolling town"
+    },
+    {
+      "key": "public_rooms_empty",
+      "value": "No public cafes open yet. Be the first to host!"
+    },
+    {
+      "key": "public_rooms_loading",
+      "value": "Searching open public cafes..."
+    },
+    {
+      "key": "public_rooms_title",
+      "value": "Open Public Cafes"
     },
     {
       "key": "quest.pet",
       "value": "Pet cats"
     },
     {
+      "key": "quest.serve",
+      "value": "Serve customers"
+    },
+    {
       "key": "quest.tip",
       "value": "Collect tips"
     },
     {
-      "key": "ach.first_cat",
-      "value": "First Furry Friend"
+      "key": "room_event_gala",
+      "value": "Starlight Gala"
     },
     {
-      "key": "ach.break_hui",
-      "value": "Break the Lucky Piggy Bank"
+      "key": "room_event_peaceful",
+      "value": "Peaceful Service"
+    },
+    {
+      "key": "room_event_rush",
+      "value": "Rush Hour"
+    },
+    {
+      "key": "settings.bgm_vol",
+      "value": "Background Music"
+    },
+    {
+      "key": "settings.language",
+      "value": "Display Language"
+    },
+    {
+      "key": "settings.leave_menu",
+      "value": "Return to Main Menu"
+    },
+    {
+      "key": "settings.master_vol",
+      "value": "Master Volume"
+    },
+    {
+      "key": "settings.replay_cutscene",
+      "value": "Replay Intro Cutscene"
+    },
+    {
+      "key": "settings.replay_tutorial",
+      "value": "Replay Tutorial"
+    },
+    {
+      "key": "settings.sfx_vol",
+      "value": "Sound Effects"
+    },
+    {
+      "key": "settings.shortcuts",
+      "value": "PC Shortcuts: WASD Move • Shift Sprint • Q/E Orbit Camera • E Serve • Tab Shop"
+    },
+    {
+      "key": "settings.switch_theme",
+      "value": "Switch UI Theme"
+    },
+    {
+      "key": "settings.tab.account",
+      "value": "Account & Network"
+    },
+    {
+      "key": "settings.tab.audio",
+      "value": "Audio"
+    },
+    {
+      "key": "settings.tab.controls",
+      "value": "Controls & Language"
+    },
+    {
+      "key": "settings.tab.graphics",
+      "value": "URP Graphics"
+    },
+    {
+      "key": "settings.title",
+      "value": "SYSTEM SETTINGS"
+    },
+    {
+      "key": "settings_friend_code",
+      "value": "Friend Code:"
+    },
+    {
+      "key": "settings_leave_menu",
+      "value": "Leave Cafe / Main Menu"
+    },
+    {
+      "key": "settings_name_updated",
+      "value": "Owner name updated for Friends & Leaderboard!"
+    },
+    {
+      "key": "settings_room_code",
+      "value": "Room Code:"
+    },
+    {
+      "key": "settings_sync_cloud",
+      "value": "Sync Cloud Now"
+    },
+    {
+      "key": "status_private",
+      "value": "Solo Private"
+    },
+    {
+      "key": "synergy_blessing_toast",
+      "value": "Harmony Achieved! Synergy Blessing +35% Gold & +25% Tips for 20s!"
+    },
+    {
+      "key": "synergy_hud_blessing",
+      "value": "Harmony Blessing (+35%)"
+    },
+    {
+      "key": "synergy_hud_label",
+      "value": "Harmony"
+    },
+    {
+      "key": "synergy_summary_empty",
+      "value": "A peaceful shift! Coordinate with friends to trigger Harmony Blessing!"
+    },
+    {
+      "key": "synergy_summary_row",
+      "value": "<b>{0}</b> — Served: {1} • Petted: {2} • Foraged: {3}"
+    },
+    {
+      "key": "synergy_summary_title",
+      "value": "Co-op Harmony Summary"
+    },
+    {
+      "key": "sys.lang_changed",
+      "value": "Language switched to English!"
+    },
+    {
+      "key": "sys.not_enough_money",
+      "value": "Not enough coins!"
+    },
+    {
+      "key": "sys.saved",
+      "value": "Cafe progress saved!"
+    },
+    {
+      "key": "time_phase_dawn",
+      "value": "Dawn"
+    },
+    {
+      "key": "time_phase_day",
+      "value": "Daytime"
+    },
+    {
+      "key": "time_phase_night",
+      "value": "Starry Night"
+    },
+    {
+      "key": "time_phase_sunset",
+      "value": "Sunset"
+    },
+    {
+      "key": "title_master_rank",
+      "value": "Cafe Master Lv"
     },
     {
       "key": "tutorial.step1",
@@ -185,48 +1217,28 @@
       "value": "Open the Shop to adopt new cats, unlock tables, and upgrade recipes."
     },
     {
-      "key": "settings.title",
-      "value": "SYSTEM SETTINGS"
+      "key": "upgrade.btn",
+      "value": "Upgrade"
     },
     {
-      "key": "settings.tab.audio",
-      "value": "Audio"
+      "key": "upgrade.equipment",
+      "value": "Bar Equipment"
     },
     {
-      "key": "settings.tab.graphics",
-      "value": "URP Graphics"
+      "key": "upgrade.max",
+      "value": "Max 5★"
     },
     {
-      "key": "settings.tab.controls",
-      "value": "Controls & Language"
+      "key": "upgrade.recipes",
+      "value": "Drink & Pastry Recipes (1★–5★)"
     },
     {
-      "key": "settings.tab.account",
-      "value": "Account & Network"
+      "key": "upgrade.title",
+      "value": "MENU & BAR EQUIPMENT UPGRADES"
     },
     {
-      "key": "settings.language",
-      "value": "Display Language"
-    },
-    {
-      "key": "settings.shortcuts",
-      "value": "PC Shortcuts: WASD Move • Shift Sprint • Q/E Orbit Camera • E Serve • Tab Shop"
-    },
-    {
-      "key": "settings.replay_tutorial",
-      "value": "Replay Tutorial"
-    },
-    {
-      "key": "settings.switch_theme",
-      "value": "Switch UI Theme"
-    },
-    {
-      "key": "settings.leave_menu",
-      "value": "Return to Main Menu"
-    },
-    {
-      "key": "wardrobe.title",
-      "value": "CAT FASHION WARDROBE"
+      "key": "wardrobe.buy",
+      "value": "Buy"
     },
     {
       "key": "wardrobe.equip",
@@ -237,380 +1249,24 @@
       "value": "Equipped"
     },
     {
-      "key": "wardrobe.buy",
-      "value": "Buy"
+      "key": "wardrobe.title",
+      "value": "CAT FASHION WARDROBE"
     },
     {
-      "key": "upgrade.title",
-      "value": "MENU & BAR EQUIPMENT UPGRADES"
+      "key": "zone_cat_town",
+      "value": "Strolling Cat Town"
     },
     {
-      "key": "upgrade.recipes",
-      "value": "Drink & Pastry Recipes (1★–5★)"
+      "key": "zone_in_cafe",
+      "value": "Inside Cafe"
     },
     {
-      "key": "upgrade.equipment",
-      "value": "Bar Equipment"
+      "key": "zone_skyline_tower",
+      "value": "Skyline Tower"
     },
     {
-      "key": "upgrade.btn",
-      "value": "Upgrade"
-    },
-    {
-      "key": "upgrade.max",
-      "value": "Max 5★"
-    },
-    {
-      "key": "sys.saved",
-      "value": "Cafe progress saved!"
-    },
-    {
-      "key": "sys.not_enough_money",
-      "value": "Not enough coins!"
-    },
-    {
-      "key": "sys.lang_changed",
-      "value": "Language switched to English!"
-    },
-    {
-      "key": "settings.replay_cutscene",
-      "value": "Replay Intro Cutscene"
-    },
-    {
-      "key": "cutscene.skip",
-      "value": "Skip [Esc]"
-    },
-    {
-      "key": "cutscene.intro.title",
-      "value": "CAT CAFE GRAND OPENING"
-    },
-    {
-      "key": "cutscene.intro.shot1",
-      "value": "Welcome to your very own dream Cat Cafe..."
-    },
-    {
-      "key": "cutscene.intro.shot2",
-      "value": "The brass espresso bar is warmed up and ready for the morning rush."
-    },
-    {
-      "key": "cutscene.intro.shot3",
-      "value": "Your adorable 3D cats are waiting to greet the very first guests."
-    },
-    {
-      "key": "cutscene.intro.shot4",
-      "value": "Flip the sign to Open — time to brew, pet, and grow your cafe!"
-    },
-    {
-      "key": "cutscene.branch.title",
-      "value": "NEW BRANCH GRAND OPENING"
-    },
-    {
-      "key": "cutscene.branch.shot1",
-      "value": "A brand-new signature branch has officially opened its doors!"
-    },
-    {
-      "key": "cutscene.branch.shot2",
-      "value": "Serve new VIP guests and master all 5 three-star challenges!"
-    },
-    {
-      "key": "cutscene.gala.title",
-      "value": "NIGHT GALA SHOWTIME"
-    },
-    {
-      "key": "cutscene.gala.shot1",
-      "value": "Penthouse spotlights are blazing — Night Gala has begun!"
-    },
-    {
-      "key": "cutscene.gala.shot2",
-      "value": "Enjoy 3x revenue and tips across the entire cafe during Night Gala!"
-    },
-    {
-      "key": "hud.gacha",
-      "value": "Cat Fortune Summon"
-    },
-    {
-      "key": "gacha.title",
-      "value": "CAT FORTUNE SUMMON"
-    },
-    {
-      "key": "gacha.tab.permanent",
-      "value": "Permanent Fortune"
-    },
-    {
-      "key": "gacha.tab.event",
-      "value": "Branch Event Fortune"
-    },
-    {
-      "key": "gacha.tab.breakthrough",
-      "value": "Star Breakthrough"
-    },
-    {
-      "key": "gacha.rarity.common",
-      "value": "Common"
-    },
-    {
-      "key": "gacha.rarity.rare",
-      "value": "Rare"
-    },
-    {
-      "key": "gacha.rarity.epic",
-      "value": "Precious"
-    },
-    {
-      "key": "gacha.rarity.mythic",
-      "value": "Mythic"
-    },
-    {
-      "key": "gacha.reveal.new_accessory",
-      "value": "New Accessory!"
-    },
-    {
-      "key": "gacha.subtitle",
-      "value": "Fated Cat Fortune"
-    },
-    {
-      "key": "gacha.currency_bar",
-      "value": "Paw Gems: {0}  •  Summon Tickets: {1}"
-    },
-    {
-      "key": "gacha.pity_bar",
-      "value": "Fated Pity: {0} pulls to Precious • {1} pulls to Mythic"
-    },
-    {
-      "key": "gacha.rates_summary",
-      "value": "Fortune Rates: Common 55%  •  Rare 30%  •  Precious 12%  •  Mythic 3%"
-    },
-    {
-      "key": "gacha.duplicate_hint",
-      "value": "Duplicate cats automatically convert into Star Shards for 1★ to 5★ Breakthrough."
-    },
-    {
-      "key": "gacha.btn.pull_single_ticket",
-      "value": "Single Summon (1 Summon Ticket)"
-    },
-    {
-      "key": "gacha.btn.pull_single_gem",
-      "value": "Single Summon (15 Paw Gems)"
-    },
-    {
-      "key": "gacha.btn.pull_ten_ticket",
-      "value": "10x Summon (10 Tickets • Guaranteed Precious)"
-    },
-    {
-      "key": "gacha.btn.pull_ten_gem",
-      "value": "10x Summon (135 Paw Gems • Guaranteed Precious)"
-    },
-    {
-      "key": "gacha.pool_header",
-      "value": "Spirit Cats & Treasures in Fortune Pool"
-    },
-    {
-      "key": "gacha.tag.owned",
-      "value": " [Owned]"
-    },
-    {
-      "key": "gacha.banner.permanent_title",
-      "value": "Permanent Fortune • Fated Cat Teahouse"
-    },
-    {
-      "key": "gacha.banner.permanent_sub",
-      "value": "Gather all spirit cats, precious accessories, and Cultivation Elixirs across 4 tiers."
-    },
-    {
-      "key": "gacha.banner.event_sakura_title",
-      "value": "Event Fortune • Sakura Spirit Fate"
-    },
-    {
-      "key": "gacha.banner.event_sakura_sub",
-      "value": "Rate-up for Sakura Spirit Cat and Sakura White Cat."
-    },
-    {
-      "key": "gacha.banner.event_royal_title",
-      "value": "Event Fortune • Royal Golden Pavilion"
-    },
-    {
-      "key": "gacha.banner.event_royal_sub",
-      "value": "Rate-up for Golden Fortune Cat and Royal Persian Cat."
-    },
-    {
-      "key": "gacha.banner.event_skyline_title",
-      "value": "Event Fortune • Skyline Cloud Spirit"
-    },
-    {
-      "key": "gacha.banner.event_skyline_sub",
-      "value": "Rate-up for Celestial Cloud Cat and Sea Breeze Cat."
-    },
-    {
-      "key": "gacha.passive.common",
-      "value": "Nurtures Cultivation EXP and warms the teahouse."
-    },
-    {
-      "key": "gacha.passive.rare",
-      "value": "Passive: +10% Tip Bonus from guests."
-    },
-    {
-      "key": "gacha.passive.epic",
-      "value": "Skill: +20% revenue at affinity branch."
-    },
-    {
-      "key": "gacha.passive.epic_sakura",
-      "value": "Sakura Garden Skill: +20% revenue and guest charm."
-    },
-    {
-      "key": "gacha.passive.epic_beach",
-      "value": "Sea Breeze Skill: +20% revenue and heat relief."
-    },
-    {
-      "key": "gacha.passive.epic_royal",
-      "value": "Royal Bakery Skill: +20% revenue and Critic delight."
-    },
-    {
-      "key": "gacha.passive.mythic",
-      "value": "Spirit Aura: x1.5 revenue and Cat Happiness."
-    },
-    {
-      "key": "gacha.passive.acc_common",
-      "value": "Elegant 3D fashion accessory for your cats."
-    },
-    {
-      "key": "gacha.cat.tam_the",
-      "value": "Little Calico Cat"
-    },
-    {
-      "key": "gacha.cat.muop",
-      "value": "Alley Tabby Cat"
-    },
-    {
-      "key": "gacha.cat.anh_long_ngan",
-      "value": "British Blue Jade Cat"
-    },
-    {
-      "key": "gacha.cat.tai_cup",
-      "value": "Snow White Fold Cat"
-    },
-    {
-      "key": "gacha.cat.xiem",
-      "value": "Graceful Siamese Cat"
-    },
-    {
-      "key": "gacha.cat.bach_mieu_anh_dao",
-      "value": "Sakura White Cat"
-    },
-    {
-      "key": "gacha.cat.hai_phong_mieu",
-      "value": "Sea Breeze Cat"
-    },
-    {
-      "key": "gacha.cat.ngoc_lo_hoang_gia",
-      "value": "Royal Persian Cat"
-    },
-    {
-      "key": "gacha.cat.thien_van_linh_mieu",
-      "value": "Celestial Cloud Spirit Cat"
-    },
-    {
-      "key": "gacha.cat.hoang_kim_chieu_tai",
-      "value": "Golden Fortune Cat"
-    },
-    {
-      "key": "gacha.cat.anh_dao_tien_mieu",
-      "value": "Sakura Spirit Cat"
-    },
-    {
-      "key": "gacha.item.elixir_minor",
-      "value": "Minor Cultivation Elixir"
-    },
-    {
-      "key": "gacha.item.elixir_minor_desc",
-      "value": "Grants +25 Cultivation EXP to all cats in the cafe."
-    },
-    {
-      "key": "gacha.item.elixir_medium",
-      "value": "Serene Tea Elixir"
-    },
-    {
-      "key": "gacha.item.elixir_medium_desc",
-      "value": "Grants +40 Cultivation EXP and restores Cat Happiness."
-    },
-    {
-      "key": "gacha.acc.flower_collar",
-      "value": "Daisy Flower Collar"
-    },
-    {
-      "key": "gacha.acc.gold_bell",
-      "value": "Golden Fortune Bell"
-    },
-    {
-      "key": "gacha.acc.royal_crown",
-      "value": "Royal Crown"
-    },
-    {
-      "key": "gacha.breakthrough.intro",
-      "value": "Use Star Shards from duplicate cats to breakthrough from 1★ to 5★."
-    },
-    {
-      "key": "gacha.breakthrough.empty",
-      "value": "No Spirit Cats or Star Shards yet. Summon in Cat Fortune to bond with cats!"
-    },
-    {
-      "key": "gacha.breakthrough.max",
-      "value": "Reached Peak 5★ Mastery"
-    },
-    {
-      "key": "gacha.breakthrough.progress",
-      "value": "Current Star: {0}★  •  Star Shards: {1}/{2}"
-    },
-    {
-      "key": "gacha.breakthrough.btn",
-      "value": "Breakthrough"
-    },
-    {
-      "key": "gacha.breakthrough.btn_max",
-      "value": "Max 5★"
-    },
-    {
-      "key": "gacha.breakthrough.success",
-      "value": "{0} successfully broke through to {1}★!"
-    },
-    {
-      "key": "gacha.reveal.title",
-      "value": "FATED FORTUNE REVEAL"
-    },
-    {
-      "key": "gacha.reveal.header_fmt",
-      "value": "FATED FORTUNE REVEAL • HIGHEST TIER: {0}"
-    },
-    {
-      "key": "gacha.reveal.confirm",
-      "value": "Claim Blessings"
-    },
-    {
-      "key": "gacha.reveal.dup_shards",
-      "value": "Duplicate • +{0} Star Shards"
-    },
-    {
-      "key": "gacha.reveal.star_exp",
-      "value": "+{0:0} All-Cat Cultivation EXP"
-    },
-    {
-      "key": "gacha.reveal.new_cat",
-      "value": "New Spirit Cat!"
-    },
-    {
-      "key": "gacha.reveal.pity_epic",
-      "value": "\n[Pity 10]"
-    },
-    {
-      "key": "gacha.reveal.pity_mythic",
-      "value": "\n[Pity 50]"
-    },
-    {
-      "key": "gacha.err.not_enough_single",
-      "value": "Need 15 Paw Gems or 1 Summon Ticket to summon!"
-    },
-    {
-      "key": "gacha.err.not_enough_ten",
-      "value": "Need 135 Paw Gems or 10 Summon Tickets for 10x Summon!"
+      "key": "zone_sunset_beach",
+      "value": "Sunset Beach"
     }
   ]
 }

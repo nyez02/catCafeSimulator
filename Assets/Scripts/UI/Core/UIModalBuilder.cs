@@ -23,6 +23,21 @@ public static class UIModalBuilder
 
     public static Canvas EnsureOverlayCanvas()
     {
+        return EnsureFullscreenMenuCanvas();
+    }
+
+    public static Canvas EnsureStaticHudCanvas()
+    {
+        return EnsureNamedCanvas("StaticHUD_Canvas", CatCafe.UI.UIDesignTokens.LayerHud, true);
+    }
+
+    public static Canvas EnsureDynamicHudCanvas()
+    {
+        return EnsureNamedCanvas("DynamicHUD_Canvas", CatCafe.UI.UIDesignTokens.LayerHud + 2, true);
+    }
+
+    public static Canvas EnsureFullscreenMenuCanvas()
+    {
         if (UIManager.Instance != null)
         {
             Canvas uiCanvas = UIManager.Instance.GetComponentInParent<Canvas>();
@@ -40,20 +55,37 @@ public static class UIModalBuilder
             if (c == null || !c.gameObject.activeInHierarchy) continue;
             if (c.renderMode != RenderMode.ScreenSpaceOverlay) continue;
             if (c.sortingOrder >= CatCafe.UI.UIDesignTokens.LayerToast) continue;
-            if (c.name == "Canvas" || c.name == "HUD_Canvas") return c;
+            if (c.name == "Canvas" || c.name == "HUD_Canvas" || c.name == "FullscreenMenu_Canvas") return c;
             if (fallback == null) fallback = c;
         }
         if (fallback != null) return fallback;
 
-        GameObject canvasObj = new GameObject("Canvas");
+        return EnsureNamedCanvas("Canvas", CatCafe.UI.UIDesignTokens.LayerMenu, true);
+    }
+
+    private static Canvas EnsureNamedCanvas(string canvasName, int sortingOrder, bool responsiveHudFitter)
+    {
+        GameObject existing = GameObject.Find(canvasName);
+        if (existing != null)
+        {
+            Canvas existingCanvas = existing.GetComponent<Canvas>();
+            if (existingCanvas != null) return existingCanvas;
+        }
+
+        GameObject canvasObj = new GameObject(canvasName);
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = sortingOrder;
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
         canvasObj.AddComponent<GraphicRaycaster>();
+        if (responsiveHudFitter && canvasObj.GetComponent<CatCafe.UI.UIResponsiveHUDFitter>() == null)
+        {
+            canvasObj.AddComponent<CatCafe.UI.UIResponsiveHUDFitter>();
+        }
         return canvas;
     }
 
@@ -92,7 +124,7 @@ public static class UIModalBuilder
 
         UnityEngine.UI.Image dialogBg = dialog.AddComponent<UnityEngine.UI.Image>();
         dialogBg.color = CatCafe.UI.UIDesignTokens.Surface;
-        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(dialogBg, 24);
+        CatCafe.UI.UIArtPackGenerator.ApplyOrnateCard(dialogBg);
 
         Shadow dialogShadow = dialog.AddComponent<Shadow>();
         dialogShadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.55f);

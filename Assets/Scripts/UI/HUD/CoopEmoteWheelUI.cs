@@ -2,6 +2,8 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using TMPro;
 using CatCafe.Core;
 using CatCafe.Localization;
@@ -29,7 +31,18 @@ namespace CatCafe.UI
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.B))
+            if (Keyboard.current == null) return;
+            if (_isOpen && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                CloseWheel();
+                return;
+            }
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
+                && EventSystem.current.currentSelectedGameObject.GetComponent<TMP_InputField>() != null)
+            {
+                return;
+            }
+            if (Keyboard.current.bKey.wasPressedThisFrame)
             {
                 ToggleWheel();
             }
@@ -70,6 +83,7 @@ namespace CatCafe.UI
         {
             if (Time.unscaledTime - _lastEmoteSentTime < 1.2f) return;
             _lastEmoteSentTime = Time.unscaledTime;
+            PlayerMove.Instance?.PlayActionFeedback(CatCafe.Animation.PlayerActionKind.Emote);
 
             string myName = FirebaseManager.Instance != null && !string.IsNullOrWhiteSpace(FirebaseManager.Instance.playerName)
                 ? FirebaseManager.Instance.playerName
@@ -79,7 +93,7 @@ namespace CatCafe.UI
             if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
             {
                 ulong myClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0UL;
-                CafeNetworkState.Instance.BroadcastPlayerEmoteRpc(myClientId, emoteId, new FixedString64Bytes(myName));
+                CafeNetworkState.Instance.BroadcastPlayerEmoteRpc(myClientId, emoteId, new FixedString64Bytes(NetworkPlayerController.TrimForFixed64(myName)));
             }
             else if (PlayerMove.Instance != null)
             {
@@ -89,6 +103,10 @@ namespace CatCafe.UI
                 if (bb != null)
                 {
                     bb.ShowEmoteOverhead(label, accent);
+                }
+                else
+                {
+                    UIManager.Instance?.ShowFloatingText(label, PlayerMove.Instance.transform.position + Vector3.up * 2.1f, accent);
                 }
                 if (emoteId == 1 || emoteId == 5)
                 {

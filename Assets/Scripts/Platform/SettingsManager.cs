@@ -191,8 +191,13 @@ public partial class SettingsManager : PersistentSingleton<SettingsManager>
             characterMoveSpeed = Mathf.Clamp(snapshot.characterMoveSpeed, 4f, 10f),
             screenShakeEnabled = snapshot.screenShakeEnabled,
             joystickPreset = Mathf.Clamp(snapshot.joystickPreset, 0, 2),
-            allowRoomInvites = snapshot.allowRoomInvites
+            allowRoomInvites = snapshot.allowRoomInvites,
+            languageCode = string.IsNullOrEmpty(snapshot.languageCode) ? LanguageCode : snapshot.languageCode
         };
+        if (!string.IsNullOrEmpty(Current.languageCode) && CatCafe.Localization.LocalizationManager.Instance != null)
+        {
+            CatCafe.Localization.LocalizationManager.Instance.SetLanguage(Current.languageCode);
+        }
         SaveToPrefs();
         ApplyAllSettings();
     }
@@ -200,6 +205,10 @@ public partial class SettingsManager : PersistentSingleton<SettingsManager>
     public void ResetToDefaults()
     {
         Current = new SettingsSnapshot();
+        if (CatCafe.Localization.LocalizationManager.Instance != null)
+        {
+            CatCafe.Localization.LocalizationManager.Instance.SetLanguage(Current.languageCode);
+        }
         SaveToPrefs();
         ApplyAllSettings();
     }

@@ -77,7 +77,7 @@ namespace CatCafe.Core
             public const string BranchConfigAsset = "Assets/Resources/Configs/BranchBalanceConfig.asset";
             public const string ProgressionConfigAsset = "Assets/Resources/Configs/ProgressionBalanceConfig.asset";
             public const string TmpSettingsAsset = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
-            public const string DefaultCatPrefab = "Assets/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab";
+            public const string DefaultCatPrefab = "Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab";
             public const string NetPlayerPrefab = "Assets/Multiplayer/Net_CoopPlayer.prefab";
         }
 

@@ -48,6 +48,10 @@ public partial class PlayerMove : MonoBehaviour
     private bool hasGroundedBool;
     private bool hasRunTrigger;
     private bool hasIdleTrigger;
+    private bool hasServeTrigger;
+    private bool hasPetTrigger;
+    private bool hasForageTrigger;
+    private bool hasEmoteTrigger;
     private bool lastTriggerMovingState;
 
     private ParticleSystem dustPuffVFX;
@@ -149,6 +153,20 @@ public partial class PlayerMove : MonoBehaviour
 
     private void CacheAnimatorCapabilities()
     {
+        if (animator != null && animator.runtimeAnimatorController == null)
+        {
+            RuntimeAnimatorController grandAc = Resources.Load<RuntimeAnimatorController>("Animations/Player_GrandAnimator");
+            if (grandAc != null)
+            {
+                animator.runtimeAnimatorController = grandAc;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.applyRootMotion = false;
+            }
+        }
+        else if (animator != null)
+        {
+            animator.applyRootMotion = false;
+        }
         hasAnimatorController = animator != null && animator.runtimeAnimatorController != null;
         if (!hasAnimatorController) return;
 
@@ -168,6 +186,14 @@ public partial class PlayerMove : MonoBehaviour
                 hasRunTrigger = true;
             else if (param.nameHash == idleTriggerHash && param.type == AnimatorControllerParameterType.Trigger)
                 hasIdleTrigger = true;
+            else if (param.nameHash == CatCafe.Animation.AnimatorHashContract.Serve && param.type == AnimatorControllerParameterType.Trigger)
+                hasServeTrigger = true;
+            else if (param.nameHash == CatCafe.Animation.AnimatorHashContract.Pet && param.type == AnimatorControllerParameterType.Trigger)
+                hasPetTrigger = true;
+            else if (param.nameHash == CatCafe.Animation.AnimatorHashContract.Forage && param.type == AnimatorControllerParameterType.Trigger)
+                hasForageTrigger = true;
+            else if (param.nameHash == CatCafe.Animation.AnimatorHashContract.Emote && param.type == AnimatorControllerParameterType.Trigger)
+                hasEmoteTrigger = true;
         }
     }
 

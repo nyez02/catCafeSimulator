@@ -1,8 +1,8 @@
-using CatCafe.Core;
 using System;
 using System.Collections.Generic;
+using CatCafe.Core;
+using CatCafe.Localization.I18n;
 using UnityEngine;
-using TMPro;
 
 namespace CatCafe.Localization
 {
@@ -20,111 +20,108 @@ namespace CatCafe.Localization
     }
 
     /// <summary>
-    /// Quản lý song ngữ Tiếng Việt (vi) / English (en) với Hot-Reload tức thì không cần tải lại Scene.
-    /// Đọc từ Resources/Localization/vi.json và Resources/Localization/en.json.
+    /// Facade MonoBehaviour cho framework CatCafe.Localization.I18n (chuẩn i18next-v4-flat).
+    /// - Hỗ trợ Hot-Reload tức thì, fallback chain (en-US -> en -> vi), pluralization và biến đặt tên {{var}}.
+    /// - Có thể đồng bộ trực tiếp từ Backend qua LoadFromRemoteI18nextJson().
     /// </summary>
     public class LocalizationManager : PersistentSingleton<LocalizationManager>
     {
+        private const string PREF_LANGUAGE = GameConstants.Prefs.Language;
 
-        private const string PREF_LANGUAGE = CatCafe.Core.GameConstants.Prefs.Language;
-        public string CurrentLanguage { get; private set; } = "vi";
-
-        private readonly Dictionary<string, string> table = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public I18nService Service { get; private set; } = new I18nService();
+        public string CurrentLanguage => Service.CurrentLocale;
 
         public event Action<string> OnLanguageChanged;
 
         protected override void OnSingletonAwake()
         {
+            Service.OnLocaleChanged -= HandleLocaleChanged;
+            Service.OnLocaleChanged += HandleLocaleChanged;
+
+            PreloadEmbeddedBundle("vi");
+            PreloadEmbeddedBundle("en");
 
             string saved = PlayerPrefs.GetString(PREF_LANGUAGE, "vi");
             LoadLanguage(saved, notify: false);
         }
 
+        private void HandleLocaleChanged(string newLocale) => OnLanguageChanged?.Invoke(newLocale);
+
+        private void PreloadEmbeddedBundle(string locale)
+        {
+            TextAsset asset = Resources.Load<TextAsset>($"{GameConstants.ResourcesPaths.LocalizationFolder}/{locale}");
+            if (asset != null && !string.IsNullOrWhiteSpace(asset.text))
+            {
+                Service.LoadLegacyEntriesJson(locale, asset.text);
+            }
+        }
+
         public void SetLanguage(string languageCode)
         {
-            string normalized = NormalizeCode(languageCode);
-            if (normalized == CurrentLanguage && table.Count > 0) return;
+            string normalized = NormalizeBaseCode(languageCode);
+            if (normalized == CurrentLanguage && EntryCount > 0) return;
 
             LoadLanguage(normalized, notify: true);
             PlayerPrefs.SetString(PREF_LANGUAGE, CurrentLanguage);
             PlayerPrefs.Save();
         }
 
-        public void ToggleLanguage()
-        {
-            SetLanguage(CurrentLanguage == "vi"? "en": "vi");
-        }
+        public void ToggleLanguage() => SetLanguage(CurrentLanguage == "vi" ? "en" : "vi");
 
         public void LoadLanguage(string languageCode, bool notify = true)
         {
-            CurrentLanguage = NormalizeCode(languageCode);
-            table.Clear();
-
-            TextAsset asset = Resources.Load<TextAsset>($"{GameConstants.ResourcesPaths.LocalizationFolder}/{CurrentLanguage}");
-            if (asset != null && !string.IsNullOrWhiteSpace(asset.text))
+            string normalized = NormalizeBaseCode(languageCode);
+            if (Service.GetEntryCount(normalized) == 0)
             {
-                try
-                {
-                    LocalizationTable parsed = JsonUtility.FromJson<LocalizationTable>(asset.text);
-                    if (parsed != null && parsed.entries != null)
-                    {
-                        for (int i = 0; i < parsed.entries.Count; i++)
-                        {
-                            var e = parsed.entries[i];
-                            if (e != null && !string.IsNullOrEmpty(e.key))
-                            {
-                                table[e.key] = e.value ?? "";
-                            }
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogWarning($"[LocalizationManager] Lỗi nạp {CurrentLanguage}.json: {ex.Message}");
-                }
+                PreloadEmbeddedBundle(normalized);
             }
+            Service.SetLocale(normalized, notify: false);
+            if (notify) OnLanguageChanged?.Invoke(CurrentLanguage);
+        }
 
-            if (notify)
+        /// <summary>
+        /// Nạp gói i18next JSON trả về từ Backend (GET /api/i18n/{locale}) và phát sự kiện hot-reload.
+        /// </summary>
+        public int LoadFromRemoteI18nextJson(string locale, string json, bool switchActive = true)
+        {
+            int count = Service.LoadI18nextJson(locale, json);
+            if (count > 0 && switchActive)
             {
-                OnLanguageChanged?.Invoke(CurrentLanguage);
+                Service.SetLocale(NormalizeBaseCode(locale), notify: true);
             }
+            return count;
         }
 
         public string Get(string key, string fallback = null)
         {
-            if (string.IsNullOrEmpty(key)) return fallback ?? string.Empty;
-            if (table.Count == 0) LoadLanguage(CurrentLanguage, notify: false);
-            if (table.TryGetValue(key, out string val)) return val;
-            return fallback ?? key;
+            if (Service.GetEntryCount(CurrentLanguage) == 0) PreloadEmbeddedBundle(CurrentLanguage);
+            return Service.Translate(key, fallback);
         }
 
-        public string Format(string key, params object[] args)
-        {
-            string template = Get(key);
-            if (args == null || args.Length == 0) return template;
-            try { return string.Format(template, args); }
-            catch { return template; }
-        }
+        public string Format(string key, params object[] args) => Service.FormatPositional(key, args);
 
-        public int EntryCount => table.Count;
+        public string FormatNamed(string key, IReadOnlyDictionary<string, object> vars, string fallback = null)
+            => Service.TranslateNamed(key, vars, fallback);
+
+        public string Plural(string key, double count, IReadOnlyDictionary<string, object> extraVars = null, string fallback = null)
+            => Service.TranslatePlural(key, count, extraVars, fallback);
+
+        public int EntryCount => Service.GetEntryCount(CurrentLanguage);
 
         public static string Tr(string key, string fallback = null)
-        {
-            if (Instance != null) return Instance.Get(key, fallback);
-            return fallback ?? key;
-        }
+            => Instance != null ? Instance.Get(key, fallback) : (fallback ?? key);
 
-        private static string NormalizeCode(string code)
+        public static string TrPlural(string key, double count, string fallback = null)
+            => Instance != null ? Instance.Plural(key, count, null, fallback) : (fallback ?? key);
+
+        private static string NormalizeBaseCode(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) return "vi";
-            string c = code.Trim().ToLowerInvariant();
+            string c = I18nService.NormalizeLocale(code);
             return c.StartsWith("en") ? "en" : "vi";
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStaticState()
-        {
-            Instance = null;
-        }
+        private static void ResetStaticState() => Instance = null;
     }
 }

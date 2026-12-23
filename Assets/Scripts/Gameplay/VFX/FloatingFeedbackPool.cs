@@ -179,12 +179,14 @@ namespace CatCafe.VFX
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             if (renderer != null)
             {
-                if (sharedParticleMat == null)
+                Texture2D tex = type switch
                 {
-                    Shader s = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-                    sharedParticleMat = new Material(s);
-                }
-                renderer.sharedMaterial = sharedParticleMat;
+                    FeedbackBurstType.Heart => CatCafe.VFX.VFXProceduralAssets.HeartTexture,
+                    FeedbackBurstType.StarUp => CatCafe.VFX.VFXProceduralAssets.StarSparkleTexture,
+                    _ => CatCafe.VFX.VFXProceduralAssets.ConfettiQuadTexture
+                };
+                bool additive = type == FeedbackBurstType.StarUp;
+                renderer.sharedMaterial = CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(tex, additive);
             }
             return ps;
         }

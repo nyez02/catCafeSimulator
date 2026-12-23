@@ -130,6 +130,12 @@ public class TableSeat : MonoBehaviour
 
     public void SetUnlocked(bool unlocked)
     {
+        if (!unlocked && CurrentCustomer != null)
+        {
+            CurrentCustomer.ForceLeaveTable();
+            CurrentCustomer = null;
+            CurrentState = TableState.Empty;
+        }
         isUnlocked = unlocked;
         gameObject.SetActive(unlocked);
     }

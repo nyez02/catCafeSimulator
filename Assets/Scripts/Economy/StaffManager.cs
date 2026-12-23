@@ -85,15 +85,10 @@ public class StaffManager : PersistentSingleton<StaffManager>
             return false;
         }
 
-        if (MoneyManager.Instance != null && MoneyManager.Instance.CurrentMoney < data.costMoney)
+        if (MoneyManager.Instance != null && !MoneyManager.Instance.SpendMoney(data.costMoney))
         {
             ToastManager.Instance?.ShowToast($"Không đủ tiền thuê nhân viên! Cần ${data.costMoney}", "", new Color(0.8f, 0.2f, 0.2f, 0.95f));
             return false;
-        }
-
-        if (MoneyManager.Instance != null)
-        {
-            MoneyManager.Instance.AddMoney(-data.costMoney);
         }
 
         hiredStaffIds.Add(staffId);

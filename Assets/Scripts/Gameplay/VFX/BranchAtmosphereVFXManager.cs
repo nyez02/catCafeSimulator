@@ -30,9 +30,10 @@ namespace CatCafe.VFX
             SyncFromCurrentBranch();
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
             HookBranchEvents(false);
+            base.OnDestroy();
         }
 
         public void EnsurePooledSystems()
@@ -107,8 +108,10 @@ namespace CatCafe.VFX
         private static void SetPlaying(ParticleSystem ps, bool active)
         {
             if (ps == null) return;
-            if (active && !ps.isPlaying) ps.Play();
-            else if (!active && ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            bool allowVfx = SettingsManager.Instance == null || SettingsManager.Instance.VfxParticlesEnabled;
+            bool shouldPlay = active && allowVfx;
+            if (shouldPlay && !ps.isPlaying) ps.Play();
+            else if (!shouldPlay && ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         private ParticleSystem CreateAmbientPS(
@@ -154,7 +157,14 @@ namespace CatCafe.VFX
             colLife.color = g;
 
             ParticleSystemRenderer pr = ps.GetComponent<ParticleSystemRenderer>();
-            pr.sharedMaterial = _sharedParticleMat;
+            if (name.Contains("Sakura"))
+                pr.sharedMaterial = CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.SakuraPetalTexture, false);
+            else if (name.Contains("Sparkle") || name.Contains("Glitter"))
+                pr.sharedMaterial = CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.StarSparkleTexture, true);
+            else if (name.Contains("Mist"))
+                pr.sharedMaterial = CatCafe.VFX.VFXProceduralAssets.GetParticleMaterial(CatCafe.VFX.VFXProceduralAssets.SoftPuffTexture, false);
+            else
+                pr.sharedMaterial = _sharedParticleMat;
             return ps;
         }
 

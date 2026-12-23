@@ -34,12 +34,14 @@ public class GameManager : PersistentSingleton<GameManager>
 
     public void AddGems(int amount)
     {
+        if (amount <= 0) return;
         pawGems += amount;
         OnGemsChanged?.Invoke(pawGems);
     }
 
     public bool SpendGems(int amount)
     {
+        if (amount <= 0) return false;
         if (pawGems >= amount)
         {
             pawGems -= amount;

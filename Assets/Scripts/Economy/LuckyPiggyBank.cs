@@ -73,6 +73,20 @@ public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
         }
     }
 
+    public void AddDirectBonus(float bonusAmount)
+    {
+        if (bonusAmount <= 0f) return;
+        float cap = EffectiveMaxCapacity;
+        currentBalance = Mathf.Min(cap, currentBalance + bonusAmount);
+        OnHuiBalanceChanged?.Invoke(currentBalance, cap);
+        DailyQuestManager.Instance?.AddQuestProgress("quest_hui", Mathf.CeilToInt(bonusAmount));
+
+        if (IsFull())
+        {
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hũ Tụ Bảo Mèo Đã Đầy!", Color.magenta, 2.5f);
+        }
+    }
+
     public bool IsFull() => currentBalance >= EffectiveMaxCapacity;
 
     /// <summary>
@@ -101,7 +115,11 @@ public class LuckyPiggyBank : MonoSingleton<LuckyPiggyBank>
             GameManager.Instance.AddGems(rewardedGems);
         }
 
-        if (SoundManager.Instance != null)
+        if (CatCafe.Audio.AudioManager.Instance != null)
+        {
+            CatCafe.Audio.AudioManager.Instance.PlayPiggyBreak();
+        }
+        else if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlayCoin();
         }

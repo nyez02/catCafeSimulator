@@ -144,9 +144,11 @@ public partial class UIManager
     {
         if (ShopManager.Instance != null)
         {
-            ShopManager.Instance.BuyTableUnlock();
-            UpdateShopPrices();
-            AchievementManager.Instance?.AddProgress("tables_4", 1);
+            if (ShopManager.Instance.BuyTableUnlock())
+            {
+                UpdateShopPrices();
+                AchievementManager.Instance?.AddProgress("tables_4", 1);
+            }
         }
     }
 

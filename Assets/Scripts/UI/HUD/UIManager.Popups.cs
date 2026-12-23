@@ -102,8 +102,8 @@ public partial class UIManager
         {
             AdsManager.Instance.ShowRewardedVideo("hui_boost", () =>
             {
-                float boostAmount = LuckyPiggyBank.Instance.maxCapacity * 0.5f;
-                LuckyPiggyBank.Instance.AddTipToHui(boostAmount);
+                float boostAmount = Mathf.Round(LuckyPiggyBank.Instance.EffectiveMaxCapacity * 0.5f);
+                LuckyPiggyBank.Instance.AddDirectBonus(boostAmount);
                 ShowFloatingText($"Đã nạp +${boostAmount:0} vào Hũ Tụ Bảo!", Camera.main != null ? Camera.main.transform.position + Camera.main.transform.forward * 2f : Vector3.zero, Color.cyan);
             });
         }

@@ -112,6 +112,7 @@ namespace CatCafe.OpenWorld
         public void Collect()
         {
             if (!_isAvailable) return;
+            PlayerMove.Instance?.PlayActionFeedback(CatCafe.Animation.PlayerActionKind.Forage);
 
             if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
             {

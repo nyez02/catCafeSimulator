@@ -34,6 +34,8 @@ namespace CatCafe.Branches
 
         private void OnMouseDown()
         {
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+                return;
             TriggerCheckIn();
         }
 
@@ -77,7 +79,7 @@ namespace CatCafe.Branches
             if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
             {
                 CafeNetworkState.Instance.RequestCoopPhotoCheckInBonusRpc(
-                    new FixedString64Bytes(actor),
+                    new FixedString64Bytes(NetworkPlayerController.TrimForFixed64(actor)),
                     transform.position,
                     participants);
                 CafeCameraController.Instance?.EnterFocusMode(transform.position + Vector3.up * 1.3f, 8.5f, 2.2f);

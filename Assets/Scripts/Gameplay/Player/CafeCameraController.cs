@@ -269,9 +269,28 @@ public class CafeCameraController : MonoSingleton<CafeCameraController>
         EnterFocusMode(barPos, 8.2f, 16f);
     }
 
+    private float baseCameraFov = -1f;
+    private float sprintFovBoost;
+
+    public void SetSprintFovBoost(float boostDegrees)
+    {
+        sprintFovBoost = Mathf.Max(0f, boostDegrees);
+        if (virtualCamera != null)
+        {
+            var lens = virtualCamera.Lens;
+            if (baseCameraFov <= 0f) baseCameraFov = lens.FieldOfView;
+            lens.FieldOfView = Mathf.Clamp(baseCameraFov + sprintFovBoost, 35f, 80f);
+            virtualCamera.Lens = lens;
+        }
+    }
+
+    public bool IsBaristaFocusActive => isFocusMode && BaristaMinigameUI.Instance != null && BaristaMinigameUI.Instance.IsPlaying;
+
     public void EnterFocusMode(Vector3 worldPos, float zoomDistance = 7.5f, float autoExitSeconds = 2.4f)
     {
         if (virtualCamera == null || focusAnchorTransform == null) return;
+        // Không để thao tác vuốt ve mèo cắt ngang góc quay tập trung của mini-game pha chế Barista
+        if (IsBaristaFocusActive && autoExitSeconds > 0f && autoExitSeconds < 5f) return;
         if (!isFocusMode)
         {
             savedFollowDistance = targetDistance;
@@ -320,10 +339,10 @@ public class CafeCameraController : MonoSingleton<CafeCameraController>
 
         shakeTimer -= Time.unscaledDeltaTime;
         float strength = Mathf.Clamp01(shakeTimer / Mathf.Max(0.01f, shakeDuration)) * shakeAmplitude;
-        cmOffset.Offset = new Vector3(
-            Mathf.Sin(Time.unscaledTime * 57f) * strength,
-            Mathf.Cos(Time.unscaledTime * 43f) * strength * 0.7f,
-            0f);
+        float t = Time.unscaledTime * 38f;
+        float nx = (Mathf.PerlinNoise(t, 0.37f) - 0.5f) * 2f;
+        float ny = (Mathf.PerlinNoise(0.71f, t) - 0.5f) * 2f;
+        cmOffset.Offset = new Vector3(nx * strength, ny * strength * 0.7f, 0f);
     }
 
     public void ResetView()

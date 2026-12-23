@@ -53,7 +53,6 @@ public partial class FirebaseManager : PersistentSingleton<FirebaseManager>
     }
 
     private string restIdToken = "";
-    private bool restAuthAttempted = false;
 
     public bool IsRestConfigured => !string.IsNullOrEmpty(GetNormalizedRestUrl());
 
@@ -118,13 +117,25 @@ public partial class FirebaseManager : PersistentSingleton<FirebaseManager>
         return $"{url}{sep}auth={UnityWebRequest.EscapeURL(restIdToken)}";
     }
 
+    private bool restAuthInFlight;
+
     private IEnumerator EnsureRestAuthTokenRoutine()
     {
-        if (!string.IsNullOrEmpty(restIdToken) || restAuthAttempted) yield break;
+        if (!string.IsNullOrEmpty(restIdToken)) yield break;
+        if (restAuthInFlight)
+        {
+            float waitElapsed = 0f;
+            while (restAuthInFlight && waitElapsed < 10f)
+            {
+                waitElapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield break;
+        }
         GetNormalizedRestUrl(); // Nạp webApiKey từ Resources nếu chưa đọc
         if (string.IsNullOrWhiteSpace(webApiKey)) yield break;
 
-        restAuthAttempted = true;
+        restAuthInFlight = true;
         string authUrl = $"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={UnityWebRequest.EscapeURL(webApiKey)}";
         byte[] payload = Encoding.UTF8.GetBytes("{\"returnSecureToken\":true}");
         using var req = new UnityWebRequest(authUrl, UnityWebRequest.kHttpVerbPOST);
@@ -153,6 +164,7 @@ public partial class FirebaseManager : PersistentSingleton<FirebaseManager>
             }
             catch { }
         }
+        restAuthInFlight = false;
     }
 
     public void InitializeFirebase()

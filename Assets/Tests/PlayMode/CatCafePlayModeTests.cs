@@ -135,7 +135,7 @@ namespace CatCafe.Tests
             Assert.IsNotNull(scmType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
             Assert.IsNotNull(aemType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
             Assert.IsNotNull(spaType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetValue(null));
-            Assert.IsNotNull(GameObject.Find("LeftBranchBar"), "LeftBranchBar should be created on HUD Canvas.");
+            Assert.IsNotNull(GameObject.Find("OpenWorld_MinimapHUD"), "OpenWorld_MinimapHUD should be created on HUD Canvas.");
 
             uiType.GetMethod("Show", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { null });
             yield return new WaitForSecondsRealtime(0.25f);
@@ -229,7 +229,7 @@ namespace CatCafe.Tests
             yield return null;
 
             Assert.IsNotNull(GameObject.Find("TopHUD_Bar"), "CafeScene HUD must contain TopHUD_Bar.");
-            Assert.IsNotNull(GameObject.Find("Bottom_ActionDock"), "CafeScene HUD must contain Bottom_ActionDock.");
+            Assert.IsNotNull(GameObject.Find("OpenWorld_MinimapHUD"), "CafeScene HUD must contain OpenWorld_MinimapHUD.");
             Assert.IsNotNull(GameObject.Find("HUD_QuestTracker"), "CafeScene HUD must contain HUD_QuestTracker.");
 
             // Verify Cinemachine 6.6 + CafeCameraController + URP Global Volume
@@ -639,6 +639,87 @@ namespace CatCafe.Tests
             Transform panelTr = loadingCanvasObj.transform.Find("LoadingScreenPanel");
             Assert.IsNotNull(panelTr, "LoadingScreenPanel must survive scene transition.");
             Assert.IsFalse(panelTr.gameObject.activeSelf, "LoadingScreenPanel must deactivate cleanly after fade-out.");
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerAndBillboardActionFeedbackAndRemoteSyncContractGate()
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync("CafeScene", LoadSceneMode.Single);
+            Assert.IsNotNull(op);
+            while (!op.isDone) yield return null;
+            yield return null;
+
+            Type playerType = FindType("PlayerMove");
+            Type bbType = FindType("CatCafe.OpenWorld.Anime2DBillboardCharacter");
+            Type actionEnum = FindType("CatCafe.Animation.PlayerActionKind");
+            Assert.IsNotNull(playerType);
+            Assert.IsNotNull(bbType);
+            Assert.IsNotNull(actionEnum);
+
+            Component player = UnityEngine.Object.FindFirstObjectByType(playerType) as Component;
+            Assert.IsNotNull(player, "PlayerMove must exist in CafeScene.");
+            Assert.IsNull(player.GetComponent(bbType), "PlayerMove must use 3D articulated character rather than 2D billboard.");
+
+            Renderer[] playerRenderers = player.GetComponentsInChildren<Renderer>(true);
+            bool anyEnabledRenderer = false;
+            for (int r = 0; r < playerRenderers.Length; r++)
+            {
+                if (playerRenderers[r] != null && playerRenderers[r].enabled && !(playerRenderers[r] is ParticleSystemRenderer) && !(playerRenderers[r] is TrailRenderer))
+                {
+                    anyEnabledRenderer = true;
+                    break;
+                }
+            }
+            Assert.IsTrue(anyEnabledRenderer, "PlayerMove 3D character renderers must be enabled.");
+
+            MethodInfo playFeedback = playerType.GetMethod("PlayActionFeedback", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo currentActionProp = bbType.GetProperty("CurrentAction", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo lastTriggeredProp = bbType.GetProperty("LastTriggeredAction", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo seqProp = bbType.GetProperty("ActionSequence", BindingFlags.Public | BindingFlags.Instance);
+            Assert.IsNotNull(playFeedback);
+            Assert.IsNotNull(lastTriggeredProp);
+
+            GameObject bbHost = new GameObject("Test_LocalBillboard");
+            Component bb = bbHost.AddComponent(bbType);
+            MethodInfo bbPlayAction = bbType.GetMethod("TriggerAction", BindingFlags.Public | BindingFlags.Instance);
+            Assert.IsNotNull(bbPlayAction, "Anime2DBillboardCharacter.TriggerAction must exist.");
+            byte prevSeq = (byte)seqProp.GetValue(bb);
+            string[] kinds = { "Serve", "Pet", "Forage", "Emote" };
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                object actionVal = Enum.Parse(actionEnum, kinds[i]);
+                playFeedback.Invoke(player, new[] { actionVal });
+                bbPlayAction.Invoke(bb, new object[] { actionVal, 0.65f });
+                yield return null;
+                byte nextSeq = (byte)seqProp.GetValue(bb);
+                Assert.AreNotEqual(prevSeq, nextSeq, $"ActionSequence must advance after {kinds[i]}.");
+                Assert.AreEqual(actionVal, currentActionProp.GetValue(bb), $"CurrentAction must reflect {kinds[i]}.");
+                Assert.AreEqual(actionVal, lastTriggeredProp.GetValue(bb), $"LastTriggeredAction must reflect {kinds[i]}.");
+                prevSeq = nextSeq;
+            }
+
+            // Verify LastTriggeredAction survives past action timer expiry (for 10Hz Netcode sync)
+            yield return new WaitForSeconds(0.75f);
+            Assert.AreEqual(Enum.Parse(actionEnum, "Emote"), lastTriggeredProp.GetValue(bb), "LastTriggeredAction must remain available for 10Hz network sync after timer expires.");
+            UnityEngine.Object.Destroy(bbHost);
+
+            // Remote deduplication test
+            GameObject remoteGo = new GameObject("Test_RemoteBillboard");
+            try
+            {
+                Component remoteBb = remoteGo.AddComponent(bbType);
+                MethodInfo setRemoteAction = bbType.GetMethod("SetRemoteActionState", BindingFlags.Public | BindingFlags.Instance);
+                object serveVal = Enum.Parse(actionEnum, "Serve");
+                setRemoteAction.Invoke(remoteBb, new object[] { serveVal, (byte)7 });
+                byte seq1 = (byte)seqProp.GetValue(remoteBb);
+                setRemoteAction.Invoke(remoteBb, new object[] { serveVal, (byte)7 });
+                byte seq2 = (byte)seqProp.GetValue(remoteBb);
+                Assert.AreEqual(seq1, seq2, "Duplicate remote action sequence must be ignored.");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(remoteGo);
+            }
         }
     }
 }

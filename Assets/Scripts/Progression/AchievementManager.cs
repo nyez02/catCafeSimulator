@@ -87,7 +87,7 @@ public class AchievementManager : MonoSingleton<AchievementManager>
             }
 
             SoundManager.Instance?.PlayCoin();
-            ToastManager.Instance?.ShowToast($"Nhận danh hiệu '{ach.titleRewardBadge}' (+{ach.rewardGems})!", "", new Color(0.95f, 0.72f, 0.2f));
+            ToastManager.Instance?.ShowToast($"Nhận danh hiệu '{ach.titleRewardBadge}' (+{ach.rewardGems} Ngọc Trảo)!", "[OK]", new Color(0.95f, 0.72f, 0.2f));
             OnAchievementsUpdated?.Invoke();
             SaveManager.Instance?.SaveGame();
             return true;

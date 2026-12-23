@@ -94,9 +94,8 @@ public partial class UIManager
             srt.sizeDelta = new Vector2(115f, 70f);
 
             UnityEngine.UI.Image simg = sprintObj.AddComponent<UnityEngine.UI.Image>();
-            simg.color = CatCafe.UI.UIDesignTokens.Primary;
-            CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(simg);
-            CatCafe.UI.UIDesignTokens.ApplyBorder(sprintObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
+            simg.color = Color.Lerp(CatCafe.UI.UIDesignTokens.SurfaceCard, CatCafe.UI.UIDesignTokens.Primary, 0.55f);
+            CatCafe.UI.UIArtPackGenerator.ApplyOrnateCard(simg);
             sprintObj.AddComponent<SprintButton>();
 
             GameObject stxtObj = new GameObject("Text");
@@ -119,6 +118,8 @@ public partial class UIManager
         else
         {
             sprintButtonObj = existingSprintBtn.gameObject;
+            TextMeshProUGUI existingStxt = sprintButtonObj.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (existingStxt != null) existingStxt.text = "Chạy";
         }
 
         Transform existingQuickPet = canvas.transform.Find("MobileQuickPet_Button");
@@ -136,7 +137,17 @@ public partial class UIManager
         else
         {
             mobileQuickPetObj = existingQuickPet.gameObject;
+            TextMeshProUGUI existingQtxt = mobileQuickPetObj.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (existingQtxt != null) existingQtxt.text = LocalizationManager.Tr("hud_quick_pet", "Vuốt Mèo");
+            Button existingQBtn = mobileQuickPetObj.GetComponent<Button>();
+            if (existingQBtn != null)
+            {
+                existingQBtn.onClick.RemoveListener(OnMobileQuickPetButtonClicked);
+                existingQBtn.onClick.AddListener(OnMobileQuickPetButtonClicked);
+            }
         }
+
+        SanitizeDuplicateHudButtonsAcrossCanvases();
 
         // Gợi ý phím tắt PC / WebGL (ẩn trên Mobile)
         Transform existingPcHint = canvas.transform.Find("PC_ShortcutHintBar");
@@ -156,7 +167,7 @@ public partial class UIManager
             CatCafe.UI.UIDesignTokens.ApplyBorder(hintObj, CatCafe.UI.UIDesignTokens.Border, 1f);
             hBg.raycastTarget = false;
             TextMeshProUGUI hTxt = UIModalBuilder.CreateTMPText(hintObj.transform, "HintTxt",
-                "[E] Phụng Trà  •  [Tab] Cửa Hàng  •  [B] Chi Nhánh  •  [J] Ủy Thác Nhật Thường  •  [Q/E hoặc Chuột Phải] Xoay Cam  •  [Esc] Đóng",
+                "[E] Phụng Trà  •  [Tab] Đại Sảnh  •  [M] Hải Đồ  •  [G] Chiêu Triệu  •  [B] Biểu Cảm  •  [Q/E] Xoay Cam  •  [Esc] Đóng",
                 12f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.Center);
             RectTransform htRt = hTxt.GetComponent<RectTransform>();
             htRt.anchorMin = Vector2.zero; htRt.anchorMax = Vector2.one; htRt.sizeDelta = Vector2.zero;
@@ -167,7 +178,16 @@ public partial class UIManager
             pcShortcutHintBar = existingPcHint.gameObject;
         }
 
-        // 3. Xây dựng Top HUD Glassmorphism gọn gàng (Tiền, Gems, Cấp+EXP, Chi nhánh, Bàn/Mèo, Timer, Pill Online, Cài đặt)
+        // 3. Xây dựng Top HUD chuẩn Genshin 2026: dọn sạch mọi bản TopHUD_Bar cũ có CatsPill/TopOnlineStatusPill
+        for (int i = canvas.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform ch = canvas.transform.GetChild(i);
+            if (ch.name == "TopHUD_Bar" && (ch.Find("TopRight_Medallions") == null || ch.Find("CatsPill") != null || ch.Find("TopOnlineStatusPill") != null))
+            {
+                if (Application.isPlaying) Destroy(ch.gameObject);
+                else DestroyImmediate(ch.gameObject);
+            }
+        }
         Transform existingTopHUD = canvas.transform.Find("TopHUD_Bar");
         if (existingTopHUD == null)
         {
@@ -175,28 +195,29 @@ public partial class UIManager
             topHUDObj.transform.SetParent(canvas.transform, false);
 
             RectTransform topRt = topHUDObj.AddComponent<RectTransform>();
-            topRt.anchorMin = new Vector2(0.015f, 1f);
-            topRt.anchorMax = new Vector2(0.985f, 1f);
+            topRt.anchorMin = new Vector2(0f, 1f);
+            topRt.anchorMax = new Vector2(1f, 1f);
             topRt.pivot = new Vector2(0.5f, 1f);
-            topRt.anchoredPosition = new Vector2(0f, -12f);
-            topRt.sizeDelta = new Vector2(0f, 64f);
+            topRt.anchoredPosition = Vector2.zero;
+            topRt.sizeDelta = new Vector2(0f, 82f);
 
-            Image topBg = topHUDObj.AddComponent<Image>();
-            topBg.color = CatCafe.UI.UIDesignTokens.Surface;
-            CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(topBg, 20);
-            Shadow topShadow = topHUDObj.AddComponent<Shadow>();
-            topShadow.effectColor = new Color(0.04f, 0.02f, 0.01f, 0.45f);
-            topShadow.effectDistance = new Vector2(0f, -4f);
-            CatCafe.UI.UIDesignTokens.ApplyBorder(topHUDObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
+            // Cụm Trái: Tiền tệ + Cấp độ + Chi nhánh gọn
+            GameObject leftCluster = new GameObject("TopLeft_Cluster");
+            leftCluster.transform.SetParent(topHUDObj.transform, false);
+            RectTransform lRt = leftCluster.AddComponent<RectTransform>();
+            lRt.anchorMin = new Vector2(0f, 1f);
+            lRt.anchorMax = new Vector2(0f, 1f);
+            lRt.pivot = new Vector2(0f, 1f);
+            lRt.anchoredPosition = new Vector2(18f, -14f);
+            lRt.sizeDelta = new Vector2(620f, 44f);
 
-            HorizontalLayoutGroup hlg = topHUDObj.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(10, 10, 6, 6);
-            hlg.spacing = 6f;
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
-            hlg.childForceExpandHeight = true;
+            HorizontalLayoutGroup leftHlg = leftCluster.AddComponent<HorizontalLayoutGroup>();
+            leftHlg.spacing = 8f;
+            leftHlg.childAlignment = TextAnchor.MiddleLeft;
+            leftHlg.childControlWidth = false;
+            leftHlg.childControlHeight = true;
+            leftHlg.childForceExpandWidth = false;
+            leftHlg.childForceExpandHeight = true;
 
             if (moneyText == null)
             {
@@ -204,206 +225,192 @@ public partial class UIManager
                 if (oldMoney != null)
                 {
                     moneyText = oldMoney.GetComponent<TextMeshProUGUI>();
-                    oldMoney.SetParent(topHUDObj.transform, false);
+                    oldMoney.SetParent(leftCluster.transform, false);
                 }
             }
-            if (moneyText == null) moneyText = CreateHUDPill(topHUDObj.transform, "MoneyPill", "$0.00", CatCafe.UI.UIDesignTokens.TextGold);
-            else { moneyText.transform.SetParent(topHUDObj.transform, false); StyleExistingTMP(moneyText, "$0.00", CatCafe.UI.UIDesignTokens.TextGold); }
+            if (moneyText == null) moneyText = CreateHUDPill(leftCluster.transform, "MoneyPill", "$0.00", CatCafe.UI.UIDesignTokens.TextGold);
+            else { moneyText.transform.SetParent(leftCluster.transform, false); StyleExistingTMP(moneyText, "$0.00", CatCafe.UI.UIDesignTokens.TextGold); }
 
-            if (gemsText == null) gemsText = CreateHUDPill(topHUDObj.transform, "GemsPill", "20", CatCafe.UI.UIDesignTokens.TextSecondary);
-            if (levelText == null) levelText = CreateLevelExpPill(topHUDObj.transform, out expFillImage);
-            if (branchNameText == null) branchNameText = CreateHUDPill(topHUDObj.transform, "BranchPill", "CN 1: Đầu Ngõ", CatCafe.UI.UIDesignTokens.Primary);
-            if (catCountText == null) catCountText = CreateHUDPill(topHUDObj.transform, "CatsPill", "0", CatCafe.UI.UIDesignTokens.AccentPurple);
-            if (tableCountText == null) tableCountText = CreateHUDPill(topHUDObj.transform, "TablesPill", "0/4", CatCafe.UI.UIDesignTokens.Success);
-            if (shiftTimerText == null) shiftTimerText = CreateHUDPill(topHUDObj.transform, "TimerPill", "00:00", CatCafe.UI.UIDesignTokens.Danger);
+            if (gemsText == null) gemsText = CreateHUDPill(leftCluster.transform, "GemsPill", "20", CatCafe.UI.UIDesignTokens.TextSecondary);
+            if (levelText == null) levelText = CreateLevelExpPill(leftCluster.transform, out expFillImage);
+            if (branchNameText == null) branchNameText = CreateHUDPill(leftCluster.transform, "BranchPill", "CN 1: Đầu Ngõ", CatCafe.UI.UIDesignTokens.Primary);
 
-            // Pill trạng thái Online (Click mở bảng Co-op)
-            topOnlinePillButton = UIModalBuilder.CreateButton(topHUDObj.transform, "TopOnlineStatusPill", LocalizationManager.Tr("hud_offline_coop", "Riêng Tư • Bằng Hữu"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(165f, 44f), 14f);
-            LayoutElement onlineLe = topOnlinePillButton.gameObject.AddComponent<LayoutElement>();
-            onlineLe.minWidth = 72f;
-            onlineLe.preferredWidth = 165f;
-            onlineLe.flexibleWidth = 1.2f;
-            onlineStatusPillText = topOnlinePillButton.GetComponentInChildren<TextMeshProUGUI>();
-            topOnlinePillButton.onClick.AddListener(OnOpenOnlineCoopClicked);
+            // Cụm Phải: 6 Huy Hiệu Icon Tròn Nổi Độc Lập kiểu Genshin Impact (có viền vàng + UIEffect + phím tắt)
+            GameObject rightMedallions = new GameObject("TopRight_Medallions");
+            rightMedallions.transform.SetParent(topHUDObj.transform, false);
+            RectTransform rRt = rightMedallions.AddComponent<RectTransform>();
+            rRt.anchorMin = new Vector2(1f, 1f);
+            rRt.anchorMax = new Vector2(1f, 1f);
+            rRt.pivot = new Vector2(1f, 1f);
+            rRt.anchoredPosition = new Vector2(-18f, -12f);
+            rRt.sizeDelta = new Vector2(420f, 64f);
 
-            // Nút Hướng Dẫn Nhập Môn (?) góc trên phải
-            Button helpGuideBtn = UIModalBuilder.CreateButton(topHUDObj.transform, "Btn_HelpGuideTop", "?", CatCafe.UI.UIDesignTokens.Primary, new Vector2(42f, 44f), 16f);
-            LayoutElement helpLe = helpGuideBtn.gameObject.AddComponent<LayoutElement>();
-            helpLe.minWidth = 36f;
-            helpLe.preferredWidth = 42f;
-            helpLe.flexibleWidth = 0f;
-            helpGuideBtn.onClick.AddListener(OnOpenPlayGuideClicked);
+            HorizontalLayoutGroup rightHlg = rightMedallions.AddComponent<HorizontalLayoutGroup>();
+            rightHlg.spacing = 12f;
+            rightHlg.childAlignment = TextAnchor.UpperRight;
+            rightHlg.childControlWidth = false;
+            rightHlg.childControlHeight = false;
+            rightHlg.childForceExpandWidth = false;
+            rightHlg.childForceExpandHeight = false;
 
-            // Nút Cài Đặt góc trên phải Top Bar
-            topSettingsButton = UIModalBuilder.CreateButton(topHUDObj.transform, "Btn_SettingsTop", "Thiết Lập", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(108f, 44f), 14f);
-            LayoutElement setLe = topSettingsButton.gameObject.AddComponent<LayoutElement>();
-            setLe.minWidth = 56f;
-            setLe.preferredWidth = 108f;
-            setLe.flexibleWidth = 0.7f;
-            topSettingsButton.onClick.AddListener(OnOpenSettingsButtonClicked);
+            CreateTopIconAction(rightMedallions.transform, "Btn_WorldMapTop", CatCafe.UI.UIIconKind.Map, "M", false, () => CatCafe.UI.WorldMapUI.Toggle());
+            CreateTopIconAction(rightMedallions.transform, "Btn_GachaTop", CatCafe.UI.UIIconKind.Gacha, "G", true, OnOpenGachaClicked);
+            CreateTopIconAction(rightMedallions.transform, "Btn_SanctuaryTop", CatCafe.UI.UIIconKind.Sanctuary, "Tab", true, () => CatCafe.UI.SanctuaryHubUI.Toggle());
+            CreateTopIconAction(rightMedallions.transform, "Btn_FriendsTop", CatCafe.UI.UIIconKind.Friends, "F", false, OnOpenOnlineCoopClicked);
+            CreateTopIconAction(rightMedallions.transform, "Btn_HelpGuideTop", CatCafe.UI.UIIconKind.Help, "?", false, OnOpenPlayGuideClicked);
+            CreateTopIconAction(rightMedallions.transform, "Btn_SettingsTop", CatCafe.UI.UIIconKind.Settings, "Esc", false, OnOpenSettingsButtonClicked);
+
+            Transform friendsTr = rightMedallions.transform.Find("Btn_FriendsTop");
+            if (friendsTr != null) topOnlinePillButton = friendsTr.GetComponent<Button>();
+            Transform setTr = rightMedallions.transform.Find("Btn_SettingsTop");
+            if (setTr != null) topSettingsButton = setTr.GetComponent<Button>();
         }
         else
         {
-            if (moneyText == null) moneyText = existingTopHUD.Find("MoneyPill/Text")?.GetComponent<TextMeshProUGUI>() ?? existingTopHUD.Find("MoneyText")?.GetComponent<TextMeshProUGUI>();
-            if (gemsText == null) gemsText = existingTopHUD.Find("GemsPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (levelText == null) levelText = existingTopHUD.Find("LevelPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (expFillImage == null) expFillImage = existingTopHUD.Find("LevelPill/ExpBarBg/ExpFill")?.GetComponent<Image>();
-            if (branchNameText == null) branchNameText = existingTopHUD.Find("BranchPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (catCountText == null) catCountText = existingTopHUD.Find("CatsPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (tableCountText == null) tableCountText = existingTopHUD.Find("TablesPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (shiftTimerText == null) shiftTimerText = existingTopHUD.Find("TimerPill/Text")?.GetComponent<TextMeshProUGUI>();
-            if (topOnlinePillButton == null)
-            {
-                topOnlinePillButton = existingTopHUD.Find("TopOnlineStatusPill")?.GetComponent<Button>();
-                if (topOnlinePillButton != null)
-                {
-                    onlineStatusPillText = topOnlinePillButton.GetComponentInChildren<TextMeshProUGUI>();
-                    topOnlinePillButton.onClick.RemoveListener(OnOpenOnlineCoopClicked);
-                    topOnlinePillButton.onClick.AddListener(OnOpenOnlineCoopClicked);
-                }
-            }
-            Button existingHelpBtn = existingTopHUD.Find("Btn_HelpGuideTop")?.GetComponent<Button>();
-            if (existingHelpBtn != null)
-            {
-                existingHelpBtn.onClick.RemoveListener(OnOpenPlayGuideClicked);
-                existingHelpBtn.onClick.AddListener(OnOpenPlayGuideClicked);
-            }
-            if (topSettingsButton == null)
-            {
-                topSettingsButton = existingTopHUD.Find("Btn_SettingsTop")?.GetComponent<Button>();
-                if (topSettingsButton != null)
-                {
-                    topSettingsButton.onClick.RemoveListener(OnOpenSettingsButtonClicked);
-                    topSettingsButton.onClick.AddListener(OnOpenSettingsButtonClicked);
-                }
-            }
+            Transform leftCluster = existingTopHUD.Find("TopLeft_Cluster") ?? existingTopHUD;
+            Transform rightMedallions = existingTopHUD.Find("TopRight_Medallions") ?? existingTopHUD;
+            if (moneyText == null) moneyText = leftCluster.Find("MoneyPill/Text")?.GetComponent<TextMeshProUGUI>() ?? existingTopHUD.Find("MoneyText")?.GetComponent<TextMeshProUGUI>();
+            if (gemsText == null) gemsText = leftCluster.Find("GemsPill/Text")?.GetComponent<TextMeshProUGUI>();
+            if (levelText == null) levelText = leftCluster.Find("LevelPill/Text")?.GetComponent<TextMeshProUGUI>();
+            if (expFillImage == null) expFillImage = leftCluster.Find("LevelPill/ExpBarBg/ExpFill")?.GetComponent<Image>();
+            if (branchNameText == null) branchNameText = leftCluster.Find("BranchPill/Text")?.GetComponent<TextMeshProUGUI>();
+
+            RebindTopIcon(rightMedallions, "Btn_WorldMapTop", () => CatCafe.UI.WorldMapUI.Toggle());
+            RebindTopIcon(rightMedallions, "Btn_GachaTop", OnOpenGachaClicked);
+            RebindTopIcon(rightMedallions, "Btn_SanctuaryTop", () => CatCafe.UI.SanctuaryHubUI.Toggle());
+            RebindTopIcon(rightMedallions, "Btn_FriendsTop", OnOpenOnlineCoopClicked);
+            RebindTopIcon(rightMedallions, "Btn_HelpGuideTop", OnOpenPlayGuideClicked);
+            RebindTopIcon(rightMedallions, "Btn_SettingsTop", OnOpenSettingsButtonClicked);
+
+            if (topOnlinePillButton == null) topOnlinePillButton = rightMedallions.Find("Btn_FriendsTop")?.GetComponent<Button>();
+            if (topSettingsButton == null) topSettingsButton = rightMedallions.Find("Btn_SettingsTop")?.GetComponent<Button>();
         }
 
-        // 3b. Action Dock (Góc dưới phải - các tính năng cốt lõi kèm Red Dot Badge!)
-        Transform existingDock = canvas.transform.Find("Bottom_ActionDock");
-        if (existingDock == null)
-        {
-            GameObject dockObj = new GameObject("Bottom_ActionDock");
-            dockObj.transform.SetParent(canvas.transform, false);
-            RectTransform dRt = dockObj.AddComponent<RectTransform>();
-            dRt.anchorMin = new Vector2(1f, 0f);
-            dRt.anchorMax = new Vector2(1f, 0f);
-            dRt.pivot = new Vector2(1f, 0f);
-            dRt.anchoredPosition = new Vector2(-18f, 32f);
-            dRt.sizeDelta = new Vector2(540f, 118f);
-
-            Image dBg = dockObj.AddComponent<Image>();
-            dBg.color = CatCafe.UI.UIDesignTokens.Surface;
-            CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(dBg, 18);
-            CatCafe.UI.UIDesignTokens.ApplyBorder(dockObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
-
-            GridLayoutGroup grid = dockObj.AddComponent<GridLayoutGroup>();
-            grid.padding = new RectOffset(8, 8, 8, 8);
-            grid.spacing = new Vector2(6f, 6f);
-            grid.cellSize = new Vector2(126f, 48f);
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 4;
-            existingDock = dockObj.transform;
-        }
-        EnsureDockIconButton(existingDock, "shop", LocalizationManager.Tr("hud_shop", "Thương Xá"), OnToggleShopButtonClicked, CatCafe.UI.UIDesignTokens.Primary, false);
-        EnsureDockIconButton(existingDock, "spa", "Dưỡng Tâm Các", OnOpenPlaygroundSpaClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, false);
-        EnsureDockIconButton(existingDock, "branch", "Chi Nhánh", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
-        EnsureDockIconButton(existingDock, "quest", "Ủy Thác Nhật Thường", OnToggleDailyQuestButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
-        EnsureDockIconButton(existingDock, "ach", "Chiến Tích Vinh Quang", OnOpenAchievementsButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
-        EnsureDockIconButton(existingDock, "hui", "Hũ Tụ Bảo", OnBreakHuiButtonClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
-        EnsureDockIconButton(existingDock, "daily", "Điểm Danh Thất Nhật", OnOpenDailyRewardClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated, true);
-        EnsureDockIconButton(existingDock, "friends", "Bằng Hữu & Lễ Vật", OnOpenFriendsButtonClicked, CatCafe.UI.UIDesignTokens.Secondary, true);
-
-        // 4. Right Secondary Action Bar (gọn nhẹ bên phải giữa màn hình, nền Cozy Espresso không bị đè chữ)
-        Transform existingRightMenu = canvas.transform.Find("RightActionBar");
-        if (existingRightMenu == null)
-        {
-            GameObject rightMenuObj = new GameObject("RightActionBar");
-            rightMenuObj.transform.SetParent(canvas.transform, false);
-
-            RectTransform rmRt = rightMenuObj.AddComponent<RectTransform>();
-            rmRt.anchorMin = new Vector2(1f, 0.50f);
-            rmRt.anchorMax = new Vector2(1f, 0.50f);
-            rmRt.pivot = new Vector2(1f, 0.5f);
-            rmRt.anchoredPosition = new Vector2(-18f, -12f);
-            rmRt.sizeDelta = new Vector2(180f, 340f);
-
-            Image rmBg = rightMenuObj.AddComponent<Image>();
-            rmBg.color = CatCafe.UI.UIDesignTokens.Surface;
-            CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(rmBg, 18);
-            CatCafe.UI.UIDesignTokens.ApplyBorder(rightMenuObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
-
-            VerticalLayoutGroup vlg = rightMenuObj.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(6, 6, 6, 6);
-            vlg.spacing = 6f;
-            vlg.childAlignment = TextAnchor.UpperCenter;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
-
-            ContentSizeFitter csf = rightMenuObj.AddComponent<ContentSizeFitter>();
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            existingRightMenu = rightMenuObj.transform;
-        }
-
-        EnsureActionBarButton(existingRightMenu, LocalizationManager.Tr("hud_album", "Sổ Lưu Niệm Mèo"), OnToggleCatAlbumButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingRightMenu, LocalizationManager.Tr("hud_decor", "Bài Trí Quán"), OnToggleDecorationShopButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingRightMenu, "Nhân Viên", OnToggleStaffShopButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingRightMenu, "Trò Chuyện Nội Quán", OnOpenChatButtonClicked, CatCafe.UI.UIDesignTokens.Secondary);
-        EnsureActionBarButton(existingRightMenu, "Hòm Thư", OnOpenMailboxButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingRightMenu, "Bảng Vàng Danh Tiếng", OnOpenLeaderboardButtonClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingRightMenu, "Giao Diện", OnToggleThemeButtonClicked, CatCafe.UI.UIDesignTokens.Neutral);
-        EnsureActionBarButton(existingRightMenu, "Tạm Dừng", OnPauseButtonClicked, CatCafe.UI.UIDesignTokens.Danger);
-
-        // 4a. Thanh nút Chế Độ & Chi Nhánh bên trái (dưới TopHUD)
-        Transform existingLeftBar = canvas.transform.Find("LeftBranchBar");
-        if (existingLeftBar == null)
-        {
-            GameObject leftBarObj = new GameObject("LeftBranchBar");
-            leftBarObj.transform.SetParent(canvas.transform, false);
-
-            RectTransform lbRt = leftBarObj.AddComponent<RectTransform>();
-            lbRt.anchorMin = new Vector2(0f, 1f);
-            lbRt.anchorMax = new Vector2(0f, 1f);
-            lbRt.pivot = new Vector2(0f, 1f);
-            lbRt.anchoredPosition = new Vector2(18f, -86f);
-            lbRt.sizeDelta = new Vector2(226f, 260f);
-
-            Image lbBg = leftBarObj.AddComponent<Image>();
-            lbBg.color = CatCafe.UI.UIDesignTokens.Surface;
-            CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(lbBg, 18);
-            CatCafe.UI.UIDesignTokens.ApplyBorder(leftBarObj, CatCafe.UI.UIDesignTokens.Border, 1.5f);
-
-            VerticalLayoutGroup lvlg = leftBarObj.AddComponent<VerticalLayoutGroup>();
-            lvlg.padding = new RectOffset(6, 6, 6, 6);
-            lvlg.spacing = 6f;
-            lvlg.childAlignment = TextAnchor.UpperCenter;
-            lvlg.childControlWidth = true;
-            lvlg.childControlHeight = true;
-            lvlg.childForceExpandWidth = true;
-            lvlg.childForceExpandHeight = false;
-
-            ContentSizeFitter lcsf = leftBarObj.AddComponent<ContentSizeFitter>();
-            lcsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            existingLeftBar = leftBarObj.transform;
-        }
-
-        EnsureActionBarButton(existingLeftBar, LocalizationManager.Tr("hud_coop", "Hội Ngộ Bằng Hữu"), OnOpenOnlineCoopClicked, CatCafe.UI.UIDesignTokens.Primary);
-        EnsureActionBarButton(existingLeftBar, LocalizationManager.Tr("hud.gacha", "Miêu Duyên Chiêu Triệu"), OnOpenGachaClicked, CatCafe.UI.UIDesignTokens.AccentPurple);
-        EnsureActionBarButton(existingLeftBar, "5 Chi Nhánh & 25 Màn", OnOpenBranchSelectClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingLeftBar, "Hội Duyên Nhận Nuôi", OnOpenAdoptionEventClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingLeftBar, "Tủ Đồ Mèo", OnOpenWardrobeClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
-        EnsureActionBarButton(existingLeftBar, "Nâng Cấp Món", OnOpenMenuUpgradeClicked, CatCafe.UI.UIDesignTokens.Secondary);
-        EnsureActionBarButton(existingLeftBar, "Kỹ Năng Chi Nhánh", OnBranchSpecialActionClicked, CatCafe.UI.UIDesignTokens.SurfaceElevated);
+        // 3b. Open-World Minimal HUD: ẩn các cụm thanh dọc cũ (LeftBranchBar, RightActionBar, Bottom_ActionDock, PC_ShortcutHintBar) để thoáng 85% thế giới 3D
+        HideLegacyHudPanel(canvas.transform, "Bottom_ActionDock");
+        HideLegacyHudPanel(canvas.transform, "RightActionBar");
+        HideLegacyHudPanel(canvas.transform, "LeftBranchBar");
+        HideLegacyHudPanel(canvas.transform, "PC_ShortcutHintBar");
 
         BuildQuestTrackerAndBottomWidgets(canvas);
+        CatCafe.UI.OpenWorldMinimapHUD.EnsureCreated(UIModalBuilder.EnsureDynamicHudCanvas().transform);
         canvas.GetComponent<CatCafe.UI.UIResponsiveHUDFitter>()?.RefreshLayout(true);
+    }
+
+    private static void HideLegacyHudPanel(Transform canvasTransform, string panelName)
+    {
+        Transform t = canvasTransform.Find(panelName);
+        if (t != null && t.gameObject.activeSelf)
+        {
+            t.gameObject.SetActive(false);
+        }
+    }
+
+    private static void CreateTopIconAction(Transform parent, string name, CatCafe.UI.UIIconKind iconKind, string hotkeyBadge, bool highlightGlow, System.Action onClick)
+    {
+        GameObject obj = new GameObject(name);
+        obj.transform.SetParent(parent, false);
+        RectTransform rt = obj.AddComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(48f, 48f);
+
+        Image bg = obj.AddComponent<Image>();
+        bg.sprite = CatCafe.UI.UIRoundedSpriteHelper.GetRoundedSprite(24);
+        bg.color = new Color(0.14f, 0.10f, 0.08f, 0.78f);
+
+        GameObject ringObj = new GameObject("GoldRing");
+        ringObj.transform.SetParent(obj.transform, false);
+        RectTransform ringRt = ringObj.AddComponent<RectTransform>();
+        ringRt.anchorMin = Vector2.zero;
+        ringRt.anchorMax = Vector2.one;
+        ringRt.offsetMin = new Vector2(-3f, -3f);
+        ringRt.offsetMax = new Vector2(3f, 3f);
+        Image ringImg = ringObj.AddComponent<Image>();
+        ringImg.sprite = CatCafe.UI.UIArtPackGenerator.GetMinimapRingSprite();
+        ringImg.color = highlightGlow ? new Color(1f, 0.88f, 0.42f, 1f) : new Color(0.95f, 0.82f, 0.56f, 0.9f);
+        ringImg.raycastTarget = false;
+
+        Button btn = obj.AddComponent<Button>();
+        btn.onClick.AddListener(() =>
+        {
+            SoundManager.Instance?.PlayClick();
+            onClick?.Invoke();
+        });
+        if (obj.GetComponent<UIButtonMotion>() == null) obj.AddComponent<UIButtonMotion>();
+        if (highlightGlow) CatCafe.UI.UIArtPackGenerator.ApplyElevatedGlow(obj, CatCafe.UI.UIDesignTokens.TextGold, 0.30f);
+
+        GameObject icObj = new GameObject("Icon");
+        icObj.transform.SetParent(obj.transform, false);
+        RectTransform icRt = icObj.AddComponent<RectTransform>();
+        icRt.anchorMin = new Vector2(0.15f, 0.15f);
+        icRt.anchorMax = new Vector2(0.85f, 0.85f);
+        icRt.sizeDelta = Vector2.zero;
+        Image ic = icObj.AddComponent<Image>();
+        ic.sprite = CatCafe.UI.UIArtPackGenerator.GetIcon(iconKind);
+        ic.preserveAspect = true;
+        ic.color = Color.white;
+        ic.raycastTarget = false;
+
+        if (!string.IsNullOrEmpty(hotkeyBadge))
+        {
+            GameObject keyObj = new GameObject("HotkeyBadge");
+            keyObj.transform.SetParent(obj.transform, false);
+            RectTransform kRt = keyObj.AddComponent<RectTransform>();
+            kRt.anchorMin = new Vector2(0.5f, 0f);
+            kRt.anchorMax = new Vector2(0.5f, 0f);
+            kRt.pivot = new Vector2(0.5f, 0.5f);
+            kRt.anchoredPosition = new Vector2(0f, -4f);
+            kRt.sizeDelta = new Vector2(28f, 15f);
+            Image kBg = keyObj.AddComponent<Image>();
+            kBg.sprite = CatCafe.UI.UIRoundedSpriteHelper.GetRoundedSprite(8);
+            kBg.color = new Color(0.10f, 0.07f, 0.05f, 0.90f);
+            kBg.raycastTarget = false;
+            TextMeshProUGUI kTxt = UIModalBuilder.CreateTMPText(keyObj.transform, "KeyTxt", hotkeyBadge, 9.5f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.Center);
+            RectTransform ktRt = kTxt.GetComponent<RectTransform>();
+            ktRt.anchorMin = Vector2.zero; ktRt.anchorMax = Vector2.one; ktRt.sizeDelta = Vector2.zero;
+        }
+    }
+
+    private static void RebindTopIcon(Transform topHud, string name, System.Action onClick)
+    {
+        Transform t = topHud.Find(name);
+        if (t == null) return;
+        Button b = t.GetComponent<Button>();
+        if (b == null) return;
+        b.onClick.RemoveAllListeners();
+        b.onClick.AddListener(() =>
+        {
+            SoundManager.Instance?.PlayClick();
+            onClick?.Invoke();
+        });
     }
 
     private void OnOpenPlayGuideClicked()
     {
         SoundManager.Instance?.PlayClick();
         CatCafe.UI.PlayGuideOverlayUI.Show(0);
+    }
+
+    private static void SanitizeDuplicateHudButtonsAcrossCanvases()
+    {
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        string sprintLabel = LocalizationManager.Tr("hud_sprint", "Chạy");
+        string petLabel = LocalizationManager.Tr("hud_quick_pet", "Vuốt Mèo");
+        for (int i = 0; i < allCanvases.Length; i++)
+        {
+            Canvas c = allCanvases[i];
+            if (c == null) continue;
+            Transform sprintTr = c.transform.Find("Sprint_Button");
+            if (sprintTr != null)
+            {
+                TextMeshProUGUI t = sprintTr.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (t != null) t.text = sprintLabel;
+            }
+            Transform petTr = c.transform.Find("MobileQuickPet_Button");
+            if (petTr != null)
+            {
+                TextMeshProUGUI t = petTr.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (t != null) t.text = petLabel;
+            }
+        }
     }
 }

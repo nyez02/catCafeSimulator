@@ -53,7 +53,7 @@ public class DailyRewardManager : MonoSingleton<DailyRewardManager>
 
         _rewards = new[]
         {
-            new DailyRewardItem { day = 1, rewardName = "$100 Khoi nghiep", rewardMoney = 100f, rewardGems = 5 }
+            new DailyRewardItem { day = 1, rewardName = "100 Kim Xu Khởi Nghiệp", rewardMoney = 100f, rewardGems = 5 }
         };
     }
 
@@ -68,7 +68,7 @@ public class DailyRewardManager : MonoSingleton<DailyRewardManager>
         EnsureRewardsLoaded();
         if (!CanClaimToday())
         {
-            UIManager.Instance?.ShowFloatingTextAtCamera("Hom nay ban da nhan qua roi!", Color.yellow, 2.5f);
+            UIManager.Instance?.ShowFloatingTextAtCamera("Hôm nay bạn đã nhận quà rồi!", Color.yellow, 2.5f);
             return false;
         }
 
@@ -91,7 +91,7 @@ public class DailyRewardManager : MonoSingleton<DailyRewardManager>
         lastClaimDateStr = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         UIManager.Instance?.ShowFloatingTextAtCamera(
-            $"Nhan Qua Ngay {reward.day}: +{GameFormatHelper.FormatMoney(reward.rewardMoney)} & +{GameFormatHelper.FormatGems(reward.rewardGems)} Gems!",
+            $"Nhận Quà Ngày {reward.day}: +{GameFormatHelper.FormatMoney(reward.rewardMoney)} & +{GameFormatHelper.FormatGems(reward.rewardGems)} Ngọc Trảo!",
             Color.green,
             2f);
 
