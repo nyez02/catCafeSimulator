@@ -135,7 +135,7 @@ jobs:
           customParameters: -customBuildPath Builds/CatCafe_Web
 
       - name: Upload WebGL Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CatCafe-WebGL-Build
           path: Builds/CatCafe_Web
