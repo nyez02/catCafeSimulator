@@ -46,7 +46,7 @@ jobs:
           lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
           key: Library-EditMode-${{ hashFiles('Assets/**', 'Packages/**') }}
@@ -76,7 +76,7 @@ jobs:
           lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
           key: Library-PlayMode-${{ hashFiles('Assets/**', 'Packages/**') }}
@@ -115,7 +115,7 @@ jobs:
           printf '%s' "$FIREBASE_WEB_CONFIG_JSON" > Assets/Resources/firebase-web-config.json
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Library
           key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**') }}
