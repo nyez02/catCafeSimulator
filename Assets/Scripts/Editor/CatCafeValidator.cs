@@ -161,7 +161,7 @@ public static class CatCafeValidator
 
         ValidateEventSystem(GameConstants.Scenes.MainMenu, errors, warnings);
 
-        Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
         if (canvas == null)
         {
             errors.Add("[MainMenu] Thiếu Canvas.");
@@ -371,7 +371,7 @@ public static class CatCafeValidator
         FoodBowl[] bowls = UnityEngine.Object.FindObjectsByType<FoodBowl>(FindObjectsSortMode.None);
         if (bowls.Length == 0) warnings.Add("[CafeScene] Chưa có FoodBowl nào trong scene.");
 
-        Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
         if (canvas == null)
         {
             errors.Add("[CafeScene] Thiếu Canvas.");

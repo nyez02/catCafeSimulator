@@ -9,19 +9,22 @@ using CatCafe.Multiplayer;
 namespace CatCafe.UI
 {
     /// <summary>
-    /// Giao diện bước vào game 2 tầng chuẩn Cozy 3D 2026 (Kem Sữa #FFF8F0 - Nâu Espresso #4A3525 - Xanh Matcha #58A57C):
+    /// Giao diện bước vào game 2 tầng chuẩn Cozy Espresso Signature (Nâu Espresso kính mờ #1E1510E8 - Kem ấm #FFF7EE - Vàng Kim #FFD966):
     /// - Tầng 1: Thoáng >= 75% cảnh 3D quán cà phê nắng ấm (Logo + thẻ tên góc trên trái, 1 nút lớn VÀO QUÁN + 3 nút phụ Pill phía dưới).
-    /// - Tầng 2: Popup Co-op bo tròn khi bấm "Chơi Cùng Bạn" (2 thẻ lớn Mở Quán / Ghé Quán, mã phòng 6 ký tự, mục thu gọn "Kết nối nâng cao").
+    /// - Tầng 2: Popup Co-op bo tròn đồng bộ tuyệt đối với Thiết Lập & Bảng Vàng khi bấm "Chơi Cùng Bạn".
     /// </summary>
     public partial class OnlineLobbyUI : MonoSingleton<OnlineLobbyUI>
     {
-        private static readonly Color ColorCream = new Color(1.00f, 0.973f, 0.941f, 0.96f);       // #FFF8F0 Kem Sữa
-        private static readonly Color ColorCreamCard = new Color(0.96f, 0.925f, 0.878f, 0.98f);   // Thẻ Kem ấm
-        private static readonly Color ColorEspresso = new Color(0.290f, 0.208f, 0.145f, 1f);      // #4A3525 Nâu Espresso
-        private static readonly Color ColorEspressoSoft = new Color(0.45f, 0.34f, 0.26f, 1f);     // Chữ phụ ấm
-        private static readonly Color ColorMatcha = new Color(0.345f, 0.647f, 0.486f, 1f);        // #58A57C Xanh Matcha
-        private static readonly Color ColorCaramel = new Color(0.902f, 0.541f, 0.224f, 1f);       // #E68A39 Caramel ấm
-        private static readonly Color ColorSoftBorder = new Color(0.84f, 0.76f, 0.67f, 0.85f);
+        private static readonly Color ColorGlassSurface = new Color(0.118f, 0.082f, 0.063f, 0.91f); // #1E1510E8 Kính Espresso ấm
+        private static Color ColorGlassCard => UIDesignTokens.SurfaceElevated;
+        private static Color ColorGlassCardInner => UIDesignTokens.SurfaceCard;
+        private static Color ColorInputSurface => UIDesignTokens.SurfaceInput;
+        private static Color ColorTextCream => UIDesignTokens.TextPrimary;                          // #FFF7EE Kem ấm
+        private static Color ColorTextMuted => UIDesignTokens.TextSecondary;                        // #D8C3AE Chữ phụ ấm
+        private static Color ColorGoldAccent => UIDesignTokens.TextGold;                            // #FFD966 Vàng kim
+        private static Color ColorSageCta => UIDesignTokens.Secondary;                              // #3E8E68 Xanh trà ấm
+        private static Color ColorAmberCta => UIDesignTokens.Primary;                               // #E68A39 Hổ phách ấm
+        private static Color ColorGoldBorder => UIDesignTokens.Border;                              // #D9A76066 Viền vàng mảnh
 
         private GameObject windowRoot;
         private GameObject coopPopupRoot;
@@ -158,21 +161,21 @@ namespace CatCafe.UI
             tlRt.anchoredPosition = new Vector2(36f, -28f);
             tlRt.sizeDelta = new Vector2(460f, 150f);
 
-            // Brand Pill Badge
-            GameObject brandCard = CreateRoundedCard(topLeft.transform, "BrandBadge", new Vector2(390f, 76f), ColorCream, 26);
+            // Brand Pill Badge (Warm Espresso Glass + Gold Title)
+            GameObject brandCard = CreateRoundedCard(topLeft.transform, "BrandBadge", new Vector2(390f, 76f), ColorGlassSurface, 26);
             RectTransform bcRt = brandCard.GetComponent<RectTransform>();
             bcRt.anchorMin = new Vector2(0f, 1f);
             bcRt.anchorMax = new Vector2(0f, 1f);
             bcRt.pivot = new Vector2(0f, 1f);
             bcRt.anchoredPosition = Vector2.zero;
 
-            TextMeshProUGUI titleTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandTitle", LocalizationManager.Tr("app.title", "TIỂU QUÁN MIÊU TRÀ"), UIDesignTokens.FontTitle, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI titleTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandTitle", LocalizationManager.Tr("app.title", "TIỂU QUÁN MIÊU TRÀ"), UIDesignTokens.FontTitle, ColorGoldAccent, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             titleTxt.rectTransform.anchorMin = new Vector2(0f, 0.42f);
             titleTxt.rectTransform.anchorMax = Vector2.one;
             titleTxt.rectTransform.offsetMin = new Vector2(22f, 0f);
             titleTxt.rectTransform.offsetMax = new Vector2(-18f, -4f);
 
-            TextMeshProUGUI subTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandSub", LocalizationManager.Tr("app.subtitle", "Mở Quán Mèo Trong Mơ"), UIDesignTokens.FontCaption, ColorEspressoSoft, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI subTxt = UIModalBuilder.CreateText(brandCard.transform, "BrandSub", LocalizationManager.Tr("app.subtitle", "Mở Quán Mèo Trong Mơ"), UIDesignTokens.FontCaption, ColorTextMuted, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             subTxt.rectTransform.anchorMin = Vector2.zero;
             subTxt.rectTransform.anchorMax = new Vector2(1f, 0.48f);
             subTxt.rectTransform.offsetMin = new Vector2(22f, 4f);
@@ -180,7 +183,7 @@ namespace CatCafe.UI
 
             // Compact Profile Name Pill
             string currentName = PlayerPrefs.GetString(GameConstants.Prefs.PlayerName, "Chủ Quán Mèo");
-            Button profilePill = CreatePillButton(topLeft.transform, "ProfilePillBtn", $"Chủ quán: {currentName}", ColorCream, ColorEspresso, new Vector2(270f, 42f), UIDesignTokens.FontBody);
+            Button profilePill = CreatePillButton(topLeft.transform, "ProfilePillBtn", $"Chủ quán: {currentName}", ColorGlassSurface, ColorTextCream, new Vector2(270f, 42f), UIDesignTokens.FontBody);
             RectTransform ppRt = profilePill.GetComponent<RectTransform>();
             ppRt.anchorMin = new Vector2(0f, 1f);
             ppRt.anchorMax = new Vector2(0f, 1f);
@@ -193,7 +196,7 @@ namespace CatCafe.UI
             });
 
             // Inline Name Editor (ẩn mặc định, hiện khi bấm vào thẻ tên)
-            nameEditorRow = CreateRoundedCard(topLeft.transform, "InlineNameEditor", new Vector2(360f, 48f), ColorCream, 24);
+            nameEditorRow = CreateRoundedCard(topLeft.transform, "InlineNameEditor", new Vector2(360f, 48f), ColorGlassSurface, 24);
             RectTransform neRt = nameEditorRow.GetComponent<RectTransform>();
             neRt.anchorMin = new Vector2(0f, 1f);
             neRt.anchorMax = new Vector2(0f, 1f);
@@ -207,7 +210,7 @@ namespace CatCafe.UI
             pnRt.pivot = new Vector2(0f, 0.5f);
             pnRt.anchoredPosition = new Vector2(8f, 0f);
 
-            Button saveNameBtn = CreatePillButton(nameEditorRow.transform, "SaveNameBtn", "Lưu", ColorMatcha, Color.white, new Vector2(88f, 36f), UIDesignTokens.FontBody);
+            Button saveNameBtn = CreatePillButton(nameEditorRow.transform, "SaveNameBtn", "Lưu", ColorSageCta, ColorTextCream, new Vector2(88f, 36f), UIDesignTokens.FontBody);
             RectTransform snRt = saveNameBtn.GetComponent<RectTransform>();
             snRt.anchorMin = new Vector2(1f, 0.5f);
             snRt.anchorMax = new Vector2(1f, 0.5f);
@@ -226,8 +229,8 @@ namespace CatCafe.UI
             bdRt.anchoredPosition = new Vector2(0f, 32f);
             bdRt.sizeDelta = new Vector2(720f, 134f);
 
-            // Primary CTA Pill: VÀO QUÁN (Xanh Matcha #58A57C)
-            enterCafeBtn = CreatePillButton(bottomDock.transform, "Btn_EnterCafe", "VÀO QUÁN", ColorMatcha, Color.white, new Vector2(310f, 62f), UIDesignTokens.FontTitle);
+            // Primary CTA Pill: VÀO QUÁN (Hổ phách ấm #E68A39)
+            enterCafeBtn = CreatePillButton(bottomDock.transform, "Btn_EnterCafe", "VÀO QUÁN", ColorAmberCta, ColorTextCream, new Vector2(310f, 62f), UIDesignTokens.FontTitle);
             RectTransform ecRt = enterCafeBtn.GetComponent<RectTransform>();
             ecRt.anchorMin = new Vector2(0.5f, 1f);
             ecRt.anchorMax = new Vector2(0.5f, 1f);
@@ -253,22 +256,22 @@ namespace CatCafe.UI
             hlg.childForceExpandWidth = true;
             hlg.childForceExpandHeight = true;
 
-            Button coopBtn = CreatePillButton(subRow.transform, "Btn_CoopFriends", "Chơi Cùng Bạn", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
+            Button coopBtn = CreatePillButton(subRow.transform, "Btn_CoopFriends", "Chơi Cùng Bạn", ColorGlassSurface, ColorTextCream, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
             coopBtn.onClick.AddListener(OpenCoopPopup);
 
-            Button lbBtn = CreatePillButton(subRow.transform, "Btn_Leaderboard", "Bảng Vàng Danh Tiếng", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
+            Button lbBtn = CreatePillButton(subRow.transform, "Btn_Leaderboard", "Bảng Vàng Danh Tiếng", ColorGlassSurface, ColorTextCream, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
             lbBtn.onClick.AddListener(() =>
             {
                 LeaderboardUI lb = FindFirstObjectByType<LeaderboardUI>();
                 if (lb != null) lb.OpenLeaderboard();
             });
 
-            Button setBtn = CreatePillButton(subRow.transform, "Btn_Settings", "Thiết Lập Thiên Cơ", ColorCream, ColorEspresso, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
+            Button setBtn = CreatePillButton(subRow.transform, "Btn_Settings", "Thiết Lập Thiên Cơ", ColorGlassSurface, ColorTextCream, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
             setBtn.onClick.AddListener(() => SettingsUI.Show());
         }
 
         // ============================================================
-        // TẦNG 2: POPUP CO-OP BO TRÒN KEM SỮA (#FFF8F0)
+        // TẦNG 2: POPUP CO-OP BO TRÒN COZY ESPRESSO (#1E1510E8)
         // ============================================================
         private void BuildTier2CoopPopup(Transform canvasParent)
         {
@@ -280,9 +283,9 @@ namespace CatCafe.UI
             pRt.sizeDelta = Vector2.zero;
 
             Image dim = coopPopupRoot.AddComponent<Image>();
-            dim.color = new Color(0.14f, 0.09f, 0.06f, 0.52f);
+            dim.color = UIDesignTokens.Backdrop;
 
-            GameObject dialog = CreateRoundedCard(coopPopupRoot.transform, "Center_Dialog", new Vector2(820f, 640f), ColorCream, 28);
+            GameObject dialog = CreateRoundedCard(coopPopupRoot.transform, "Center_Dialog", new Vector2(820f, 640f), ColorGlassSurface, 28);
             RectTransform dRt = dialog.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0.5f, 0.5f);
             dRt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -290,14 +293,14 @@ namespace CatCafe.UI
             dRt.anchoredPosition = Vector2.zero;
 
             // Header
-            TextMeshProUGUI title = UIModalBuilder.CreateText(dialog.transform, "PopupTitle", "CHƠI CÙNG BẠN BÈ", UIDesignTokens.FontTitle, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI title = UIModalBuilder.CreateText(dialog.transform, "PopupTitle", "CHƠI CÙNG BẠN BÈ", UIDesignTokens.FontTitle, ColorGoldAccent, FontStyles.Bold, TextAlignmentOptions.Center);
             title.rectTransform.anchorMin = new Vector2(0f, 1f);
             title.rectTransform.anchorMax = new Vector2(1f, 1f);
             title.rectTransform.pivot = new Vector2(0.5f, 1f);
             title.rectTransform.anchoredPosition = new Vector2(0f, -18f);
             title.rectTransform.sizeDelta = new Vector2(-120f, 44f);
 
-            Button closeBtn = CreatePillButton(dialog.transform, "CloseCoopBtn", "X", ColorEspresso, ColorCream, new Vector2(42f, 42f), UIDesignTokens.FontHeading);
+            Button closeBtn = CreatePillButton(dialog.transform, "CloseCoopBtn", "X", UIDesignTokens.Danger, ColorTextCream, new Vector2(42f, 42f), UIDesignTokens.FontHeading);
             RectTransform cRt = closeBtn.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(1f, 1f);
             cRt.anchorMax = new Vector2(1f, 1f);
@@ -322,14 +325,14 @@ namespace CatCafe.UI
             chlg.childForceExpandWidth = true;
             chlg.childForceExpandHeight = true;
 
-            hostOnlineBtn = BuildFeatureCard(cardsRow.transform, "Card_Host", "Khai Quán Đón Bạn", "Tạo phòng 2-4 người cùng pha chế & chăm mèo", "Mở Phòng", ColorMatcha);
+            hostOnlineBtn = BuildFeatureCard(cardsRow.transform, "Card_Host", "Khai Quán Đón Bạn", "Tạo phòng 2-4 người cùng pha chế & chăm mèo", "Mở Phòng", ColorSageCta);
             hostOnlineBtn.onClick.AddListener(OnHostOnline);
 
-            quickJoinBtn = BuildFeatureCard(cardsRow.transform, "Card_QuickJoin", "Du Ngoạn Hữu Duyên", "Tự động ghép vào quán đang mở cửa", "Ghé Ngay", ColorCaramel);
+            quickJoinBtn = BuildFeatureCard(cardsRow.transform, "Card_QuickJoin", "Du Ngoạn Hữu Duyên", "Tự động ghép vào quán đang mở cửa", "Ghé Ngay", ColorAmberCta);
             quickJoinBtn.onClick.AddListener(OnQuickJoinOnline);
 
             // 6-Character Room Code Bar
-            GameObject codeCard = CreateRoundedCard(dialog.transform, "RoomCodeBar", new Vector2(716f, 64f), ColorCreamCard, 24);
+            GameObject codeCard = CreateRoundedCard(dialog.transform, "RoomCodeBar", new Vector2(716f, 64f), ColorGlassCard, 24);
             RectTransform ccRt = codeCard.GetComponent<RectTransform>();
             ccRt.anchorMin = new Vector2(0.5f, 1f);
             ccRt.anchorMax = new Vector2(0.5f, 1f);
@@ -344,7 +347,7 @@ namespace CatCafe.UI
             jcRt.pivot = new Vector2(0f, 0.5f);
             jcRt.anchoredPosition = new Vector2(14f, 0f);
 
-            joinByCodeBtn = CreatePillButton(codeCard.transform, "JoinCodeBtn", "Vào Phòng", ColorEspresso, ColorCream, new Vector2(180f, 44f), UIDesignTokens.FontBody);
+            joinByCodeBtn = CreatePillButton(codeCard.transform, "JoinCodeBtn", "Vào Phòng", ColorAmberCta, ColorTextCream, new Vector2(180f, 44f), UIDesignTokens.FontBody);
             RectTransform jbRt = joinByCodeBtn.GetComponent<RectTransform>();
             jbRt.anchorMin = new Vector2(1f, 0.5f);
             jbRt.anchorMax = new Vector2(1f, 0.5f);
@@ -353,7 +356,7 @@ namespace CatCafe.UI
             joinByCodeBtn.onClick.AddListener(OnJoinByCode);
 
             // Friendly Status line
-            lobbyStatusText = UIModalBuilder.CreateText(dialog.transform, "LobbyStatusTxt", LocalizationManager.Tr("lobby_ready_status", "Sẵn sàng kết nối cùng bằng hữu"), UIDesignTokens.FontBody, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            lobbyStatusText = UIModalBuilder.CreateText(dialog.transform, "LobbyStatusTxt", LocalizationManager.Tr("lobby_ready_status", "Sẵn sàng kết nối cùng bằng hữu"), UIDesignTokens.FontBody, ColorTextMuted, FontStyles.Normal, TextAlignmentOptions.Center);
             lobbyStatusText.rectTransform.anchorMin = new Vector2(0f, 1f);
             lobbyStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
             lobbyStatusText.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -364,7 +367,7 @@ namespace CatCafe.UI
             BuildPublicRoomsSection(dialog.transform);
 
             // Collapsible "Kết nối nâng cao" (giấu LAN IP / Host LAN / Player ID / WebSocket)
-            Button advToggleBtn = CreatePillButton(dialog.transform, "AdvancedToggleBtn", LocalizationManager.Tr("lobby_advanced_collapsed", "Kết nối nâng cao v"), ColorCreamCard, ColorEspressoSoft, new Vector2(220f, 34f), UIDesignTokens.FontCaption);
+            Button advToggleBtn = CreatePillButton(dialog.transform, "AdvancedToggleBtn", LocalizationManager.Tr("lobby_advanced_collapsed", "Kết nối nâng cao v"), ColorGlassCard, ColorTextMuted, new Vector2(220f, 34f), UIDesignTokens.FontCaption);
             RectTransform atRt = advToggleBtn.GetComponent<RectTransform>();
             atRt.anchorMin = new Vector2(0.5f, 0f);
             atRt.anchorMax = new Vector2(0.5f, 0f);
@@ -379,14 +382,14 @@ namespace CatCafe.UI
                 if (lbl != null) lbl.text = advancedExpanded ? "Kết nối nâng cao ^" : "Kết nối nâng cao v";
             });
 
-            advancedSectionRoot = CreateRoundedCard(dialog.transform, "AdvancedNetworkSection", new Vector2(756f, 128f), ColorCreamCard, 18);
+            advancedSectionRoot = CreateRoundedCard(dialog.transform, "AdvancedNetworkSection", new Vector2(756f, 128f), ColorGlassCard, 18);
             RectTransform advRt = advancedSectionRoot.GetComponent<RectTransform>();
             advRt.anchorMin = new Vector2(0.5f, 0f);
             advRt.anchorMax = new Vector2(0.5f, 0f);
             advRt.pivot = new Vector2(0.5f, 0f);
             advRt.anchoredPosition = new Vector2(0f, 58f);
 
-            authStatusText = UIModalBuilder.CreateText(advancedSectionRoot.transform, "TechStatusTxt", "Đang kiểm tra kết nối Từ Xa...", UIDesignTokens.FontCaption, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            authStatusText = UIModalBuilder.CreateText(advancedSectionRoot.transform, "TechStatusTxt", "Đang kiểm tra kết nối Từ Xa...", UIDesignTokens.FontCaption, ColorTextMuted, FontStyles.Normal, TextAlignmentOptions.Center);
             authStatusText.rectTransform.anchorMin = new Vector2(0f, 0.58f);
             authStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
             authStatusText.rectTransform.offsetMin = new Vector2(12f, 0f);
@@ -407,13 +410,13 @@ namespace CatCafe.UI
             ahlg.childForceExpandWidth = true;
             ahlg.childForceExpandHeight = true;
 
-            lanHostBtn = CreatePillButton(advRow.transform, "HostLanBtn", "Khai Quán Nội Mạng", ColorCaramel, Color.white, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
+            lanHostBtn = CreatePillButton(advRow.transform, "HostLanBtn", "Khai Quán Nội Mạng", ColorAmberCta, ColorTextCream, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
             lanHostBtn.onClick.AddListener(OnHostLan);
 
-            Button lanOptBtn = CreatePillButton(advRow.transform, "LanIpBtn", "Đường Dẫn Nội Mạng", ColorEspresso, ColorCream, new Vector2(180f, 36f), UIDesignTokens.FontCaption);
+            Button lanOptBtn = CreatePillButton(advRow.transform, "LanIpBtn", "Đường Dẫn Nội Mạng", UIDesignTokens.Neutral, ColorTextCream, new Vector2(180f, 36f), UIDesignTokens.FontCaption);
             lanOptBtn.onClick.AddListener(() => OnlineCoopUI.Show());
 
-            Button retryBtn = CreatePillButton(advRow.transform, "RetryAuthBtn", "Kết Nối Lại", ColorMatcha, Color.white, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
+            Button retryBtn = CreatePillButton(advRow.transform, "RetryAuthBtn", "Kết Nối Lại", ColorSageCta, ColorTextCream, new Vector2(160f, 36f), UIDesignTokens.FontCaption);
             retryBtn.onClick.AddListener(() => { _ = ConnectOnlineIdentityAsync(); });
 
             advancedSectionRoot.SetActive(false);
@@ -423,21 +426,21 @@ namespace CatCafe.UI
 
         private Button BuildFeatureCard(Transform parent, string name, string title, string subtitle, string ctaLabel, Color ctaColor)
         {
-            GameObject card = CreateRoundedCard(parent, name, new Vector2(340f, 164f), ColorCreamCard, 24);
+            GameObject card = CreateRoundedCard(parent, name, new Vector2(340f, 164f), ColorGlassCard, 24);
 
-            TextMeshProUGUI t = UIModalBuilder.CreateText(card.transform, "Title", title, UIDesignTokens.FontHeading, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = UIModalBuilder.CreateText(card.transform, "Title", title, UIDesignTokens.FontHeading, ColorGoldAccent, FontStyles.Bold, TextAlignmentOptions.Center);
             t.rectTransform.anchorMin = new Vector2(0f, 0.68f);
             t.rectTransform.anchorMax = new Vector2(1f, 0.96f);
             t.rectTransform.offsetMin = new Vector2(14f, 0f);
             t.rectTransform.offsetMax = new Vector2(-14f, 0f);
 
-            TextMeshProUGUI s = UIModalBuilder.CreateText(card.transform, "Sub", subtitle, UIDesignTokens.FontCaption, ColorEspressoSoft, FontStyles.Normal, TextAlignmentOptions.Center);
+            TextMeshProUGUI s = UIModalBuilder.CreateText(card.transform, "Sub", subtitle, UIDesignTokens.FontCaption, ColorTextMuted, FontStyles.Normal, TextAlignmentOptions.Center);
             s.rectTransform.anchorMin = new Vector2(0f, 0.42f);
             s.rectTransform.anchorMax = new Vector2(1f, 0.68f);
             s.rectTransform.offsetMin = new Vector2(16f, 0f);
             s.rectTransform.offsetMax = new Vector2(-16f, 0f);
 
-            Button btn = CreatePillButton(card.transform, name + "_Btn", ctaLabel, ctaColor, Color.white, new Vector2(210f, 44f), UIDesignTokens.FontBody);
+            Button btn = CreatePillButton(card.transform, name + "_Btn", ctaLabel, ctaColor, ColorTextCream, new Vector2(210f, 44f), UIDesignTokens.FontBody);
             RectTransform bRt = btn.GetComponent<RectTransform>();
             bRt.anchorMin = new Vector2(0.5f, 0f);
             bRt.anchorMax = new Vector2(0.5f, 0f);

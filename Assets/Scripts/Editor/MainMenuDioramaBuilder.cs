@@ -36,23 +36,24 @@ public static class MainMenuDioramaBuilder
             camData.renderPostProcessing = true;
         }
 
-        // Warm sunlit ambient lighting
+        // Warm sunlit ambient lighting (balanced to prevent blown-out highlights)
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(1f, 0.92f, 0.80f);
-        RenderSettings.ambientEquatorColor = new Color(0.85f, 0.72f, 0.58f);
-        RenderSettings.ambientGroundColor = new Color(0.45f, 0.34f, 0.25f);
+        RenderSettings.ambientSkyColor = new Color(0.92f, 0.84f, 0.72f);
+        RenderSettings.ambientEquatorColor = new Color(0.76f, 0.64f, 0.50f);
+        RenderSettings.ambientGroundColor = new Color(0.38f, 0.28f, 0.20f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(0.98f, 0.90f, 0.78f);
-        RenderSettings.fogDensity = 0.018f;
+        RenderSettings.fogColor = new Color(0.94f, 0.86f, 0.74f);
+        RenderSettings.fogDensity = 0.016f;
 
-        // Materials
-        Material woodFloorMat = CreateLitMat("MM_WoodFloor_Mat", new Color(0.76f, 0.54f, 0.34f), 0.32f);
-        Material creamWallMat = CreateLitMat("MM_CreamWall_Mat", new Color(0.98f, 0.94f, 0.87f), 0.12f);
-        Material woodTrimMat = CreateLitMat("MM_WoodTrim_Mat", new Color(0.42f, 0.28f, 0.18f), 0.28f);
-        Material brassMat = CreateLitMat("MM_Brass_Mat", new Color(0.88f, 0.70f, 0.32f), 0.72f, 0.65f);
-        Material ceramicMat = CreateLitMat("MM_Ceramic_Mat", new Color(0.99f, 0.97f, 0.94f), 0.55f);
-        Material cushionMat = CreateLitMat("MM_Cushion_Mat", new Color(0.35f, 0.65f, 0.49f), 0.15f); // Matcha accent
+        // Materials (warm espresso wood & soft cream plaster with persisted procedural textures)
+        Material woodFloorMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("wood", new Color(0.66f, 0.45f, 0.28f), "MM_WoodFloor_Mat", new Vector2(4f, 3.5f), 0.18f);
+        Material creamWallMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("plaster", new Color(0.91f, 0.86f, 0.78f), "MM_CreamWall_Mat", new Vector2(3f, 2f), 0.08f);
+        Material woodTrimMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("wood", new Color(0.28f, 0.18f, 0.11f), "MM_WoodTrim_Mat", new Vector2(2f, 1f), 0.22f);
+        Material rugMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("rug", new Color(0.84f, 0.66f, 0.50f), "MM_WovenRug_Mat", new Vector2(1f, 1f), 0.08f);
+        Material brassMat = CreateLitMat("MM_Brass_Mat", new Color(0.82f, 0.64f, 0.28f), 0.58f, 0.65f);
+        Material ceramicMat = CreateLitMat("MM_Ceramic_Mat", new Color(0.96f, 0.94f, 0.90f), 0.45f);
+        Material cushionMat = CreateLitMat("MM_Cushion_Mat", new Color(0.35f, 0.60f, 0.46f), 0.12f); // Matcha accent
         Material glassMat = CreateShaderMat("MM_WarmWindowGlass_Mat", "CatCafe/CozyWarmWindowGlass", new Color(1f, 0.90f, 0.72f, 0.34f));
 
         // 1. Floor & Walls
@@ -69,22 +70,51 @@ public static class MainMenuDioramaBuilder
         CreateBox("Window_Sill", root.transform, new Vector3(-3.95f, 1.28f, 0.6f), new Vector3(0.45f, 0.12f, 4.8f), woodTrimMat);
         CreateBox("Window_WarmGlass", root.transform, new Vector3(-4.12f, 2.3f, 0.6f), new Vector3(0.06f, 2.0f, 4.4f), glassMat);
 
-        // 2. Mini Espresso Counter + Coffee Machine + Steaming Cup
+        // 2. Mini Espresso Counter + Real Prefab Coffee Machine + Steaming Cup + Cozy Props
         CreateBox("Mini_Counter_Base", root.transform, new Vector3(1.5f, 0.55f, 2.1f), new Vector3(3.6f, 1.1f, 1.1f), woodTrimMat);
         CreateBox("Mini_Counter_Top", root.transform, new Vector3(1.5f, 1.14f, 2.1f), new Vector3(3.8f, 0.1f, 1.28f), creamWallMat);
-        CreateBox("Espresso_Body", root.transform, new Vector3(2.25f, 1.56f, 2.25f), new Vector3(0.95f, 0.72f, 0.62f), brassMat);
-        CreateBox("Espresso_Tray", root.transform, new Vector3(2.25f, 1.22f, 1.92f), new Vector3(0.85f, 0.08f, 0.25f), woodTrimMat);
+        CreateBox("Diorama_WovenRug", root.transform, new Vector3(-1.35f, 0.012f, 0.2f), new Vector3(3.6f, 0.02f, 2.8f), rugMat);
 
-        // Steaming coffee cup on counter
-        Vector3 cupPos = new Vector3(0.85f, 1.32f, 1.85f);
-        CreateCyl("Coffee_Cup", root.transform, cupPos, new Vector3(0.22f, 0.14f, 0.22f), ceramicMat);
-        CreateCyl("Coffee_Saucer", root.transform, cupPos + new Vector3(0f, -0.11f, 0f), new Vector3(0.36f, 0.03f, 0.36f), ceramicMat);
+        GameObject espressoMachine = SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Machine_1.prefab", root.transform, "Espresso_Machine_Prefab", new Vector3(2.25f, 1.19f, 2.18f), Quaternion.Euler(0f, 180f, 0f), 1.05f);
+        if (espressoMachine == null)
+        {
+            CreateBox("Espresso_Body", root.transform, new Vector3(2.25f, 1.56f, 2.25f), new Vector3(0.95f, 0.72f, 0.62f), brassMat);
+            CreateBox("Espresso_Tray", root.transform, new Vector3(2.25f, 1.22f, 1.92f), new Vector3(0.85f, 0.08f, 0.25f), woodTrimMat);
+        }
 
-        // Round cozy table + cushioned chair in foreground
-        CreateCyl("Cozy_Table_Top", root.transform, new Vector3(-1.35f, 0.85f, 0.2f), new Vector3(1.45f, 0.07f, 1.45f), woodFloorMat);
-        CreateCyl("Cozy_Table_Leg", root.transform, new Vector3(-1.35f, 0.42f, 0.2f), new Vector3(0.18f, 0.42f, 0.18f), woodTrimMat);
-        CreateBox("Chair_Seat", root.transform, new Vector3(-2.45f, 0.50f, 0.2f), new Vector3(0.72f, 0.12f, 0.72f), cushionMat);
-        CreateBox("Chair_Back", root.transform, new Vector3(-2.78f, 0.95f, 0.2f), new Vector3(0.10f, 0.82f, 0.72f), woodTrimMat);
+        SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Cookie_Stand_1.prefab", root.transform, "Counter_CookieStand", new Vector3(1.42f, 1.19f, 1.95f), Quaternion.Euler(0f, 180f, 0f), 0.95f);
+        SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, "Diorama_CornerPlant", new Vector3(3.65f, 0f, 2.75f), Quaternion.identity, 1.0f);
+        SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Board_1.prefab", root.transform, "Diorama_MenuBoard", new Vector3(1.5f, 2.55f, 3.40f), Quaternion.identity, 0.95f);
+
+        // Steaming coffee cup on counter (real prefab with clean ceramic fallback)
+        Vector3 cupPos = new Vector3(0.85f, 1.21f, 1.85f);
+        GameObject plateInst = SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plate_1.prefab", root.transform, "Coffee_Saucer_Prefab", cupPos, Quaternion.identity, 1.0f);
+        GameObject cupInst = SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Cup_1.prefab", root.transform, "Coffee_Cup_Prefab", cupPos + new Vector3(0f, 0.02f, 0f), Quaternion.Euler(0f, 30f, 0f), 1.0f);
+        if (cupInst == null && plateInst == null)
+        {
+            CreateCyl("Coffee_Cup", root.transform, cupPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.22f, 0.14f, 0.22f), ceramicMat);
+            CreateCyl("Coffee_Saucer", root.transform, cupPos, new Vector3(0.36f, 0.03f, 0.36f), ceramicMat);
+        }
+
+        // Foreground cafe table & chair (real Mnostva Art prefabs with 4-legged fallback)
+        GameObject tableInst = SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Table_1.prefab", root.transform, "Cozy_Table_Prefab", new Vector3(-1.35f, 0f, 0.2f), Quaternion.identity, 1.0f);
+        if (tableInst == null)
+        {
+            CreateCyl("Cozy_Table_Top", root.transform, new Vector3(-1.35f, 0.85f, 0.2f), new Vector3(1.45f, 0.07f, 1.45f), woodFloorMat);
+            CreateCyl("Cozy_Table_Leg", root.transform, new Vector3(-1.35f, 0.42f, 0.2f), new Vector3(0.18f, 0.42f, 0.18f), woodTrimMat);
+            CreateCyl("Cozy_Table_Foot", root.transform, new Vector3(-1.35f, 0.04f, 0.2f), new Vector3(0.75f, 0.04f, 0.75f), woodTrimMat);
+        }
+
+        GameObject chairInst = SpawnDioramaPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chair_1.prefab", root.transform, "Cozy_Chair_Prefab", new Vector3(-2.45f, 0f, 0.2f), Quaternion.Euler(0f, 90f, 0f), 1.0f);
+        if (chairInst == null)
+        {
+            CreateBox("Chair_Seat", root.transform, new Vector3(-2.45f, 0.50f, 0.2f), new Vector3(0.72f, 0.10f, 0.72f), cushionMat);
+            CreateBox("Chair_Back", root.transform, new Vector3(-2.78f, 0.92f, 0.2f), new Vector3(0.10f, 0.82f, 0.72f), woodTrimMat);
+            CreateCyl("Chair_Leg_FL", root.transform, new Vector3(-2.16f, 0.24f, 0.48f), new Vector3(0.07f, 0.24f, 0.07f), woodTrimMat);
+            CreateCyl("Chair_Leg_FR", root.transform, new Vector3(-2.16f, 0.24f, -0.08f), new Vector3(0.07f, 0.24f, 0.07f), woodTrimMat);
+            CreateCyl("Chair_Leg_BL", root.transform, new Vector3(-2.74f, 0.24f, 0.48f), new Vector3(0.07f, 0.24f, 0.07f), woodTrimMat);
+            CreateCyl("Chair_Leg_BR", root.transform, new Vector3(-2.74f, 0.24f, -0.08f), new Vector3(0.07f, 0.24f, 0.07f), woodTrimMat);
+        }
 
         // Hanging warm pendant lamps
         CreatePendantLamp(root.transform, "Pendant_Left", new Vector3(-1.2f, 3.3f, 0.4f), brassMat);
@@ -103,12 +133,12 @@ public static class MainMenuDioramaBuilder
         sunObj.transform.rotation = Quaternion.Euler(34f, 52f, 0f);
         Light sun = sunObj.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.color = new Color(1f, 0.92f, 0.76f);
-        sun.intensity = 1.45f;
+        sun.color = new Color(1f, 0.91f, 0.75f);
+        sun.intensity = 1.12f;
         sun.shadows = LightShadows.Soft;
 
-        CreateWarmLight(root.transform, "LampLight_Table", new Vector3(-1.2f, 2.6f, 0.4f), new Color(1f, 0.84f, 0.56f), 2.2f, 9f);
-        CreateWarmLight(root.transform, "LampLight_Counter", new Vector3(1.5f, 2.6f, 2.0f), new Color(1f, 0.86f, 0.60f), 2.0f, 9f);
+        CreateWarmLight(root.transform, "LampLight_Table", new Vector3(-1.2f, 2.6f, 0.4f), new Color(1f, 0.84f, 0.56f), 1.65f, 9f);
+        CreateWarmLight(root.transform, "LampLight_Counter", new Vector3(1.5f, 2.6f, 2.0f), new Color(1f, 0.86f, 0.60f), 1.55f, 9f);
 
         // 5. URP Particle VFX: Coffee Steam + Sunlit Dust Motes
         BuildCoffeeSteamVFX(root.transform, cupPos + new Vector3(0f, 0.16f, 0f));
@@ -231,11 +261,48 @@ public static class MainMenuDioramaBuilder
     {
         ParticleSystemRenderer pr = ps.GetComponent<ParticleSystemRenderer>();
         Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-        Material mat = new Material(sh);
+        Material mat = new Material(sh) { name = "MM_SoftGlowParticle_Mat" };
+        // Use persisted radial SoftGlow PNG (falls back to VFXProceduralAssets.SoftGlowTexture) so motes render as soft orbs, never hard squares
+        Texture2D glowTex = CozyCafeMapBuilder.GetOrCreateProceduralTexture("softglow") ?? CatCafe.VFX.VFXProceduralAssets.SoftGlowTexture;
+        if (glowTex != null)
+        {
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", glowTex);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", glowTex);
+        }
         mat.SetColor("_BaseColor", tint);
         mat.color = tint;
         if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+        if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+        if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.renderQueue = (int)RenderQueue.Transparent;
         pr.sharedMaterial = mat;
+    }
+
+    private static GameObject SpawnDioramaPrefab(string path, Transform parent, string instanceName, Vector3 pos, Quaternion rot, float uniformScale)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) return null;
+
+        GameObject inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        if (inst == null) return null;
+
+        inst.name = instanceName;
+        inst.transform.position = pos;
+        inst.transform.rotation = rot;
+        inst.transform.localScale = Vector3.one * uniformScale;
+        if (PrefabUtility.IsPartOfPrefabInstance(inst))
+        {
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        }
+        Collider[] cols = inst.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < cols.Length; i++)
+        {
+            if (cols[i] != null) Object.DestroyImmediate(cols[i]);
+        }
+        return inst;
     }
 
     private static void CreatePendantLamp(Transform parent, string name, Vector3 pos, Material mat)

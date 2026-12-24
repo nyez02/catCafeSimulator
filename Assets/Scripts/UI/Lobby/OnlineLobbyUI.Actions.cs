@@ -125,7 +125,10 @@ namespace CatCafe.UI
             Image img = go.AddComponent<Image>();
             img.color = bgColor;
             UIRoundedSpriteHelper.ApplyRounded(img, radiusPx);
-            UIDesignTokens.ApplyBorder(go, ColorSoftBorder, 1.5f);
+            UIDesignTokens.ApplyBorder(go, ColorGoldBorder, 1.5f);
+            Shadow shadow = go.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.45f);
+            shadow.effectDistance = new Vector2(0f, -5f);
             return go;
         }
 
@@ -139,6 +142,10 @@ namespace CatCafe.UI
             Image img = go.AddComponent<Image>();
             img.color = bgColor;
             UIRoundedSpriteHelper.ApplyPill(img);
+            UIDesignTokens.ApplyBorder(go, ColorGoldBorder, 1.1f);
+            Shadow shadow = go.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.40f);
+            shadow.effectDistance = new Vector2(0f, -3f);
 
             Button btn = go.AddComponent<Button>();
             go.AddComponent<UIButtonMotion>();
@@ -158,8 +165,9 @@ namespace CatCafe.UI
             rt.sizeDelta = size;
 
             Image bg = obj.AddComponent<Image>();
-            bg.color = Color.white;
+            bg.color = ColorInputSurface;
             UIRoundedSpriteHelper.ApplyPill(bg);
+            UIDesignTokens.ApplyBorder(obj, ColorGoldBorder, 1.2f);
 
             TMP_InputField input = obj.AddComponent<TMP_InputField>();
             GameObject textArea = new GameObject("Text Area");
@@ -171,12 +179,12 @@ namespace CatCafe.UI
             taRt.offsetMax = new Vector2(-16f, -4f);
             textArea.AddComponent<RectMask2D>();
 
-            TextMeshProUGUI ph = UIModalBuilder.CreateText(textArea.transform, "Placeholder", placeholder, UIDesignTokens.FontBody, ColorEspressoSoft, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI ph = UIModalBuilder.CreateText(textArea.transform, "Placeholder", placeholder, UIDesignTokens.FontBody, ColorTextMuted, FontStyles.Italic, TextAlignmentOptions.MidlineLeft);
             ph.rectTransform.anchorMin = Vector2.zero;
             ph.rectTransform.anchorMax = Vector2.one;
             ph.rectTransform.sizeDelta = Vector2.zero;
 
-            TextMeshProUGUI txt = UIModalBuilder.CreateText(textArea.transform, "Text", initialText, UIDesignTokens.FontBody, ColorEspresso, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI txt = UIModalBuilder.CreateText(textArea.transform, "Text", initialText, UIDesignTokens.FontBody, ColorTextCream, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             txt.rectTransform.anchorMin = Vector2.zero;
             txt.rectTransform.anchorMax = Vector2.one;
             txt.rectTransform.sizeDelta = Vector2.zero;

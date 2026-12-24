@@ -54,6 +54,12 @@ namespace CatCafe.UI
             if (_root != null) _root.SetActive(false);
         }
 
+        private static readonly Color AccentCaramel = new Color(0.75f, 0.46f, 0.24f, 1f);
+        private static readonly Color AccentRoseTea = new Color(0.76f, 0.43f, 0.50f, 1f);
+        private static readonly Color AccentPlum = new Color(0.55f, 0.39f, 0.62f, 1f);
+        private static readonly Color AccentSlateTeal = new Color(0.28f, 0.52f, 0.58f, 1f);
+        private static readonly Color AccentHoneyGold = new Color(0.78f, 0.57f, 0.24f, 1f);
+
         private void BuildIfNeeded()
         {
             if (_root != null) return;
@@ -62,7 +68,7 @@ namespace CatCafe.UI
                 canvas.transform,
                 "SanctuaryHub_FullscreenRoot",
                 LocalizationManager.Tr("hub.title", "ĐẠI SẢNH QUẢN QUÁN"),
-                new Vector2(960f, 580f),
+                new Vector2(968f, 590f),
                 out _,
                 withScrollContent: false);
 
@@ -75,8 +81,8 @@ namespace CatCafe.UI
             RectTransform bRt = body.AddComponent<RectTransform>();
             bRt.anchorMin = Vector2.zero;
             bRt.anchorMax = Vector2.one;
-            bRt.offsetMin = new Vector2(24f, 22f);
-            bRt.offsetMax = new Vector2(-24f, -76f);
+            bRt.offsetMin = new Vector2(18f, 20f);
+            bRt.offsetMax = new Vector2(-18f, -74f);
 
             // Top summary strip
             _summaryText = UIModalBuilder.CreateTMPText(body.transform, "SummaryStrip", "", 14f, UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
@@ -85,9 +91,9 @@ namespace CatCafe.UI
             sRt.anchorMax = new Vector2(1f, 1f);
             sRt.pivot = new Vector2(0.5f, 1f);
             sRt.anchoredPosition = Vector2.zero;
-            sRt.sizeDelta = new Vector2(0f, 34f);
+            sRt.sizeDelta = new Vector2(-36f, 34f);
 
-            // Clean 3-column grid of Sanctuary Cards
+            // Clean 4-column grid of Sanctuary Cards (4*208 + 3*12 = 868px inside 932px body with 18px side padding)
             GameObject gridObj = new GameObject("SanctuaryGrid");
             gridObj.transform.SetParent(body.transform, false);
             RectTransform gRt = gridObj.AddComponent<RectTransform>();
@@ -97,8 +103,9 @@ namespace CatCafe.UI
             gRt.offsetMax = new Vector2(0f, -44f);
 
             GridLayoutGroup grid = gridObj.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(218f, 102f);
+            grid.cellSize = new Vector2(208f, 102f);
             grid.spacing = new Vector2(12f, 12f);
+            grid.padding = new RectOffset(18, 18, 4, 4);
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 4;
             grid.childAlignment = TextAnchor.UpperCenter;
@@ -106,15 +113,15 @@ namespace CatCafe.UI
             AddCard(gridObj.transform, UIIconKind.Map, "5 Chi Nhánh & 25 Màn", "Mở rộng chuỗi trà quán từ Đầu Ngõ tới Vân Đỉnh Các", UIDesignTokens.Primary, () => { Hide(); UIManager.Instance?.OnOpenBranchSelectClicked(); });
             AddCard(gridObj.transform, UIIconKind.Gacha, "Miêu Duyên Chiêu Triệu", "Gieo quẻ hữu duyên chiêu mộ Linh Miêu & Đột phá 5 Sao", UIDesignTokens.AccentPurple, () => { Hide(); UIManager.Instance?.OnOpenGachaClicked(); });
             AddCard(gridObj.transform, UIIconKind.Coffee, "Thương Xá Quán Trà", "Mở thêm bàn mới, thức ăn & đón mèo cưng", UIDesignTokens.Secondary, () => { Hide(); UIManager.Instance?.OnToggleShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Coffee, "Tinh Luyện Thực Đơn", "Nâng cấp 11 công thức món & 3 thiết bị quầy pha chế", new Color(0.70f, 0.45f, 0.25f, 1f), () => { Hide(); UIManager.Instance?.OnOpenMenuUpgradeClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Heart, "Dưỡng Tâm Các", "Chăm sóc Thể Lực, Bồn Tắm Spa & Độ Hoan Hỉ", new Color(0.84f, 0.44f, 0.56f, 1f), () => { Hide(); UIManager.Instance?.OnOpenPlaygroundSpaClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Sổ Lưu Niệm & Tủ Đồ", "Xem tiểu sử đàn mèo & thay 16 phụ kiện 3D", new Color(0.62f, 0.38f, 0.58f, 1f), () => { Hide(); UIManager.Instance?.OnToggleCatAlbumButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Miêu Thị Vệ", "Thuê nhân viên mèo tự động pha chế & dọn dẹp", UIDesignTokens.SurfaceElevated, () => { Hide(); UIManager.Instance?.OnToggleStaffShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Friends, "Bằng Hữu & Hội Quán", "Mở phòng Co-op, thăm quán bạn bè, gửi quà & trò chuyện", new Color(0.28f, 0.56f, 0.72f, 1f), () => { Hide(); UIManager.Instance?.OnOpenFriendsButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Ticket, "Ủy Thác & Chiến Tích", "Nhiệm vụ ngày, 25 thử thách 3 sao & Rương Mèo", new Color(0.76f, 0.54f, 0.22f, 1f), () => { Hide(); UIManager.Instance?.OnToggleDailyQuestButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Ticket, "Điểm Danh Thất Nhật", "Nhận thưởng Kim Xu & Ngọc Trảo mỗi ngày", new Color(0.32f, 0.62f, 0.44f, 1f), () => { Hide(); UIManager.Instance?.OnOpenDailyRewardClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Camera, "Bài Trí & Sắc Thái", "Tùy biến nội thất chi nhánh & tăng phúc lợi vĩnh viễn", UIDesignTokens.Neutral, () => { Hide(); UIManager.Instance?.OnToggleDecorationShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Settings, "Bảng Vàng & Thiết Lập", "Xếp hạng Quán Chủ, Lưu Đám Mây & Tùy chỉnh", UIDesignTokens.SurfaceCard, () => { Hide(); UIManager.Instance?.OnOpenLeaderboardButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Coffee, "Tinh Luyện Thực Đơn", "Nâng cấp 11 công thức món & 3 thiết bị quầy pha chế", AccentCaramel, () => { Hide(); UIManager.Instance?.OnOpenMenuUpgradeClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Heart, "Dưỡng Tâm Các", "Chăm sóc Thể Lực, Bồn Tắm Spa & Độ Hoan Hỉ", AccentRoseTea, () => { Hide(); UIManager.Instance?.OnOpenPlaygroundSpaClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Sổ Lưu Niệm & Tủ Đồ", "Xem tiểu sử đàn mèo & thay 16 phụ kiện 3D", AccentPlum, () => { Hide(); UIManager.Instance?.OnToggleCatAlbumButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Miêu Thị Vệ", "Thuê nhân viên mèo tự động pha chế & dọn dẹp", UIDesignTokens.Neutral, () => { Hide(); UIManager.Instance?.OnToggleStaffShopButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Friends, "Bằng Hữu & Hội Quán", "Mở phòng Co-op, thăm quán bạn bè, gửi quà & trò chuyện", AccentSlateTeal, () => { Hide(); UIManager.Instance?.OnOpenFriendsButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Ticket, "Ủy Thác & Chiến Tích", "Nhiệm vụ ngày, 25 thử thách 3 sao & Rương Mèo", AccentHoneyGold, () => { Hide(); UIManager.Instance?.OnToggleDailyQuestButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Ticket, "Điểm Danh Thất Nhật", "Nhận thưởng Kim Xu & Ngọc Trảo mỗi ngày", UIDesignTokens.Success, () => { Hide(); UIManager.Instance?.OnOpenDailyRewardClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Camera, "Bài Trí & Sắc Thái", "Tùy biến nội thất chi nhánh & tăng phúc lợi vĩnh viễn", UIDesignTokens.Warning, () => { Hide(); UIManager.Instance?.OnToggleDecorationShopButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Settings, "Bảng Vàng & Thiết Lập", "Xếp hạng Quán Chủ, Lưu Đám Mây & Tùy chỉnh", UIDesignTokens.SurfaceElevated, () => { Hide(); UIManager.Instance?.OnOpenLeaderboardButtonClicked(); });
         }
 
         private static void AddCard(Transform parent, UIIconKind icon, string title, string desc, Color accent, System.Action onClick)
@@ -165,11 +172,12 @@ namespace CatCafe.UI
             tRt.offsetMin = new Vector2(72f, 4f);
             tRt.offsetMax = new Vector2(-10f, -10f);
 
-            TextMeshProUGUI dTxt = UIModalBuilder.CreateTMPText(card.transform, "Desc", desc, 11.5f, UIDesignTokens.TextSecondary, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI dTxt = UIModalBuilder.CreateTMPText(card.transform, "Desc", desc, 13f, UIDesignTokens.TextSecondary, TextAlignmentOptions.TopLeft);
+            dTxt.fontSize = 13f;
             RectTransform dRt = dTxt.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
             dRt.anchorMax = new Vector2(1f, 0.54f);
-            dRt.offsetMin = new Vector2(72f, 8f);
+            dRt.offsetMin = new Vector2(72f, 6f);
             dRt.offsetMax = new Vector2(-10f, 0f);
         }
 

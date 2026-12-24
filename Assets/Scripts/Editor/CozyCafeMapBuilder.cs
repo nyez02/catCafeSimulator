@@ -61,10 +61,11 @@ public partial class CozyCafeMapBuilder : Editor
         root = new GameObject(ROOT_NAME);
         Undo.RegisterCreatedObjectUndo(root, undoName);
 
-        // Shared URP Instanced Materials
-        Material wallMat = GetOrCreateLitMaterial(new Color(0.96f, 0.92f, 0.85f), "GrandCozyWall_Mat");
-        Material floorMat = GetOrCreateLitMaterial(new Color(0.72f, 0.50f, 0.33f), "GrandFloor_Wood_Mat");
-        Material redCarpetMat = GetOrCreateLitMaterial(new Color(0.80f, 0.28f, 0.28f), "WelcomeCarpet_Mat");
+        // Shared URP Instanced Procedural Textured Materials
+        Material wallMat = CreateSharedProceduralMaterial("plaster", new Color(0.95f, 0.91f, 0.84f), "GrandCozyWall_Mat", new Vector2(10f, 2.5f), 0.08f);
+        Material floorMat = CreateSharedProceduralMaterial("wood", new Color(0.76f, 0.54f, 0.36f), "GrandFloor_Wood_Mat", new Vector2(14f, 10f), 0.18f);
+        Material woodTrimMat = CreateSharedProceduralMaterial("wood", new Color(0.42f, 0.27f, 0.17f), "GrandWoodTrim_Mat", new Vector2(8f, 1f), 0.20f);
+        Material brassMat = GetOrCreateLitMaterial(new Color(0.84f, 0.66f, 0.30f), "GrandBrass_Mat", 0.65f, 0.55f);
 
         // ==========================================
         // 1. SÀN PHÒNG & THẢM ĐÓN KHÁCH (44m x 32m)
@@ -76,13 +77,9 @@ public partial class CozyCafeMapBuilder : Editor
         floorObj.transform.localScale = new Vector3(44f, 0.5f, 32f);
         floorObj.GetComponent<MeshRenderer>().sharedMaterial = floorMat;
 
-        GameObject grandEntranceRug = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        grandEntranceRug.name = "Grand_Welcome_Carpet";
-        grandEntranceRug.transform.SetParent(root.transform, false);
-        grandEntranceRug.transform.position = new Vector3(0f, 0.015f, -8f);
-        grandEntranceRug.transform.localScale = new Vector3(4.8f, 0.02f, 15f);
-        grandEntranceRug.GetComponent<MeshRenderer>().sharedMaterial = redCarpetMat;
-        RemoveColliderAndIgnoreNav(grandEntranceRug);
+        CreateWovenRug("Grand_Welcome_Carpet", root.transform, new Vector3(0f, 0.015f, -8f), new Vector3(4.8f, 0.02f, 15f), new Color(0.84f, 0.46f, 0.36f), new Vector2(1f, 3f));
+        CreateWovenRug("Dining_WovenRug_Left", root.transform, new Vector3(-10.5f, 0.014f, -4.5f), new Vector3(11.5f, 0.02f, 12.5f), new Color(0.88f, 0.78f, 0.64f), new Vector2(2f, 2f));
+        CreateWovenRug("Dining_WovenRug_Right", root.transform, new Vector3(10.5f, 0.014f, -4.5f), new Vector3(11.5f, 0.02f, 12.5f), new Color(0.88f, 0.78f, 0.64f), new Vector2(2f, 2f));
 
         // ==========================================
         // 2. TƯỜNG BAO QUANH PHÒNG CAO 5.2m
@@ -98,6 +95,9 @@ public partial class CozyCafeMapBuilder : Editor
         CreateWall("Wall_Front_Left", wallsGroup.transform, new Vector3(-15f, halfH, -16f), new Vector3(14f, wallH, 0.8f), wallMat);
         CreateWall("Wall_Front_Right", wallsGroup.transform, new Vector3(15f, halfH, -16f), new Vector3(14f, wallH, 0.8f), wallMat);
         CreateWall("Door_Arch_Header", wallsGroup.transform, new Vector3(0f, 4.4f, -16f), new Vector3(8f, 1.6f, 0.8f), wallMat);
+
+        // Kiến trúc khung gỗ tường, xà trần & đèn thả trần ấm áp
+        CreateArchitecturalFraming(root.transform, woodTrimMat, brassMat);
 
         // ==========================================
         // 3. QUẦY BAR & BẾP PHA CHẾ CHỮ U
@@ -185,10 +185,8 @@ public partial class CozyCafeMapBuilder : Editor
         GameObject catZoneGroup = new GameObject("Grand_Cat_Paradise");
         catZoneGroup.transform.SetParent(root.transform, false);
 
-        GameObject rug1 = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(14f, 0.015f, 10.5f), Quaternion.identity);
-        GameObject rug2 = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", catZoneGroup.transform, new Vector3(18f, 0.015f, 10.5f), Quaternion.identity);
-        RemoveColliderAndIgnoreNav(rug1);
-        RemoveColliderAndIgnoreNav(rug2);
+        CreateWovenRug("CatZone_WovenRug_1", catZoneGroup.transform, new Vector3(14f, 0.015f, 10.5f), new Vector3(4.2f, 0.02f, 4.2f), new Color(0.92f, 0.82f, 0.68f), new Vector2(1f, 1f));
+        CreateWovenRug("CatZone_WovenRug_2", catZoneGroup.transform, new Vector3(18f, 0.015f, 10.5f), new Vector3(4.2f, 0.02f, 4.2f), new Color(0.92f, 0.82f, 0.68f), new Vector2(1f, 1f));
 
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(12.5f, 0f, 13.5f), Quaternion.Euler(0, -30, 0));
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/ArmChair.prefab", catZoneGroup.transform, new Vector3(16f, 0f, 14.2f), Quaternion.identity);
@@ -202,13 +200,13 @@ public partial class CozyCafeMapBuilder : Editor
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(20.5f, 0f, 14.5f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", catZoneGroup.transform, new Vector3(11.5f, 0f, 14.5f), Quaternion.identity);
 
-        // Cây xanh, thảm ấm & chậu cảnh trang trí quanh sảnh chính và lối vào
-        GameObject centerRug = SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Carpet_1.prefab", root.transform, new Vector3(0f, 0.014f, 0f), Quaternion.identity);
-        if (centerRug != null) centerRug.transform.localScale = new Vector3(2.2f, 1f, 2.2f);
-        RemoveColliderAndIgnoreNav(centerRug);
+        // Thảm dệt ấm trung tâm, cây xanh & chậu cảnh trang trí quanh sảnh chính và lối vào
+        CreateWovenRug("Center_Woven_Rug", root.transform, new Vector3(0f, 0.014f, 0.5f), new Vector3(5.6f, 0.02f, 5.6f), new Color(0.86f, 0.68f, 0.52f), new Vector2(1.5f, 1.5f));
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-20.2f, 0f, 14.5f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-5.5f, 0f, -14.4f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(5.5f, 0f, -14.4f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(-20.2f, 0f, 3.5f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Plant_1.prefab", root.transform, new Vector3(20.2f, 0f, 6.5f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot1.prefab", root.transform, new Vector3(-20.2f, 0f, -14.2f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pot2.prefab", root.transform, new Vector3(20.2f, 0f, -14.2f), Quaternion.identity);
 
@@ -238,6 +236,11 @@ public partial class CozyCafeMapBuilder : Editor
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pic1.prefab", decorGroup.transform, new Vector3(2f, 3.2f, 15.55f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Interior Asset/Prefabs/Pic2.prefab", decorGroup.transform, new Vector3(6f, 3.2f, 15.55f), Quaternion.identity);
         SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Bean_Sign_1.prefab", decorGroup.transform, new Vector3(-21.55f, 3.5f, 5f), Quaternion.Euler(0, 90, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Shelf_1.prefab", decorGroup.transform, new Vector3(-4f, 2.5f, 15.45f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Shelf_with_hooks_1.prefab", decorGroup.transform, new Vector3(-8f, 2.5f, 15.45f), Quaternion.identity);
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Bag_1.prefab", decorGroup.transform, new Vector3(-11.8f, 0.95f, 14.8f), Quaternion.Euler(0, 20, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Coffee_Bag_2.prefab", decorGroup.transform, new Vector3(-11.2f, 0.95f, 14.8f), Quaternion.Euler(0, -15, 0));
+        SpawnPrefab("Assets/ThirdParty/Mnostva Art/FREE_Interiors_2/Prefabs/Cafe_Chemex_with_Coffee_1.prefab", decorGroup.transform, new Vector3(-12.2f, 0.95f, 7.8f), Quaternion.identity);
 
         // ==========================================
         // 7. ÁNH SÁNG & URP 17.6 POST-PROCESSING VOLUME

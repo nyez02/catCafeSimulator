@@ -21,12 +21,12 @@ public static class OpenWorldCatTownBuilder
 
         GameObject root = new GameObject(TOWN_ROOT);
 
-        // Shared URP Instanced Materials
-        Material grassMat = MakeLit("OW_Grass_Mat", new Color(0.46f, 0.72f, 0.42f));
-        Material cobbleMat = MakeLit("OW_Cobble_Mat", new Color(0.76f, 0.71f, 0.64f));
+        // Shared URP Instanced Procedural Textured Materials
+        Material grassMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("grass", new Color(0.46f, 0.72f, 0.42f), "OW_Grass_Mat", new Vector2(24f, 14f), 0.08f);
+        Material cobbleMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("cobble", new Color(0.78f, 0.72f, 0.64f), "OW_Cobble_Mat", new Vector2(4f, 10f), 0.14f);
         Material sandMat = MakeLit("OW_Sand_Mat", new Color(0.95f, 0.85f, 0.60f));
-        Material marbleMat = MakeLit("OW_Marble_Mat", new Color(0.94f, 0.91f, 0.86f));
-        Material woodMat = MakeLit("OW_Wood_Mat", new Color(0.45f, 0.30f, 0.18f));
+        Material marbleMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("plaster", new Color(0.94f, 0.91f, 0.86f), "OW_Marble_Mat", new Vector2(8f, 4f), 0.25f);
+        Material woodMat = CozyCafeMapBuilder.CreateSharedProceduralMaterial("wood", new Color(0.48f, 0.32f, 0.19f), "OW_Wood_Mat", new Vector2(3f, 2f), 0.18f);
         Material sakuraMat = MakeFoliageMat("OW_Sakura_Foliage_Mat", new Color(0.92f, 0.56f, 0.72f), new Color(1.0f, 0.84f, 0.90f), 1.4f, 0.10f);
         Material greenTreeMat = MakeFoliageMat("OW_GreenTree_Foliage_Mat", new Color(0.24f, 0.54f, 0.30f), new Color(0.56f, 0.84f, 0.42f), 1.6f, 0.09f);
         Material bushMat = MakeFoliageMat("OW_Bush_Foliage_Mat", new Color(0.20f, 0.48f, 0.28f), new Color(0.48f, 0.78f, 0.38f), 2.1f, 0.06f);
@@ -73,6 +73,12 @@ public static class OpenWorldCatTownBuilder
         CreateCozyBush(plaza.transform, "OW_PlazaBush_1", new Vector3(-9.8f, 0f, -34f), bushMat, 1.3f);
         CreateCozyBush(plaza.transform, "OW_PlazaBush_2", new Vector3(9.8f, 0f, -34f), bushMat, 1.3f);
 
+        // Kiến trúc 3D thực (FBX) bao quanh Quảng Trường Phố Mèo
+        SpawnTownBuilding("town_hall.fbx", "Plaza_TownHall", plaza.transform, new Vector3(-18.5f, -0.15f, -23.5f), 145f, 7.5f);
+        SpawnTownBuilding("animal_store.fbx", "Plaza_AnimalStore", plaza.transform, new Vector3(18.5f, -0.15f, -23.5f), -145f, 6.2f);
+        SpawnTownBuilding("house_gen1.fbx", "Plaza_Cottage_SW", plaza.transform, new Vector3(-16.5f, -0.15f, -45.5f), 35f, 5.8f);
+        SpawnTownBuilding("house_gen2.fbx", "Plaza_Cottage_SE", plaza.transform, new Vector3(16.5f, -0.15f, -45.5f), -35f, 5.8f);
+
         // 3. Đồi Trà & Công Viên Hoa Anh Đào (Tầng 2: y = +1.8m, Hướng Đông: x = +28..+60)
         GameObject sakura = new GameObject("District_2_SakuraGrove");
         sakura.transform.SetParent(root.transform, false);
@@ -92,6 +98,8 @@ public static class OpenWorldCatTownBuilder
         CreateStreetLamp(sakura.transform, "Lamp_Sakura_2", new Vector3(46f, 1.75f, -38f), woodMat, goldMat);
         CreateForageNode(sakura.transform, 0, "Forage_Matcha", new Vector3(35f, 2.45f, -30f), "Lá Trà Lục Trà", 40f, new Color(0.35f, 0.78f, 0.45f));
         CreateForageNode(sakura.transform, 1, "Forage_Sakura", new Vector3(46f, 2.45f, -36f), "Cánh Hoa Anh Đào", 45f, new Color(1.0f, 0.68f, 0.80f));
+        SpawnTownBuilding("restaurant.fbx", "Sakura_TeaHouse", sakura.transform, new Vector3(53.5f, 1.70f, -26.5f), -120f, 6.4f);
+        SpawnTownBuilding("house_gen3.fbx", "Sakura_ZenCottage", sakura.transform, new Vector3(54.5f, 1.70f, -43.5f), -60f, 5.6f);
 
         // 4. Bờ Biển Hoàng Hôn (Tầng 0: y = -1.2m, Hướng Tây: x = -26..-64)
         GameObject beach = new GameObject("District_3_SunsetBeach");
@@ -103,6 +111,9 @@ public static class OpenWorldCatTownBuilder
         CreateStreetLamp(beach.transform, "Lamp_Beach_Pier", new Vector3(-48f, -0.65f, -31.8f), woodMat, goldMat);
         CreateForageNode(beach.transform, 2, "Forage_Coconut", new Vector3(-32f, -0.55f, -28f), "Dừa Tươi Bãi Biển", 45f, new Color(0.60f, 0.42f, 0.22f));
         CreateForageNode(beach.transform, 3, "Forage_Shell", new Vector3(-44f, -0.55f, -42f), "Vỏ Sò Hoàng Hôn", 55f, new Color(0.98f, 0.78f, 0.46f));
+        SpawnTownBuilding("beach_hut.fbx", "Sunset_BeachHut", beach.transform, new Vector3(-35.5f, -1.20f, -21.5f), 160f, 5.2f);
+        SpawnTownBuilding("harbor.fbx", "Sunset_HarborDock", beach.transform, new Vector3(-49.5f, -1.20f, -24.5f), 100f, 6.2f);
+        SpawnTownBuilding("lighthouse.fbx", "Sunset_Lighthouse", beach.transform, new Vector3(-52.5f, -1.20f, -53.5f), 45f, 12.5f);
 
         // 5. Đại Lộ Hoàng Gia & Đài Quan Sát (Tầng 3: y = +3.6m, Hướng Nam: z = -56..-76)
         GameObject royal = new GameObject("District_4_RoyalBoulevard");
@@ -119,6 +130,8 @@ public static class OpenWorldCatTownBuilder
         CreateStreetLamp(royal.transform, "Lamp_Royal_R", new Vector3(9f, 3.55f, -60f), woodMat, goldMat);
         CreateForageNode(royal.transform, 4, "Forage_Cacao", new Vector3(-6f, 4.25f, -62f), "Hạt Cacao Hoàng Gia", 60f, new Color(0.52f, 0.28f, 0.14f));
         CreateForageNode(royal.transform, 5, "Forage_Butter", new Vector3(6f, 4.25f, -62f), "Bơ Vàng Thượng Hạng", 65f, new Color(1.0f, 0.88f, 0.35f));
+        SpawnTownBuilding("furniture_store.fbx", "Royal_DecorBoutique", royal.transform, new Vector3(-11.5f, 3.55f, -71.5f), 15f, 6.8f);
+        SpawnTownBuilding("house_gen4.fbx", "Royal_ManorHouse", royal.transform, new Vector3(13.5f, 3.55f, -71.5f), -15f, 6.6f);
 
         // 6. Tháp Thang Máy Penthouse (Landmark cao tầng hướng Đông Nam trên Tầng 3: y = +3.6m)
         GameObject tower = new GameObject("District_5_SkylineTower");
@@ -307,6 +320,60 @@ public static class OpenWorldCatTownBuilder
         Object.DestroyImmediate(go.GetComponent<Collider>());
         go.GetComponent<MeshRenderer>().sharedMaterial = mat;
         return go;
+    }
+
+    private static GameObject SpawnTownBuilding(
+        string fbxFileName, string instanceName, Transform parent, Vector3 basePos, float yRotation, float targetHeight)
+    {
+        string assetPath = $"Assets/Assets/Models/{fbxFileName}";
+        GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+        if (model == null) return null;
+
+        GameObject inst = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+        if (inst == null) return null;
+
+        inst.name = instanceName;
+        inst.transform.localPosition = basePos;
+        inst.transform.localRotation = Quaternion.Euler(0f, yRotation, 0f);
+        inst.transform.localScale = Vector3.one;
+        if (PrefabUtility.IsPartOfPrefabInstance(inst))
+        {
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        }
+
+        // Normalize FBX scale to a predictable cozy town height and ground bottom cleanly onto basePos.y
+        Renderer[] renderers = inst.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length > 0)
+        {
+            Bounds combined = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) combined.Encapsulate(renderers[i].bounds);
+            }
+
+            if (combined.size.y > 0.01f)
+            {
+                float scaleFactor = Mathf.Clamp(targetHeight / combined.size.y, 0.08f, 4.5f);
+                inst.transform.localScale = Vector3.one * scaleFactor;
+            }
+
+            Bounds scaled = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) scaled.Encapsulate(renderers[i].bounds);
+            }
+            float yOffset = basePos.y - scaled.min.y;
+            inst.transform.localPosition = new Vector3(basePos.x, inst.transform.localPosition.y + yOffset, basePos.z);
+        }
+
+        // Remove raw MeshColliders so town buildings stay lightweight and never disrupt NavMesh/Physics
+        Collider[] cols = inst.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < cols.Length; i++)
+        {
+            if (cols[i] != null) Object.DestroyImmediate(cols[i]);
+        }
+        inst.isStatic = true;
+        return inst;
     }
 
     private static Material MakeLit(string name, Color color)

@@ -1,6 +1,8 @@
 using CatCafe.Core;
+using CatCafe.UI;
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using CatCafe.Social;
@@ -28,15 +30,15 @@ namespace CatCafe.Social
         [SerializeField] private GameObject panelCoop;
 
         [Header("Friends Tab Elements")]
-        [SerializeField] private Text myCodeText;
+        [SerializeField] private TextMeshProUGUI myCodeText;
         [SerializeField] private Button copyCodeBtn;
-        [SerializeField] private InputField addFriendInput;
+        [SerializeField] private TMP_InputField addFriendInput;
         [SerializeField] private Button addFriendBtn;
         [SerializeField] private Transform friendsContent;
 
         [Header("Chat Tab Elements")]
         [SerializeField] private Transform chatContent;
-        [SerializeField] private InputField chatInputField;
+        [SerializeField] private TMP_InputField chatInputField;
         [SerializeField] private Button sendChatBtn;
 
         [Header("Mailbox Tab Elements")]
@@ -65,7 +67,7 @@ namespace CatCafe.Social
             if (Instance == null)
             {
                 // Tự sinh SocialUI nếu chưa có trên Canvas
-                Canvas canvas = FindFirstObjectByType<Canvas>();
+                Canvas canvas = UIModalBuilder.EnsureOverlayCanvas();
                 if (canvas != null)
                 {
                     GameObject obj = new GameObject("Social_Hub_System");
@@ -131,10 +133,10 @@ namespace CatCafe.Social
         private void HighlightTabButton(Button btn, bool isActive)
         {
             if (btn == null) return;
-            var img = btn.GetComponent<Image>();
+            Image img = btn.GetComponent<Image>();
             if (img != null)
             {
-                img.color = isActive ? CatCafe.UI.UIDesignTokens.Danger : CatCafe.UI.UIDesignTokens.SurfaceCard;
+                img.color = isActive ? UIDesignTokens.Primary : UIDesignTokens.SurfaceCard;
             }
         }
 
@@ -170,57 +172,51 @@ namespace CatCafe.Social
 
         private void CreateFriendCard(FriendProfile friend, Transform parent)
         {
-            GameObject card = new GameObject("FriendCard_"+ friend.friendCode);
+            GameObject card = new GameObject("FriendCard_" + friend.friendCode);
             card.transform.SetParent(parent, false);
 
-            var rt = card.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(560, 68);
+            RectTransform rt = card.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(560f, 68f);
 
-            var bg = card.AddComponent<Image>();
-            bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image bg = card.AddComponent<Image>();
+            bg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(bg, 14);
+            UIDesignTokens.ApplyBorder(card, UIDesignTokens.Border, 1f);
 
-            var hlg = card.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(10, 10, 8, 8);
-            hlg.spacing = 6;
+            hlg.spacing = 6f;
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            // Info Text (224 + 104 + 96 + 78 + 18 spacing + 20 padding = 540 <= 560px)
-            GameObject infoObj = new GameObject("InfoText");
-            infoObj.transform.SetParent(card.transform, false);
-            var infoRt = infoObj.AddComponent<RectTransform>();
-            infoRt.sizeDelta = new Vector2(224, 52);
-            var infoTxt = infoObj.AddComponent<Text>();
-            infoTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (infoTxt.font == null) infoTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            infoTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontCaption;
-            infoTxt.color = Color.white;
-            infoTxt.alignment = TextAnchor.MiddleLeft;
-
             int presenceCode = FriendManager.Instance != null ? FriendManager.Instance.GetFriendPresenceCode(friend.userId) : (friend.isOnline ? 1 : 0);
             string presenceLabel = FriendManager.Instance != null ? FriendManager.Instance.GetFriendPresenceLabel(friend) : friend.DisplayStatus;
-            string presenceColor = presenceCode == 1 ? "#66BB6A" : (presenceCode == 2 ? "#FFB74D" : "#B0BEC5");
-            infoTxt.text = $"<b>{friend.playerName}</b> ({friend.friendCode})\n<color=#FFD54F>Cấp {friend.cafeLevel}</color> | <color=#81C784>{friend.catCount} Mèo</color> | <color={presenceColor}>{presenceLabel}</color>";
+            string presenceColor = presenceCode == 1 ? "#66BB6A" : (presenceCode == 2 ? "#FFB74D" : "#D8C3AE");
+            string summary = $"<b>{friend.playerName}</b> ({friend.friendCode})\n<color=#FFD966>Cấp {friend.cafeLevel}</color> | <color=#81C784>{friend.catCount} Mèo</color> | <color={presenceColor}>{presenceLabel}</color>";
+
+            // Info Text (224 + 104 + 96 + 78 + 18 spacing + 20 padding = 540 <= 560px)
+            TextMeshProUGUI infoTxt = UIModalBuilder.CreateTMPText(card.transform, "InfoText", summary, UIDesignTokens.FontCaption, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            infoTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(224f, 52f);
 
             // Nút 1 chạm Đến Thăm Ngay
-            GameObject visitBtnObj = CreateButton(card.transform, CatCafe.Localization.LocalizationManager.Tr("btn_visit_friend_now", "Đến Thăm Ngay"), CatCafe.UI.UIDesignTokens.Secondary, 104, 42);
-            visitBtnObj.GetComponent<Button>().onClick.AddListener(() =>
+            Button visitBtn = UIModalBuilder.CreateButton(card.transform, "Btn_Visit", CatCafe.Localization.LocalizationManager.Tr("btn_visit_friend_now", "Đến Thăm Ngay"), UIDesignTokens.Secondary, new Vector2(104f, 42f), UIDesignTokens.FontCaption);
+            visitBtn.onClick.AddListener(() =>
             {
                 CloseWindow();
                 FriendManager.Instance?.VisitFriendNow(friend);
             });
 
             // Nút Gửi Thiệp Mời
-            GameObject inviteBtnObj = CreateButton(card.transform, CatCafe.Localization.LocalizationManager.Tr("btn_send_invite", "Gửi Thiệp Mời"), CatCafe.UI.UIDesignTokens.Success, 96, 42);
-            inviteBtnObj.GetComponent<Button>().onClick.AddListener(() =>
+            Button inviteBtn = UIModalBuilder.CreateButton(card.transform, "Btn_Invite", CatCafe.Localization.LocalizationManager.Tr("btn_send_invite", "Gửi Thiệp Mời"), UIDesignTokens.Success, new Vector2(96f, 42f), UIDesignTokens.FontCaption);
+            inviteBtn.onClick.AddListener(() =>
             {
                 FriendManager.Instance?.SendInviteToFriend(friend);
             });
 
             // Nút Tặng Quà
-            GameObject giftBtnObj = CreateButton(card.transform, CatCafe.Localization.LocalizationManager.Tr("btn_send_gift", "Tặng Quà"), CatCafe.UI.UIDesignTokens.Primary, 78, 42);
-            giftBtnObj.GetComponent<Button>().onClick.AddListener(() =>
+            Button giftBtn = UIModalBuilder.CreateButton(card.transform, "Btn_Gift", CatCafe.Localization.LocalizationManager.Tr("btn_send_gift", "Tặng Quà"), UIDesignTokens.Primary, new Vector2(78f, 42f), UIDesignTokens.FontCaption);
+            giftBtn.onClick.AddListener(() =>
             {
                 GiftManager.Instance?.SendGift(friend, "treat", 5, CatCafe.Localization.LocalizationManager.Tr("gift_default_note", "Tặng bằng hữu hộp cá ngừ cho mèo!"), null);
             });
@@ -233,7 +229,7 @@ namespace CatCafe.Social
 
             FriendManager.Instance?.AddFriendByCode(code, (success, msg) =>
             {
-                ToastManager.Instance?.ShowToast(msg, success ? "": "");
+                ToastManager.Instance?.ShowToast(msg, "", success ? UIDesignTokens.Success : UIDesignTokens.Warning);
                 if (success)
                 {
                     addFriendInput.text = "";
@@ -247,7 +243,7 @@ namespace CatCafe.Social
             if (FriendManager.Instance != null)
             {
                 GUIUtility.systemCopyBuffer = FriendManager.Instance.myFriendCode;
-                ToastManager.Instance?.ShowToast($"Đã sao chép mã {FriendManager.Instance.myFriendCode} vào bộ nhớ tạm!", "", Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã sao chép mã {FriendManager.Instance.myFriendCode} vào bộ nhớ tạm!", "", UIDesignTokens.Secondary);
             }
         }
         #endregion
@@ -273,29 +269,23 @@ namespace CatCafe.Social
             GameObject item = new GameObject("ChatMsg");
             item.transform.SetParent(parent, false);
 
-            var rt = item.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(560, 48);
+            RectTransform rt = item.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(560f, 48f);
 
-            var bg = item.AddComponent<Image>();
-            bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image bg = item.AddComponent<Image>();
+            bg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(bg, 12);
+            UIDesignTokens.ApplyBorder(item, UIDesignTokens.Border, 1f);
 
-            var txtObj = new GameObject("Text");
-            txtObj.transform.SetParent(item.transform, false);
-            var txtRt = txtObj.AddComponent<RectTransform>();
+            string colorName = (msg.senderId == "system") ? "#FFD966" : "#80D8FF";
+            string formatted = $"<color={colorName}><b>[{msg.senderName}]</b></color> <color=#D8C3AE>({msg.FormattedTime}):</color> {msg.content}";
+
+            TextMeshProUGUI txt = UIModalBuilder.CreateTMPText(item.transform, "Text", formatted, UIDesignTokens.FontBody, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            RectTransform txtRt = txt.GetComponent<RectTransform>();
             txtRt.anchorMin = Vector2.zero;
             txtRt.anchorMax = Vector2.one;
-            txtRt.offsetMin = new Vector2(12, 4);
-            txtRt.offsetMax = new Vector2(-12, -4);
-
-            var txt = txtObj.AddComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (txt.font == null) txt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            txt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            txt.color = Color.white;
-            txt.alignment = TextAnchor.MiddleLeft;
-
-            string colorName = (msg.senderId == "system") ? "#FFD54F": "#80D8FF";
-            txt.text = $"<color={colorName}><b>[{msg.senderName}]</b></color> <color=#9E9E9E>({msg.FormattedTime}):</color> {msg.content}";
+            txtRt.offsetMin = new Vector2(12f, 4f);
+            txtRt.offsetMax = new Vector2(-12f, -4f);
         }
 
         private void OnSendChatClicked()
@@ -326,42 +316,35 @@ namespace CatCafe.Social
 
         private void CreateMailCard(GiftItem gift, Transform parent)
         {
-            GameObject card = new GameObject("MailCard_"+ gift.giftId);
+            GameObject card = new GameObject("MailCard_" + gift.giftId);
             card.transform.SetParent(parent, false);
 
-            var rt = card.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(560, 64);
+            RectTransform rt = card.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(560f, 64f);
 
-            var bg = card.AddComponent<Image>();
-            bg.color = gift.isClaimed ? CatCafe.UI.UIDesignTokens.Surface : CatCafe.UI.UIDesignTokens.SurfaceCard;
+            Image bg = card.AddComponent<Image>();
+            bg.color = gift.isClaimed ? UIDesignTokens.Surface : UIDesignTokens.SurfaceCard;
+            UIRoundedSpriteHelper.ApplyRounded(bg, 14);
+            UIDesignTokens.ApplyBorder(card, UIDesignTokens.Border, 1f);
 
-            var hlg = card.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 6, 6);
-            hlg.spacing = 10;
+            hlg.spacing = 10f;
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            // Info
-            GameObject infoObj = new GameObject("Info");
-            infoObj.transform.SetParent(card.transform, false);
-            var infoRt = infoObj.AddComponent<RectTransform>();
-            infoRt.sizeDelta = new Vector2(380, 48);
-            var infoTxt = infoObj.AddComponent<Text>();
-            infoTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (infoTxt.font == null) infoTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            infoTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            infoTxt.color = Color.white;
-            infoTxt.alignment = TextAnchor.MiddleLeft;
+            string status = gift.isClaimed ? "<color=#D8C3AE>[Đã nhận]</color>" : "<color=#FFD966>[Chưa nhận]</color>";
+            string body = $"<b>Từ {gift.senderName}:</b> {gift.message}\n{status} Thưởng: +{gift.amount} {gift.giftType}";
 
-            string status = gift.isClaimed ? "<color=#9E9E9E>[Đã nhận]</color>": "<color=#FFD54F>[Chưa nhận]</color>";
-            infoTxt.text = $"<b>Từ {gift.senderName}:</b> {gift.message}\n{status} Thưởng: +{gift.amount} {gift.giftType}";
+            TextMeshProUGUI infoTxt = UIModalBuilder.CreateTMPText(card.transform, "Info", body, UIDesignTokens.FontBody, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            infoTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(380f, 48f);
 
             // Button
             if (!gift.isClaimed)
             {
-                GameObject claimBtnObj = CreateButton(card.transform, "Nhận ", CatCafe.UI.UIDesignTokens.Success, 100, 40);
-                claimBtnObj.GetComponent<Button>().onClick.AddListener(() =>
+                Button claimBtn = UIModalBuilder.CreateButton(card.transform, "Btn_Claim", "Nhận", UIDesignTokens.Success, new Vector2(100f, 40f), UIDesignTokens.FontBody);
+                claimBtn.onClick.AddListener(() =>
                 {
                     GiftManager.Instance?.ClaimGift(gift);
                     RefreshMailboxTab();
@@ -369,17 +352,8 @@ namespace CatCafe.Social
             }
             else
             {
-                GameObject claimedLabel = new GameObject("ClaimedLbl");
-                claimedLabel.transform.SetParent(card.transform, false);
-                var lblRt = claimedLabel.AddComponent<RectTransform>();
-                lblRt.sizeDelta = new Vector2(100, 40);
-                var lblTxt = claimedLabel.AddComponent<Text>();
-                lblTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                if (lblTxt.font == null) lblTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-                lblTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontCaption;
-                lblTxt.color = Color.gray;
-                lblTxt.alignment = TextAnchor.MiddleCenter;
-                lblTxt.text = "Đã nhận ";
+                TextMeshProUGUI lblTxt = UIModalBuilder.CreateTMPText(card.transform, "ClaimedLbl", "Đã nhận", UIDesignTokens.FontCaption, UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
+                lblTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(100f, 40f);
             }
         }
         #endregion

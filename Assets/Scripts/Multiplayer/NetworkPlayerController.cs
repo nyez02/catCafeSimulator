@@ -355,6 +355,7 @@ namespace CatCafe.Multiplayer
             _remoteBillboard.isRemoteDriven = true;
             _remoteBillboard.BuildBillboardRig();
             _remoteBillboard.SetOutfitAccent(GetPartnerTintColor(OwnerClientId));
+            BuildRemoteContactShadow();
 
             GameObject npObj = new GameObject("Coop_Nameplate");
             npObj.transform.SetParent(transform, false);
@@ -362,9 +363,31 @@ namespace CatCafe.Multiplayer
             _nameplateText = npObj.AddComponent<TextMeshPro>();
             _nameplateText.fontSize = 3.0f;
             _nameplateText.alignment = TextAlignmentOptions.Center;
-            _nameplateText.color = new Color(1f, 0.96f, 0.86f);
-            _nameplateText.outlineWidth = 0.22f;
-            _nameplateText.outlineColor = new Color(0.18f, 0.10f, 0.06f, 0.95f);
+            _nameplateText.color = new Color(1f, 0.96f, 0.88f);
+            _nameplateText.outlineWidth = 0.24f;
+            _nameplateText.outlineColor = new Color(0.16f, 0.09f, 0.05f, 0.96f);
+        }
+
+        private void BuildRemoteContactShadow()
+        {
+            if (transform.Find("Coop_ContactShadow") != null) return;
+            GameObject shadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            shadow.name = "Coop_ContactShadow";
+            Destroy(shadow.GetComponent<Collider>());
+            shadow.transform.SetParent(transform, false);
+            shadow.transform.localPosition = new Vector3(0f, 0.015f, 0f);
+            shadow.transform.localScale = new Vector3(0.92f, 0.006f, 0.92f);
+
+            Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            if (sh != null)
+            {
+                Material shadowMat = new Material(sh) { name = "Coop_ContactShadow_Mat" };
+                Color tint = new Color(0.16f, 0.10f, 0.07f, 0.42f);
+                if (shadowMat.HasProperty("_BaseColor")) shadowMat.SetColor("_BaseColor", tint);
+                shadowMat.color = tint;
+                if (shadowMat.HasProperty("_Surface")) shadowMat.SetFloat("_Surface", 1f);
+                shadow.GetComponent<Renderer>().sharedMaterial = shadowMat;
+            }
         }
 
         private static Color GetPartnerTintColor(ulong clientId)
@@ -372,10 +395,10 @@ namespace CatCafe.Multiplayer
             int slot = (int)(clientId % 4);
             switch (slot)
             {
-                case 1: return new Color(1.0f, 0.94f, 0.96f);
-                case 2: return new Color(0.92f, 0.98f, 1.0f);
-                case 3: return new Color(0.96f, 1.0f, 0.92f);
-                default: return Color.white;
+                case 1: return new Color(1.0f, 0.93f, 0.95f); // Warm sakura cream
+                case 2: return new Color(0.93f, 0.97f, 1.0f); // Soft sky cream
+                case 3: return new Color(0.95f, 0.99f, 0.92f); // Soft matcha cream
+                default: return new Color(1.0f, 0.98f, 0.94f); // Warm ivory cream
             }
         }
 

@@ -9,6 +9,9 @@ if [ -d "/home/pnam/App/Unity/lib" ]; then
   export LD_LIBRARY_PATH="/home/pnam/App/Unity/lib:${LD_LIBRARY_PATH:-}"
 fi
 
+echo "==> [0/4] Kiểm tra Backend & đồng bộ i18next..."
+(cd "$ROOT_DIR/backend" && npm run check)
+
 echo "==> [1/4] Đồng bộ Scene & Kiểm tra Validator..."
 unity run "$ROOT_DIR" --log-file "$REPORT_DIR/release_setup.log" --no-tail -- -nographics -executeMethod CatCafeBatchSetup.ExecuteFullSceneSetup
 

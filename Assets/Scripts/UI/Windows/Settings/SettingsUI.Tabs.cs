@@ -42,7 +42,7 @@ public partial class SettingsUI
         {
             string fc = EnsureSettingsManager().GetFriendCode();
             GUIUtility.systemCopyBuffer = fc;
-            ToastManager.Instance?.ShowToast($"Đã sao chép Tín Hiệu Bằng Hữu: {fc}", "", Color.cyan);
+            ToastManager.Instance?.ShowToast($"Đã sao chép Tín Hiệu Bằng Hữu: {fc}", "", CatCafe.UI.UIDesignTokens.Secondary);
         });
 
         // Room Code Row
@@ -51,12 +51,12 @@ public partial class SettingsUI
             string rc = EnsureSettingsManager().GetRoomCode();
             if (string.IsNullOrEmpty(rc))
             {
-                ToastManager.Instance?.ShowToast("Bạn chưa tham gia phòng Bằng Hữu Từ Xa.", "[i]");
+                ToastManager.Instance?.ShowToast("Bạn chưa tham gia phòng Bằng Hữu Từ Xa.", "", CatCafe.UI.UIDesignTokens.Warning);
             }
             else
             {
                 GUIUtility.systemCopyBuffer = rc;
-                ToastManager.Instance?.ShowToast($"Đã sao chép Mật Lệnh Quán: {rc}", "", Color.cyan);
+                ToastManager.Instance?.ShowToast($"Đã sao chép Mật Lệnh Quán: {rc}", "", CatCafe.UI.UIDesignTokens.Secondary);
             }
         });
 
@@ -242,17 +242,19 @@ public partial class SettingsUI
         EnsureSettingsManager().ResetToDefaults();
         RefreshAllValues();
         SoundManager.Instance?.PlayClick();
-        ToastManager.Instance?.ShowToast("Đã khôi phục toàn bộ cài đặt về mặc định!", "[OK]");
+        ToastManager.Instance?.ShowToast("Đã khôi phục toàn bộ cài đặt về mặc định!", "", CatCafe.UI.UIDesignTokens.Success);
     }
 
     // --- UI Row Builders ---
 
     private Slider CreateSliderWithMuteRow(Transform parent, string label, out TextMeshProUGUI valueTmp, out Button muteBtn)
     {
-        GameObject row = new GameObject("AudioRow_"+ label);
+        GameObject row = new GameObject("AudioRow_" + label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 54f);
-        row.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        Image rowBg = row.AddComponent<Image>();
+        rowBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(rowBg, 12);
 
         HorizontalLayoutGroup hlg = row.AddComponent<HorizontalLayoutGroup>();
         hlg.padding = new RectOffset(14, 14, 6, 6);
@@ -261,7 +263,7 @@ public partial class SettingsUI
         hlg.childControlWidth = false;
         hlg.childControlHeight = true;
 
-        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(220f, 40f);
 
         Slider slider = BuildSliderObject(row.transform, 270f, 0f, 1f);
@@ -269,16 +271,18 @@ public partial class SettingsUI
         valueTmp = UIModalBuilder.CreateTMPText(row.transform, "Value", "100%", 14f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.MidlineRight);
         valueTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(54f, 40f);
 
-        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", "", CatCafe.UI.UIDesignTokens.Success, new Vector2(76f, 36f), 14f);
+        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", "Bật", CatCafe.UI.UIDesignTokens.Success, new Vector2(76f, 36f), 14f);
         return slider;
     }
 
     private Slider CreateSimpleSliderRow(Transform parent, string label, float min, float max, out TextMeshProUGUI valueTmp)
     {
-        GameObject row = new GameObject("CtrlRow_"+ label);
+        GameObject row = new GameObject("CtrlRow_" + label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 50f);
-        row.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        Image rowBg = row.AddComponent<Image>();
+        rowBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(rowBg, 12);
 
         HorizontalLayoutGroup hlg = row.AddComponent<HorizontalLayoutGroup>();
         hlg.padding = new RectOffset(14, 14, 6, 6);
@@ -346,10 +350,12 @@ public partial class SettingsUI
 
     private static Button CreateOptionButtonRow(Transform parent, string label, string btnLabel, Color btnColor)
     {
-        GameObject row = new GameObject("OptionRow_"+ label);
+        GameObject row = new GameObject("OptionRow_" + label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 52f);
-        row.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        Image rowBg = row.AddComponent<Image>();
+        rowBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(rowBg, 12);
 
         HorizontalLayoutGroup hlg = row.AddComponent<HorizontalLayoutGroup>();
         hlg.padding = new RectOffset(14, 14, 6, 6);
@@ -358,7 +364,7 @@ public partial class SettingsUI
         hlg.childControlWidth = false;
         hlg.childControlHeight = true;
 
-        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(430f, 40f);
 
         return UIModalBuilder.CreateButton(row.transform, "ActionBtn", btnLabel, btnColor, new Vector2(240f, 38f), 14f);
@@ -366,10 +372,12 @@ public partial class SettingsUI
 
     private static TextMeshProUGUI CreateCopyCodeRow(Transform parent, string label, string defaultVal, System.Action onCopy)
     {
-        GameObject row = new GameObject("CodeRow_"+ label);
+        GameObject row = new GameObject("CodeRow_" + label);
         row.transform.SetParent(parent, false);
         row.AddComponent<RectTransform>().sizeDelta = new Vector2(0f, 50f);
-        row.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        Image rowBg = row.AddComponent<Image>();
+        rowBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(rowBg, 12);
 
         HorizontalLayoutGroup hlg = row.AddComponent<HorizontalLayoutGroup>();
         hlg.padding = new RectOffset(14, 14, 6, 6);
@@ -378,7 +386,7 @@ public partial class SettingsUI
         hlg.childControlWidth = false;
         hlg.childControlHeight = true;
 
-        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(250f, 38f);
 
         TextMeshProUGUI valTmp = UIModalBuilder.CreateTMPText(row.transform, "CodeValue", defaultVal, 15f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.MidlineLeft);
@@ -395,7 +403,10 @@ public partial class SettingsUI
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
         go.AddComponent<RectTransform>().sizeDelta = size;
-        go.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.Surface;
+        Image inBg = go.AddComponent<Image>();
+        inBg.color = CatCafe.UI.UIDesignTokens.SurfaceInput;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(inBg, 12);
+        CatCafe.UI.UIDesignTokens.ApplyBorder(go, CatCafe.UI.UIDesignTokens.Border, 1.2f);
 
         GameObject textArea = new GameObject("TextArea");
         textArea.transform.SetParent(go.transform, false);

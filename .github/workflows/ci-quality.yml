@@ -11,14 +11,30 @@ permissions:
   contents: read
 
 jobs:
-  static-quality-checks:
-    name: C# & Project Integrity Check
+  backend-and-i18n-checks:
+    name: Backend Logic & i18next Parity Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate JSON and Unity assembly definitions
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify i18next parity & run backend unit/HTTP tests
+        working-directory: backend
+        run: npm run check
+
+  static-quality-checks:
+    name: C#, Shaders & Project Integrity Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON, i18n, Data & Unity assembly definitions
         run: |
           python3 - <<'PY'
           import glob, json
@@ -26,6 +42,11 @@ jobs:
           json_files = [
               "Packages/manifest.json",
               "Packages/packages-lock.json",
+              "firebase/database.rules.json",
+              "Assets/Resources/backend-config.json",
+              *sorted(glob.glob("Assets/Resources/Localization/*.json")),
+              *sorted(glob.glob("Assets/Resources/Data/*.json")),
+              *sorted(glob.glob("Assets/Resources/UI/*.json")),
               *sorted(glob.glob("Assets/Tests/**/*.asmdef", recursive=True)),
               *sorted(glob.glob("Assets/Firebase/**/*.asmdef", recursive=True)),
           ]
@@ -35,7 +56,7 @@ jobs:
           print(f"Validated {len(json_files)} JSON/asmdef files successfully.")
           PY
 
-      - name: Verify C# scripts, meta pairs, and TODO guard
+      - name: Verify C# scripts, <500-line limit, meta pairs, URP shaders & TODO guard
         run: |
           python3 - <<'PY'
           import glob, os, re
@@ -53,6 +74,9 @@ jobs:
                   errors.append(f"Missing Unity .meta file: {f}.meta")
               with open(f, "r", encoding="utf-8") as fp:
                   src = fp.read()
+              line_count = len(src.splitlines())
+              if f.startswith("Assets/Scripts/") and line_count >= 500:
+                  errors.append(f"File exceeds 500-line architecture cap ({line_count}): {f}")
               cleaned = token_re.sub(
                   lambda m: " " if m.group(0).startswith(("//", "/*")) else '""',
                   src,
@@ -64,11 +88,20 @@ jobs:
               if "TODO" in src:
                   errors.append(f"Found unresolved TODO in {f}")
 
+          for sh in sorted(glob.glob("Assets/Shaders/*.shader")):
+              with open(sh, "r", encoding="utf-8") as fp:
+                  sh_src = fp.read()
+              if "Packages/unity.render-pipelines.universal" in sh_src:
+                  errors.append(f"Broken URP shader include (missing 'com.'): {sh}")
+
+          if os.path.exists("Assets/Scripts/graphify-out"):
+              errors.append("Forbidden graphify-out directory inside Assets/Scripts/")
+
           if errors:
               for e in errors:
                   print("ERROR:", e)
               raise SystemExit(1)
-          print(f"Verified {len(cs_files)} C# files and .meta pairs cleanly.")
+          print(f"Verified {len(cs_files)} C# files, .meta pairs, <500-line cap & URP shaders cleanly.")
           PY
 
       - name: Check trailing whitespace on code & docs
@@ -82,6 +115,10 @@ jobs:
           done
           if find Assets -iname "*google-services*.json" -o -iname "*.ulf" | grep -q .; then
             echo "ERROR: Secret credential or Unity license file found in Assets!"
+            exit 1
+          fi
+          if git ls-files --error-unmatch Assets/Resources/firebase-web-config.json >/dev/null 2>&1; then
+            echo "ERROR: Live Assets/Resources/firebase-web-config.json must never be tracked in git!"
             exit 1
           fi
           echo "Community Standards & secret hygiene checks passed."

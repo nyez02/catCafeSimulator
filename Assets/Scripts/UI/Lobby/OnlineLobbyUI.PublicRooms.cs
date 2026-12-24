@@ -23,7 +23,7 @@ namespace CatCafe.UI
 
         private void BuildPublicRoomsSection(Transform dialogParent)
         {
-            GameObject sectionCard = CreateRoundedCard(dialogParent, "PublicRoomsSection", new Vector2(756f, 198f), ColorCreamCard, 20);
+            GameObject sectionCard = CreateRoundedCard(dialogParent, "PublicRoomsSection", new Vector2(756f, 198f), ColorGlassCard, 20);
             publicRoomsSectionRoot = sectionCard;
             RectTransform scRt = sectionCard.GetComponent<RectTransform>();
             scRt.anchorMin = new Vector2(0.5f, 1f);
@@ -37,7 +37,7 @@ namespace CatCafe.UI
                 "PublicRoomsHeader",
                 LocalizationManager.Tr("public_rooms_title", "Các Quán Đang Mở Cửa"),
                 UIDesignTokens.FontHeading,
-                ColorEspresso,
+                ColorGoldAccent,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft);
             headerTxt.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -50,8 +50,8 @@ namespace CatCafe.UI
                 sectionCard.transform,
                 "RefreshPublicRoomsBtn",
                 LocalizationManager.Tr("btn_refresh", "Làm Mới"),
-                ColorEspresso,
-                ColorCream,
+                UIDesignTokens.Neutral,
+                ColorTextCream,
                 new Vector2(116f, 30f),
                 UIDesignTokens.FontCaption);
             RectTransform rbRt = refreshPublicRoomsBtn.GetComponent<RectTransform>();
@@ -110,7 +110,7 @@ namespace CatCafe.UI
                 "PublicRoomsEmptyTxt",
                 LocalizationManager.Tr("public_rooms_empty", "Hiện chưa có tiểu quán công khai nào. Hãy là người đầu tiên khai quán đón bằng hữu!"),
                 UIDesignTokens.FontCaption,
-                ColorEspressoSoft,
+                ColorTextMuted,
                 FontStyles.Italic,
                 TextAlignmentOptions.Center);
             publicRoomsEmptyLabel.rectTransform.anchorMin = Vector2.zero;
@@ -180,7 +180,7 @@ namespace CatCafe.UI
         {
             if (room == null) return;
 
-            GameObject row = CreateRoundedCard(publicRoomsListContent, $"PublicRoom_{room.roomId}", new Vector2(720f, 54f), ColorCream, 16);
+            GameObject row = CreateRoundedCard(publicRoomsListContent, $"PublicRoom_{room.roomId}", new Vector2(720f, 54f), ColorGlassCardInner, 16);
             LayoutElement le = row.AddComponent<LayoutElement>();
             le.preferredHeight = 54f;
 
@@ -191,8 +191,8 @@ namespace CatCafe.UI
                 ? LocalizationManager.Tr("branch_1_name", "Tiểu Quán Trà Cổ Điển")
                 : room.branchDisplayName;
 
-            string summary = $"<b>{room.hostName}</b> • {branchLabel}\n<size=84%>{room.playerCount}/{room.maxPlayers} • {eventLabel}</size>";
-            TextMeshProUGUI infoTxt = UIModalBuilder.CreateText(row.transform, "RoomInfo", summary, UIDesignTokens.FontCaption, ColorEspresso, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+            string summary = $"<color=#FFD966><b>{room.hostName}</b></color> • {branchLabel}\n<size=84%><color=#D8C3AE>{room.playerCount}/{room.maxPlayers} • {eventLabel}</color></size>";
+            TextMeshProUGUI infoTxt = UIModalBuilder.CreateText(row.transform, "RoomInfo", summary, UIDesignTokens.FontCaption, ColorTextCream, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
             infoTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
             infoTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
             infoTxt.rectTransform.offsetMin = new Vector2(14f, 4f);
@@ -202,8 +202,8 @@ namespace CatCafe.UI
                 row.transform,
                 "VisitRoomBtn",
                 LocalizationManager.Tr("btn_visit_now", "Ghé Thăm"),
-                ColorMatcha,
-                Color.white,
+                ColorSageCta,
+                ColorTextCream,
                 new Vector2(114f, 36f),
                 UIDesignTokens.FontCaption);
             RectTransform vRt = visitBtn.GetComponent<RectTransform>();

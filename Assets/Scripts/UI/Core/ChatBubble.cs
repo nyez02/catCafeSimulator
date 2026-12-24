@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace CatCafe.Social
     {
         private Transform targetTransform;
         private Vector3 offset = new Vector3(0, 2.2f, 0);
-        private Text messageText;
+        private TextMeshProUGUI messageText;
         private CanvasGroup canvasGroup;
         private float lifeTimer = 3.5f;
         private float popTimer = 0f;
@@ -57,23 +58,33 @@ namespace CatCafe.Social
             bgRt.sizeDelta = Vector2.zero;
 
             Image bgImg = bgObj.AddComponent<Image>();
-            bgImg.color = CatCafe.UI.UIDesignTokens.Surface; // Dark glassmorphism
+            bgImg.color = CatCafe.UI.UIDesignTokens.Surface;
+            CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(bgImg);
+            bgImg.raycastTarget = false;
 
-            // Text
+            Shadow shadow = bgObj.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.48f);
+            shadow.effectDistance = new Vector2(0f, -4f);
+            CatCafe.UI.UIDesignTokens.ApplyBorder(bgObj, CatCafe.UI.UIDesignTokens.Border, 1f);
+
+            // Text (TextMeshProUGUI for crisp Vietnamese diacritics)
             GameObject txtObj = new GameObject("Bubble_Text");
             txtObj.transform.SetParent(bgObj.transform, false);
             RectTransform txtRt = txtObj.AddComponent<RectTransform>();
             txtRt.anchorMin = Vector2.zero;
             txtRt.anchorMax = Vector2.one;
-            txtRt.offsetMin = new Vector2(10, 6);
-            txtRt.offsetMax = new Vector2(-10, -6);
+            txtRt.offsetMin = new Vector2(14f, 6f);
+            txtRt.offsetMax = new Vector2(-14f, -6f);
 
-            messageText = txtObj.AddComponent<Text>();
-            messageText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (messageText.font == null) messageText.font = Font.CreateDynamicFontFromOSFont("Arial", 16);
-            messageText.fontSize = (int)CatCafe.UI.UIDesignTokens.FontHeading;
-            messageText.color = Color.white;
-            messageText.alignment = TextAnchor.MiddleCenter;
+            messageText = txtObj.AddComponent<TextMeshProUGUI>();
+            messageText.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
+            messageText.enableAutoSizing = true;
+            messageText.fontSizeMin = 12f;
+            messageText.fontSizeMax = CatCafe.UI.UIDesignTokens.FontHeading;
+            messageText.fontStyle = FontStyles.Bold;
+            messageText.color = CatCafe.UI.UIDesignTokens.TextPrimary;
+            messageText.alignment = TextAlignmentOptions.Center;
+            messageText.raycastTarget = false;
 
             SetMessage(msg);
         }

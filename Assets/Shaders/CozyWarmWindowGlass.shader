@@ -22,7 +22,9 @@ Shader "CatCafe/CozyWarmWindowGlass"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
             {
@@ -35,6 +37,7 @@ Shader "CatCafe/CozyWarmWindowGlass"
                 float4 positionHCS : SV_POSITION;
                 float3 normalWS    : TEXCOORD0;
                 float3 viewDirWS   : TEXCOORD1;
+                half   fogFactor   : TEXCOORD2;
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -51,6 +54,7 @@ Shader "CatCafe/CozyWarmWindowGlass"
                 OUT.positionHCS = TransformWorldToHClip(posWS);
                 OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.viewDirWS = GetWorldSpaceViewDir(posWS);
+                OUT.fogFactor = ComputeFogFactor(OUT.positionHCS.z);
                 return OUT;
             }
 
@@ -61,12 +65,14 @@ Shader "CatCafe/CozyWarmWindowGlass"
                 half ndotv = saturate(dot(N, V));
                 half fresnel = pow(1.0h - ndotv, _RimPower);
 
-                // Soft warm sun glint along diagonal window plane
-                half3 sunDir = normalize(half3(0.45h, 0.72h, -0.52h));
+                // Scene-driven main light glint across window glass
+                Light mainLight = GetMainLight();
+                half3 sunDir = normalize(mainLight.direction);
                 half3 H = normalize(sunDir + V);
                 half spec = pow(saturate(dot(N, H)), 24.0h) * _GlossStrength;
 
-                half3 col = lerp(_BaseColor.rgb, _RimColor.rgb, fresnel) + _RimColor.rgb * spec;
+                half3 col = lerp(_BaseColor.rgb, _RimColor.rgb, fresnel) + (_RimColor.rgb * mainLight.color) * spec;
+                col = MixFog(col, IN.fogFactor);
                 half alpha = saturate(_BaseColor.a + fresnel * _RimColor.a * 0.55h + spec * 0.35h);
                 return half4(col, alpha);
             }

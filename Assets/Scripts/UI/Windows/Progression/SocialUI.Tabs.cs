@@ -1,9 +1,9 @@
 using CatCafe.Core;
+using CatCafe.UI;
 using System;
-using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using CatCafe.Social;
 
 namespace CatCafe.Social
 {
@@ -30,42 +30,41 @@ namespace CatCafe.Social
             GameObject card = new GameObject("CoopQuestCard");
             card.transform.SetParent(parent, false);
 
-            var rt = card.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(560, 66);
+            RectTransform rt = card.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(560f, 66f);
 
-            var bg = card.AddComponent<Image>();
-            bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image bg = card.AddComponent<Image>();
+            bg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(bg, 14);
+            UIDesignTokens.ApplyBorder(card, UIDesignTokens.Border, 1f);
 
-            var hlg = card.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(16, 16, 6, 6);
-            hlg.spacing = 10;
+            hlg.spacing = 10f;
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            // Info
-            GameObject infoObj = new GameObject("Info");
-            infoObj.transform.SetParent(card.transform, false);
-            var infoRt = infoObj.AddComponent<RectTransform>();
-            infoRt.sizeDelta = new Vector2(380, 50);
-            var infoTxt = infoObj.AddComponent<Text>();
-            infoTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (infoTxt.font == null) infoTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            infoTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            infoTxt.color = Color.white;
-            infoTxt.alignment = TextAnchor.MiddleLeft;
-
             float pct = Mathf.Clamp01((float)cur / target) * 100f;
-            infoTxt.text = $"<b>{title}</b>\nTiến độ: <color=#64B5F6>{cur}/{target} ({pct:F0}%)</color> | Thưởng: <color=#FFD54F>+{rewardGems} </color> & <color=#81C784>+${rewardMoney}</color>";
+            string info = $"<b>{title}</b>\nTiến độ: <color=#8CE8B8>{cur}/{target} ({pct:F0}%)</color> | Thưởng: <color=#FFD966>+{rewardGems} Ngọc Trảo</color> & <color=#81C784>+${rewardMoney:0}</color>";
 
-            // Button
+            TextMeshProUGUI infoTxt = UIModalBuilder.CreateTMPText(card.transform, "Info", info, UIDesignTokens.FontBody, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            infoTxt.GetComponent<RectTransform>().sizeDelta = new Vector2(380f, 50f);
+
             bool canClaim = cur >= target;
-            GameObject btnObj = CreateButton(card.transform, canClaim ? "Nhận ": "Chưa xong", canClaim ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Neutral, 100, 40);
+            Button btn = UIModalBuilder.CreateButton(
+                card.transform,
+                canClaim ? "Btn_ClaimCoop" : "Btn_PendingCoop",
+                canClaim ? "Nhận" : "Chưa xong",
+                canClaim ? UIDesignTokens.Success : UIDesignTokens.Neutral,
+                new Vector2(100f, 40f),
+                UIDesignTokens.FontBody);
+            btn.interactable = canClaim;
             if (canClaim)
             {
-                btnObj.GetComponent<Button>().onClick.AddListener(() =>
+                btn.onClick.AddListener(() =>
                 {
-                    ToastManager.Instance?.ShowToast($"Đã nhận thưởng đồng đội: +{rewardGems} !", "", Color.green);
+                    ToastManager.Instance?.ShowToast($"Đã nhận thưởng đồng đội: +{rewardGems} Ngọc Trảo!", "", UIDesignTokens.Success);
                     GameManager.Instance?.AddGems(rewardGems);
                     MoneyManager.Instance?.AddMoney(rewardMoney);
                 });
@@ -85,67 +84,69 @@ namespace CatCafe.Social
             rootRt.anchorMax = Vector2.one;
             rootRt.sizeDelta = Vector2.zero;
 
-            // Modal Dim Background
-            var dimBg = windowRoot.AddComponent<Image>();
-            dimBg.color = CatCafe.UI.UIDesignTokens.Backdrop;
+            Image dimBg = windowRoot.AddComponent<Image>();
+            dimBg.color = UIDesignTokens.Backdrop;
 
-            // Center Panel
+            // Center Panel (Cozy Espresso Rounded Card)
             GameObject panelObj = new GameObject("Center_Dialog");
             panelObj.transform.SetParent(windowRoot.transform, false);
             RectTransform panelRt = panelObj.AddComponent<RectTransform>();
             panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-            panelRt.sizeDelta = new Vector2(640, 520);
+            panelRt.sizeDelta = new Vector2(640f, 540f);
 
-            var panelBg = panelObj.AddComponent<Image>();
-            panelBg.color = CatCafe.UI.UIDesignTokens.Surface;
+            Image panelBg = panelObj.AddComponent<Image>();
+            panelBg.color = UIDesignTokens.Surface;
+            UIRoundedSpriteHelper.ApplyRounded(panelBg, 24);
+            UIDesignTokens.ApplyBorder(panelObj, UIDesignTokens.Border, 2f);
+            Shadow panelShadow = panelObj.AddComponent<Shadow>();
+            panelShadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.55f);
+            panelShadow.effectDistance = new Vector2(0f, -8f);
 
             // Title Bar
-            GameObject titleObj = new GameObject("TitleBar");
-            titleObj.transform.SetParent(panelObj.transform, false);
-            RectTransform titleRt = titleObj.AddComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0, 1);
-            titleRt.anchorMax = new Vector2(1, 1);
-            titleRt.pivot = new Vector2(0.5f, 1);
+            TextMeshProUGUI titleTxt = UIModalBuilder.CreateText(
+                panelObj.transform,
+                "TitleBar",
+                "HỘI QUÁN BẠN BÈ & TRÒ CHUYỆN",
+                UIDesignTokens.FontHeading,
+                UIDesignTokens.TextGold,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center);
+            RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0f, 1f);
+            titleRt.anchorMax = new Vector2(1f, 1f);
+            titleRt.pivot = new Vector2(0.5f, 1f);
             titleRt.anchoredPosition = Vector2.zero;
-            titleRt.sizeDelta = new Vector2(0, 55);
-
-            var titleTxt = titleObj.AddComponent<Text>();
-            titleTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (titleTxt.font == null) titleTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 18);
-            titleTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontHeading;
-            titleTxt.color = CatCafe.UI.UIDesignTokens.TextGold;
-            titleTxt.alignment = TextAnchor.MiddleCenter;
-            titleTxt.text = "HỘI QUÁN BẠN BÈ & TRÒ CHUYỆN ";
+            titleRt.sizeDelta = new Vector2(-112f, 56f);
 
             // Close Button
-            GameObject closeObj = CreateButton(panelObj.transform, "", CatCafe.UI.UIDesignTokens.Danger, 44, 44);
-            RectTransform closeRt = closeObj.GetComponent<RectTransform>();
-            closeRt.anchorMin = new Vector2(1, 1);
-            closeRt.anchorMax = new Vector2(1, 1);
-            closeRt.anchoredPosition = new Vector2(-28, -28);
-            closeBtn = closeObj.GetComponent<Button>();
+            closeBtn = UIModalBuilder.CreateButton(panelObj.transform, "CloseBtn", "X", UIDesignTokens.Danger, new Vector2(44f, 44f), UIDesignTokens.FontHeading);
+            RectTransform closeRt = closeBtn.GetComponent<RectTransform>();
+            closeRt.anchorMin = new Vector2(1f, 1f);
+            closeRt.anchorMax = new Vector2(1f, 1f);
+            closeRt.anchoredPosition = new Vector2(-28f, -28f);
             closeBtn.onClick.AddListener(CloseWindow);
 
             // Tab Bar
             GameObject tabBarObj = new GameObject("TabBar");
             tabBarObj.transform.SetParent(panelObj.transform, false);
             RectTransform tabRt = tabBarObj.AddComponent<RectTransform>();
-            tabRt.anchorMin = new Vector2(0, 1);
-            tabRt.anchorMax = new Vector2(1, 1);
-            tabRt.pivot = new Vector2(0.5f, 1);
-            tabRt.anchoredPosition = new Vector2(0, -60);
-            tabRt.sizeDelta = new Vector2(-40, 42);
+            tabRt.anchorMin = new Vector2(0f, 1f);
+            tabRt.anchorMax = new Vector2(1f, 1f);
+            tabRt.pivot = new Vector2(0.5f, 1f);
+            tabRt.anchoredPosition = new Vector2(0f, -62f);
+            tabRt.sizeDelta = new Vector2(-40f, 42f);
 
-            var tabHlg = tabBarObj.AddComponent<HorizontalLayoutGroup>();
-            tabHlg.spacing = 8;
+            HorizontalLayoutGroup tabHlg = tabBarObj.AddComponent<HorizontalLayoutGroup>();
+            tabHlg.spacing = 8f;
             tabHlg.childControlWidth = true;
             tabHlg.childControlHeight = true;
+            tabHlg.childForceExpandWidth = true;
 
-            tabFriendsBtn = CreateButton(tabBarObj.transform, "Bằng Hữu", Color.gray, 0, 42).GetComponent<Button>();
-            tabChatBtn = CreateButton(tabBarObj.transform, "Trò Chuyện Nội Quán", Color.gray, 0, 42).GetComponent<Button>();
-            tabMailboxBtn = CreateButton(tabBarObj.transform, "Hòm Thư", Color.gray, 0, 42).GetComponent<Button>();
-            tabCoopBtn = CreateButton(tabBarObj.transform, "Đồng Đội", Color.gray, 0, 42).GetComponent<Button>();
+            tabFriendsBtn = UIModalBuilder.CreateButton(tabBarObj.transform, "Tab_Friends", "Bằng Hữu", UIDesignTokens.SurfaceCard, new Vector2(120f, 42f), UIDesignTokens.FontBody);
+            tabChatBtn = UIModalBuilder.CreateButton(tabBarObj.transform, "Tab_Chat", "Trò Chuyện Nội Quán", UIDesignTokens.SurfaceCard, new Vector2(160f, 42f), UIDesignTokens.FontBody);
+            tabMailboxBtn = UIModalBuilder.CreateButton(tabBarObj.transform, "Tab_Mailbox", "Hòm Thư", UIDesignTokens.SurfaceCard, new Vector2(120f, 42f), UIDesignTokens.FontBody);
+            tabCoopBtn = UIModalBuilder.CreateButton(tabBarObj.transform, "Tab_Coop", "Đồng Đội", UIDesignTokens.SurfaceCard, new Vector2(120f, 42f), UIDesignTokens.FontBody);
 
             tabFriendsBtn.onClick.AddListener(() => SwitchTab("friends"));
             tabChatBtn.onClick.AddListener(() => SwitchTab("chat"));
@@ -158,8 +159,8 @@ namespace CatCafe.Social
             RectTransform contRt = contentContainer.AddComponent<RectTransform>();
             contRt.anchorMin = Vector2.zero;
             contRt.anchorMax = Vector2.one;
-            contRt.offsetMin = new Vector2(20, 20);
-            contRt.offsetMax = new Vector2(-20, -110);
+            contRt.offsetMin = new Vector2(20f, 20f);
+            contRt.offsetMax = new Vector2(-20f, -112f);
 
             // 1. Panel Friends
             panelFriends = CreateScrollableTabPanel(contentContainer.transform, "Panel_Friends", out friendsContent);
@@ -188,10 +189,10 @@ namespace CatCafe.Social
             prt.anchorMax = Vector2.one;
             prt.sizeDelta = Vector2.zero;
 
-            // ScrollRect
             ScrollRect sr = p.AddComponent<ScrollRect>();
             sr.horizontal = false;
             sr.vertical = true;
+            sr.scrollSensitivity = 26f;
 
             GameObject view = new GameObject("Viewport");
             view.transform.SetParent(p.transform, false);
@@ -199,24 +200,25 @@ namespace CatCafe.Social
             vrt.anchorMin = Vector2.zero;
             vrt.anchorMax = Vector2.one;
             vrt.sizeDelta = Vector2.zero;
-            view.AddComponent<Mask>().showMaskGraphic = false;
-            view.AddComponent<Image>();
+            view.AddComponent<RectMask2D>();
+            Image vImg = view.AddComponent<Image>();
+            vImg.color = new Color(0f, 0f, 0f, 0.01f);
 
             GameObject contObj = new GameObject("Content");
             contObj.transform.SetParent(view.transform, false);
             RectTransform crt = contObj.AddComponent<RectTransform>();
-            crt.anchorMin = new Vector2(0, 1);
-            crt.anchorMax = new Vector2(1, 1);
-            crt.pivot = new Vector2(0.5f, 1);
-            crt.sizeDelta = new Vector2(0, 400);
+            crt.anchorMin = new Vector2(0f, 1f);
+            crt.anchorMax = new Vector2(1f, 1f);
+            crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = new Vector2(0f, 400f);
 
-            var vlg = contObj.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup vlg = contObj.AddComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(6, 6, 6, 6);
-            vlg.spacing = 8;
+            vlg.spacing = 8f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = false;
 
-            var csf = contObj.AddComponent<ContentSizeFitter>();
+            ContentSizeFitter csf = contObj.AddComponent<ContentSizeFitter>();
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             sr.viewport = vrt;
@@ -231,59 +233,24 @@ namespace CatCafe.Social
             GameObject headerObj = new GameObject("FriendsHeader");
             headerObj.transform.SetParent(parent, false);
             headerObj.transform.SetAsFirstSibling();
-            var rt = headerObj.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(580, 48);
+            RectTransform rt = headerObj.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(580f, 48f);
 
-            var hlg = headerObj.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 8;
+            HorizontalLayoutGroup hlg = headerObj.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 8f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            // Code Text
-            GameObject codeTxtObj = new GameObject("MyCodeTxt");
-            codeTxtObj.transform.SetParent(headerObj.transform, false);
-            var codeRt = codeTxtObj.AddComponent<RectTransform>();
-            codeRt.sizeDelta = new Vector2(210, 42);
-            myCodeText = codeTxtObj.AddComponent<Text>();
-            myCodeText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (myCodeText.font == null) myCodeText.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            myCodeText.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            myCodeText.color = CatCafe.UI.UIDesignTokens.TextGold;
-            myCodeText.alignment = TextAnchor.MiddleLeft;
+            myCodeText = UIModalBuilder.CreateTMPText(headerObj.transform, "MyCodeTxt", "", UIDesignTokens.FontBody, UIDesignTokens.TextGold, TextAlignmentOptions.MidlineLeft);
+            myCodeText.GetComponent<RectTransform>().sizeDelta = new Vector2(210f, 42f);
 
-            // Copy button
-            GameObject copyObj = CreateButton(headerObj.transform, "Chép", CatCafe.UI.UIDesignTokens.Secondary, 75, 42);
-            copyCodeBtn = copyObj.GetComponent<Button>();
+            copyCodeBtn = UIModalBuilder.CreateButton(headerObj.transform, "Btn_CopyCode", "Chép", UIDesignTokens.Secondary, new Vector2(75f, 42f), UIDesignTokens.FontBody);
             copyCodeBtn.onClick.AddListener(OnCopyCodeClicked);
 
-            // Add Friend input
-            GameObject inObj = new GameObject("AddInput");
-            inObj.transform.SetParent(headerObj.transform, false);
-            var inRt = inObj.AddComponent<RectTransform>();
-            inRt.sizeDelta = new Vector2(160, 42);
-            var inBg = inObj.AddComponent<Image>();
-            inBg.color = CatCafe.UI.UIDesignTokens.SurfaceCard;
+            addFriendInput = CreateTMPInputField(headerObj.transform, "AddInput", "Nhập mã kết bạn...", new Vector2(160f, 42f));
 
-            GameObject inTxtObj = new GameObject("Text");
-            inTxtObj.transform.SetParent(inObj.transform, false);
-            var inTxtRt = inTxtObj.AddComponent<RectTransform>();
-            inTxtRt.anchorMin = Vector2.zero;
-            inTxtRt.anchorMax = Vector2.one;
-            inTxtRt.offsetMin = new Vector2(8, 2);
-            inTxtRt.offsetMax = new Vector2(-8, -2);
-            var inTxt = inTxtObj.AddComponent<Text>();
-            inTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (inTxt.font == null) inTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            inTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            inTxt.color = Color.white;
-            inTxt.alignment = TextAnchor.MiddleLeft;
-
-            addFriendInput = inObj.AddComponent<InputField>();
-            addFriendInput.textComponent = inTxt;
-
-            // Add Button
-            GameObject addObj = CreateButton(headerObj.transform, "Kết Bạn", CatCafe.UI.UIDesignTokens.Success, 100, 42);
-            addFriendBtn = addObj.GetComponent<Button>();
+            addFriendBtn = UIModalBuilder.CreateButton(headerObj.transform, "Btn_AddFriend", "Kết Bạn", UIDesignTokens.Success, new Vector2(100f, 42f), UIDesignTokens.FontBody);
             addFriendBtn.onClick.AddListener(OnAddFriendClicked);
         }
 
@@ -291,46 +258,22 @@ namespace CatCafe.Social
         {
             GameObject botObj = new GameObject("ChatControls");
             botObj.transform.SetParent(parent, false);
-            var rt = botObj.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0, 0);
-            rt.anchorMax = new Vector2(1, 0);
-            rt.pivot = new Vector2(0.5f, 0);
-            rt.anchoredPosition = new Vector2(0, -48);
-            rt.sizeDelta = new Vector2(0, 44);
+            RectTransform rt = botObj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, -48f);
+            rt.sizeDelta = new Vector2(0f, 44f);
 
-            var hlg = botObj.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 8;
+            HorizontalLayoutGroup hlg = botObj.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 8f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            // Input
-            GameObject inObj = new GameObject("ChatInput");
-            inObj.transform.SetParent(botObj.transform, false);
-            var inRt = inObj.AddComponent<RectTransform>();
-            inRt.sizeDelta = new Vector2(460, 42);
-            var inBg = inObj.AddComponent<Image>();
-            inBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            chatInputField = CreateTMPInputField(botObj.transform, "ChatInput", "Nhập tin nhắn trò chuyện...", new Vector2(460f, 42f));
 
-            GameObject inTxtObj = new GameObject("Text");
-            inTxtObj.transform.SetParent(inObj.transform, false);
-            var inTxtRt = inTxtObj.AddComponent<RectTransform>();
-            inTxtRt.anchorMin = Vector2.zero;
-            inTxtRt.anchorMax = Vector2.one;
-            inTxtRt.offsetMin = new Vector2(10, 2);
-            inTxtRt.offsetMax = new Vector2(-10, -2);
-            var inTxt = inTxtObj.AddComponent<Text>();
-            inTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (inTxt.font == null) inTxt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            inTxt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            inTxt.color = Color.white;
-            inTxt.alignment = TextAnchor.MiddleLeft;
-
-            chatInputField = inObj.AddComponent<InputField>();
-            chatInputField.textComponent = inTxt;
-
-            // Send Button
-            GameObject sendObj = CreateButton(botObj.transform, "Gửi ", CatCafe.UI.UIDesignTokens.Danger, 100, 42);
-            sendChatBtn = sendObj.GetComponent<Button>();
+            sendChatBtn = UIModalBuilder.CreateButton(botObj.transform, "Btn_SendChat", "Gửi", UIDesignTokens.Primary, new Vector2(100f, 42f), UIDesignTokens.FontBody);
             sendChatBtn.onClick.AddListener(OnSendChatClicked);
         }
 
@@ -339,16 +282,15 @@ namespace CatCafe.Social
             GameObject topObj = new GameObject("MailboxTopControls");
             topObj.transform.SetParent(parent, false);
             topObj.transform.SetAsFirstSibling();
-            var rt = topObj.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(580, 44);
+            RectTransform rt = topObj.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(580f, 44f);
 
-            var hlg = topObj.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup hlg = topObj.AddComponent<HorizontalLayoutGroup>();
             hlg.childAlignment = TextAnchor.MiddleRight;
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
-            GameObject claimAllObj = CreateButton(topObj.transform, "Nhận Tất Cả Quà", CatCafe.UI.UIDesignTokens.Success, 180, 40);
-            claimAllBtn = claimAllObj.GetComponent<Button>();
+            claimAllBtn = UIModalBuilder.CreateButton(topObj.transform, "Btn_ClaimAll", "Nhận Tất Cả Quà", UIDesignTokens.Success, new Vector2(180f, 40f), UIDesignTokens.FontBody);
             claimAllBtn.onClick.AddListener(() =>
             {
                 GiftManager.Instance?.ClaimAllGifts();
@@ -356,41 +298,45 @@ namespace CatCafe.Social
             });
         }
 
-        private GameObject CreateButton(Transform parent, string label, Color color, float width, float height)
+        private static TMP_InputField CreateTMPInputField(Transform parent, string name, string placeholderText, Vector2 size)
         {
-            GameObject btnObj = new GameObject("Btn_"+ label);
-            btnObj.transform.SetParent(parent, false);
+            GameObject inObj = new GameObject(name);
+            inObj.transform.SetParent(parent, false);
+            RectTransform inRt = inObj.AddComponent<RectTransform>();
+            inRt.sizeDelta = size;
 
-            var rt = btnObj.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(width, height);
+            Image inBg = inObj.AddComponent<Image>();
+            inBg.color = UIDesignTokens.SurfaceInput;
+            UIRoundedSpriteHelper.ApplyRounded(inBg, 12);
+            UIDesignTokens.ApplyBorder(inObj, UIDesignTokens.Border, 1.2f);
 
-            var img = btnObj.AddComponent<Image>();
-            img.color = color;
+            GameObject textArea = new GameObject("TextArea");
+            textArea.transform.SetParent(inObj.transform, false);
+            RectTransform taRt = textArea.AddComponent<RectTransform>();
+            taRt.anchorMin = Vector2.zero;
+            taRt.anchorMax = Vector2.one;
+            taRt.offsetMin = new Vector2(10f, 4f);
+            taRt.offsetMax = new Vector2(-10f, -4f);
+            textArea.AddComponent<RectMask2D>();
 
-            var btn = btnObj.AddComponent<Button>();
-            var colors = btn.colors;
-            colors.highlightedColor = color * 1.15f;
-            colors.pressedColor = color * 0.85f;
-            btn.colors = colors;
-            btnObj.AddComponent<UIButtonMotion>();
+            TextMeshProUGUI ph = UIModalBuilder.CreateTMPText(textArea.transform, "Placeholder", placeholderText, UIDesignTokens.FontBody, UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
+            ph.fontStyle = FontStyles.Italic;
+            RectTransform phRt = ph.GetComponent<RectTransform>();
+            phRt.anchorMin = Vector2.zero;
+            phRt.anchorMax = Vector2.one;
+            phRt.sizeDelta = Vector2.zero;
 
-            GameObject txtObj = new GameObject("Text");
-            txtObj.transform.SetParent(btnObj.transform, false);
-            var txtRt = txtObj.AddComponent<RectTransform>();
-            txtRt.anchorMin = Vector2.zero;
-            txtRt.anchorMax = Vector2.one;
-            txtRt.sizeDelta = Vector2.zero;
+            TextMeshProUGUI inTxt = UIModalBuilder.CreateTMPText(textArea.transform, "Text", "", UIDesignTokens.FontBody, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            RectTransform inTxtRt = inTxt.GetComponent<RectTransform>();
+            inTxtRt.anchorMin = Vector2.zero;
+            inTxtRt.anchorMax = Vector2.one;
+            inTxtRt.sizeDelta = Vector2.zero;
 
-            var txt = txtObj.AddComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (txt.font == null) txt.font = Font.CreateDynamicFontFromOSFont("Arial", 14);
-            txt.fontSize = (int)CatCafe.UI.UIDesignTokens.FontBody;
-            txt.fontStyle = FontStyle.Bold;
-            txt.color = Color.white;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.text = label;
-
-            return btnObj;
+            TMP_InputField input = inObj.AddComponent<TMP_InputField>();
+            input.textViewport = taRt;
+            input.textComponent = inTxt;
+            input.placeholder = ph;
+            return input;
         }
 
         private void RegisterEvents()

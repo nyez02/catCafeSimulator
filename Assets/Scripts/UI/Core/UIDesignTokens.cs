@@ -134,8 +134,13 @@ namespace CatCafe.UI
             if (target == null) return;
             Outline outline = target.GetComponent<Outline>();
             if (outline == null) outline = target.AddComponent<Outline>();
-            outline.effectColor = colorOverride ?? Border;
-            outline.effectDistance = new Vector2(width, -width);
+            Color borderColor = colorOverride ?? Border;
+            // Cap alpha and distance so Unity's 4-pass Outline stays a clean hairline rim without muddy jagged corners
+            borderColor.a = Mathf.Min(borderColor.a, 0.32f);
+            float clampedWidth = Mathf.Clamp(width, 0.75f, 1.25f);
+            outline.effectColor = borderColor;
+            outline.effectDistance = new Vector2(clampedWidth, -clampedWidth);
+            outline.useGraphicAlpha = true;
         }
 
         /// <summary>

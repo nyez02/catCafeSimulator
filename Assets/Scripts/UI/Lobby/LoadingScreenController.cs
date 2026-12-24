@@ -259,24 +259,98 @@ public class LoadingScreenController : MonoBehaviour
         rect.offsetMax = Vector2.zero;
 
         var bg = panel.AddComponent<UnityEngine.UI.Image>();
-        bg.color = CatCafe.UI.UIDesignTokens.Surface;
+        bg.color = CatCafe.UI.UIDesignTokens.Backdrop;
         canvasGroup = panel.AddComponent<CanvasGroup>();
 
-        CreateOverlayText(panel.transform, "LoadingTitle",
+        // Centered Cozy Espresso rounded transition card with gold hairline border
+        GameObject card = new GameObject("LoadingCard");
+        card.transform.SetParent(panel.transform, false);
+        RectTransform cardRt = card.AddComponent<RectTransform>();
+        cardRt.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRt.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRt.pivot = new Vector2(0.5f, 0.5f);
+        cardRt.sizeDelta = new Vector2(680f, 290f);
+
+        UnityEngine.UI.Image cardBg = card.AddComponent<UnityEngine.UI.Image>();
+        cardBg.color = CatCafe.UI.UIDesignTokens.Surface;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(cardBg, 24);
+        CatCafe.UI.UIDesignTokens.ApplyBorder(card, CatCafe.UI.UIDesignTokens.Border, 2f);
+        Shadow cardShadow = card.AddComponent<Shadow>();
+        cardShadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.60f);
+        cardShadow.effectDistance = new Vector2(0f, -8f);
+
+        CreateOverlayText(card.transform, "LoadingTitle",
             LocalizationManager.Tr("app_title_upper", "MIÊU HƯƠNG TRÀ QUÁN"),
             CatCafe.UI.UIDesignTokens.FontTitle, FontStyles.Bold, CatCafe.UI.UIDesignTokens.TextGold,
-            new Vector2(0f, 100f), new Vector2(700f, 56f));
+            new Vector2(0f, 92f), new Vector2(620f, 46f));
 
-        tipText = CreateOverlayText(panel.transform, "LoadingTip", string.Empty,
-            CatCafe.UI.UIDesignTokens.FontHeading, FontStyles.Normal, Color.white,
-            new Vector2(0f, -20f), new Vector2(680f, 64f));
+        // Subtle gold divider
+        GameObject divider = new GameObject("GoldDivider");
+        divider.transform.SetParent(card.transform, false);
+        RectTransform divRt = divider.AddComponent<RectTransform>();
+        divRt.anchoredPosition = new Vector2(0f, 56f);
+        divRt.sizeDelta = new Vector2(460f, 2f);
+        UnityEngine.UI.Image divImg = divider.AddComponent<UnityEngine.UI.Image>();
+        divImg.color = CatCafe.UI.UIDesignTokens.Border;
+        divImg.raycastTarget = false;
 
-        progressText = CreateOverlayText(panel.transform, "ProgressText", string.Empty,
-            CatCafe.UI.UIDesignTokens.FontHeading, FontStyles.Normal, CatCafe.UI.UIDesignTokens.TextGold,
-            new Vector2(0f, -95f), new Vector2(520f, 40f));
+        tipText = CreateOverlayText(card.transform, "LoadingTip", string.Empty,
+            CatCafe.UI.UIDesignTokens.FontBody, FontStyles.Normal, CatCafe.UI.UIDesignTokens.TextSecondary,
+            new Vector2(0f, 6f), new Vector2(600f, 64f));
+
+        // Smooth rounded pill progress bar
+        progressBar = CreateOverlayProgressBar(card.transform, new Vector2(0f, -60f), new Vector2(540f, 18f));
+
+        progressText = CreateOverlayText(card.transform, "ProgressText", string.Empty,
+            CatCafe.UI.UIDesignTokens.FontBody, FontStyles.Bold, CatCafe.UI.UIDesignTokens.TextGold,
+            new Vector2(0f, -100f), new Vector2(520f, 36f));
 
         loadingPanel = panel;
         loadingPanel.SetActive(false);
+    }
+
+    private static Slider CreateOverlayProgressBar(Transform parent, Vector2 anchoredPos, Vector2 size)
+    {
+        GameObject trackObj = new GameObject("LoadingProgressBar");
+        trackObj.transform.SetParent(parent, false);
+        RectTransform trackRt = trackObj.AddComponent<RectTransform>();
+        trackRt.anchoredPosition = anchoredPos;
+        trackRt.sizeDelta = size;
+
+        UnityEngine.UI.Image trackImg = trackObj.AddComponent<UnityEngine.UI.Image>();
+        trackImg.color = CatCafe.UI.UIDesignTokens.SurfaceInput;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(trackImg);
+        CatCafe.UI.UIDesignTokens.ApplyBorder(trackObj, CatCafe.UI.UIDesignTokens.Border, 1.2f);
+        trackImg.raycastTarget = false;
+
+        GameObject fillArea = new GameObject("Fill Area");
+        fillArea.transform.SetParent(trackObj.transform, false);
+        RectTransform faRt = fillArea.AddComponent<RectTransform>();
+        faRt.anchorMin = Vector2.zero;
+        faRt.anchorMax = Vector2.one;
+        faRt.offsetMin = new Vector2(2f, 2f);
+        faRt.offsetMax = new Vector2(-2f, -2f);
+
+        GameObject fillObj = new GameObject("Fill");
+        fillObj.transform.SetParent(fillArea.transform, false);
+        RectTransform fillRt = fillObj.AddComponent<RectTransform>();
+        fillRt.anchorMin = Vector2.zero;
+        fillRt.anchorMax = new Vector2(0f, 1f);
+        fillRt.sizeDelta = Vector2.zero;
+
+        UnityEngine.UI.Image fillImg = fillObj.AddComponent<UnityEngine.UI.Image>();
+        fillImg.color = CatCafe.UI.UIDesignTokens.Primary;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(fillImg);
+        fillImg.raycastTarget = false;
+
+        Slider slider = trackObj.AddComponent<Slider>();
+        slider.interactable = false;
+        slider.transition = Selectable.Transition.None;
+        slider.fillRect = fillRt;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.value = 0f;
+        return slider;
     }
 
     private static TextMeshProUGUI CreateOverlayText(

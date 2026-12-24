@@ -70,28 +70,33 @@ public class ToastManager : PersistentSingleton<ToastManager>
 
             toastBackground = containerObj.AddComponent<UnityEngine.UI.Image>();
             toastBackground.color = CatCafe.UI.UIDesignTokens.Surface;
+            CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(toastBackground);
             toastBackground.raycastTarget = false;
 
             toastCanvasGroup = containerObj.AddComponent<CanvasGroup>();
             toastCanvasGroup.blocksRaycasts = false;
             toastCanvasGroup.interactable = false;
 
-            var outline = containerObj.AddComponent<Outline>();
-            outline.effectColor = CatCafe.UI.UIDesignTokens.TextGold;
-            outline.effectDistance = new Vector2(2f, -2f);
+            Shadow toastShadow = containerObj.AddComponent<Shadow>();
+            toastShadow.effectColor = new Color(0.03f, 0.01f, 0.01f, 0.45f);
+            toastShadow.effectDistance = new Vector2(0f, -4f);
+            CatCafe.UI.UIDesignTokens.ApplyBorder(containerObj, CatCafe.UI.UIDesignTokens.TextGold, 1.2f);
 
             GameObject textObj = new GameObject("ToastText");
             textObj.transform.SetParent(containerObj.transform, false);
             RectTransform textRect = textObj.AddComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(20f, 5f);
-            textRect.offsetMax = new Vector2(-20f, -5f);
+            textRect.offsetMin = new Vector2(24f, 6f);
+            textRect.offsetMax = new Vector2(-24f, -6f);
 
             toastText = textObj.AddComponent<TextMeshProUGUI>();
             toastText.alignment = TextAlignmentOptions.Center;
-            toastText.fontSize = CatCafe.UI.UIDesignTokens.FontHeading;
-            toastText.color = Color.white;
+            toastText.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
+            toastText.enableAutoSizing = true;
+            toastText.fontSizeMin = 12f;
+            toastText.fontSizeMax = CatCafe.UI.UIDesignTokens.FontHeading;
+            toastText.color = CatCafe.UI.UIDesignTokens.TextPrimary;
             toastText.fontStyle = FontStyles.Bold;
             toastText.raycastTarget = false;
 
@@ -135,7 +140,7 @@ public class ToastManager : PersistentSingleton<ToastManager>
 
             if (toastContainer != null && toastText != null)
             {
-                toastText.text = $"{data.icon} {data.message}";
+                toastText.text = string.IsNullOrWhiteSpace(data.icon) ? data.message : $"{data.icon} {data.message}";
                 if (toastBackground != null) toastBackground.color = data.bgColor;
 
                 toastContainer.SetActive(true);

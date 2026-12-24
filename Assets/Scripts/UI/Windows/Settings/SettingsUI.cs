@@ -217,20 +217,20 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         GameObject tab = CreateTabRoot(parent, 0, "Tab_Audio");
         var sm = EnsureSettingsManager();
 
-        masterSlider = CreateSliderWithMuteRow(tab.transform, "Âm Lượng Tổng (Tổng Âm)", out masterValueText, out masterMuteBtn);
+        masterSlider = CreateSliderWithMuteRow(tab.transform, "Âm Lượng Tổng", out masterValueText, out masterMuteBtn);
         masterSlider.onValueChanged.AddListener(val => { EnsureSettingsManager().SetMasterVolume(val); RefreshAllValues(); });
         masterMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetMasterMuted(!m.MasterMuted); RefreshAllValues(); });
 
-        bgmSlider = CreateSliderWithMuteRow(tab.transform, "Nhạc Nền (Nhạc Nền)", out bgmValueText, out bgmMuteBtn);
+        bgmSlider = CreateSliderWithMuteRow(tab.transform, "Nhạc Nền", out bgmValueText, out bgmMuteBtn);
         bgmSlider.onValueChanged.AddListener(OnBGMChanged);
         bgmMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetBgmMuted(!m.BgmMuted); RefreshAllValues(); });
 
-        sfxSlider = CreateSliderWithMuteRow(tab.transform, "Hiệu Ứng (Tiếng Động)", out sfxValueText, out sfxMuteBtn);
+        sfxSlider = CreateSliderWithMuteRow(tab.transform, "Hiệu Ứng Âm Thanh", out sfxValueText, out sfxMuteBtn);
         sfxSlider.onValueChanged.AddListener(OnSFXChanged);
         sfxMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetSfxMuted(!m.SfxMuted); RefreshAllValues(); });
 
         TextMeshProUGUI hint = UIModalBuilder.CreateTMPText(tab.transform, "AudioHint",
-            "Mẹo: Kéo thanh Hiệu Ứng (Tiếng Động) sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Dạ Tiệc Tinh Tú!",
+            "Mẹo: Kéo thanh Hiệu Ứng Âm Thanh sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Dạ Tiệc Tinh Tú!",
             13f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
         hint.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
     }
@@ -308,7 +308,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             string next = sm.LanguageCode == "vi"? "en": "vi";
             sm.SetLanguage(next);
             RefreshAllValues();
-            ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("sys.lang_changed", next == "en"? "Language switched to English!": "Đã chuyển sang Tiếng Việt!"), "", Color.cyan);
+            ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("sys.lang_changed", next == "en" ? "Language switched to English!" : "Đã chuyển sang Tiếng Việt!"), "", CatCafe.UI.UIDesignTokens.Secondary);
         });
 
         // Hàng nút nhanh: Hướng dẫn tân thủ & Đổi Theme UI
@@ -379,8 +379,8 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(keyBg, 14);
         CatCafe.UI.UIDesignTokens.ApplyBorder(keyCard, CatCafe.UI.UIDesignTokens.Border, 1f);
         TextMeshProUGUI keyTxt = UIModalBuilder.CreateTMPText(keyCard.transform, "KeysTxt",
-            "<b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [Shift] Chạy nhanh  •  [E] Pha/Phục vụ Trà Quán\n"+
-            "[Tab] Mở Cửa hàng  •  [B] Bản đồ 5 Chi nhánh  •  [J] Trung tâm Nhiệm vụ  •  [Chuột phải / Q-E] Xoay & [Cuộn] Zoom Camera  •  [Esc] Đóng/Tạm dừng",
+            "<b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [E] Phụng Trà  •  [Tab] Đại Sảnh  •  [M] Bản Đồ\n" +
+            "[G] Chiêu Triệu  •  [J] Nhiệm Vụ  •  [B] Biểu Cảm  •  [Q/E] Xoay Cam  •  [Esc] Đóng",
             13f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.Center);
         RectTransform ktRt = keyTxt.GetComponent<RectTransform>();
         ktRt.anchorMin = Vector2.zero;

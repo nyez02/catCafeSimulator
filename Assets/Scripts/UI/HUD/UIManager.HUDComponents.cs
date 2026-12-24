@@ -29,20 +29,28 @@ public partial class UIManager
         }
     }
 
-    private TextMeshProUGUI CreateHUDPill(Transform parent, string name, string defaultText, Color textColor)
+    private static readonly Color TranslucentEspressoPill = new Color(0.11f, 0.075f, 0.055f, 0.84f);
+
+    private TextMeshProUGUI CreateHUDPill(
+        Transform parent,
+        string name,
+        string defaultText,
+        Color textColor,
+        CatCafe.UI.UIIconKind? iconKind = null,
+        float preferredWidth = 148f)
     {
         GameObject pill = new GameObject(name);
         pill.transform.SetParent(parent, false);
 
         RectTransform rt = pill.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(140f, 44f);
+        rt.sizeDelta = new Vector2(preferredWidth, 44f);
         LayoutElement le = pill.AddComponent<LayoutElement>();
-        le.minWidth = 48f;
-        le.preferredWidth = 140f;
-        le.flexibleWidth = 1f;
+        le.minWidth = iconKind.HasValue ? 96f : 72f;
+        le.preferredWidth = preferredWidth;
+        le.flexibleWidth = 0f;
 
         Image bg = pill.AddComponent<Image>();
-        bg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        bg.color = TranslucentEspressoPill;
         CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(bg);
         CatCafe.UI.UIDesignTokens.ApplyBorder(pill, CatCafe.UI.UIDesignTokens.Border, 1f);
 
@@ -51,19 +59,72 @@ public partial class UIManager
         RectTransform trt = textObj.AddComponent<RectTransform>();
         trt.anchorMin = Vector2.zero;
         trt.anchorMax = Vector2.one;
-        trt.offsetMin = new Vector2(6f, 2f);
-        trt.offsetMax = new Vector2(-6f, -2f);
+        trt.offsetMin = new Vector2(iconKind.HasValue ? 38f : 12f, 2f);
+        trt.offsetMax = new Vector2(-12f, -2f);
 
         TextMeshProUGUI tmp = textObj.AddComponent<TextMeshProUGUI>();
         tmp.text = defaultText;
         tmp.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
         tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = 9f;
+        tmp.fontSizeMin = 12f;
         tmp.fontSizeMax = CatCafe.UI.UIDesignTokens.FontHeading;
         tmp.fontStyle = FontStyles.Bold;
         tmp.color = textColor;
-        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.alignment = iconKind.HasValue ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
+        tmp.overflowMode = TextOverflowModes.Ellipsis;
+        tmp.raycastTarget = false;
+
+        if (iconKind.HasValue)
+        {
+            EnsurePillIconBadge(pill.transform, iconKind.Value);
+        }
+
         return tmp;
+    }
+
+    private static void EnsurePillIconBadge(Transform pill, CatCafe.UI.UIIconKind iconKind)
+    {
+        if (pill == null) return;
+        Transform existing = pill.Find("IconBadge");
+        Image iconImg;
+        if (existing == null)
+        {
+            GameObject iconObj = new GameObject("IconBadge");
+            iconObj.transform.SetParent(pill, false);
+            RectTransform icRt = iconObj.AddComponent<RectTransform>();
+            icRt.anchorMin = new Vector2(0f, 0.5f);
+            icRt.anchorMax = new Vector2(0f, 0.5f);
+            icRt.pivot = new Vector2(0f, 0.5f);
+            icRt.anchoredPosition = new Vector2(10f, 0f);
+            icRt.sizeDelta = new Vector2(24f, 24f);
+            iconImg = iconObj.AddComponent<Image>();
+            iconImg.raycastTarget = false;
+        }
+        else
+        {
+            iconImg = existing.GetComponent<Image>() ?? existing.gameObject.AddComponent<Image>();
+        }
+
+        iconImg.sprite = CatCafe.UI.UIArtPackGenerator.GetIcon(iconKind);
+        iconImg.preserveAspect = true;
+        iconImg.color = Color.white;
+
+        Transform txtTr = pill.Find("Text");
+        if (txtTr != null)
+        {
+            RectTransform trt = txtTr.GetComponent<RectTransform>();
+            if (trt != null)
+            {
+                trt.offsetMin = new Vector2(38f, 2f);
+                trt.offsetMax = new Vector2(-10f, -2f);
+            }
+            TextMeshProUGUI tmp = txtTr.GetComponent<TextMeshProUGUI>();
+            if (tmp != null)
+            {
+                tmp.alignment = TextAlignmentOptions.MidlineLeft;
+                tmp.fontSizeMin = 12f;
+            }
+        }
     }
 
     private void StyleExistingTMP(TextMeshProUGUI tmp, string defaultText, Color textColor)
@@ -116,7 +177,7 @@ public partial class UIManager
         tmp.text = title;
         tmp.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
         tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = 10f;
+        tmp.fontSizeMin = 12f;
         tmp.fontSizeMax = CatCafe.UI.UIDesignTokens.FontBody;
         tmp.fontStyle = FontStyles.Bold;
         tmp.color = Color.white;
@@ -128,14 +189,14 @@ public partial class UIManager
     {
         GameObject pill = new GameObject("LevelPill");
         pill.transform.SetParent(parent, false);
-        pill.AddComponent<RectTransform>().sizeDelta = new Vector2(156f, 44f);
+        pill.AddComponent<RectTransform>().sizeDelta = new Vector2(166f, 44f);
         LayoutElement le = pill.AddComponent<LayoutElement>();
-        le.minWidth = 64f;
-        le.preferredWidth = 156f;
-        le.flexibleWidth = 1.1f;
+        le.minWidth = 110f;
+        le.preferredWidth = 166f;
+        le.flexibleWidth = 0f;
 
         Image pillBg = pill.AddComponent<Image>();
-        pillBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        pillBg.color = TranslucentEspressoPill;
         CatCafe.UI.UIRoundedSpriteHelper.ApplyPill(pillBg);
         CatCafe.UI.UIDesignTokens.ApplyBorder(pill, CatCafe.UI.UIDesignTokens.Border, 1f);
 
@@ -144,14 +205,14 @@ public partial class UIManager
         RectTransform trt = textObj.AddComponent<RectTransform>();
         trt.anchorMin = new Vector2(0f, 0.28f);
         trt.anchorMax = new Vector2(1f, 0.96f);
-        trt.offsetMin = new Vector2(6f, 0f);
-        trt.offsetMax = new Vector2(-6f, 0f);
+        trt.offsetMin = new Vector2(10f, 0f);
+        trt.offsetMax = new Vector2(-10f, 0f);
 
         TextMeshProUGUI tmp = textObj.AddComponent<TextMeshProUGUI>();
         tmp.text = "Cấp 1 (0/100)";
         tmp.fontSize = CatCafe.UI.UIDesignTokens.FontBody;
         tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = 9f;
+        tmp.fontSizeMin = 12f;
         tmp.fontSizeMax = CatCafe.UI.UIDesignTokens.FontBody;
         tmp.fontStyle = FontStyles.Bold;
         tmp.color = CatCafe.UI.UIDesignTokens.Primary;
@@ -206,8 +267,8 @@ public partial class UIManager
             TextMeshProUGUI tmp = UIModalBuilder.CreateTMPText(btnObj.transform, "Label", title, 14f, Color.white, TextAlignmentOptions.Center);
             tmp.fontStyle = FontStyles.Bold;
             tmp.enableAutoSizing = true;
-            tmp.fontSizeMin = 10f;
-            tmp.fontSizeMax = 14f;
+            tmp.fontSizeMin = 12f;
+            tmp.fontSizeMax = 15f;
             RectTransform tRt = tmp.GetComponent<RectTransform>();
             tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
             tRt.offsetMin = new Vector2(6f, 2f); tRt.offsetMax = new Vector2(-6f, -2f);

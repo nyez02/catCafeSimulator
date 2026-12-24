@@ -27,17 +27,23 @@ namespace CatCafe.Maps
             vol.enabled = ppEnabled;
             vol.isGlobal = true;
 
-            if (vol.sharedProfile == null && vol.profile == null) return;
+            if (vol.sharedProfile == null && vol.profile == null)
+            {
+                if (!Application.isPlaying) return;
+                vol.profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            }
             VolumeProfile runtimeProfile = Application.isPlaying ? vol.profile : vol.sharedProfile;
             if (runtimeProfile == null) return;
 
-            if (!runtimeProfile.TryGet<Tonemapping>(out var tonemapping))
+            if (!runtimeProfile.TryGet<Tonemapping>(out Tonemapping tonemapping))
                 tonemapping = runtimeProfile.Add<Tonemapping>(true);
+            tonemapping.active = true;
             tonemapping.mode.overrideState = true;
-            tonemapping.mode.value = TonemappingMode.Neutral;
+            tonemapping.mode.value = TonemappingMode.ACES;
 
-            if (!runtimeProfile.TryGet<Bloom>(out var bloom))
+            if (!runtimeProfile.TryGet<Bloom>(out Bloom bloom))
                 bloom = runtimeProfile.Add<Bloom>(true);
+            bloom.active = true;
             bloom.threshold.overrideState = true;
             bloom.threshold.value = theme.bloomThreshold;
             bloom.intensity.overrideState = true;
@@ -45,8 +51,9 @@ namespace CatCafe.Maps
             bloom.scatter.overrideState = true;
             bloom.scatter.value = theme.bloomScatter;
 
-            if (!runtimeProfile.TryGet<ColorAdjustments>(out var colorAdj))
+            if (!runtimeProfile.TryGet<ColorAdjustments>(out ColorAdjustments colorAdj))
                 colorAdj = runtimeProfile.Add<ColorAdjustments>(true);
+            colorAdj.active = true;
             colorAdj.postExposure.overrideState = true;
             colorAdj.postExposure.value = theme.postExposure;
             colorAdj.contrast.overrideState = true;
@@ -56,12 +63,15 @@ namespace CatCafe.Maps
             colorAdj.colorFilter.overrideState = true;
             colorAdj.colorFilter.value = theme.colorFilter;
 
-            if (!runtimeProfile.TryGet<Vignette>(out var vignette))
+            if (!runtimeProfile.TryGet<Vignette>(out Vignette vignette))
                 vignette = runtimeProfile.Add<Vignette>(true);
+            vignette.active = true;
+            vignette.color.overrideState = true;
+            vignette.color.value = new Color(0.10f, 0.07f, 0.06f, 1f);
             vignette.intensity.overrideState = true;
             vignette.intensity.value = theme.vignetteIntensity;
             vignette.smoothness.overrideState = true;
-            vignette.smoothness.value = 0.38f;
+            vignette.smoothness.value = 0.42f;
         }
 
         private static Volume FindGlobalVolume()

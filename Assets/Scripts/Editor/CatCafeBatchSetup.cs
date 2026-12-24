@@ -32,13 +32,14 @@ public static class CatCafeBatchSetup
             // 0c. Dựng bộ Animation Suite (3 Grand AnimatorControllers + Clips + UpperBody Mask)
             CatCafe.EditorTools.CatCafeAnimationSuiteBuilder.BuildOrUpdateAnimationSuite();
 
-            // 1. Đảm bảo TMP Essential Resources tồn tại
+            // 1. Đảm bảo TMP Essential Resources tồn tại & áp dụng font tiếng Việt Be Vietnam Pro SDF
             if (!AssetDatabase.IsValidFolder("Assets/TextMesh Pro"))
             {
                 Debug.Log("[CatCafeBatchSetup] Đang import TMP Essential Resources...");
                 TMPro.TMP_PackageResourceImporter.ImportResources(true, false, false);
                 AssetDatabase.Refresh();
             }
+            CatCafe.EditorTools.CozyFontAssetBuilder.EnsureDefaultVietnameseTmpFont();
 
             // 2. Thiết lập & lưu MainMenu.unity
             MainMenuSetupTool.SetupMainMenuScene(false);

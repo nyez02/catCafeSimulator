@@ -82,7 +82,52 @@ public class MainMenuSetupTool : Editor
         rootRt.sizeDelta = Vector2.zero;
 
         Image bgImg = rootPanel.AddComponent<Image>();
-        bgImg.color = new Color(0.12f, 0.08f, 0.06f, 0.45f); // Lớp phủ nhẹ khi loading, tự ẩn khi vào Tầng 1 3D
+        bgImg.color = new Color(0.08f, 0.05f, 0.04f, 0.35f);
+
+        // Key-art backdrop (Assets/Resources/UI/mainmenu-bg.jpg) tastefully blended over the 3D diorama
+        Texture2D menuBgTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/UI/mainmenu-bg.jpg");
+        if (menuBgTex != null)
+        {
+            GameObject artObj = new GameObject("MainMenu_BackdropArt");
+            artObj.transform.SetParent(rootPanel.transform, false);
+            RectTransform artRt = artObj.AddComponent<RectTransform>();
+            artRt.anchorMin = Vector2.zero;
+            artRt.anchorMax = Vector2.one;
+            artRt.sizeDelta = Vector2.zero;
+
+            RawImage artImg = artObj.AddComponent<RawImage>();
+            artImg.texture = menuBgTex;
+            artImg.color = new Color(1f, 0.96f, 0.92f, 0.78f);
+            artImg.raycastTarget = false;
+
+            AspectRatioFitter fitter = artObj.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = menuBgTex.height > 0 ? (float)menuBgTex.width / menuBgTex.height : (16f / 9f);
+        }
+
+        // Soft warm dark vignette scrim behind UI cards for high-contrast readability
+        GameObject scrimObj = new GameObject("MainMenu_VignetteScrim");
+        scrimObj.transform.SetParent(rootPanel.transform, false);
+        RectTransform scrimRt = scrimObj.AddComponent<RectTransform>();
+        scrimRt.anchorMin = Vector2.zero;
+        scrimRt.anchorMax = Vector2.one;
+        scrimRt.sizeDelta = Vector2.zero;
+        Image scrimImg = scrimObj.AddComponent<Image>();
+        scrimImg.color = new Color(0.09f, 0.05f, 0.04f, 0.56f);
+        scrimImg.raycastTarget = false;
+
+        // Centered frosted warm espresso card framing the logo, title, and loading bar
+        GameObject cardObj = new GameObject("MainMenu_CenterCard");
+        cardObj.transform.SetParent(rootPanel.transform, false);
+        RectTransform cardRt = cardObj.AddComponent<RectTransform>();
+        cardRt.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRt.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRt.pivot = new Vector2(0.5f, 0.5f);
+        cardRt.anchoredPosition = new Vector2(0f, 10f);
+        cardRt.sizeDelta = new Vector2(880f, 660f);
+        Image cardImg = cardObj.AddComponent<Image>();
+        cardImg.color = new Color(0.13f, 0.08f, 0.06f, 0.72f);
+        cardImg.raycastTarget = false;
 
         CanvasGroup cg = rootPanel.AddComponent<CanvasGroup>();
 

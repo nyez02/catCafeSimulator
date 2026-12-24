@@ -240,6 +240,11 @@ namespace CatCafe.Maps
             });
         }
 
+        public CafeMapTheme GetCurrentTheme()
+        {
+            return availableThemes.Find(t => t.id == currentMapId);
+        }
+
         public void ApplyTheme(string themeId, bool showToast = true)
         {
             CafeMapTheme theme = availableThemes.Find(t => t.id == themeId);

@@ -23,6 +23,7 @@ namespace CatCafe.UI
         private const float WorldHalfDepth = 36f;
         private const float MapViewSize = 148f;
 
+        private static Sprite _playerPointerSprite;
         private RectTransform _rootRt;
         private RectTransform _playerArrow;
         private Image _clockIcon;
@@ -34,7 +35,11 @@ namespace CatCafe.UI
         private float _nextNodeScanTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatic() => Instance = null;
+        private static void ResetStatic()
+        {
+            Instance = null;
+            _playerPointerSprite = null;
+        }
 
         public static OpenWorldMinimapHUD EnsureCreated(Transform parentCanvas)
         {
@@ -45,6 +50,7 @@ namespace CatCafe.UI
             if (existing != null)
             {
                 Instance = existing.GetComponent<OpenWorldMinimapHUD>() ?? existing.gameObject.AddComponent<OpenWorldMinimapHUD>();
+                Instance.BindAndRefreshExisting(existing);
                 return Instance;
             }
 
@@ -53,6 +59,40 @@ namespace CatCafe.UI
             Instance = root.AddComponent<OpenWorldMinimapHUD>();
             Instance.BuildUI(root);
             return Instance;
+        }
+
+        private void BindAndRefreshExisting(Transform root)
+        {
+            _rootRt = root.GetComponent<RectTransform>();
+            RawImage mapRaw = root.Find("MapCircle/CartographyTex")?.GetComponent<RawImage>();
+            if (mapRaw != null) mapRaw.texture = CreateTownCartographyTexture();
+
+            Transform pTr = root.Find("MapCircle/PlayerPin");
+            if (pTr != null)
+            {
+                _playerArrow = pTr.GetComponent<RectTransform>();
+                _playerArrow.sizeDelta = new Vector2(18f, 18f);
+                Image pImg = pTr.GetComponent<Image>();
+                if (pImg != null)
+                {
+                    pImg.sprite = GetPlayerPointerSprite();
+                    pImg.color = Color.white;
+                }
+            }
+
+            Transform clockTr = root.Find("ClockPill");
+            if (clockTr != null)
+            {
+                Image cBg = clockTr.GetComponent<Image>();
+                if (cBg != null)
+                {
+                    cBg.color = new Color(0.11f, 0.075f, 0.055f, 0.86f);
+                    UIRoundedSpriteHelper.ApplyPill(cBg);
+                }
+                _clockIcon = clockTr.Find("PhaseIcon")?.GetComponent<Image>();
+                _clockText = clockTr.Find("ClockTxt")?.GetComponent<TextMeshProUGUI>();
+                if (_clockText != null) _clockText.fontSize = 12.5f;
+            }
         }
 
         private void BuildUI(GameObject root)
@@ -103,14 +143,14 @@ namespace CatCafe.UI
             ringImg.sprite = UIArtPackGenerator.GetMinimapRingSprite();
             ringImg.raycastTarget = false;
 
-            // Player Arrow
+            // Directional Compass Pointer Marker (replaces gacha lantern icon)
             GameObject pObj = new GameObject("PlayerPin");
             pObj.transform.SetParent(mapCircle.transform, false);
             _playerArrow = pObj.AddComponent<RectTransform>();
-            _playerArrow.sizeDelta = new Vector2(14f, 14f);
+            _playerArrow.sizeDelta = new Vector2(18f, 18f);
             Image pImg = pObj.AddComponent<Image>();
-            pImg.sprite = UIArtPackGenerator.GetIcon(UIIconKind.Gacha);
-            pImg.color = new Color(1f, 0.90f, 0.35f, 1f);
+            pImg.sprite = GetPlayerPointerSprite();
+            pImg.color = Color.white;
             pImg.raycastTarget = false;
 
             // Click overlay to open WorldMapUI
@@ -130,12 +170,12 @@ namespace CatCafe.UI
             cRt.anchorMax = new Vector2(0.5f, 0f);
             cRt.pivot = new Vector2(0.5f, 0f);
             cRt.anchoredPosition = Vector2.zero;
-            cRt.sizeDelta = new Vector2(164f, 34f);
+            cRt.sizeDelta = new Vector2(172f, 34f);
 
             Image cBg = clockObj.AddComponent<Image>();
-            cBg.color = UIDesignTokens.Surface;
+            cBg.color = new Color(0.11f, 0.075f, 0.055f, 0.86f);
             UIRoundedSpriteHelper.ApplyPill(cBg);
-            UIDesignTokens.ApplyBorder(clockObj, UIDesignTokens.Border, 1.2f);
+            UIDesignTokens.ApplyBorder(clockObj, UIDesignTokens.Border, 1.1f);
             cBg.raycastTarget = false;
 
             GameObject iconObj = new GameObject("PhaseIcon");
@@ -148,10 +188,14 @@ namespace CatCafe.UI
             icRt.sizeDelta = new Vector2(18f, 18f);
             _clockIcon = iconObj.AddComponent<Image>();
             _clockIcon.sprite = UIArtPackGenerator.GetIcon(UIIconKind.Sun);
-            _clockIcon.color = UIDesignTokens.TextGold;
+            _clockIcon.color = Color.white;
             _clockIcon.raycastTarget = false;
 
-            _clockText = UIModalBuilder.CreateTMPText(clockObj.transform, "ClockTxt", "09:30 • Trưa Nắng", 11.5f, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            _clockText = UIModalBuilder.CreateTMPText(clockObj.transform, "ClockTxt", "09:30 • Trưa Nắng", 12.5f, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            _clockText.fontStyle = FontStyles.Bold;
+            _clockText.enableAutoSizing = true;
+            _clockText.fontSizeMin = 12f;
+            _clockText.fontSizeMax = 13f;
             RectTransform ctRt = _clockText.GetComponent<RectTransform>();
             ctRt.anchorMin = Vector2.zero;
             ctRt.anchorMax = Vector2.one;
@@ -190,6 +234,7 @@ namespace CatCafe.UI
         {
             if (_playerArrow == null || PlayerMove.Instance == null) return;
             _playerArrow.anchoredPosition = WorldToMinimapPos(PlayerMove.Instance.transform.position);
+            _playerArrow.localRotation = Quaternion.Euler(0f, 0f, -PlayerMove.Instance.transform.eulerAngles.y);
         }
 
         private void UpdateForageMarkers()
@@ -269,16 +314,19 @@ namespace CatCafe.UI
                 filterMode = FilterMode.Bilinear
             };
             Color32[] px = new Color32[size * size];
-            Color meadow = new Color(0.36f, 0.52f, 0.34f, 1f);
-            Color meadowHill = new Color(0.42f, 0.58f, 0.38f, 1f);
-            Color sand = new Color(0.88f, 0.78f, 0.56f, 1f);
-            Color foam = new Color(0.76f, 0.92f, 0.96f, 1f);
-            Color sea = new Color(0.20f, 0.54f, 0.72f, 1f);
-            Color curb = new Color(0.56f, 0.46f, 0.36f, 1f);
-            Color road = new Color(0.84f, 0.76f, 0.62f, 1f);
-            Color cafe = new Color(0.92f, 0.62f, 0.30f, 1f);
-            Color sakura = new Color(0.90f, 0.62f, 0.76f, 1f);
-            Color royal = new Color(0.88f, 0.84f, 0.74f, 1f);
+            // Warm parchment cartography palette
+            Color sagePark = new Color(0.56f, 0.67f, 0.50f, 1f);
+            Color sageHill = new Color(0.64f, 0.73f, 0.55f, 1f);
+            Color warmSand = new Color(0.92f, 0.84f, 0.66f, 1f);
+            Color seaFoam = new Color(0.84f, 0.93f, 0.91f, 1f);
+            Color coastalTeal = new Color(0.38f, 0.66f, 0.70f, 1f);
+            Color roadCurb = new Color(0.71f, 0.61f, 0.47f, 1f);
+            Color creamRoad = new Color(0.94f, 0.88f, 0.75f, 1f);
+            Color terracottaRoof = new Color(0.82f, 0.42f, 0.27f, 1f);
+            Color terracottaRim = new Color(0.56f, 0.26f, 0.16f, 1f);
+            Color sakuraPark = new Color(0.88f, 0.70f, 0.75f, 1f);
+            Color parchmentPlaza = new Color(0.90f, 0.84f, 0.71f, 1f);
+            Color edgeSepia = new Color(0.42f, 0.32f, 0.22f, 1f);
 
             for (int y = 0; y < size; y++)
             {
@@ -289,12 +337,12 @@ namespace CatCafe.UI
                     float wave = Mathf.Sin(nz * 10f) * 0.025f;
                     float coastX = -0.74f + wave;
 
-                    Color c = Color.Lerp(meadow, meadowHill, Mathf.Clamp01((nx + 0.3f) * 0.6f));
-                    if (nx < coastX) c = sea;
-                    else if (nx < coastX + 0.045f) c = Color.Lerp(sea, foam, (nx - coastX) / 0.045f);
-                    else if (nx < -0.34f && nz < 0.36f) c = Color.Lerp(sand, c, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((nx + 0.40f) * 16f)));
-                    else if (nx > 0.32f && nz > -0.26f && nz < 0.38f) c = sakura;
-                    else if (nz < -0.36f && nx > -0.28f) c = royal;
+                    Color c = Color.Lerp(sagePark, sageHill, Mathf.Clamp01((nx + 0.3f) * 0.6f));
+                    if (nx < coastX) c = coastalTeal;
+                    else if (nx < coastX + 0.048f) c = Color.Lerp(coastalTeal, seaFoam, (nx - coastX) / 0.048f);
+                    else if (nx < -0.34f && nz < 0.36f) c = Color.Lerp(warmSand, c, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((nx + 0.40f) * 16f)));
+                    else if (nx > 0.32f && nz > -0.26f && nz < 0.38f) c = sakuraPark;
+                    else if (nz < -0.36f && nx > -0.28f) c = parchmentPlaza;
 
                     float dMain = (nz > -0.58f && nz < 0.65f) ? Mathf.Abs(nx) : 1f;
                     float dCross = (nx > -0.78f && nx < 0.68f) ? Mathf.Abs(nz - 0.04f) : 1f;
@@ -305,17 +353,69 @@ namespace CatCafe.UI
                     if (dRoad < 0.078f)
                     {
                         float tRoad = 1f - Mathf.SmoothStep(0.055f, 0.078f, dRoad);
-                        Color rc = dRoad > 0.058f ? curb : road;
-                        c = Color.Lerp(c, rc, tRoad * 0.95f);
+                        Color rc = dRoad > 0.058f ? roadCurb : creamRoad;
+                        c = Color.Lerp(c, rc, tRoad * 0.96f);
                     }
 
-                    if (Mathf.Abs(nx) < 0.16f && nz > 0.52f && nz < 0.80f) c = cafe;
+                    // Warm terracotta cafe roof with subtle roof eaves outline
+                    if (Mathf.Abs(nx) < 0.17f && nz > 0.51f && nz < 0.81f)
+                    {
+                        bool isEave = Mathf.Abs(nx) > 0.145f || nz < 0.535f || nz > 0.785f;
+                        c = isEave ? terracottaRim : terracottaRoof;
+                    }
+
+                    // Subtle antique parchment radial vignette
+                    float rad = Mathf.Sqrt(nx * nx + nz * nz);
+                    float vig = Mathf.SmoothStep(0.72f, 1.05f, rad) * 0.24f;
+                    c = Color.Lerp(c, edgeSepia, vig);
+                    c.a = 1f;
                     px[y * size + x] = c;
                 }
             }
             tex.SetPixels32(px);
             tex.Apply(false, false);
             return tex;
+        }
+
+        private static Sprite GetPlayerPointerSprite()
+        {
+            if (_playerPointerSprite != null) return _playerPointerSprite;
+            const int size = 32;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Proc_PlayerCompassPointer",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            Color32[] px = new Color32[size * size];
+            float c = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                float ny = (y - c) / c;
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = Mathf.Abs((x - c) / c);
+                    // Upward-pointing compass chevron
+                    float tipLimit = (0.82f - ny) * 0.52f;
+                    float notchLimit = -0.34f + nx * 0.48f;
+                    float dOuter = Mathf.Max(nx - tipLimit, Mathf.Max(ny - 0.82f, notchLimit - ny));
+                    float rimA = Mathf.Clamp01((0.09f - dOuter) * 14f);
+                    float fillA = Mathf.Clamp01((-dOuter) * 14f);
+
+                    Color col = new Color(0.18f, 0.11f, 0.07f, rimA);
+                    Color gold = Color.Lerp(new Color(0.95f, 0.72f, 0.26f, 1f), new Color(1f, 0.96f, 0.82f, 1f), Mathf.Clamp01(ny * 0.5f + 0.5f));
+                    gold.a = fillA;
+                    float outA = gold.a + col.a * (1f - gold.a);
+                    Color finalCol = outA > 0.001f ? (gold * gold.a + col * col.a * (1f - gold.a)) / outA : Color.clear;
+                    finalCol.a = outA;
+                    px[y * size + x] = finalCol;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            _playerPointerSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            _playerPointerSprite.name = "PlayerCompassPointer";
+            return _playerPointerSprite;
         }
     }
 }

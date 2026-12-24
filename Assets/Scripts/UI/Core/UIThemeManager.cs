@@ -32,27 +32,27 @@ public class UIThemeManager : PersistentSingleton<UIThemeManager>
 
     protected override void OnSingletonAwake()
     {
-
         InitializeDefaultThemes();
-        currentThemeIndex = PlayerPrefs.GetInt(PREF_THEME_INDEX, 0);
+        int savedIdx = PlayerPrefs.GetInt(PREF_THEME_INDEX, 0);
+        currentThemeIndex = Mathf.Clamp(savedIdx, 0, Mathf.Max(0, themes.Count - 1));
     }
 
     private void InitializeDefaultThemes()
     {
         if (themes.Count == 0)
         {
-            // 1. Cozy Cream 2026 (Kem Sữa #FFF8F0 - Nâu Espresso #4A3525 - Xanh Matcha #58A57C)
+            // 0. Warm Cream (Kem Sữa #FFF8F0 - Nâu Espresso #3D291C - Xanh Matcha #4E9A74)
             themes.Add(new UIThemePalette
             {
                 themeName = "Trà Quán Ấm Áp (Kem Sữa & Lục Trà)",
-                panelBackgroundColor = new Color(1.00f, 0.973f, 0.941f, 0.96f),
-                primaryAccentColor = new Color(0.345f, 0.647f, 0.486f, 1f),
+                panelBackgroundColor = new Color(0.996f, 0.969f, 0.933f, 0.96f),
+                primaryAccentColor = new Color(0.306f, 0.604f, 0.455f, 1f),
                 buttonNormalColor = new Color(0.902f, 0.541f, 0.224f, 1f),
-                textHeaderColor = new Color(0.290f, 0.208f, 0.145f, 1f),
-                textBodyColor = new Color(0.45f, 0.34f, 0.26f, 1f)
+                textHeaderColor = new Color(0.239f, 0.161f, 0.110f, 1f),
+                textBodyColor = new Color(0.349f, 0.259f, 0.200f, 1f)
             });
 
-            // 2. Cozy Espresso (Nâu Đậm Đặc Trưng)
+            // 1. Cozy Espresso (Nâu Đậm Đặc Trưng — tương phản rõ với Theme 0)
             themes.Add(new UIThemePalette
             {
                 themeName = "Hắc Phê Cổ Điển (Đặc Trưng)",
@@ -79,9 +79,10 @@ public class UIThemeManager : PersistentSingleton<UIThemeManager>
             {
                 themeName = "Anh Đào Phấn Sắc (Hoa Anh Đào)",
                 panelBackgroundColor = new Color(0.99f, 0.92f, 0.95f, 0.96f),
-                primaryAccentColor = new Color(0.96f, 0.45f, 0.65f, 1f),
-                buttonNormalColor = new Color(0.92f, 0.55f, 0.72f, 1f),
-                textHeaderColor = new Color(0.45f, 0.15f, 0.28f, 1f)
+                primaryAccentColor = new Color(0.92f, 0.42f, 0.60f, 1f),
+                buttonNormalColor = new Color(0.86f, 0.48f, 0.65f, 1f),
+                textHeaderColor = new Color(0.42f, 0.14f, 0.25f, 1f),
+                textBodyColor = new Color(0.36f, 0.18f, 0.24f, 1f)
             });
         }
     }

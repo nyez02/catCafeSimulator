@@ -234,6 +234,11 @@ namespace CatCafe.Wardrobe
                 ? (def.slot == AccessorySlot.Head ? new Vector3(0f, 0.56f, 0.16f) : new Vector3(0f, 0.34f, 0.14f))
                 : (def.slot == AccessorySlot.Head ? new Vector3(0f, 0.16f, 0.02f) : new Vector3(0f, -0.02f, 0.06f));
 
+            if (def.slot == AccessorySlot.Head && TryAttachRealHatPrefab(root.transform, def.id))
+            {
+                return;
+            }
+
             Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             Material matPrimary = new Material(urpLit) { color = def.primaryColor };
             Material matAccent = new Material(urpLit) { color = def.accentColor };
@@ -274,6 +279,34 @@ namespace CatCafe.Wardrobe
                 charm.transform.localScale = new Vector3(0.08f, 0.08f, 0.08f);
                 charm.GetComponent<Renderer>().sharedMaterial = matAccent;
             }
+        }
+
+        private static bool TryAttachRealHatPrefab(Transform parent, string accessoryId)
+        {
+            string resourcePath = accessoryId switch
+            {
+                "chef_hat" => "Prefabs/Hats/chef hat",
+                "tiny_fedora" => "Prefabs/Hats/orange fedora",
+                "party_cone" => "Prefabs/Hats/party hat",
+                _ => null
+            };
+            if (string.IsNullOrEmpty(resourcePath)) return false;
+
+            GameObject hatPrefab = Resources.Load<GameObject>(resourcePath);
+            if (hatPrefab == null) return false;
+
+            GameObject hatInst = Instantiate(hatPrefab, parent);
+            hatInst.name = $"HatPrefab_{accessoryId}";
+            hatInst.transform.localPosition = Vector3.zero;
+            hatInst.transform.localRotation = Quaternion.identity;
+            hatInst.transform.localScale = Vector3.one * 0.36f;
+
+            Collider[] cols = hatInst.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) Destroy(cols[i]);
+            }
+            return true;
         }
 
         private static Transform FindBestBoneAnchor(Transform root, AccessorySlot slot)

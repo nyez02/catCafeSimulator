@@ -131,17 +131,18 @@ public static class UIModalBuilder
         dialogShadow.effectDistance = new Vector2(0f, -8f);
         CatCafe.UI.UIDesignTokens.ApplyBorder(dialog, CatCafe.UI.UIDesignTokens.Border, 2f);
 
-        // Unified Cozy Espresso Header Bar
+        // Unified Cozy Espresso Header Bar (inset + rounded so sharp corners never poke past Center_Dialog)
         GameObject headerBar = new GameObject("HeaderBar");
         headerBar.transform.SetParent(dialog.transform, false);
         RectTransform headerRt = headerBar.AddComponent<RectTransform>();
         headerRt.anchorMin = new Vector2(0f, 1f);
         headerRt.anchorMax = new Vector2(1f, 1f);
         headerRt.pivot = new Vector2(0.5f, 1f);
-        headerRt.anchoredPosition = Vector2.zero;
-        headerRt.sizeDelta = new Vector2(0f, 64f);
+        headerRt.anchoredPosition = new Vector2(0f, -8f);
+        headerRt.sizeDelta = new Vector2(-16f, 58f);
         UnityEngine.UI.Image headerBg = headerBar.AddComponent<UnityEngine.UI.Image>();
         headerBg.color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+        CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(headerBg, 14);
         headerBg.raycastTarget = false;
 
         // Gold Hairline Divider under Header
@@ -151,7 +152,8 @@ public static class UIModalBuilder
         divRt.anchorMin = new Vector2(0f, 0f);
         divRt.anchorMax = new Vector2(1f, 0f);
         divRt.pivot = new Vector2(0.5f, 0f);
-        divRt.sizeDelta = new Vector2(0f, 2f);
+        divRt.anchoredPosition = new Vector2(0f, -4f);
+        divRt.sizeDelta = new Vector2(-16f, 1.5f);
         UnityEngine.UI.Image divImg = divider.AddComponent<UnityEngine.UI.Image>();
         divImg.color = CatCafe.UI.UIDesignTokens.Border;
         divImg.raycastTarget = false;
@@ -285,7 +287,7 @@ public static class UIModalBuilder
         float snapped = CatCafe.UI.UIDesignTokens.SnapFontSize(fontSize);
         tmp.fontSize = snapped;
         tmp.enableAutoSizing = true;
-        tmp.fontSizeMin = 10f;
+        tmp.fontSizeMin = 12f;
         tmp.fontSizeMax = snapped;
         tmp.fontStyle = FontStyles.Bold;
         tmp.color = CatCafe.UI.UIDesignTokens.TextPrimary;

@@ -24,6 +24,12 @@ Shader "CatCafe/CozyStylizedFoliage"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -40,6 +46,8 @@ Shader "CatCafe/CozyStylizedFoliage"
                 float3 normalWS    : TEXCOORD0;
                 float3 viewDirWS   : TEXCOORD1;
                 float  heightLerp  : TEXCOORD2;
+                float3 posWS       : TEXCOORD3;
+                half   fogFactor   : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -68,10 +76,12 @@ Shader "CatCafe/CozyStylizedFoliage"
                 posWS.x += swayX;
                 posWS.z += swayZ;
 
+                OUT.posWS = posWS;
                 OUT.positionHCS = TransformWorldToHClip(posWS);
                 OUT.normalWS = TransformObjectToWorldNormal(IN.normalOS);
                 OUT.viewDirWS = GetWorldSpaceViewDir(posWS);
                 OUT.heightLerp = heightMask;
+                OUT.fogFactor = ComputeFogFactor(OUT.positionHCS.z);
                 return OUT;
             }
 
@@ -81,17 +91,41 @@ Shader "CatCafe/CozyStylizedFoliage"
                 half3 N = normalize(IN.normalWS);
                 half3 V = normalize(IN.viewDirWS);
 
-                Light mainLight = GetMainLight();
+                float4 shadowCoord = TransformWorldToShadowCoord(IN.posWS);
+                Light mainLight = GetMainLight(shadowCoord);
+                half mainAtten = mainLight.distanceAttenuation * mainLight.shadowAttenuation;
                 half ndotl = saturate(dot(N, normalize(mainLight.direction)) * 0.5h + 0.5h);
+                half shadowSoft = lerp(0.38h, 1.0h, mainAtten);
+
+                half3 shAmbient = SampleSH(N);
+                half3 lighting = mainLight.color * (ndotl * shadowSoft) + shAmbient * 0.85h + half3(0.08h, 0.07h, 0.05h);
+
+                #ifdef _ADDITIONAL_LIGHTS
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = IN.posWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(IN.positionHCS);
+                    LIGHT_LOOP_BEGIN(pixelLightCount)
+                        Light addLight = GetAdditionalLight(lightIndex, IN.posWS);
+                        half addNdotL = saturate(dot(N, normalize(addLight.direction)) * 0.5h + 0.5h);
+                        half addAtten = addLight.distanceAttenuation * addLight.shadowAttenuation;
+                        lighting += addLight.color * (addNdotL * addAtten);
+                    LIGHT_LOOP_END
+                #endif
+
                 half3 foliageCol = lerp(_BaseColor.rgb, _TipColor.rgb, (half)IN.heightLerp);
-                half3 lit = foliageCol * (mainLight.color * ndotl + half3(0.38h, 0.34h, 0.28h));
+                half3 lit = foliageCol * lighting;
 
                 half fresnel = pow(1.0h - saturate(dot(N, V)), _RimPower);
-                half3 rim = _RimColor.rgb * (fresnel * _RimStrength);
-                return half4(lit + rim, 1.0h);
+                half3 rim = _RimColor.rgb * (fresnel * _RimStrength * lerp(0.4h, 1.0h, mainAtten));
+
+                half3 finalColor = MixFog(lit + rim, IN.fogFactor);
+                return half4(finalColor, 1.0h);
             }
             ENDHLSL
         }
+
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
     }
     FallBack "Universal Render Pipeline/Lit"
 }

@@ -29,15 +29,15 @@ public class CafeCameraController : MonoSingleton<CafeCameraController>
 
     [Header("Orbit & Zoom Settings")]
     public float orbitYaw = 0f;
-    public float orbitPitch = 46f;
-    public float currentDistance = 17.5f;
+    public float orbitPitch = 34f;
+    public float currentDistance = 12.5f;
     public float minDistance = 6.5f;
     public float maxDistance = 28f;
     public float orbitSensitivity = 1f;
     public float zoomSpeedMultiplier = 1f;
     public float smoothSpeed = 10f;
     public bool enableScreenShake = true;
-    public Vector3 fallbackOffset = new Vector3(0f, 14f, -13f);
+    public Vector3 fallbackOffset = new Vector3(0f, 7.0f, -10.4f);
 
     [Header("Cinemachine Components")]
     public CinemachineBrain brain;
@@ -46,15 +46,15 @@ public class CafeCameraController : MonoSingleton<CafeCameraController>
     public CinemachineRotationComposer cmAim;
     public CinemachineCameraOffset cmOffset;
 
-    private float targetDistance = 17.5f;
+    private float targetDistance = 12.5f;
     private float targetYaw = 0f;
-    private float targetPitch = 46f;
+    private float targetPitch = 34f;
 
     private bool isFocusMode = false;
     private Transform focusAnchorTransform;
-    private float focusRestoreDistance = 17.5f;
+    private float focusRestoreDistance = 12.5f;
     private float focusAutoExitAt = -1f;
-    private float savedFollowDistance = 17.5f;
+    private float savedFollowDistance = 12.5f;
 
     private float shakeTimer = 0f;
     private float shakeDuration = 0f;
@@ -348,8 +348,8 @@ public class CafeCameraController : MonoSingleton<CafeCameraController>
     public void ResetView()
     {
         targetYaw = 0f;
-        targetPitch = 46f;
-        targetDistance = 17.5f;
+        targetPitch = 34f;
+        targetDistance = 12.5f;
         ExitFocusMode();
     }
 }

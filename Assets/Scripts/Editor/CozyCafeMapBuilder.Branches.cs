@@ -240,6 +240,80 @@ public partial class CozyCafeMapBuilder
     // HELPERS (Materials URP Instancing, Volume, NavMeshModifier, Lights)
     // ====================================================================
 
+    private static void CreateArchitecturalFraming(Transform root, Material woodTrimMat, Material brassMat)
+    {
+        GameObject archGroup = new GameObject("Cafe_Architectural_Framing");
+        archGroup.transform.SetParent(root, false);
+        MarkIgnoredByNavMesh(archGroup);
+
+        // Wainscoting & baseboard trim along perimeter walls
+        Material wainscotMat = CreateSharedProceduralMaterial("wood", new Color(0.56f, 0.38f, 0.24f), "Cafe_Wainscot_Mat", new Vector2(12f, 1f), 0.18f);
+        CreateDecorBox("Trim_BackWainscot", archGroup.transform, new Vector3(0f, 0.58f, 15.56f), new Vector3(43.2f, 1.16f, 0.08f), wainscotMat);
+        CreateDecorBox("Trim_BackRail", archGroup.transform, new Vector3(0f, 1.18f, 15.52f), new Vector3(43.2f, 0.09f, 0.14f), woodTrimMat);
+        CreateDecorBox("Trim_LeftWainscot", archGroup.transform, new Vector3(-21.56f, 0.58f, 0f), new Vector3(0.08f, 1.16f, 31.2f), wainscotMat);
+        CreateDecorBox("Trim_LeftRail", archGroup.transform, new Vector3(-21.52f, 1.18f, 0f), new Vector3(0.14f, 0.09f, 31.2f), woodTrimMat);
+        CreateDecorBox("Trim_RightWainscot", archGroup.transform, new Vector3(21.56f, 0.58f, 0f), new Vector3(0.08f, 1.16f, 31.2f), wainscotMat);
+        CreateDecorBox("Trim_RightRail", archGroup.transform, new Vector3(21.52f, 1.18f, 0f), new Vector3(0.14f, 0.09f, 31.2f), woodTrimMat);
+        CreateDecorBox("Trim_FrontLeftBase", archGroup.transform, new Vector3(-15f, 0.58f, -15.56f), new Vector3(13.6f, 1.16f, 0.08f), wainscotMat);
+        CreateDecorBox("Trim_FrontRightBase", archGroup.transform, new Vector3(15f, 0.58f, -15.56f), new Vector3(13.6f, 1.16f, 0.08f), wainscotMat);
+
+        // Overhead warm wooden ceiling rafters/beams
+        float[] beamZs = { -11f, -5f, 1f, 7f, 13f };
+        for (int i = 0; i < beamZs.Length; i++)
+        {
+            CreateDecorBox($"Ceiling_Rafter_{i + 1}", archGroup.transform, new Vector3(0f, 4.95f, beamZs[i]), new Vector3(43.4f, 0.34f, 0.38f), woodTrimMat);
+        }
+
+        // Hanging warm brass pendant lights over dining & lounge zones
+        Material warmBulbMat = GetOrCreateLitMaterial(new Color(1f, 0.90f, 0.62f), "PendantBulb_Mat", 0f, 0.45f, new Color(1f, 0.80f, 0.42f) * 1.5f);
+        Vector3[] pendantPositions =
+        {
+            new Vector3(-12f, 3.85f, -7.5f),
+            new Vector3(-4.5f, 3.85f, -7.5f),
+            new Vector3(4.5f, 3.85f, -7.5f),
+            new Vector3(12f, 3.85f, -7.5f),
+            new Vector3(-11f, 3.85f, -0.5f),
+            new Vector3(0f, 3.85f, 0f),
+            new Vector3(11f, 3.85f, -0.5f),
+            new Vector3(-13.5f, 3.85f, 9.5f),
+            new Vector3(15.5f, 3.85f, 9.5f)
+        };
+        for (int i = 0; i < pendantPositions.Length; i++)
+        {
+            Vector3 p = pendantPositions[i];
+            CreateDecorBox($"Pendant_Cord_{i + 1}", archGroup.transform, p + new Vector3(0f, 0.58f, 0f), new Vector3(0.04f, 1.15f, 0.04f), woodTrimMat, PrimitiveType.Cylinder);
+            CreateDecorBox($"Pendant_Shade_{i + 1}", archGroup.transform, p, new Vector3(0.56f, 0.24f, 0.56f), brassMat, PrimitiveType.Cylinder);
+            CreateDecorBox($"Pendant_Bulb_{i + 1}", archGroup.transform, p + new Vector3(0f, -0.14f, 0f), new Vector3(0.24f, 0.24f, 0.24f), warmBulbMat, PrimitiveType.Sphere);
+        }
+    }
+
+    private static GameObject CreateDecorBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, PrimitiveType type = PrimitiveType.Cube)
+    {
+        GameObject obj = GameObject.CreatePrimitive(type);
+        obj.name = name;
+        obj.transform.SetParent(parent, false);
+        obj.transform.position = pos;
+        obj.transform.localScale = scale;
+        obj.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        RemoveColliderAndIgnoreNav(obj);
+        return obj;
+    }
+
+    private static T GetOrAddPersistedVolumeComponent<T>(VolumeProfile profile) where T : VolumeComponent
+    {
+        if (!profile.TryGet<T>(out T comp) || comp == null)
+        {
+            comp = profile.Add<T>(true);
+        }
+
+        if (comp != null && !AssetDatabase.Contains(comp))
+        {
+            comp.hideFlags = HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(comp, profile);
+        }
+        return comp;
+    }
+
     private static void EnsureGlobalPostProcessVolume()
     {
         if (!AssetDatabase.IsValidFolder("Assets/Settings"))
@@ -253,32 +327,41 @@ public partial class CozyCafeMapBuilder
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, VOLUME_PROFILE_PATH);
         }
+        else if (profile.components != null)
+        {
+            // Clean any null sub-asset references left by earlier unpersisted VolumeProfile saves
+            profile.components.RemoveAll(c => c == null);
+        }
 
-        if (!profile.TryGet<Tonemapping>(out var tonemapping)) tonemapping = profile.Add<Tonemapping>(true);
+        Tonemapping tonemapping = GetOrAddPersistedVolumeComponent<Tonemapping>(profile);
+        tonemapping.active = true;
         tonemapping.mode.overrideState = true;
-        tonemapping.mode.value = TonemappingMode.Neutral;
+        tonemapping.mode.value = TonemappingMode.ACES;
 
-        if (!profile.TryGet<Bloom>(out var bloom)) bloom = profile.Add<Bloom>(true);
+        Bloom bloom = GetOrAddPersistedVolumeComponent<Bloom>(profile);
+        bloom.active = true;
         bloom.threshold.overrideState = true;
-        bloom.threshold.value = 0.90f;
+        bloom.threshold.value = 0.92f;
         bloom.intensity.overrideState = true;
-        bloom.intensity.value = 0.35f;
+        bloom.intensity.value = 0.38f;
         bloom.scatter.overrideState = true;
-        bloom.scatter.value = 0.60f;
+        bloom.scatter.value = 0.68f;
 
-        if (!profile.TryGet<ColorAdjustments>(out var colorAdj)) colorAdj = profile.Add<ColorAdjustments>(true);
+        ColorAdjustments colorAdj = GetOrAddPersistedVolumeComponent<ColorAdjustments>(profile);
+        colorAdj.active = true;
         colorAdj.postExposure.overrideState = true;
-        colorAdj.postExposure.value = 0.05f;
+        colorAdj.postExposure.value = 0.12f;
         colorAdj.contrast.overrideState = true;
         colorAdj.contrast.value = 8f;
         colorAdj.saturation.overrideState = true;
         colorAdj.saturation.value = 12f;
 
-        if (!profile.TryGet<Vignette>(out var vignette)) vignette = profile.Add<Vignette>(true);
+        Vignette vignette = GetOrAddPersistedVolumeComponent<Vignette>(profile);
+        vignette.active = true;
         vignette.intensity.overrideState = true;
-        vignette.intensity.value = 0.18f;
+        vignette.intensity.value = 0.22f;
         vignette.smoothness.overrideState = true;
-        vignette.smoothness.value = 0.35f;
+        vignette.smoothness.value = 0.45f;
 
         EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();

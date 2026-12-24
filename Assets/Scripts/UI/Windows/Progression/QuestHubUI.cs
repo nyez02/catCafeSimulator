@@ -148,23 +148,26 @@ namespace CatCafe.UI
             sRt.pivot = new Vector2(0.5f, 1f);
             sRt.anchoredPosition = new Vector2(0f, -112f);
             sRt.sizeDelta = new Vector2(-44f, 46f);
-            sumBar.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image sumBg = sumBar.AddComponent<Image>();
+            sumBg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(sumBg, 14);
+            UIDesignTokens.ApplyBorder(sumBar, UIDesignTokens.Border, 1.2f);
 
-            subHeaderText = UIModalBuilder.CreateTMPText(sumBar.transform, "SubHeaderTxt", "", 14f, Color.white, TextAlignmentOptions.MidlineLeft);
+            subHeaderText = UIModalBuilder.CreateTMPText(sumBar.transform, "SubHeaderTxt", "", 14f, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
             RectTransform shRt = subHeaderText.GetComponent<RectTransform>();
             shRt.anchorMin = new Vector2(0f, 0f);
             shRt.anchorMax = new Vector2(0.52f, 1f);
             shRt.offsetMin = new Vector2(14f, 2f);
             shRt.offsetMax = new Vector2(-6f, -2f);
 
-            countdownText = UIModalBuilder.CreateTMPText(sumBar.transform, "CountdownTxt", "", 13f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
+            countdownText = UIModalBuilder.CreateTMPText(sumBar.transform, "CountdownTxt", "", 13.5f, UIDesignTokens.TextSecondary, TextAlignmentOptions.Center);
             RectTransform cRt = countdownText.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.50f, 0f);
             cRt.anchorMax = new Vector2(0.76f, 1f);
             cRt.offsetMin = Vector2.zero;
             cRt.offsetMax = Vector2.zero;
 
-            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", CatCafe.UI.UIDesignTokens.Success, new Vector2(185f, 36f), 14f);
+            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", UIDesignTokens.Success, new Vector2(185f, 36f), 14f);
             RectTransform haRt = headerActionBtn.GetComponent<RectTransform>();
             haRt.anchorMin = new Vector2(1f, 0.5f);
             haRt.anchorMax = new Vector2(1f, 0.5f);
@@ -182,24 +185,32 @@ namespace CatCafe.UI
             mRt.pivot = new Vector2(0.5f, 1f);
             mRt.anchoredPosition = new Vector2(0f, -164f);
             mRt.sizeDelta = new Vector2(-44f, 58f);
-            milestoneBarRoot.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image milestoneBg = milestoneBarRoot.AddComponent<Image>();
+            milestoneBg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(milestoneBg, 14);
+            UIDesignTokens.ApplyBorder(milestoneBarRoot, UIDesignTokens.Border, 1.2f);
 
             GameObject barBg = new GameObject("FillTrack");
             barBg.transform.SetParent(milestoneBarRoot.transform, false);
             RectTransform trRt = barBg.AddComponent<RectTransform>();
-            trRt.anchorMin = new Vector2(0.02f, 0.18f);
-            trRt.anchorMax = new Vector2(0.45f, 0.82f);
+            trRt.anchorMin = new Vector2(0.02f, 0.22f);
+            trRt.anchorMax = new Vector2(0.45f, 0.78f);
             trRt.sizeDelta = Vector2.zero;
-            barBg.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceCard;
+            Image trackImg = barBg.AddComponent<Image>();
+            trackImg.color = UIDesignTokens.SurfaceInput;
+            UIRoundedSpriteHelper.ApplyPill(trackImg);
+            UIDesignTokens.ApplyBorder(barBg, UIDesignTokens.Border, 1f);
 
             GameObject fillObj = new GameObject("Fill");
             fillObj.transform.SetParent(barBg.transform, false);
             RectTransform flRt = fillObj.AddComponent<RectTransform>();
             flRt.anchorMin = Vector2.zero;
             flRt.anchorMax = Vector2.one;
-            flRt.sizeDelta = Vector2.zero;
+            flRt.offsetMin = new Vector2(2f, 2f);
+            flRt.offsetMax = new Vector2(-2f, -2f);
             activityFillImage = fillObj.AddComponent<Image>();
-            activityFillImage.color = CatCafe.UI.UIDesignTokens.Primary;
+            activityFillImage.color = UIDesignTokens.Primary;
+            UIRoundedSpriteHelper.ApplyPill(activityFillImage);
             activityFillImage.type = Image.Type.Filled;
             activityFillImage.fillMethod = Image.FillMethod.Horizontal;
 
@@ -256,7 +267,7 @@ namespace CatCafe.UI
             if (activeTab == 0)
             {
                 int claimed = DailyQuestManager.Instance != null ? DailyQuestManager.Instance.ClaimAllCompletedQuests() : 0;
-                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "ℹ");
+                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "", UIDesignTokens.Warning);
             }
             else if (activeTab == 1)
             {
@@ -300,8 +311,8 @@ namespace CatCafe.UI
                 Button b = milestoneButtons[i];
                 if (b == null) continue;
                 b.interactable = canClaim;
-                b.GetComponent<Image>().color = claimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (canClaim ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Secondary);
-                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"{th}": $"{th}";
+                b.GetComponent<Image>().color = claimed ? UIDesignTokens.Neutral : (canClaim ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard);
+                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"{th} (Xong)" : $"{th}";
             }
 
             foreach (var q in dqm.quests)
@@ -310,10 +321,10 @@ namespace CatCafe.UI
                 CreateRowCard(
                     listContainer,
                     $"{q.title}",
-                    $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems}  •  +{q.activityPointsReward} Năng động",
-                    q.isClaimed ? "Đã Nhận": (q.IsCompleted ? "Nhận Thưởng": $"{q.currentCount}/{q.targetCount}"),
+                    $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems} Ngọc Trảo  •  +{q.activityPointsReward} Năng động",
+                    q.isClaimed ? "Đã Nhận" : (q.IsCompleted ? "Nhận Thưởng" : $"{q.currentCount}/{q.targetCount}"),
                     q.IsCompleted && !q.isClaimed,
-                    q.isClaimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (q.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard),
+                    q.isClaimed ? UIDesignTokens.Neutral : (q.IsCompleted ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard),
                     () => { dqm.ClaimQuestReward(q.id); RefreshCurrentTab(); });
             }
         }
@@ -357,10 +368,10 @@ namespace CatCafe.UI
                 CreateRowCard(
                     listContainer,
                     $"{starStr}  {def.title}",
-                    $"{def.description}  <color=#FFD54F>(+{def.rewardPawGems} Ngọc Trảo{chestTag})</color>",
-                    isActive ? "Đang Chơi": "Thử Thách",
+                    $"{def.description}  <color=#FFD966>(+{def.rewardPawGems} Ngọc Trảo{chestTag})</color>",
+                    isActive ? "Đang Chơi" : "Thử Thách",
                     bpm.IsBranchUnlocked(def.branchId),
-                    isActive ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.Secondary,
+                    isActive ? UIDesignTokens.Primary : UIDesignTokens.Secondary,
                     () => { scm.StartChallenge(def.branchId, def.stageIndex); RefreshCurrentTab(); });
             }
         }
@@ -387,21 +398,14 @@ namespace CatCafe.UI
                 if (ach == null) continue;
                 if (filterCategory.HasValue && ach.category != filterCategory.Value) continue;
 
-                string catTag = ach.category switch
-                {
-                    AchievementCategory.Cats => "",
-                    AchievementCategory.CoopOnline => "",
-                    _ => ""
-                };
-
                 int cur = Mathf.Min(ach.currentProgress, ach.targetProgress);
                 CreateRowCard(
                     listContainer,
-                    $"{catTag} {ach.title} ({cur}/{ach.targetProgress})",
-                    $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems}",
-                    ach.isClaimed ? "Đã Nhận": (ach.IsCompleted ? "Nhận ": "Đang làm"),
+                    $"{ach.title} ({cur}/{ach.targetProgress})",
+                    $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems} Ngọc Trảo",
+                    ach.isClaimed ? "Đã Nhận" : (ach.IsCompleted ? "Nhận" : "Đang làm"),
                     ach.IsCompleted && !ach.isClaimed,
-                    ach.isClaimed ? CatCafe.UI.UIDesignTokens.SurfaceCard : (ach.IsCompleted ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.SurfaceCard),
+                    ach.isClaimed ? UIDesignTokens.Neutral : (ach.IsCompleted ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard),
                     () => { am.ClaimReward(ach.id); RefreshCurrentTab(); });
             }
         }
@@ -412,7 +416,10 @@ namespace CatCafe.UI
             card.transform.SetParent(parent, false);
             card.AddComponent<RectTransform>().sizeDelta = new Vector2(820f, 74f);
             card.AddComponent<LayoutElement>().preferredHeight = 74f;
-            card.AddComponent<Image>().color = CatCafe.UI.UIDesignTokens.SurfaceElevated;
+            Image cardBg = card.AddComponent<Image>();
+            cardBg.color = UIDesignTokens.SurfaceElevated;
+            UIRoundedSpriteHelper.ApplyRounded(cardBg, 14);
+            UIDesignTokens.ApplyBorder(card, UIDesignTokens.Border, 1f);
 
             HorizontalLayoutGroup hlg = card.AddComponent<HorizontalLayoutGroup>();
             hlg.padding = new RectOffset(14, 14, 8, 8);
@@ -421,8 +428,10 @@ namespace CatCafe.UI
             hlg.childControlWidth = false;
             hlg.childControlHeight = true;
 
+            string secondaryHex = ColorUtility.ToHtmlStringRGB(UIDesignTokens.TextSecondary);
             TextMeshProUGUI info = UIModalBuilder.CreateTMPText(card.transform, "Info",
-                $"<b>{title}</b>\n<size=13><color=#CFD8DC>{subtitle}</color></size>", 14f, Color.white, TextAlignmentOptions.MidlineLeft);
+                $"<b>{title}</b>\n<size=13.5><color=#{secondaryHex}>{subtitle}</color></size>", 14.5f, UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            info.fontSize = 14.5f;
             info.GetComponent<RectTransform>().sizeDelta = new Vector2(620f, 58f);
 
             Button btn = UIModalBuilder.CreateButton(card.transform, "ActionBtn", btnText, btnColor, new Vector2(150f, 42f), 14f);

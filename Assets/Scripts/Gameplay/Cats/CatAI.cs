@@ -27,7 +27,6 @@ public partial class CatAI : MonoBehaviour
     public float waitTime = 3f;
     private float stateTimer;
     private float baseSpeed = 2f;
-    private bool isHurryingToFood = false;
 
     [Header("Needs & Stats")]
     [Range(0, 100)] public float hunger = 100f;
@@ -192,7 +191,6 @@ public partial class CatAI : MonoBehaviour
                 if (bowl != null && TrySetSafeDestination(bowl.transform.position))
                 {
                     targetBowl = bowl;
-                    isHurryingToFood = true;
                     agent.speed = baseSpeed * 1.45f;
                     currentState = CatState.Wander;
                     PlayLocomotionAnimation(HasState(HASH_RUN) ? HASH_RUN : HASH_WALK);
@@ -247,7 +245,6 @@ public partial class CatAI : MonoBehaviour
 
     private void ResetSpeedToWalk()
     {
-        isHurryingToFood = false;
         if (agent != null) agent.speed = baseSpeed;
     }
 
