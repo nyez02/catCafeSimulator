@@ -20,7 +20,7 @@ public class CatManager : MonoSingleton<CatManager>
 
         if (activeCats.Count == 0)
         {
-            activeCats.AddRange(FindObjectsByType<CatAI>(FindObjectsSortMode.None));
+            activeCats.AddRange(FindObjectsByType<CatAI>());
         }
     }
 

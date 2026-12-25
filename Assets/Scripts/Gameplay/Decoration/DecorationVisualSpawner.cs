@@ -111,7 +111,7 @@ public class DecorationVisualSpawner : MonoSingleton<DecorationVisualSpawner>
     {
         // Fallback: Tìm các vật thể 3D ẩn trong scene (dùng Unity 6 FindObjectsByType)
         string searchKeyword = decorId.ToLower();
-        var allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var allTransforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
         foreach (var t in allTransforms)
         {
             if (t.gameObject.name.ToLower().Contains(searchKeyword) && !t.gameObject.activeSelf)

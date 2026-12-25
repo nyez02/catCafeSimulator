@@ -157,7 +157,7 @@ namespace CatCafe.OpenWorld
         {
             if (_sunLight == null)
             {
-                Light[] allLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                Light[] allLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
                 for (int i = 0; i < allLights.Length; i++)
                 {
                     if (allLights[i] != null && allLights[i].type == LightType.Directional)

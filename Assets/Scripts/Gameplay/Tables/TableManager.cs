@@ -17,7 +17,7 @@ public class TableManager : MonoSingleton<TableManager>
         // Tự động tìm tất cả bàn trong scene nếu danh sách đang trống
         if (allTables.Count == 0)
         {
-            allTables.AddRange(FindObjectsByType<TableSeat>(FindObjectsSortMode.None));
+            allTables.AddRange(FindObjectsByType<TableSeat>());
         }
         SortTables();
     }

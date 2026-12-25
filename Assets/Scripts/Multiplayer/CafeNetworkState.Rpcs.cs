@@ -148,7 +148,7 @@ namespace CatCafe.Multiplayer
         [Rpc(SendTo.Everyone)]
         private void BroadcastCoopCoolingRpc(FixedString64Bytes actorName, Vector3 unitPos)
         {
-            var units = FindObjectsByType<CatCafe.Branches.BranchCoolingUnit>(FindObjectsSortMode.None);
+            var units = FindObjectsByType<CatCafe.Branches.BranchCoolingUnit>();
             for (int i = 0; i < units.Length; i++)
             {
                 if (units[i] != null) units[i].ApplyLocalCoolingPulse(false);

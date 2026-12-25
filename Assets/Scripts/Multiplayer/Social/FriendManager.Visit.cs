@@ -1,17 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-#if !UNITY_WEBGL || UNITY_EDITOR
-using Firebase.Database;
-using Firebase.Extensions;
-#endif
 
 namespace CatCafe.Social
 {
     public partial class FriendManager
     {
         /// <summary>
-        /// Ghé thăm quán Cafe của Bạn Bè
+        /// Ghé thăm quán Cafe của Bạn Bè thông qua public_cafes snapshot đã tách dữ liệu riêng tư
         /// </summary>
         public void VisitFriendCafe(FriendProfile friend)
         {
@@ -34,13 +30,15 @@ namespace CatCafe.Social
 
             ToastManager.Instance?.ShowToast($"Đang dịch chuyển sang quán của {friend.playerName}...", "", new Color(0.3f, 0.7f, 1f));
 
-            if (FirebaseManager.Instance != null && FirebaseManager.Instance.CanUseCloudRest)
+            if (FirebaseManager.Instance != null)
             {
-                FirebaseManager.Instance.RestGetJson($"users/{Uri.EscapeDataString(friend.userId)}/saveData", friendSaveJson =>
+                FirebaseManager.Instance.FetchPublicCafeSnapshot(friend.userId, friendData =>
                 {
-                    if (!string.IsNullOrWhiteSpace(friendSaveJson) && friendSaveJson.Trim() != "null")
+                    if (!isVisitingFriend || currentVisitingFriendUid != friend.userId) return;
+
+                    if (friendData != null)
                     {
-                        ApplyFriendCafeData(friendSaveJson);
+                        ApplyFriendCafeData(friendData);
                     }
                     else
                     {
@@ -50,28 +48,7 @@ namespace CatCafe.Social
             }
             else
             {
-#if !UNITY_WEBGL || UNITY_EDITOR
-                if (FirebaseManager.Instance != null && FirebaseManager.Instance.IsNativeSdkInitialized)
-                {
-                    var db = FirebaseDatabase.DefaultInstance.RootReference;
-                    db.Child("users").Child(friend.userId).Child("saveData").GetValueAsync().ContinueWithOnMainThread(task =>
-                    {
-                        if (task.IsCompleted && !task.IsFaulted && task.Result.Exists)
-                        {
-                            string friendSaveJson = task.Result.GetRawJsonValue();
-                            ApplyFriendCafeData(friendSaveJson);
-                        }
-                        else
-                        {
-                            ApplySnapshotFriendCafe(friend);
-                        }
-                    });
-                }
-                else
-#endif
-                {
-                    ApplySnapshotFriendCafe(friend);
-                }
+                ApplySnapshotFriendCafe(friend);
             }
 
             OnCafeVisitStarted?.Invoke(friend.playerName);
@@ -87,13 +64,12 @@ namespace CatCafe.Social
             ToastManager.Instance?.ShowToast($"Chào mừng bạn ghé thăm Quán Từ Xa của {friend.playerName}! ", "", new Color(1f, 0.6f, 0.8f));
         }
 
-        private void ApplyFriendCafeData(string json)
+        private void ApplyFriendCafeData(GameSaveData friendData)
         {
             try
             {
-                if (SaveManager.Instance != null && !string.IsNullOrEmpty(json))
+                if (SaveManager.Instance != null && friendData != null)
                 {
-                    GameSaveData friendData = JsonUtility.FromJson<GameSaveData>(json);
                     SaveManager.Instance.ApplyLoadedData(friendData);
                 }
             }

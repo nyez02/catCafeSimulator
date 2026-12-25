@@ -8,8 +8,151 @@ using UnityEngine.Networking;
 using Firebase.Extensions;
 #endif
 
+[System.Serializable]
+public class PublicCafeSnapshot
+{
+    public string userId;
+    public string playerName = "Chu Quan Meo";
+    public int cafeLevel = 1;
+    public int unlockedTableCount = 2;
+    public string currentBranchId = "branch_1_vintage";
+    public List<string> ownedCatNames = new List<string>();
+    public List<string> unlockedDecorations = new List<string>();
+    public List<string> hiredStaffIds = new List<string>();
+    public long updatedAtUnix;
+}
+
 public partial class FirebaseManager
 {
+    /// <summary>
+    /// Xuất bản bản chụp công khai đã lọc bỏ dữ liệu nhạy cảm (tiền, ngọc, cài đặt, hash) lên public_cafes/{uid}
+    /// để bạn bè ghé thăm mà không cần quyền đọc users/{uid}/saveData.
+    /// </summary>
+    public void PublishPublicCafeSnapshot(GameSaveData data)
+    {
+        if (data == null || string.IsNullOrWhiteSpace(currentUserId)) return;
+
+        var snapshot = BuildPublicCafeSnapshot(data);
+        string json = JsonUtility.ToJson(snapshot);
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (CanUseCloudRest)
+        {
+            StartCoroutine(RestPutRoutine($"{GetNormalizedRestUrl()}/public_cafes/{UnityWebRequest.EscapeURL(currentUserId)}.json", json, null));
+        }
+#else
+        if (dbRef == null)
+        {
+            if (CanUseCloudRest)
+            {
+                StartCoroutine(RestPutRoutine($"{GetNormalizedRestUrl()}/public_cafes/{UnityWebRequest.EscapeURL(currentUserId)}.json", json, null));
+            }
+            return;
+        }
+
+        dbRef.Child("public_cafes").Child(currentUserId).SetRawJsonValueAsync(json).ContinueWithOnMainThread(task =>
+        {
+            if (task.IsFaulted && task.Exception != null)
+            {
+                Debug.LogWarning("[FirebaseManager] Khong the cap nhat public_cafes snapshot: " + task.Exception.Message);
+            }
+        });
+#endif
+    }
+
+    /// <summary>
+    /// Đọc bản chụp công khai của bạn bè từ public_cafes/{friendUid} và chuyển sang GameSaveData an toàn chỉ phục vụ hiển thị.
+    /// </summary>
+    public void FetchPublicCafeSnapshot(string friendUid, Action<GameSaveData> onLoaded)
+    {
+        if (string.IsNullOrWhiteSpace(friendUid))
+        {
+            onLoaded?.Invoke(null);
+            return;
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (CanUseCloudRest)
+        {
+            StartCoroutine(RestGetRoutine($"{GetNormalizedRestUrl()}/public_cafes/{UnityWebRequest.EscapeURL(friendUid)}.json", body =>
+            {
+                onLoaded?.Invoke(ParsePublicCafeSnapshotToSaveData(body));
+            }));
+            return;
+        }
+        onLoaded?.Invoke(null);
+#else
+        if (dbRef == null)
+        {
+            if (CanUseCloudRest)
+            {
+                StartCoroutine(RestGetRoutine($"{GetNormalizedRestUrl()}/public_cafes/{UnityWebRequest.EscapeURL(friendUid)}.json", body =>
+                {
+                    onLoaded?.Invoke(ParsePublicCafeSnapshotToSaveData(body));
+                }));
+                return;
+            }
+            onLoaded?.Invoke(null);
+            return;
+        }
+
+        dbRef.Child("public_cafes").Child(friendUid).GetValueAsync().ContinueWithOnMainThread(task =>
+        {
+            if (task.IsCompleted && !task.IsFaulted && task.Result != null && task.Result.Exists)
+            {
+                onLoaded?.Invoke(ParsePublicCafeSnapshotToSaveData(task.Result.GetRawJsonValue()));
+            }
+            else
+            {
+                onLoaded?.Invoke(null);
+            }
+        });
+#endif
+    }
+
+    private PublicCafeSnapshot BuildPublicCafeSnapshot(GameSaveData data)
+    {
+        return new PublicCafeSnapshot
+        {
+            userId = currentUserId,
+            playerName = string.IsNullOrWhiteSpace(playerName) ? "Chu Quan Meo" : playerName.Trim(),
+            cafeLevel = Mathf.Max(1, data.cafeLevel),
+            unlockedTableCount = Mathf.Max(1, data.unlockedTableCount),
+            currentBranchId = string.IsNullOrWhiteSpace(data.currentBranchId) ? "branch_1_vintage" : data.currentBranchId,
+            ownedCatNames = data.ownedCatNames != null ? new List<string>(data.ownedCatNames) : new List<string>(),
+            unlockedDecorations = data.unlockedDecorations != null ? new List<string>(data.unlockedDecorations) : new List<string>(),
+            hiredStaffIds = data.hiredStaffIds != null ? new List<string>(data.hiredStaffIds) : new List<string>(),
+            updatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+        };
+    }
+
+    public static GameSaveData ParsePublicCafeSnapshotToSaveData(string rawJson)
+    {
+        if (string.IsNullOrWhiteSpace(rawJson) || rawJson.Trim() == "null") return null;
+
+        try
+        {
+            PublicCafeSnapshot snapshot = JsonUtility.FromJson<PublicCafeSnapshot>(rawJson);
+            if (snapshot == null || string.IsNullOrWhiteSpace(snapshot.playerName)) return null;
+
+            return new GameSaveData
+            {
+                cafeLevel = Mathf.Max(1, snapshot.cafeLevel),
+                unlockedTableCount = Mathf.Max(1, snapshot.unlockedTableCount),
+                currentBranchId = string.IsNullOrWhiteSpace(snapshot.currentBranchId) ? "branch_1_vintage" : snapshot.currentBranchId,
+                ownedCatNames = snapshot.ownedCatNames != null ? new List<string>(snapshot.ownedCatNames) : new List<string>(),
+                unlockedDecorations = snapshot.unlockedDecorations != null ? new List<string>(snapshot.unlockedDecorations) : new List<string>(),
+                hiredStaffIds = snapshot.hiredStaffIds != null ? new List<string>(snapshot.hiredStaffIds) : new List<string>(),
+                tutorialCompleted = true
+            };
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[FirebaseManager] Loi phan tich public_cafes snapshot: " + ex.Message);
+            return null;
+        }
+    }
+
     /// <summary>
     /// Cập nhật điểm số lên Bảng Xếp Hạng Toàn Cầu
     /// </summary>

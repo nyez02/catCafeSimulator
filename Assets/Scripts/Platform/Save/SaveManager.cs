@@ -351,6 +351,7 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
         if (FirebaseManager.Instance != null && (FirebaseManager.Instance.isInitialized || (forceCloudSync && FirebaseManager.Instance.CanUseCloudRest)))
         {
             FirebaseManager.Instance.SaveSaveDataToCloud(json);
+            FirebaseManager.Instance.PublishPublicCafeSnapshot(data);
 
             // Cập nhật Bảng Xếp Hạng Toàn Cầu
             int catCount = (data.ownedCatNames != null) ? data.ownedCatNames.Count : 0;
@@ -380,6 +381,7 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
                 {
                     string localJson = JsonUtility.ToJson(currentLocalData, true);
                     FirebaseManager.Instance.SaveSaveDataToCloud(localJson);
+                    FirebaseManager.Instance.PublishPublicCafeSnapshot(currentLocalData);
                 }
                 return;
             }
@@ -408,6 +410,7 @@ public partial class SaveManager : PersistentSingleton<SaveManager>
                 if (mergedFromBoth || resolved == currentLocalData)
                 {
                     FirebaseManager.Instance.SaveSaveDataToCloud(resolvedJson);
+                    FirebaseManager.Instance.PublishPublicCafeSnapshot(resolved);
                 }
 
                 if (mergedFromBoth)

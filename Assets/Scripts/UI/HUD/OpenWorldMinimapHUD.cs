@@ -223,7 +223,7 @@ namespace CatCafe.UI
         private void RefreshCachedForageNodes()
         {
             _cachedNodes.Clear();
-            OpenWorldForageNode[] found = FindObjectsByType<OpenWorldForageNode>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            OpenWorldForageNode[] found = FindObjectsByType<OpenWorldForageNode>(FindObjectsInactive.Exclude);
             for (int i = 0; i < found.Length; i++)
             {
                 if (found[i] != null) _cachedNodes.Add(found[i]);

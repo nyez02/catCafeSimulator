@@ -59,7 +59,7 @@ public partial class SettingsManager
             QualitySettings.shadows = UnityEngine.ShadowQuality.Disable;
         }
 
-        Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        Light[] lights = FindObjectsByType<Light>();
         for (int i = 0; i < lights.Length; i++)
         {
             if (lights[i] == null) continue;
@@ -79,7 +79,7 @@ public partial class SettingsManager
             camData.renderPostProcessing = Current.postProcessingEnabled;
         }
 
-        Volume[] volumes = FindObjectsByType<Volume>(FindObjectsSortMode.None);
+        Volume[] volumes = FindObjectsByType<Volume>();
         for (int i = 0; i < volumes.Length; i++)
         {
             if (volumes[i] != null) volumes[i].enabled = Current.postProcessingEnabled;

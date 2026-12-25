@@ -38,7 +38,7 @@ public partial class CozyCafeMapBuilder : Editor
         Debug.Log("===> [CozyCafeMapBuilder] Đang khởi tạo Đại Bản Đồ Quán Cafe 5 Chi Nhánh (44m x 32m)...");
 
         // Xóa mọi NavMeshSurface trùng lặp trên Plane cũ (tránh 2 NavMeshSurface đè lên nhau)
-        NavMeshSurface[] existingSurfaces = Object.FindObjectsByType<NavMeshSurface>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        NavMeshSurface[] existingSurfaces = Object.FindObjectsByType<NavMeshSurface>(FindObjectsInactive.Include);
         foreach (NavMeshSurface oldSurf in existingSurfaces)
         {
             if (oldSurf != null && oldSurf.gameObject.name != ROOT_NAME)

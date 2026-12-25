@@ -60,6 +60,20 @@ namespace CatCafe.UI
         private static readonly Color AccentSlateTeal = new Color(0.28f, 0.52f, 0.58f, 1f);
         private static readonly Color AccentHoneyGold = new Color(0.78f, 0.57f, 0.24f, 1f);
 
+        private void OnEnable()
+        {
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void HandleLanguageChanged(string _) => RefreshSummary();
+
         private void BuildIfNeeded()
         {
             if (_root != null) return;
@@ -72,6 +86,7 @@ namespace CatCafe.UI
                 out _,
                 withScrollContent: false);
 
+            refs.titleText?.BindI18n("hub.title");
             _root = refs.root;
             _dialogRt = refs.dialog.GetComponent<RectTransform>();
             refs.closeButton.onClick.AddListener(Hide);
@@ -110,23 +125,25 @@ namespace CatCafe.UI
             grid.constraintCount = 4;
             grid.childAlignment = TextAnchor.UpperCenter;
 
-            AddCard(gridObj.transform, UIIconKind.Map, "5 Chi Nhánh & 25 Màn", "Mở rộng chuỗi trà quán từ Đầu Ngõ tới Vân Đỉnh Các", UIDesignTokens.Primary, () => { Hide(); UIManager.Instance?.OnOpenBranchSelectClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Gacha, "Miêu Duyên Chiêu Triệu", "Gieo quẻ hữu duyên chiêu mộ Linh Miêu & Đột phá 5 Sao", UIDesignTokens.AccentPurple, () => { Hide(); UIManager.Instance?.OnOpenGachaClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Coffee, "Thương Xá Quán Trà", "Mở thêm bàn mới, thức ăn & đón mèo cưng", UIDesignTokens.Secondary, () => { Hide(); UIManager.Instance?.OnToggleShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Coffee, "Tinh Luyện Thực Đơn", "Nâng cấp 11 công thức món & 3 thiết bị quầy pha chế", AccentCaramel, () => { Hide(); UIManager.Instance?.OnOpenMenuUpgradeClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Heart, "Dưỡng Tâm Các", "Chăm sóc Thể Lực, Bồn Tắm Spa & Độ Hoan Hỉ", AccentRoseTea, () => { Hide(); UIManager.Instance?.OnOpenPlaygroundSpaClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Sổ Lưu Niệm & Tủ Đồ", "Xem tiểu sử đàn mèo & thay 16 phụ kiện 3D", AccentPlum, () => { Hide(); UIManager.Instance?.OnToggleCatAlbumButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Sanctuary, "Miêu Thị Vệ", "Thuê nhân viên mèo tự động pha chế & dọn dẹp", UIDesignTokens.Neutral, () => { Hide(); UIManager.Instance?.OnToggleStaffShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Friends, "Bằng Hữu & Hội Quán", "Mở phòng Co-op, thăm quán bạn bè, gửi quà & trò chuyện", AccentSlateTeal, () => { Hide(); UIManager.Instance?.OnOpenFriendsButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Ticket, "Ủy Thác & Chiến Tích", "Nhiệm vụ ngày, 25 thử thách 3 sao & Rương Mèo", AccentHoneyGold, () => { Hide(); UIManager.Instance?.OnToggleDailyQuestButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Ticket, "Điểm Danh Thất Nhật", "Nhận thưởng Kim Xu & Ngọc Trảo mỗi ngày", UIDesignTokens.Success, () => { Hide(); UIManager.Instance?.OnOpenDailyRewardClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Camera, "Bài Trí & Sắc Thái", "Tùy biến nội thất chi nhánh & tăng phúc lợi vĩnh viễn", UIDesignTokens.Warning, () => { Hide(); UIManager.Instance?.OnToggleDecorationShopButtonClicked(); });
-            AddCard(gridObj.transform, UIIconKind.Settings, "Bảng Vàng & Thiết Lập", "Xếp hạng Quán Chủ, Lưu Đám Mây & Tùy chỉnh", UIDesignTokens.SurfaceElevated, () => { Hide(); UIManager.Instance?.OnOpenLeaderboardButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Map, "hub.card.branches.title", "5 Chi Nhánh & 25 Màn", "hub.card.branches.desc", "Mở rộng chuỗi trà quán từ Đầu Ngõ tới Vân Đỉnh Các", UIDesignTokens.Primary, () => { Hide(); UIManager.Instance?.OnOpenBranchSelectClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Gacha, "hub.card.gacha.title", "Miêu Duyên Chiêu Triệu", "hub.card.gacha.desc", "Gieo quẻ hữu duyên chiêu mộ Linh Miêu & Đột phá 5 Sao", UIDesignTokens.AccentPurple, () => { Hide(); UIManager.Instance?.OnOpenGachaClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Coffee, "hub.card.shop.title", "Thương Xá Quán Trà", "hub.card.shop.desc", "Mở thêm bàn mới, thức ăn & đón mèo cưng", UIDesignTokens.Secondary, () => { Hide(); UIManager.Instance?.OnToggleShopButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Coffee, "hub.card.menu.title", "Tinh Luyện Thực Đơn", "hub.card.menu.desc", "Nâng cấp 11 công thức món & 3 thiết bị quầy pha chế", AccentCaramel, () => { Hide(); UIManager.Instance?.OnOpenMenuUpgradeClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Heart, "hub.card.spa.title", "Dưỡng Tâm Các", "hub.card.spa.desc", "Chăm sóc Thể Lực, Bồn Tắm Spa & Độ Hoan Hỉ", AccentRoseTea, () => { Hide(); UIManager.Instance?.OnOpenPlaygroundSpaClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Sanctuary, "hub.card.album.title", "Sổ Lưu Niệm & Tủ Đồ", "hub.card.album.desc", "Xem tiểu sử đàn mèo & thay 16 phụ kiện 3D", AccentPlum, () => { Hide(); UIManager.Instance?.OnToggleCatAlbumButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Sanctuary, "hub.card.staff.title", "Miêu Thị Vệ", "hub.card.staff.desc", "Thuê nhân viên mèo tự động pha chế & dọn dẹp", UIDesignTokens.Neutral, () => { Hide(); UIManager.Instance?.OnToggleStaffShopButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Friends, "hub.card.friends.title", "Bằng Hữu & Hội Quán", "hub.card.friends.desc", "Mở phòng Co-op, thăm quán bạn bè, gửi quà & trò chuyện", AccentSlateTeal, () => { Hide(); UIManager.Instance?.OnOpenFriendsButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Ticket, "hub.card.quests.title", "Ủy Thác & Chiến Tích", "hub.card.quests.desc", "Nhiệm vụ ngày, 25 thử thách 3 sao & Rương Mèo", AccentHoneyGold, () => { Hide(); UIManager.Instance?.OnToggleDailyQuestButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Ticket, "hub.card.daily.title", "Điểm Danh Thất Nhật", "hub.card.daily.desc", "Nhận thưởng Kim Xu & Ngọc Trảo mỗi ngày", UIDesignTokens.Success, () => { Hide(); UIManager.Instance?.OnOpenDailyRewardClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Camera, "hub.card.decor.title", "Bài Trí & Sắc Thái", "hub.card.decor.desc", "Tùy biến nội thất chi nhánh & tăng phúc lợi vĩnh viễn", UIDesignTokens.Warning, () => { Hide(); UIManager.Instance?.OnToggleDecorationShopButtonClicked(); });
+            AddCard(gridObj.transform, UIIconKind.Settings, "hub.card.leaderboard.title", "Bảng Vàng & Thiết Lập", "hub.card.leaderboard.desc", "Xếp hạng Quán Chủ, Lưu Đám Mây & Tùy chỉnh", UIDesignTokens.SurfaceElevated, () => { Hide(); UIManager.Instance?.OnOpenLeaderboardButtonClicked(); });
         }
 
-        private static void AddCard(Transform parent, UIIconKind icon, string title, string desc, Color accent, System.Action onClick)
+        private static void AddCard(Transform parent, UIIconKind icon, string titleKey, string titleFallback, string descKey, string descFallback, Color accent, System.Action onClick)
         {
-            GameObject card = new GameObject("Card_" + title);
+            string title = LocalizationManager.Tr(titleKey, titleFallback);
+            string desc = LocalizationManager.Tr(descKey, descFallback);
+            GameObject card = new GameObject("Card_" + titleKey);
             card.transform.SetParent(parent, false);
             Image bg = card.AddComponent<Image>();
             bg.color = UIDesignTokens.SurfaceCard;
@@ -166,6 +183,7 @@ namespace CatCafe.UI
             icImg.raycastTarget = false;
 
             TextMeshProUGUI tTxt = UIModalBuilder.CreateTMPText(card.transform, "Title", title, 14f, UIDesignTokens.TextGold, TextAlignmentOptions.TopLeft);
+            tTxt.BindI18n(titleKey);
             RectTransform tRt = tTxt.GetComponent<RectTransform>();
             tRt.anchorMin = new Vector2(0f, 0.5f);
             tRt.anchorMax = new Vector2(1f, 1f);
@@ -173,6 +191,7 @@ namespace CatCafe.UI
             tRt.offsetMax = new Vector2(-10f, -10f);
 
             TextMeshProUGUI dTxt = UIModalBuilder.CreateTMPText(card.transform, "Desc", desc, 13f, UIDesignTokens.TextSecondary, TextAlignmentOptions.TopLeft);
+            dTxt.BindI18n(descKey);
             dTxt.fontSize = 13f;
             RectTransform dRt = dTxt.GetComponent<RectTransform>();
             dRt.anchorMin = new Vector2(0f, 0f);
@@ -187,7 +206,10 @@ namespace CatCafe.UI
             float money = MoneyManager.Instance != null ? MoneyManager.Instance.CurrentMoney : 0f;
             int gems = GameManager.Instance != null ? GameManager.Instance.pawGems : 0;
             int lvl = LevelManager.Instance != null ? LevelManager.Instance.cafeLevel : 1;
-            _summaryText.text = $"<color=#FFD966>Quán Chủ Cấp {lvl}</color>   •   Kim Xu: <color=#FFF7EE>{money:N0}</color>   •   Ngọc Trảo: <color=#8CE8B8>{gems}</color>   •   Phím tắt: [Tab] Đại Sảnh  |  [M] Hải Đồ";
+            string fmt = LocalizationManager.Tr(
+                "hub.summary_fmt",
+                "<color=#FFD966>Quán Chủ Cấp {0}</color>   •   Kim Xu: <color=#FFF7EE>{1}</color>   •   Ngọc Trảo: <color=#8CE8B8>{2}</color>   •   Phím tắt: [Tab] Đại Sảnh  |  [M] Hải Đồ");
+            _summaryText.text = string.Format(fmt, lvl, money.ToString("N0"), gems);
         }
     }
 }

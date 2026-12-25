@@ -47,7 +47,7 @@ public static class UIModalBuilder
             }
         }
 
-        Canvas[] allCanvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        Canvas[] allCanvases = UnityEngine.Object.FindObjectsByType<Canvas>();
         Canvas fallback = null;
         for (int i = 0; i < allCanvases.Length; i++)
         {

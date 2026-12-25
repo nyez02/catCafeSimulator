@@ -46,7 +46,7 @@ public class MainMenuSetupTool : Editor
         cam.transform.rotation = Quaternion.identity;
 
         // 4. Đảm bảo có EventSystem (ưu tiên InputSystemUIInputModule chuẩn Input System 1.20)
-        if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+        if (FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
         {
             GameObject esObj = new GameObject("EventSystem");
             esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
@@ -57,7 +57,7 @@ public class MainMenuSetupTool : Editor
         MainMenuDioramaBuilder.BuildSunlitDiorama(cam);
 
         // 5. Tìm hoặc tạo Canvas
-        Canvas canvas = FindFirstObjectByType<Canvas>();
+        Canvas canvas = FindAnyObjectByType<Canvas>();
         if (canvas != null)
         {
             DestroyImmediate(canvas.gameObject);

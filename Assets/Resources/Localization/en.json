@@ -73,6 +73,74 @@
       "value": "Vintage Alley Cafe"
     },
     {
+      "key": "branch_select.btn.active",
+      "value": "Active Branch"
+    },
+    {
+      "key": "branch_select.btn.enter",
+      "value": "Enter Branch"
+    },
+    {
+      "key": "branch_select.btn.locked_req",
+      "value": "Requirements Not Met"
+    },
+    {
+      "key": "branch_select.btn.switch",
+      "value": "Switch Branch"
+    },
+    {
+      "key": "branch_select.btn.unlock",
+      "value": "Unlock Now"
+    },
+    {
+      "key": "branch_select.chest_btn_fmt",
+      "value": "Cat Chests ({0})"
+    },
+    {
+      "key": "branch_select.locked_fmt",
+      "value": "<color=#FF8A65> Requires: {0} Stars & ${1} lifetime revenue</color>"
+    },
+    {
+      "key": "branch_select.menu_prefix",
+      "value": "Menu: "
+    },
+    {
+      "key": "branch_select.stage.chest_tag",
+      "value": " + Chest"
+    },
+    {
+      "key": "branch_select.stage.current_fmt",
+      "value": "Current: {0}/{1}"
+    },
+    {
+      "key": "branch_select.stage.locked",
+      "value": "Locked"
+    },
+    {
+      "key": "branch_select.stage.play",
+      "value": "Play Stage"
+    },
+    {
+      "key": "branch_select.stage.playing",
+      "value": "Active"
+    },
+    {
+      "key": "branch_select.stage.reward_fmt",
+      "value": "Reward: +{0}{1}"
+    },
+    {
+      "key": "branch_select.summary_fmt",
+      "value": "Total Stars: {0} / 75   •    Lifetime Revenue: ${1}"
+    },
+    {
+      "key": "branch_select.title",
+      "value": "5 BRANCHES MAP & 25 THREE-STAR STAGES"
+    },
+    {
+      "key": "branch_select.unlocked_fmt",
+      "value": "<color=#81C784> Unlocked</color> • Tables: {0}/{1} • Branch Stars: {2}/15"
+    },
+    {
       "key": "btn_close_nice",
       "value": "Close"
     },
@@ -119,6 +187,66 @@
     {
       "key": "coop_serve_btn",
       "value": "Co-op Brew (+15 Gold)"
+    },
+    {
+      "key": "coop_ui.chat_label",
+      "value": "Live Co-op Chat:"
+    },
+    {
+      "key": "coop_ui.copy_code",
+      "value": "Copy Code"
+    },
+    {
+      "key": "coop_ui.join_by_code",
+      "value": "Join by Code"
+    },
+    {
+      "key": "coop_ui.join_code_label",
+      "value": "Online Room Code:"
+    },
+    {
+      "key": "coop_ui.leave_room",
+      "value": "Leave Room"
+    },
+    {
+      "key": "coop_ui.mode.lan_guest",
+      "value": "Direct LAN (Guest)"
+    },
+    {
+      "key": "coop_ui.mode.lan_host",
+      "value": "Direct LAN (Host)"
+    },
+    {
+      "key": "coop_ui.mode.offline",
+      "value": "Offline (Solo Mode)"
+    },
+    {
+      "key": "coop_ui.mode.relay_guest",
+      "value": "Cloud Relay (Guest)"
+    },
+    {
+      "key": "coop_ui.mode.relay_host",
+      "value": "Cloud Relay (Host)"
+    },
+    {
+      "key": "coop_ui.owner_name_label",
+      "value": "Owner Name:"
+    },
+    {
+      "key": "coop_ui.players_info_fmt",
+      "value": "Players in Cafe: <b>{0}/4</b>   •    Room Code: <b>{1}</b>"
+    },
+    {
+      "key": "coop_ui.save_name",
+      "value": "Save Name"
+    },
+    {
+      "key": "coop_ui.send_chat",
+      "value": "Send Chat"
+    },
+    {
+      "key": "coop_ui.title",
+      "value": "ONLINE CO-OP ROOM (2–4 PLAYERS)"
     },
     {
       "key": "currency_gold",
@@ -569,8 +697,204 @@
       "value": "Sending you a tuna gift box for the kitties!"
     },
     {
+      "key": "guide.btn.finish",
+      "value": "Finish & Start"
+    },
+    {
+      "key": "guide.btn.next",
+      "value": "Next"
+    },
+    {
+      "key": "guide.btn.prev",
+      "value": "Previous"
+    },
+    {
+      "key": "guide.dont_show_again",
+      "value": "Do not auto-open on next login"
+    },
+    {
+      "key": "guide.step1.badge",
+      "value": "STEP 1 / 5  •  MOVEMENT & CAMERA"
+    },
+    {
+      "key": "guide.step1.controls",
+      "value": "PC: [WASD] / Arrow Keys to move  •  [Shift] Sprint  •  [Q/E] or Right-Click to orbit camera.\nMobile: Use the left touch joystick & Sprint button."
+    },
+    {
+      "key": "guide.step1.summary",
+      "value": "Walk around the teahouse hall, brewing counter, Playground & Spa, and step outside into Open-World Cat Town right through the front door."
+    },
+    {
+      "key": "guide.step1.title",
+      "value": "Explore Your Cozy Teahouse"
+    },
+    {
+      "key": "guide.step2.badge",
+      "value": "STEP 2 / 5  •  BREWING & SERVING"
+    },
+    {
+      "key": "guide.step2.controls",
+      "value": "Press [E] or tap 'Serve Tea' at the bottom center.\nOpen 'Menu Upgrades' to increase the value of every drink."
+    },
+    {
+      "key": "guide.step2.summary",
+      "value": "When guests take a seat and order, approach the counter or table to brew fine tea and coffee, earning Gold and Reputation."
+    },
+    {
+      "key": "guide.step2.title",
+      "value": "Welcome Guests & Brew Specialty Drinks"
+    },
+    {
+      "key": "guide.step3.badge",
+      "value": "STEP 3 / 5  •  SPIRIT CAT CARE"
+    },
+    {
+      "key": "guide.step3.controls",
+      "value": "Approach a cat and press [E], or use 'Pet Cat' / 'Playground & Spa' to pamper, bathe, and upgrade Stars."
+    },
+    {
+      "key": "guide.step3.summary",
+      "value": "Refill food bowls and pet cats to boost Happiness and earn Paw Gems. Open 'Cat Fortune Summon' to recruit rare Spirit Cats!"
+    },
+    {
+      "key": "guide.step3.title",
+      "value": "Nurture & Summon Spirit Cats"
+    },
+    {
+      "key": "guide.step4.badge",
+      "value": "STEP 4 / 5  •  CAT TOWN & BRANCHES"
+    },
+    {
+      "key": "guide.step4.controls",
+      "value": "Shortcuts: [Tab] Sanctuary Hub  •  [B] 5 Branches Map  •  [J] Daily Quests.\nBreak the 'Lucky Bank' at the bottom-left when full for big rewards."
+    },
+    {
+      "key": "guide.step4.summary",
+      "value": "Step outside into Open-World Cat Town to forage rare ingredients (Tea Leaves, Sakura Petals, Sea Coconuts...) and conquer 25 three-star stages."
+    },
+    {
+      "key": "guide.step4.title",
+      "value": "Stroll Cat Town & Expand 5 Branches"
+    },
+    {
+      "key": "guide.step5.badge",
+      "value": "STEP 5 / 5  •  FRIENDS & CO-OP"
+    },
+    {
+      "key": "guide.step5.controls",
+      "value": "Click the Online status button on the top bar or 'Friends & Gifts' at the bottom-right.\nReopen this guide anytime via the '?' button on the top bar."
+    },
+    {
+      "key": "guide.step5.summary",
+      "value": "Open 'Online Co-op' to host a room or enter a code to visit friends. Brew together, pet cats, and snap duo photos for double rewards!"
+    },
+    {
+      "key": "guide.step5.title",
+      "value": "Play Co-op & Achieve Harmony"
+    },
+    {
       "key": "guide.title",
       "value": "TEAHOUSE STARTER GUIDE"
+    },
+    {
+      "key": "hub.card.album.desc",
+      "value": "View cat stories & equip 16 3D accessories"
+    },
+    {
+      "key": "hub.card.album.title",
+      "value": "Cat Album & Wardrobe"
+    },
+    {
+      "key": "hub.card.branches.desc",
+      "value": "Expand your teahouse chain from Alley Cafe to Skyline Penthouse"
+    },
+    {
+      "key": "hub.card.branches.title",
+      "value": "5 Branches & 25 Stages"
+    },
+    {
+      "key": "hub.card.daily.desc",
+      "value": "Claim daily Gold & Paw Gem login rewards"
+    },
+    {
+      "key": "hub.card.daily.title",
+      "value": "7-Day Check-In"
+    },
+    {
+      "key": "hub.card.decor.desc",
+      "value": "Customize branch interiors & gain permanent buffs"
+    },
+    {
+      "key": "hub.card.decor.title",
+      "value": "Decor & Themes"
+    },
+    {
+      "key": "hub.card.friends.desc",
+      "value": "Host Co-op rooms, visit friends, send gifts & chat"
+    },
+    {
+      "key": "hub.card.friends.title",
+      "value": "Friends & Co-op"
+    },
+    {
+      "key": "hub.card.gacha.desc",
+      "value": "Summon Spirit Cats & Breakthrough up to 5 Stars"
+    },
+    {
+      "key": "hub.card.gacha.title",
+      "value": "Cat Fortune Summon"
+    },
+    {
+      "key": "hub.card.leaderboard.desc",
+      "value": "Owner rankings, Cloud Save & preferences"
+    },
+    {
+      "key": "hub.card.leaderboard.title",
+      "value": "Leaderboard & Settings"
+    },
+    {
+      "key": "hub.card.menu.desc",
+      "value": "Upgrade 11 drink recipes & 3 bar machines"
+    },
+    {
+      "key": "hub.card.menu.title",
+      "value": "Menu Upgrades"
+    },
+    {
+      "key": "hub.card.quests.desc",
+      "value": "Daily quests, 25 three-star stages & Cat Chests"
+    },
+    {
+      "key": "hub.card.quests.title",
+      "value": "Quests & Achievements"
+    },
+    {
+      "key": "hub.card.shop.desc",
+      "value": "Unlock new tables, cat food & adopt kittens"
+    },
+    {
+      "key": "hub.card.shop.title",
+      "value": "Teahouse Emporium"
+    },
+    {
+      "key": "hub.card.spa.desc",
+      "value": "Care for Energy, Spa Baths & Cat Happiness"
+    },
+    {
+      "key": "hub.card.spa.title",
+      "value": "Playground & Spa"
+    },
+    {
+      "key": "hub.card.staff.desc",
+      "value": "Hire cat staff to auto-brew & serve guests"
+    },
+    {
+      "key": "hub.card.staff.title",
+      "value": "Cat Staff"
+    },
+    {
+      "key": "hub.summary_fmt",
+      "value": "<color=#FFD966>Cafe Master Lv {0}</color>   •   Gold: <color=#FFF7EE>{1}</color>   •   Paw Gems: <color=#8CE8B8>{2}</color>   •   Shortcuts: [Tab] Hub  |  [M] World Map"
     },
     {
       "key": "hub.title",
@@ -1053,6 +1377,106 @@
       "value": "Collect tips"
     },
     {
+      "key": "quest_hub.ach_header_fmt",
+      "value": "Achievement Category: <b>{0}</b>"
+    },
+    {
+      "key": "quest_hub.badges_fmt",
+      "value": "{0} Badges"
+    },
+    {
+      "key": "quest_hub.cat_all",
+      "value": "All"
+    },
+    {
+      "key": "quest_hub.cat_business",
+      "value": "Business"
+    },
+    {
+      "key": "quest_hub.cat_cats",
+      "value": "Cats"
+    },
+    {
+      "key": "quest_hub.cat_coop",
+      "value": "Online Co-op"
+    },
+    {
+      "key": "quest_hub.challenge",
+      "value": "Challenge"
+    },
+    {
+      "key": "quest_hub.chests_fmt",
+      "value": "Chests: {0}"
+    },
+    {
+      "key": "quest_hub.claim",
+      "value": "Claim"
+    },
+    {
+      "key": "quest_hub.claim_all",
+      "value": "Claim All"
+    },
+    {
+      "key": "quest_hub.claim_short",
+      "value": "Claim"
+    },
+    {
+      "key": "quest_hub.claimed",
+      "value": "Claimed"
+    },
+    {
+      "key": "quest_hub.daily_points_fmt",
+      "value": "Today's Activity Points: <b>{0} / 100</b>"
+    },
+    {
+      "key": "quest_hub.filter_fmt",
+      "value": "Filter: {0}"
+    },
+    {
+      "key": "quest_hub.in_progress",
+      "value": "In Progress"
+    },
+    {
+      "key": "quest_hub.milestone_done",
+      "value": "{0} (Done)"
+    },
+    {
+      "key": "quest_hub.no_completed_toast",
+      "value": "No completed quests ready to claim!"
+    },
+    {
+      "key": "quest_hub.open_chest_fmt",
+      "value": "Open Chest ({0})"
+    },
+    {
+      "key": "quest_hub.playing",
+      "value": "Active"
+    },
+    {
+      "key": "quest_hub.reset_in_fmt",
+      "value": "Resets in: {0}"
+    },
+    {
+      "key": "quest_hub.tab.achievements",
+      "value": "Cafe Achievements"
+    },
+    {
+      "key": "quest_hub.tab.challenges",
+      "value": "25 Three-Star Stages"
+    },
+    {
+      "key": "quest_hub.tab.daily",
+      "value": "Daily Quests"
+    },
+    {
+      "key": "quest_hub.title",
+      "value": "QUESTS & PROGRESSION HUB"
+    },
+    {
+      "key": "quest_hub.total_stars_fmt",
+      "value": "Total Stars: <b>{0} / 75</b>  •  25-Stage Roadmap"
+    },
+    {
       "key": "room_event_gala",
       "value": "Starlight Gala"
     },
@@ -1065,8 +1489,128 @@
       "value": "Rush Hour"
     },
     {
+      "key": "settings.account.allow_invites",
+      "value": "Cafe Invites & Gifts"
+    },
+    {
+      "key": "settings.account.copy",
+      "value": "Copy"
+    },
+    {
+      "key": "settings.account.name_placeholder",
+      "value": "Enter display name..."
+    },
+    {
+      "key": "settings.account.owner_name",
+      "value": "Owner Name:"
+    },
+    {
+      "key": "settings.account.room_fmt",
+      "value": "Room #{0}"
+    },
+    {
+      "key": "settings.account.save_name",
+      "value": "Save Name"
+    },
+    {
+      "key": "settings.account.solo_offline",
+      "value": "Offline (Solo)"
+    },
+    {
+      "key": "settings.audio_hint",
+      "value": "Tip: Dragging Sound Effects plays a live sample. Background music adapts automatically per branch and during Night Gala!"
+    },
+    {
       "key": "settings.bgm_vol",
       "value": "Background Music"
+    },
+    {
+      "key": "settings.btn.close_apply",
+      "value": "Close & Apply"
+    },
+    {
+      "key": "settings.btn.reset_default",
+      "value": "Reset to Defaults"
+    },
+    {
+      "key": "settings.controls.cam_sens",
+      "value": "Camera Rotation Sensitivity"
+    },
+    {
+      "key": "settings.controls.cam_zoom",
+      "value": "Camera Zoom Speed"
+    },
+    {
+      "key": "settings.controls.joystick",
+      "value": "Joystick Layout (Mobile)"
+    },
+    {
+      "key": "settings.controls.joystick_center",
+      "value": "Near Center-Left"
+    },
+    {
+      "key": "settings.controls.joystick_compact",
+      "value": "Compact Low"
+    },
+    {
+      "key": "settings.controls.joystick_left",
+      "value": "Default Left"
+    },
+    {
+      "key": "settings.controls.keybinds",
+      "value": "<b>PC / WEBGL SHORTCUTS:</b>  [WASD] Move  •  [E] Serve Tea  •  [Tab] Sanctuary Hub  •  [M] World Map\n[G] Summon  •  [J] Quests  •  [B] Emotes  •  [Q/E] Orbit Cam  •  [Esc] Close"
+    },
+    {
+      "key": "settings.controls.move_speed",
+      "value": "Character Move Speed"
+    },
+    {
+      "key": "settings.controls.replay_guide",
+      "value": "Starter Guide"
+    },
+    {
+      "key": "settings.controls.shake",
+      "value": "Screen Shake"
+    },
+    {
+      "key": "settings.graphics.fps",
+      "value": "Frame Rate Limit (FPS)"
+    },
+    {
+      "key": "settings.graphics.fps_fmt",
+      "value": "{0} FPS"
+    },
+    {
+      "key": "settings.graphics.fps_unlimited",
+      "value": "Unlimited"
+    },
+    {
+      "key": "settings.graphics.postproc",
+      "value": "Post-Processing / Bloom"
+    },
+    {
+      "key": "settings.graphics.quality",
+      "value": "Graphics Quality (URP)"
+    },
+    {
+      "key": "settings.graphics.quality_high",
+      "value": "High (PC)"
+    },
+    {
+      "key": "settings.graphics.quality_low",
+      "value": "Low (WebGL/Mobile)"
+    },
+    {
+      "key": "settings.graphics.quality_med",
+      "value": "Medium"
+    },
+    {
+      "key": "settings.graphics.shadows",
+      "value": "Real-Time Shadows (URP)"
+    },
+    {
+      "key": "settings.graphics.vfx",
+      "value": "Ambient Particles & VFX"
     },
     {
       "key": "settings.language",
@@ -1079,6 +1623,14 @@
     {
       "key": "settings.master_vol",
       "value": "Master Volume"
+    },
+    {
+      "key": "settings.mute.muted",
+      "value": "Mute"
+    },
+    {
+      "key": "settings.mute.unmuted",
+      "value": "On"
     },
     {
       "key": "settings.replay_cutscene",
@@ -1095,6 +1647,14 @@
     {
       "key": "settings.shortcuts",
       "value": "PC Shortcuts: WASD Move • Shift Sprint • Q/E Orbit Camera • E Serve • Tab Shop"
+    },
+    {
+      "key": "settings.state.off",
+      "value": "OFF"
+    },
+    {
+      "key": "settings.state.on",
+      "value": "ON"
     },
     {
       "key": "settings.switch_theme",

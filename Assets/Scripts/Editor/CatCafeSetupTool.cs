@@ -102,7 +102,7 @@ public class CatCafeSetupTool : Editor
         OpenWorldCatTownBuilder.BuildCozyCatTown();
 
         // 3.5 Đảm bảo nhân vật chính dùng mô hình 3D di chuyển tay & chân thật (gỡ Anime2DBillboardCharacter nếu còn từ bản cũ)
-        PlayerMove playerMoveComp = FindFirstObjectByType<PlayerMove>();
+        PlayerMove playerMoveComp = FindAnyObjectByType<PlayerMove>();
         if (playerMoveComp != null)
         {
             var oldBb = playerMoveComp.GetComponent<CatCafe.OpenWorld.Anime2DBillboardCharacter>();
@@ -217,7 +217,7 @@ public class CatCafeSetupTool : Editor
         }
 
         // 8. Quét toàn bộ TableSeat trong scene (kể cả Table_1..Table_12 mới tạo)
-        TableSeat[] allSeats = FindObjectsByType<TableSeat>(FindObjectsSortMode.None);
+        TableSeat[] allSeats = FindObjectsByType<TableSeat>();
         int tablesConfigured = allSeats.Length;
         foreach (TableSeat seat in allSeats)
         {
@@ -242,15 +242,15 @@ public class CatCafeSetupTool : Editor
         // 8.5 Gắn InteractableHighlighter mềm chuẩn URP 17.6 lên Bàn khách, Quầy pha chế, Bát thức ăn & Mèo
         GameObject barObj = GameObject.Find("Grand_Bar_Kitchen");
         if (barObj != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(barObj);
-        foreach (TableSeat seat in FindObjectsByType<TableSeat>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (TableSeat seat in FindObjectsByType<TableSeat>(FindObjectsInactive.Include))
         {
             if (seat != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(seat.gameObject);
         }
-        foreach (FoodBowl bowl in FindObjectsByType<FoodBowl>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (FoodBowl bowl in FindObjectsByType<FoodBowl>(FindObjectsInactive.Include))
         {
             if (bowl != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(bowl.gameObject);
         }
-        foreach (CatAI cat in FindObjectsByType<CatAI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (CatAI cat in FindObjectsByType<CatAI>(FindObjectsInactive.Include))
         {
             if (cat != null) GetOrAddComponent<CatCafe.VFX.InteractableHighlighter>(cat.gameObject);
         }
@@ -268,7 +268,7 @@ public class CatCafeSetupTool : Editor
             GetOrAddComponent<CatCafe.UI.QuestHubUI>(managersObj);
 
             // Dọn sạch các HUD container cũ trên TẤT CẢ Canvas trước khi dựng lại để không còn bản trùng đè chữ
-            Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
             string[] staleHudNames =
             {
                 "TopHUD_Bar", "Bottom_ActionDock", "RightActionBar", "LeftBranchBar",
@@ -316,7 +316,7 @@ public class CatCafeSetupTool : Editor
 
     private static void EnsureEventSystem()
     {
-        EventSystem[] systems = FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+        EventSystem[] systems = FindObjectsByType<EventSystem>();
         EventSystem primary = null;
         for (int i = 0; i < systems.Length; i++)
         {
@@ -392,14 +392,14 @@ public class CatCafeSetupTool : Editor
         }
 
         // Xóa NetworkManager / OnlineSessionManager trùng lặp nếu có ngoài Network_System
-        foreach (var existingNm in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
+        foreach (var existingNm in FindObjectsByType<NetworkManager>())
         {
             if (existingNm != null && existingNm.gameObject.name != "Network_System")
             {
                 DestroyImmediate(existingNm.gameObject);
             }
         }
-        foreach (var existingSess in FindObjectsByType<OnlineSessionManager>(FindObjectsSortMode.None))
+        foreach (var existingSess in FindObjectsByType<OnlineSessionManager>())
         {
             if (existingSess != null && existingSess.gameObject.name != "Network_System")
             {

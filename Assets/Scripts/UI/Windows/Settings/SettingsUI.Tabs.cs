@@ -23,11 +23,13 @@ public partial class SettingsUI
         nhlg.childControlHeight = true;
         nhlg.childAlignment = TextAnchor.MiddleLeft;
 
-        TextMeshProUGUI nLbl = UIModalBuilder.CreateTMPText(nameRow.transform, "Lbl", "Tên Chủ Quán:", 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI nLbl = UIModalBuilder.CreateTMPText(nameRow.transform, "Lbl", LocalizationManager.Tr("settings.account.owner_name", "Tên Chủ Quán:"), 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        nLbl.BindI18n("settings.account.owner_name");
         nLbl.GetComponent<RectTransform>().sizeDelta = new Vector2(180f, 44f);
 
-        displayNameInput = CreateInputField(nameRow.transform, "NameInput", "Nhập tên hiển thị...", new Vector2(340f, 42f));
-        Button saveNameBtn = UIModalBuilder.CreateButton(nameRow.transform, "SaveNameBtn", "Lưu Tên", CatCafe.UI.UIDesignTokens.Success, new Vector2(150f, 42f), 14f);
+        displayNameInput = CreateInputField(nameRow.transform, "NameInput", LocalizationManager.Tr("settings.account.name_placeholder", "Nhập tên hiển thị..."), new Vector2(340f, 42f), "settings.account.name_placeholder");
+        Button saveNameBtn = UIModalBuilder.CreateButton(nameRow.transform, "SaveNameBtn", LocalizationManager.Tr("settings.account.save_name", "Lưu Tên"), CatCafe.UI.UIDesignTokens.Success, new Vector2(150f, 42f), 14f);
+        saveNameBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.account.save_name");
         saveNameBtn.onClick.AddListener(() =>
         {
             if (displayNameInput != null)
@@ -43,7 +45,7 @@ public partial class SettingsUI
             string fc = EnsureSettingsManager().GetFriendCode();
             GUIUtility.systemCopyBuffer = fc;
             ToastManager.Instance?.ShowToast($"Đã sao chép Tín Hiệu Bằng Hữu: {fc}", "", CatCafe.UI.UIDesignTokens.Secondary);
-        });
+        }, "settings_friend_code");
 
         // Room Code Row
         roomCodeValueText = CreateCopyCodeRow(tab.transform, LocalizationManager.Tr("settings_room_code", "Mật Lệnh Quán Hiện Tại:"), LocalizationManager.Tr("status_private", "Đang Riêng Tư"), () =>
@@ -58,9 +60,9 @@ public partial class SettingsUI
                 GUIUtility.systemCopyBuffer = rc;
                 ToastManager.Instance?.ShowToast($"Đã sao chép Mật Lệnh Quán: {rc}", "", CatCafe.UI.UIDesignTokens.Secondary);
             }
-        });
+        }, "settings_room_code");
 
-        allowInvitesBtn = CreateOptionButtonRow(tab.transform, "Lời Mời Thăm Quán & Quà Tặng", "Đang BẬT", CatCafe.UI.UIDesignTokens.Secondary);
+        allowInvitesBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.account.allow_invites", "Lời Mời Thăm Quán & Quà Tặng"), LocalizationManager.Tr("settings.state.on", "Đang BẬT"), CatCafe.UI.UIDesignTokens.Secondary, "settings.account.allow_invites");
         allowInvitesBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -79,9 +81,11 @@ public partial class SettingsUI
         ahlg.childForceExpandWidth = true;
 
         syncCloudBtn = UIModalBuilder.CreateButton(actionsRow.transform, "SyncCloudNowBtn", LocalizationManager.Tr("settings_sync_cloud", "Lưu Đám Mây Ngay"), CatCafe.UI.UIDesignTokens.Success, new Vector2(220f, 48f), 15f);
+        syncCloudBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings_sync_cloud");
         syncCloudBtn.onClick.AddListener(OnSyncCloudClicked);
 
         leaveToMenuBtn = UIModalBuilder.CreateButton(actionsRow.transform, "LeaveToMenuBtn", LocalizationManager.Tr("settings_leave_menu", "Rời Quán / Về Sảnh Chính"), CatCafe.UI.UIDesignTokens.Danger, new Vector2(240f, 48f), 15f);
+        leaveToMenuBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings_leave_menu");
         leaveToMenuBtn.onClick.AddListener(OnLeaveRoomAndReturnMenuClicked);
     }
 
@@ -121,24 +125,36 @@ public partial class SettingsUI
 
         if (qualityBtnText != null)
         {
-            string[] qNames = { "Thấp (WebGL/Mobile)", "Trung Bình", "Cao (PC)"};
+            string[] qNames = {
+                LocalizationManager.Tr("settings.graphics.quality_low", "Thấp (WebGL/Mobile)"),
+                LocalizationManager.Tr("settings.graphics.quality_med", "Trung Bình"),
+                LocalizationManager.Tr("settings.graphics.quality_high", "Cao (PC)")
+            };
             qualityBtnText.text = qNames[Mathf.Clamp(s.qualityTier, 0, 2)];
         }
 
         if (fpsBtnText != null)
         {
-            fpsBtnText.text = s.targetFPS <= 0 ? "Không Giới Hạn": $"{s.targetFPS} Khung Hình";
+            fpsBtnText.text = s.targetFPS <= 0
+                ? LocalizationManager.Tr("settings.graphics.fps_unlimited", "Không Giới Hạn")
+                : string.Format(LocalizationManager.Tr("settings.graphics.fps_fmt", "{0} Khung Hình"), s.targetFPS);
         }
 
-        UpdateToggleBtnVisual(shadowsToggleBtn, s.shadowsEnabled, "Đang BẬT", "Đang TẮT");
-        UpdateToggleBtnVisual(postProcToggleBtn, s.postProcessingEnabled, "Đang BẬT", "Đang TẮT");
-        UpdateToggleBtnVisual(vfxToggleBtn, s.vfxParticlesEnabled, "Đang BẬT", "Đang TẮT");
-        UpdateToggleBtnVisual(shakeToggleBtn, s.screenShakeEnabled, "Đang BẬT", "Đang TẮT");
-        UpdateToggleBtnVisual(allowInvitesBtn, s.allowRoomInvites, "Đang BẬT", "Đã TẮT");
+        string onTxt = LocalizationManager.Tr("settings.state.on", "Đang BẬT");
+        string offTxt = LocalizationManager.Tr("settings.state.off", "Đang TẮT");
+        UpdateToggleBtnVisual(shadowsToggleBtn, s.shadowsEnabled, onTxt, offTxt);
+        UpdateToggleBtnVisual(postProcToggleBtn, s.postProcessingEnabled, onTxt, offTxt);
+        UpdateToggleBtnVisual(vfxToggleBtn, s.vfxParticlesEnabled, onTxt, offTxt);
+        UpdateToggleBtnVisual(shakeToggleBtn, s.screenShakeEnabled, onTxt, offTxt);
+        UpdateToggleBtnVisual(allowInvitesBtn, s.allowRoomInvites, onTxt, offTxt);
 
         if (joystickPresetBtn != null)
         {
-            string[] presets = { "Mặc Định Trái", "Thấp Gọn", "Gần Giữa Trái"};
+            string[] presets = {
+                LocalizationManager.Tr("settings.controls.joystick_left", "Mặc Định Trái"),
+                LocalizationManager.Tr("settings.controls.joystick_compact", "Thấp Gọn"),
+                LocalizationManager.Tr("settings.controls.joystick_center", "Gần Giữa Trái")
+            };
             var txt = joystickPresetBtn.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null) txt.text = presets[Mathf.Clamp(s.joystickPreset, 0, 2)];
         }
@@ -162,7 +178,9 @@ public partial class SettingsUI
         if (roomCodeValueText != null)
         {
             string rc = sm.GetRoomCode();
-            roomCodeValueText.text = string.IsNullOrEmpty(rc) ? "Khi Vắng Mặt (Solo)": $"Phòng #{rc}";
+            roomCodeValueText.text = string.IsNullOrEmpty(rc)
+                ? LocalizationManager.Tr("settings.account.solo_offline", "Khi Vắng Mặt (Solo)")
+                : string.Format(LocalizationManager.Tr("settings.account.room_fmt", "Phòng #{0}"), rc);
         }
 
         if (leaveToMenuBtn != null)
@@ -247,7 +265,7 @@ public partial class SettingsUI
 
     // --- UI Row Builders ---
 
-    private Slider CreateSliderWithMuteRow(Transform parent, string label, out TextMeshProUGUI valueTmp, out Button muteBtn)
+    private Slider CreateSliderWithMuteRow(Transform parent, string label, out TextMeshProUGUI valueTmp, out Button muteBtn, string labelKey = null)
     {
         GameObject row = new GameObject("AudioRow_" + label);
         row.transform.SetParent(parent, false);
@@ -264,6 +282,7 @@ public partial class SettingsUI
         hlg.childControlHeight = true;
 
         TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+        if (!string.IsNullOrEmpty(labelKey)) lbl.BindI18n(labelKey);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(220f, 40f);
 
         Slider slider = BuildSliderObject(row.transform, 270f, 0f, 1f);
@@ -271,11 +290,11 @@ public partial class SettingsUI
         valueTmp = UIModalBuilder.CreateTMPText(row.transform, "Value", "100%", 14f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.MidlineRight);
         valueTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(54f, 40f);
 
-        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", "Bật", CatCafe.UI.UIDesignTokens.Success, new Vector2(76f, 36f), 14f);
+        muteBtn = UIModalBuilder.CreateButton(row.transform, "MuteBtn", LocalizationManager.Tr("settings.mute.unmuted", "Bật"), CatCafe.UI.UIDesignTokens.Success, new Vector2(76f, 36f), 14f);
         return slider;
     }
 
-    private Slider CreateSimpleSliderRow(Transform parent, string label, float min, float max, out TextMeshProUGUI valueTmp)
+    private Slider CreateSimpleSliderRow(Transform parent, string label, float min, float max, out TextMeshProUGUI valueTmp, string labelKey = null)
     {
         GameObject row = new GameObject("CtrlRow_" + label);
         row.transform.SetParent(parent, false);
@@ -292,6 +311,7 @@ public partial class SettingsUI
         hlg.childControlHeight = true;
 
         TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, Color.white, TextAlignmentOptions.MidlineLeft);
+        if (!string.IsNullOrEmpty(labelKey)) lbl.BindI18n(labelKey);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(240f, 38f);
 
         Slider slider = BuildSliderObject(row.transform, 330f, min, max);
@@ -348,7 +368,7 @@ public partial class SettingsUI
         return slider;
     }
 
-    private static Button CreateOptionButtonRow(Transform parent, string label, string btnLabel, Color btnColor)
+    private static Button CreateOptionButtonRow(Transform parent, string label, string btnLabel, Color btnColor, string labelKey = null)
     {
         GameObject row = new GameObject("OptionRow_" + label);
         row.transform.SetParent(parent, false);
@@ -365,12 +385,13 @@ public partial class SettingsUI
         hlg.childControlHeight = true;
 
         TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+        if (!string.IsNullOrEmpty(labelKey)) lbl.BindI18n(labelKey);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(430f, 40f);
 
         return UIModalBuilder.CreateButton(row.transform, "ActionBtn", btnLabel, btnColor, new Vector2(240f, 38f), 14f);
     }
 
-    private static TextMeshProUGUI CreateCopyCodeRow(Transform parent, string label, string defaultVal, System.Action onCopy)
+    private static TextMeshProUGUI CreateCopyCodeRow(Transform parent, string label, string defaultVal, System.Action onCopy, string labelKey = null)
     {
         GameObject row = new GameObject("CodeRow_" + label);
         row.transform.SetParent(parent, false);
@@ -387,18 +408,20 @@ public partial class SettingsUI
         hlg.childControlHeight = true;
 
         TextMeshProUGUI lbl = UIModalBuilder.CreateTMPText(row.transform, "Label", label, 15f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.MidlineLeft);
+        if (!string.IsNullOrEmpty(labelKey)) lbl.BindI18n(labelKey);
         lbl.GetComponent<RectTransform>().sizeDelta = new Vector2(250f, 38f);
 
         TextMeshProUGUI valTmp = UIModalBuilder.CreateTMPText(row.transform, "CodeValue", defaultVal, 15f, CatCafe.UI.UIDesignTokens.TextGold, TextAlignmentOptions.MidlineLeft);
         valTmp.fontStyle = FontStyles.Bold;
         valTmp.GetComponent<RectTransform>().sizeDelta = new Vector2(260f, 38f);
 
-        Button copyBtn = UIModalBuilder.CreateButton(row.transform, "CopyBtn", "Sao Chép", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(150f, 36f), 14f);
+        Button copyBtn = UIModalBuilder.CreateButton(row.transform, "CopyBtn", LocalizationManager.Tr("settings.account.copy", "Sao Chép"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(150f, 36f), 14f);
+        copyBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.account.copy");
         copyBtn.onClick.AddListener(() => onCopy?.Invoke());
         return valTmp;
     }
 
-    private static TMP_InputField CreateInputField(Transform parent, string name, string placeholderText, Vector2 size)
+    private static TMP_InputField CreateInputField(Transform parent, string name, string placeholderText, Vector2 size, string placeholderKey = null)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -417,6 +440,7 @@ public partial class SettingsUI
         taRt.offsetMax = new Vector2(-10f, -4f);
 
         TextMeshProUGUI ph = UIModalBuilder.CreateTMPText(textArea.transform, "Placeholder", placeholderText, 14f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
+        if (!string.IsNullOrEmpty(placeholderKey)) ph.BindI18n(placeholderKey);
         RectTransform phRt = ph.GetComponent<RectTransform>();
         phRt.anchorMin = Vector2.zero; phRt.anchorMax = Vector2.one; phRt.sizeDelta = Vector2.zero;
 
@@ -437,7 +461,9 @@ public partial class SettingsUI
         Image img = btn.GetComponent<Image>();
         TextMeshProUGUI txt = btn.GetComponentInChildren<TextMeshProUGUI>();
         if (img != null) img.color = muted ? CatCafe.UI.UIDesignTokens.Danger : CatCafe.UI.UIDesignTokens.Success;
-        if (txt != null) txt.text = muted ? "Tắt": "Bật";
+        if (txt != null) txt.text = muted
+            ? LocalizationManager.Tr("settings.mute.muted", "Tắt")
+            : LocalizationManager.Tr("settings.mute.unmuted", "Bật");
     }
 
     private static void UpdateToggleBtnVisual(Button btn, bool state, string onLabel, string offLabel)

@@ -1,4 +1,5 @@
 using CatCafe.Core;
+using CatCafe.Localization;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,6 +37,8 @@ namespace CatCafe.UI
                 BranchProgressionManager.Instance.OnProgressUpdated += RefreshIfOpen;
             if (StageChallengeManager.Instance != null)
                 StageChallengeManager.Instance.OnChallengesUpdated += RefreshIfOpen;
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
@@ -44,7 +47,11 @@ namespace CatCafe.UI
                 BranchProgressionManager.Instance.OnProgressUpdated -= RefreshIfOpen;
             if (StageChallengeManager.Instance != null)
                 StageChallengeManager.Instance.OnChallengesUpdated -= RefreshIfOpen;
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
         }
+
+        private void HandleLanguageChanged(string _) => RefreshIfOpen();
 
         public static void Show(string initialBranchId = null)
         {
@@ -102,11 +109,12 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "BranchSelect_WindowRoot",
-                "BẢN ĐỒ 5 CHI NHÁNH & 25 THỬ THÁCH 3 SAO",
+                LocalizationManager.Tr("branch_select.title", "BẢN ĐỒ 5 CHI NHÁNH & 25 THỬ THÁCH 3 SAO"),
                 new Vector2(900f, 620f),
                 out _,
                 withScrollContent: false);
 
+            refs.titleText?.BindI18n("branch_select.title");
             windowRoot = refs.root;
             refs.closeButton.onClick.AddListener(CloseWindow);
 
@@ -132,7 +140,7 @@ namespace CatCafe.UI
             shRt.offsetMin = new Vector2(14f, 0f);
             shRt.offsetMax = Vector2.zero;
 
-            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", "Rương Mèo (0)", CatCafe.UI.UIDesignTokens.Primary, new Vector2(210f, 34f), 14f);
+            openChestBtn = UIModalBuilder.CreateButton(headerBar.transform, "OpenChestBtn", string.Format(LocalizationManager.Tr("branch_select.chest_btn_fmt", "Rương Mèo ({0})"), 0), CatCafe.UI.UIDesignTokens.Primary, new Vector2(210f, 34f), 14f);
             RectTransform ocRt = openChestBtn.GetComponent<RectTransform>();
             ocRt.anchorMin = new Vector2(1f, 0.5f);
             ocRt.anchorMax = new Vector2(1f, 0.5f);
@@ -183,7 +191,7 @@ namespace CatCafe.UI
             dtRt.offsetMin = new Vector2(14f, 8f);
             dtRt.offsetMax = new Vector2(-8f, -8f);
 
-            activateBranchBtn = UIModalBuilder.CreateButton(detailBox.transform, "ActivateBranchBtn", "Vào Chi Nhánh", CatCafe.UI.UIDesignTokens.Success, new Vector2(185f, 46f), 15f);
+            activateBranchBtn = UIModalBuilder.CreateButton(detailBox.transform, "ActivateBranchBtn", LocalizationManager.Tr("branch_select.btn.enter", "Vào Chi Nhánh"), CatCafe.UI.UIDesignTokens.Success, new Vector2(185f, 46f), 15f);
             RectTransform abRt = activateBranchBtn.GetComponent<RectTransform>();
             abRt.anchorMin = new Vector2(1f, 0.5f);
             abRt.anchorMax = new Vector2(1f, 0.5f);
@@ -252,12 +260,14 @@ namespace CatCafe.UI
             float totalRev = bpm.GetTotalLifetimeRevenue();
             if (summaryHeaderText != null)
             {
-                summaryHeaderText.text = $"Tổng Sao: {totalStars} / 75   •    Doanh thu tích lũy: ${totalRev:0}";
+                summaryHeaderText.text = string.Format(
+                    LocalizationManager.Tr("branch_select.summary_fmt", "Tổng Sao: {0} / 75   •    Doanh thu tích lũy: ${1}"),
+                    totalStars, totalRev.ToString("0"));
             }
 
             if (chestBtnText != null && scm != null)
             {
-                chestBtnText.text = $"Mở Rương ({scm.availableCatChests})";
+                chestBtnText.text = string.Format(LocalizationManager.Tr("branch_select.chest_btn_fmt", "Mở Rương ({0})"), scm.availableCatChests);
                 if (openChestBtn != null) openChestBtn.interactable = scm.availableCatChests > 0;
             }
 
@@ -291,37 +301,38 @@ namespace CatCafe.UI
                 bool canUnlock = bpm.MeetsUnlockRequirements(selBranch.branchId);
 
                 string reqLine = isUnlocked
-                    ? $"<color=#81C784> Đã mở khóa</color> • Bàn: {selRec.unlockedTableCount}/{selBranch.maxTables} • Sao chi nhánh: {selRec.GetTotalBranchStars()}/15"
-                    : $"<color=#FF8A65> Yêu cầu: {selBranch.requiredStars} Sao & ${selBranch.requiredRevenue:0} tổng doanh thu</color>";
+                    ? string.Format(LocalizationManager.Tr("branch_select.unlocked_fmt", "<color=#81C784> Đã mở khóa</color> • Bàn: {0}/{1} • Sao chi nhánh: {2}/15"), selRec.unlockedTableCount, selBranch.maxTables, selRec.GetTotalBranchStars())
+                    : string.Format(LocalizationManager.Tr("branch_select.locked_fmt", "<color=#FF8A65> Yêu cầu: {0} Sao & ${1} tổng doanh thu</color>"), selBranch.requiredStars, selBranch.requiredRevenue.ToString("0"));
 
                 if (branchDetailText != null)
                 {
+                    string menuPrefix = LocalizationManager.Tr("branch_select.menu_prefix", "Thực đơn: ");
                     branchDetailText.text =
-                        $"<b>{selBranch.badgeEmoji} {selBranch.branchName}</b>  —  {reqLine}\n"+
-                        $"<color=#CFD8DC><size=13>{selBranch.specialMechanicDesc}</size></color>\n"+
-                        $"<color=#FFE082><size=12>Thực đơn: {FormatMenuSummary(selBranch)}</size></color>";
+                        $"<b>{selBranch.badgeEmoji} {selBranch.branchName}</b>  —  {reqLine}\n" +
+                        $"<color=#CFD8DC><size=13>{selBranch.specialMechanicDesc}</size></color>\n" +
+                        $"<color=#FFE082><size=12>{menuPrefix}{FormatMenuSummary(selBranch)}</size></color>";
                 }
 
                 if (activateBranchBtn != null && activateBranchBtnText != null)
                 {
                     if (isCurrent)
                     {
-                        activateBranchBtnText.text = "Đang Hoạt Động";
+                        activateBranchBtnText.text = LocalizationManager.Tr("branch_select.btn.active", "Đang Hoạt Động");
                         activateBranchBtn.interactable = false;
                     }
                     else if (isUnlocked)
                     {
-                        activateBranchBtnText.text = "Chuyển Chi Nhánh";
+                        activateBranchBtnText.text = LocalizationManager.Tr("branch_select.btn.switch", "Chuyển Chi Nhánh");
                         activateBranchBtn.interactable = true;
                     }
                     else if (canUnlock)
                     {
-                        activateBranchBtnText.text = "Mở Khóa Ngay";
+                        activateBranchBtnText.text = LocalizationManager.Tr("branch_select.btn.unlock", "Mở Khóa Ngay");
                         activateBranchBtn.interactable = true;
                     }
                     else
                     {
-                        activateBranchBtnText.text = "Chưa Đủ Điều Kiện";
+                        activateBranchBtnText.text = LocalizationManager.Tr("branch_select.btn.locked_req", "Chưa Đủ Điều Kiện");
                         activateBranchBtn.interactable = false;
                     }
                 }
@@ -368,16 +379,18 @@ namespace CatCafe.UI
 
             int stars = scm.GetStageStars(ch.branchId, ch.stageIndex);
             string starsStr = new string('*', stars) + new string('-', 3 - stars);
-            string chestTag = ch.grantsCatChest ? "+ Rương": "";
+            string chestTag = ch.grantsCatChest ? LocalizationManager.Tr("branch_select.stage.chest_tag", " + Rương") : "";
             float currentVal = (BranchProgressionManager.Instance != null && BranchProgressionManager.Instance.currentBranchId == ch.branchId)
                 ? scm.GetCurrentMetricValue(ch.objectiveType)
                 : 0f;
 
+            string rewardText = string.Format(LocalizationManager.Tr("branch_select.stage.reward_fmt", "Thưởng: +{0}{1}"), ch.rewardPawGems, chestTag);
+            string currentText = string.Format(LocalizationManager.Tr("branch_select.stage.current_fmt", "Hiện tại: {0}/{1}"), currentVal.ToString("0"), ch.target3Star.ToString("0"));
             TextMeshProUGUI info = UIModalBuilder.CreateText(
                 row.transform,
                 "StageInfo",
-                $"<color=#FFD54F><b>{starsStr}</b></color>  <b>{ch.title}</b> <size=12><color=#80CBC4>(Thưởng: +{ch.rewardPawGems}{chestTag})</color></size>\n"+
-                $"<size=12><color=#CFD8DC>{ch.description}  [Hiện tại: {currentVal:0}/{ch.target3Star:0}]</color></size>",
+                $"<color=#FFD54F><b>{starsStr}</b></color>  <b>{ch.title}</b> <size=12><color=#80CBC4>({rewardText})</color></size>\n" +
+                $"<size=12><color=#CFD8DC>{ch.description}  [{currentText}]</color></size>",
                 14f,
                 Color.white,
                 FontStyles.Normal,
@@ -389,10 +402,13 @@ namespace CatCafe.UI
             iRt.offsetMin = new Vector2(14f, 4f);
             iRt.offsetMax = new Vector2(-6f, -4f);
 
+            string playLabel = isActiveChallenge
+                ? LocalizationManager.Tr("branch_select.stage.playing", "Đang Chơi")
+                : (branchUnlocked ? LocalizationManager.Tr("branch_select.stage.play", "Chơi Màn") : LocalizationManager.Tr("branch_select.stage.locked", "Khóa"));
             Button playBtn = UIModalBuilder.CreateButton(
                 row.transform,
                 "PlayStageBtn",
-                isActiveChallenge ? "Đang Chơi": (branchUnlocked ? "Chơi Màn": "Khóa"),
+                playLabel,
                 isActiveChallenge ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Primary,
                 new Vector2(130f, 42f),
                 14f);

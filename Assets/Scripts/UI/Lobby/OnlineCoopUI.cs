@@ -44,6 +44,8 @@ namespace CatCafe.UI
                 OnlineSessionManager.Instance.OnOnlineStateChanged += RefreshIfOpen;
             if (CafeNetworkState.Instance != null)
                 CafeNetworkState.Instance.OnSharedStateUpdated += RefreshIfOpen;
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
@@ -52,7 +54,11 @@ namespace CatCafe.UI
                 OnlineSessionManager.Instance.OnOnlineStateChanged -= RefreshIfOpen;
             if (CafeNetworkState.Instance != null)
                 CafeNetworkState.Instance.OnSharedStateUpdated -= RefreshIfOpen;
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
         }
+
+        private void HandleLanguageChanged(string _) => RefreshIfOpen();
 
         public static void Show()
         {
@@ -100,11 +106,12 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "OnlineCoop_WindowRoot",
-                "PHÒNG CHƠI TỤ HỘI BẰNG HỮU (2–4 NGƯỜI)",
+                LocalizationManager.Tr("coop_ui.title", "PHÒNG CHƠI TỤ HỘI BẰNG HỮU (2–4 NGƯỜI)"),
                 new Vector2(820f, 600f),
                 out _,
                 withScrollContent: false);
 
+            refs.titleText?.BindI18n("coop_ui.title");
             windowRoot = refs.root;
             refs.closeButton.onClick.AddListener(CloseWindow);
             Transform dialog = refs.dialog.transform;
@@ -134,7 +141,8 @@ namespace CatCafe.UI
             piRt.offsetMin = new Vector2(14f, 8f);
             piRt.offsetMax = new Vector2(-8f, 0f);
 
-            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", "Copy Mã", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(140f, 38f), 14f);
+            copyCodeBtn = UIModalBuilder.CreateButton(card.transform, "CopyCodeBtn", LocalizationManager.Tr("coop_ui.copy_code", "Copy Mã"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(140f, 38f), 14f);
+            copyCodeBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("coop_ui.copy_code");
             RectTransform ccRt = copyCodeBtn.GetComponent<RectTransform>();
             ccRt.anchorMin = new Vector2(1f, 0.5f);
             ccRt.anchorMax = new Vector2(1f, 0.5f);
@@ -150,11 +158,11 @@ namespace CatCafe.UI
             });
 
             // Row 1: Player Name
-            playerNameInput = CreateInputRow(dialog, "NameRow", -154f, "Tên Chủ Quán:", "Lưu Tên", FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : "Chủ Quán Mèo", nameVal =>
+            playerNameInput = CreateInputRow(dialog, "NameRow", -154f, LocalizationManager.Tr("coop_ui.owner_name_label", "Tên Chủ Quán:"), LocalizationManager.Tr("coop_ui.save_name", "Lưu Tên"), FirebaseManager.Instance != null ? FirebaseManager.Instance.playerName : LocalizationManager.Tr("lobby.default_name", "Chủ Quán Mèo"), nameVal =>
             {
                 FirebaseManager.Instance?.SetPlayerName(nameVal);
                 ToastManager.Instance?.ShowToast($"Đã cập nhật tên: {nameVal}", "");
-            });
+            }, "coop_ui.owner_name_label", "coop_ui.save_name");
 
             // Row 2: Cloud Relay Host & Quick Match
             GameObject relayBar = new GameObject("RelayActions");
@@ -174,6 +182,7 @@ namespace CatCafe.UI
             rHlg.childForceExpandHeight = true;
 
             createRoomBtn = UIModalBuilder.CreateButton(relayBar.transform, "CreateRoomBtn", LocalizationManager.Tr("lobby_host_btn", "Mở Quán Đón Bạn"), CatCafe.UI.UIDesignTokens.Success, new Vector2(220f, 44f), 14f);
+            createRoomBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("lobby_host_btn");
             createRoomBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -184,6 +193,7 @@ namespace CatCafe.UI
             });
 
             quickJoinBtn = UIModalBuilder.CreateButton(relayBar.transform, "QuickJoinBtn", LocalizationManager.Tr("lobby_quick_join_btn", "Ghé Quán Ngẫu Nhiên"), CatCafe.UI.UIDesignTokens.Primary, new Vector2(210f, 44f), 14f);
+            quickJoinBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("lobby_quick_join_btn");
             quickJoinBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -193,7 +203,8 @@ namespace CatCafe.UI
                 }
             });
 
-            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", "Rời Phòng", CatCafe.UI.UIDesignTokens.Danger, new Vector2(150f, 44f), 14f);
+            leaveBtn = UIModalBuilder.CreateButton(relayBar.transform, "LeaveBtn", LocalizationManager.Tr("coop_ui.leave_room", "Rời Phòng"), CatCafe.UI.UIDesignTokens.Danger, new Vector2(150f, 44f), 14f);
+            leaveBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("coop_ui.leave_room");
             leaveBtn.onClick.AddListener(async () =>
             {
                 if (OnlineSessionManager.Instance != null)
@@ -204,14 +215,14 @@ namespace CatCafe.UI
             });
 
             // Row 3: Join by Code
-            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, "Mật Lệnh Quán Từ Xa:", "Vào Bằng Mã", "", async code =>
+            joinCodeInput = CreateInputRow(dialog, "JoinCodeRow", -274f, LocalizationManager.Tr("coop_ui.join_code_label", "Mật Lệnh Quán Từ Xa:"), LocalizationManager.Tr("coop_ui.join_by_code", "Vào Bằng Mã"), "", async code =>
             {
                 if (OnlineSessionManager.Instance != null)
                 {
                     await OnlineSessionManager.Instance.JoinCoopRoomByCodeAsync(code);
                     RefreshUI();
                 }
-            }, out joinCodeBtn);
+            }, out joinCodeBtn, "coop_ui.join_code_label", "coop_ui.join_by_code");
 
             // Row 4: LAN / Direct Fallback
             GameObject lanRow = new GameObject("LanRow");
@@ -232,6 +243,7 @@ namespace CatCafe.UI
 
             lanIpInput = CreateCompactInput(lanRow.transform, "LanIpInput", "127.0.0.1");
             Button lanHostBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanHostBtn", LocalizationManager.Tr("lobby_lan_host_btn", "Mở Quán Nội Bộ :7777"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(190f, 42f), 13f);
+            lanHostBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("lobby_lan_host_btn");
             lanHostBtn.onClick.AddListener(() =>
             {
                 OnlineSessionManager.Instance?.StartDirectHost(7777);
@@ -239,6 +251,7 @@ namespace CatCafe.UI
             });
 
             Button lanJoinBtn = UIModalBuilder.CreateButton(lanRow.transform, "LanJoinBtn", LocalizationManager.Tr("lobby_lan_join_btn", "Vào Quán Nội Bộ"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(160f, 42f), 13f);
+            lanJoinBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("lobby_lan_join_btn");
             lanJoinBtn.onClick.AddListener(() =>
             {
                 string ip = lanIpInput != null ? lanIpInput.text : "127.0.0.1";
@@ -264,6 +277,7 @@ namespace CatCafe.UI
             cHlg.childForceExpandHeight = true;
 
             coopPetBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopPetBtn", LocalizationManager.Tr("coop_pet_btn", "Vuốt Mèo Cùng Bạn (+8 Kim Xu)"), CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(260f, 44f), 14f);
+            coopPetBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("coop_pet_btn");
             coopPetBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -278,6 +292,7 @@ namespace CatCafe.UI
             });
 
             coopServeBtn = UIModalBuilder.CreateButton(coopBar.transform, "CoopServeBtn", LocalizationManager.Tr("coop_serve_btn", "Phụ Pha Trà Cùng Bạn (+15 Kim Xu)"), CatCafe.UI.UIDesignTokens.Primary, new Vector2(260f, 44f), 14f);
+            coopServeBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("coop_serve_btn");
             coopServeBtn.onClick.AddListener(() =>
             {
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -292,7 +307,7 @@ namespace CatCafe.UI
             });
 
             // Row 6: Live Co-op Chat RPC
-            coopChatInput = CreateInputRow(dialog, "CoopChatRow", -460f, "Chat Bằng Hữu trực tiếp:", "Gửi Chat", "", msg =>
+            coopChatInput = CreateInputRow(dialog, "CoopChatRow", -460f, LocalizationManager.Tr("coop_ui.chat_label", "Chat Bằng Hữu trực tiếp:"), LocalizationManager.Tr("coop_ui.send_chat", "Gửi Chat"), "", msg =>
             {
                 if (string.IsNullOrWhiteSpace(msg)) return;
                 if (CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned)
@@ -305,19 +320,19 @@ namespace CatCafe.UI
                 {
                     ToastManager.Instance?.ShowToast("Hãy vào phòng Từ Xa để nhắn tin Bằng Hữu thời gian thực!", "");
                 }
-            });
+            }, "coop_ui.chat_label", "coop_ui.send_chat");
 
             windowRoot.SetActive(false);
         }
 
         private TMP_InputField CreateInputRow(
-            Transform parent, string rowName, float yOffset, string labelText, string btnLabel, string initialValue, Action<string> onSubmit)
+            Transform parent, string rowName, float yOffset, string labelText, string btnLabel, string initialValue, Action<string> onSubmit, string labelKey = null, string btnKey = null)
         {
-            return CreateInputRow(parent, rowName, yOffset, labelText, btnLabel, initialValue, onSubmit, out _);
+            return CreateInputRow(parent, rowName, yOffset, labelText, btnLabel, initialValue, onSubmit, out _, labelKey, btnKey);
         }
 
         private TMP_InputField CreateInputRow(
-            Transform parent, string rowName, float yOffset, string labelText, string btnLabel, string initialValue, Action<string> onSubmit, out Button actionBtn)
+            Transform parent, string rowName, float yOffset, string labelText, string btnLabel, string initialValue, Action<string> onSubmit, out Button actionBtn, string labelKey = null, string btnKey = null)
         {
             GameObject row = new GameObject(rowName);
             row.transform.SetParent(parent, false);
@@ -336,12 +351,14 @@ namespace CatCafe.UI
             hlg.childForceExpandHeight = true;
 
             TextMeshProUGUI lbl = UIModalBuilder.CreateText(row.transform, "Label", labelText, 14f, Color.white, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+            if (!string.IsNullOrEmpty(labelKey)) lbl.BindI18n(labelKey);
             lbl.gameObject.AddComponent<LayoutElement>().preferredWidth = 175f;
 
             TMP_InputField input = CreateCompactInput(row.transform, "Input", initialValue);
             input.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
             actionBtn = UIModalBuilder.CreateButton(row.transform, "SubmitBtn", btnLabel, CatCafe.UI.UIDesignTokens.Secondary, new Vector2(165f, 42f), 14f);
+            if (!string.IsNullOrEmpty(btnKey)) actionBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n(btnKey);
             actionBtn.gameObject.AddComponent<LayoutElement>().preferredWidth = 165f;
             actionBtn.onClick.AddListener(() => onSubmit?.Invoke(input.text));
 
@@ -389,9 +406,13 @@ namespace CatCafe.UI
             {
                 string modeBadge = osm.connectionMode switch
                 {
-                    OnlineConnectionMode.CloudRelaySession => osm.IsSessionHost ? "Vân Khố Đường Truyền (Chủ Phòng)": "Vân Khố Đường Truyền (Khách)",
-                    OnlineConnectionMode.DirectLAN => osm.IsSessionHost ? "Nội Mạng Direct (Chủ Phòng)": "Nội Mạng Direct (Khách)",
-                    _ => "Đang Khi Vắng Mặt (Chơi Đơn)"
+                    OnlineConnectionMode.CloudRelaySession => osm.IsSessionHost
+                        ? LocalizationManager.Tr("coop_ui.mode.relay_host", "Vân Khố Đường Truyền (Chủ Phòng)")
+                        : LocalizationManager.Tr("coop_ui.mode.relay_guest", "Vân Khố Đường Truyền (Khách)"),
+                    OnlineConnectionMode.DirectLAN => osm.IsSessionHost
+                        ? LocalizationManager.Tr("coop_ui.mode.lan_host", "Nội Mạng Direct (Chủ Phòng)")
+                        : LocalizationManager.Tr("coop_ui.mode.lan_guest", "Nội Mạng Direct (Khách)"),
+                    _ => LocalizationManager.Tr("coop_ui.mode.offline", "Đang Khi Vắng Mặt (Chơi Đơn)")
                 };
                 statusText.text = $"{modeBadge}\n<size=13><color=#CFD8DC>{osm.lastStatusMessage}</color></size>";
             }
@@ -401,8 +422,10 @@ namespace CatCafe.UI
                 int count = CafeNetworkState.Instance != null && CafeNetworkState.Instance.IsSpawned
                     ? CafeNetworkState.Instance.ConnectedPlayerCount.Value
                     : 1;
-                string codeDisplay = string.IsNullOrEmpty(osm.currentJoinCode) ? "---": osm.currentJoinCode;
-                playersInfoText.text = $"Người chơi trong quán: <b>{count}/4</b>   •    Mật Lệnh Quán: <b>{codeDisplay}</b>";
+                string codeDisplay = string.IsNullOrEmpty(osm.currentJoinCode) ? "---" : osm.currentJoinCode;
+                playersInfoText.text = string.Format(
+                    LocalizationManager.Tr("coop_ui.players_info_fmt", "Người chơi trong quán: <b>{0}/4</b>   •    Mật Lệnh Quán: <b>{1}</b>"),
+                    count, codeDisplay);
             }
 
             if (createRoomBtn != null) createRoomBtn.interactable = !busy && !active;

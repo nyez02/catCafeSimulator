@@ -1,9 +1,16 @@
 using CatCafe.Animation;
+using CatCafe.Audio;
 using CatCafe.OpenWorld;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public partial class PlayerMove
 {
+    private float footstepTimer = 0.2f;
+    private static AudioClip cachedFootstepClip;
+    private const float WalkFootstepInterval = 0.42f;
+    private const float SprintFootstepInterval = 0.26f;
+    private const float FootstepVolumeScale = 0.22f;
     public void PlayActionFeedback(PlayerActionKind action)
     {
         if (action == PlayerActionKind.None) return;
@@ -29,9 +36,7 @@ public partial class PlayerMove
     }
     private void Update()
     {
-        float h = Input.GetAxisRaw("Horizontal");
-        float v = Input.GetAxisRaw("Vertical");
-        Vector2 keyInput = new Vector2(h, v);
+        Vector2 keyInput = ReadKeyboardMoveInput();
 
         Vector2 touchInput = Vector2.zero;
         if (VirtualJoystick.Instance != null && VirtualJoystick.Instance.Direction.sqrMagnitude > 0.0025f)
@@ -63,8 +68,7 @@ public partial class PlayerMove
             }
         }
 
-        bool sprintKeyHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || isMobileSprintHeld;
-        isSprinting = isMoving && sprintKeyHeld;
+        isSprinting = isMoving && IsSprintKeyHeld();
 
         float targetSpeed = isSprinting ? sprintSpeed : walkSpeed;
         Vector3 targetVelocity = isMoving ? moveDirection * (targetSpeed * inputStrength) : Vector3.zero;
@@ -124,7 +128,88 @@ public partial class PlayerMove
         }
 
         UpdateMovementVFX(isMoving);
+        UpdateFootstepAudio(isMoving, currentSpeed);
         UpdateCameraFOV();
+    }
+
+    private static Vector2 ReadKeyboardMoveInput()
+    {
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return Vector2.zero;
+
+        float h = 0f;
+        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) h += 1f;
+        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) h -= 1f;
+
+        float v = 0f;
+        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) v += 1f;
+        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) v -= 1f;
+
+        return new Vector2(h, v);
+    }
+
+    private static bool IsSprintKeyHeld()
+    {
+        if (isMobileSprintHeld) return true;
+        Keyboard kb = Keyboard.current;
+        return kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+    }
+
+    private void UpdateFootstepAudio(bool isMoving, float currentSpeed)
+    {
+        if (!isMoving || currentSpeed <= 0.35f)
+        {
+            footstepTimer = 0.2f;
+            return;
+        }
+
+        footstepTimer += Time.deltaTime;
+        float interval = isSprinting ? SprintFootstepInterval : WalkFootstepInterval;
+        if (footstepTimer < interval) return;
+
+        footstepTimer = 0f;
+        PlaySubtleFootstep();
+    }
+
+    private static void PlaySubtleFootstep()
+    {
+        AudioManager audioMgr = AudioManager.Instance;
+        if (audioMgr != null && audioMgr.sfxSource != null)
+        {
+            float effectiveVol = audioMgr.GetEffectiveSfxVolume() * FootstepVolumeScale;
+            if (effectiveVol <= 0.001f) return;
+
+            if (cachedFootstepClip == null) cachedFootstepClip = BuildSoftFootstepClip();
+            audioMgr.sfxSource.PlayOneShot(cachedFootstepClip, effectiveVol);
+            return;
+        }
+
+        SoundManager.Instance?.PlayClick();
+    }
+
+    private static AudioClip BuildSoftFootstepClip()
+    {
+        const int sampleRate = 22050;
+        const float duration = 0.065f;
+        int sampleCount = (int)(sampleRate * duration);
+        float[] samples = new float[sampleCount];
+        uint seed = 0x51A7F00Du;
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            float t = (float)i / sampleRate;
+            float env = Mathf.Exp(-38f * t);
+            float thud = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(145f, 82f, t / duration) * t);
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            float softBrush = (((seed & 0xFFFF) / 32768f) - 1f) * 0.18f;
+            samples[i] = (thud * 0.72f + softBrush) * env * 0.55f;
+        }
+
+        AudioClip clip = AudioClip.Create("Proc_CozyFootstep", sampleCount, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private void UpdateAnimator(bool isMoving, float currentSpeed)

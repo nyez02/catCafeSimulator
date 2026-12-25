@@ -78,7 +78,7 @@ namespace CatCafe.Maps
         {
             GameObject go = GameObject.Find("Global_PostProcess_Volume");
             if (go != null && go.TryGetComponent<Volume>(out var gVol)) return gVol;
-            return FindFirstObjectByType<Volume>();
+            return FindAnyObjectByType<Volume>();
         }
 
         public void SetNightGalaVisualState(bool active)
@@ -126,7 +126,7 @@ namespace CatCafe.Maps
             currentLayoutApplied = themeId;
 
             Vector3[] tablePositions = GetTablePositionsForTheme(themeId);
-            TableSeat[] seats = FindObjectsByType<TableSeat>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            TableSeat[] seats = FindObjectsByType<TableSeat>(FindObjectsInactive.Include);
             for (int i = 0; i < seats.Length; i++)
             {
                 TableSeat seat = seats[i];
@@ -303,7 +303,7 @@ namespace CatCafe.Maps
             NavMeshSurface surface = mapRoot.GetComponent<NavMeshSurface>();
             if (surface == null)
             {
-                surface = FindFirstObjectByType<NavMeshSurface>();
+                surface = FindAnyObjectByType<NavMeshSurface>();
             }
             if (surface == null) return;
 
@@ -318,7 +318,7 @@ namespace CatCafe.Maps
             // Giải cứu các Agent nếu vừa chuyển layout gần vật cản mới
             if (!Application.isPlaying) return;
 
-            NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None);
+            NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>();
             for (int i = 0; i < agents.Length; i++)
             {
                 NavMeshAgent ag = agents[i];

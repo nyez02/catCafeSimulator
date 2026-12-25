@@ -279,7 +279,7 @@ public partial class UIManager
     public void OnOpenDailyRewardClicked()
     {
         SoundManager.Instance?.PlayClick();
-        Canvas canvas = FindFirstObjectByType<Canvas>();
+        Canvas canvas = FindAnyObjectByType<Canvas>();
         if (dailyRewardPanel == null && canvas != null) EnsureBuiltInPanels(canvas);
         if (dailyRewardPanel != null)
         {
@@ -403,7 +403,7 @@ public partial class UIManager
             if (topPillImg != null) topPillImg.color = active ? CatCafe.UI.UIDesignTokens.Success : CatCafe.UI.UIDesignTokens.Secondary;
         }
 
-        Canvas canvas = FindFirstObjectByType<Canvas>();
+        Canvas canvas = FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
         Transform leftBar = canvas.transform.Find("LeftBranchBar");
         if (leftBar == null) return;

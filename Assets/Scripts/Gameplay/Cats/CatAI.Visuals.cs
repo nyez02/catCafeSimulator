@@ -5,6 +5,7 @@ public partial class CatAI
 {
     private bool hasIsMovingParam;
     private bool hasSpeedParam;
+    private bool hasIsSleepingParam;
     private float eatClipDuration = 1f;
     private float greetClipDuration = 1f;
 
@@ -23,12 +24,15 @@ public partial class CatAI
 
         hasIsMovingParam = false;
         hasSpeedParam = false;
+        hasIsSleepingParam = false;
         foreach (AnimatorControllerParameter param in animator.parameters)
         {
             if (param.nameHash == AnimatorHashContract.IsMoving && param.type == AnimatorControllerParameterType.Bool)
                 hasIsMovingParam = true;
             else if (param.nameHash == AnimatorHashContract.Speed && param.type == AnimatorControllerParameterType.Float)
                 hasSpeedParam = true;
+            else if (param.nameHash == AnimatorHashContract.IsSleeping && param.type == AnimatorControllerParameterType.Bool)
+                hasIsSleepingParam = true;
         }
 
         AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
@@ -46,6 +50,7 @@ public partial class CatAI
         if (animator == null || animator.runtimeAnimatorController == null) return;
         if (hasIsMovingParam) animator.SetBool(AnimatorHashContract.IsMoving, isMoving);
         if (hasSpeedParam) animator.SetFloat(AnimatorHashContract.Speed, isMoving ? speed : 0f);
+        if (hasIsSleepingParam) animator.SetBool(AnimatorHashContract.IsSleeping, currentState == CatState.Sleeping);
     }
 
     private void PlayLocomotionAnimation(int fallbackStateHash)
@@ -63,6 +68,11 @@ public partial class CatAI
     {
         if (HasState(stateHash))
         {
+            if (hasIsSleepingParam)
+            {
+                bool enteringSleep = stateHash == HASH_SLEEP01 || stateHash == HASH_SLEEP03 || currentState == CatState.Sleeping;
+                animator.SetBool(AnimatorHashContract.IsSleeping, enteringSleep);
+            }
             animator.CrossFade(stateHash, 0.2f);
         }
     }

@@ -382,7 +382,7 @@ public partial class CozyCafeMapBuilder
 
     private static Light FindFirstDirectionalLight()
     {
-        Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        Light[] lights = FindObjectsByType<Light>();
         for (int i = 0; i < lights.Length; i++)
         {
             if (lights[i] != null && lights[i].type == LightType.Directional) return lights[i];

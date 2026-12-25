@@ -1,4 +1,5 @@
 using CatCafe.Core;
+using CatCafe.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -61,6 +62,20 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
+    private void OnEnable()
+    {
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+    }
+
+    private void HandleLanguageChanged(string _) => RefreshAllValues();
+
     private void Start()
     {
         EnsureSettingsManager()?.ApplyAllSettings();
@@ -117,11 +132,12 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         var refs = UIModalBuilder.CreateScrollModal(
             canvas.transform,
             "Settings_WindowRoot",
-            "THIẾT LẬP THIÊN CƠ TOÀN DIỆN",
+            LocalizationManager.Tr("settings.title", "THIẾT LẬP THIÊN CƠ"),
             new Vector2(820f, 610f),
             out _,
             withScrollContent: false);
 
+        refs.titleText?.BindI18n("settings.title");
         settingsPanel = refs.root;
         closeBtn = refs.closeButton;
         closeBtn.onClick.RemoveAllListeners();
@@ -146,11 +162,13 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         hlg.childForceExpandWidth = true;
         hlg.childForceExpandHeight = true;
 
-        string[] tabNames = { "Âm Thanh", "Đồ Họa Họa Phẩm", "Điều Khiển", "Tài Khoản"};
+        string[] tabKeys = { "settings.tab.audio", "settings.tab.graphics", "settings.tab.controls", "settings.tab.account" };
+        string[] tabNames = { "Âm Hưởng", "Họa Phẩm", "Thao Tác & Ngôn Ngữ", "Danh Tính & Bằng Hữu" };
         for (int i = 0; i < 4; i++)
         {
             int captured = i;
-            tabButtons[i] = UIModalBuilder.CreateButton(tabBar.transform, "TabBtn_"+ i, tabNames[i], CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(160f, 44f), 14f);
+            tabButtons[i] = UIModalBuilder.CreateButton(tabBar.transform, "TabBtn_" + i, LocalizationManager.Tr(tabKeys[i], tabNames[i]), CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(160f, 44f), 14f);
+            tabButtons[i].GetComponentInChildren<TextMeshProUGUI>()?.BindI18n(tabKeys[i]);
             tabButtons[i].onClick.AddListener(() => SelectTab(captured));
         }
 
@@ -184,10 +202,12 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         fhlg.childControlHeight = true;
         fhlg.childForceExpandWidth = true;
 
-        Button resetBtn = UIModalBuilder.CreateButton(footer.transform, "ResetDefaultBtn", "Khôi Phục Mặc Định", CatCafe.UI.UIDesignTokens.Primary, new Vector2(220f, 44f), 15f);
+        Button resetBtn = UIModalBuilder.CreateButton(footer.transform, "ResetDefaultBtn", LocalizationManager.Tr("settings.btn.reset_default", "Khôi Phục Mặc Định"), CatCafe.UI.UIDesignTokens.Primary, new Vector2(220f, 44f), 15f);
+        resetBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.btn.reset_default");
         resetBtn.onClick.AddListener(OnResetDefaultsClicked);
 
-        Button footerCloseBtn = UIModalBuilder.CreateButton(footer.transform, "FooterCloseBtn", "Đóng & Áp Dụng", CatCafe.UI.UIDesignTokens.Success, new Vector2(220f, 44f), 15f);
+        Button footerCloseBtn = UIModalBuilder.CreateButton(footer.transform, "FooterCloseBtn", LocalizationManager.Tr("settings.btn.close_apply", "Đóng & Áp Dụng"), CatCafe.UI.UIDesignTokens.Success, new Vector2(220f, 44f), 15f);
+        footerCloseBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.btn.close_apply");
         footerCloseBtn.onClick.AddListener(CloseSettings);
 
         SelectTab(0);
@@ -217,21 +237,22 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         GameObject tab = CreateTabRoot(parent, 0, "Tab_Audio");
         var sm = EnsureSettingsManager();
 
-        masterSlider = CreateSliderWithMuteRow(tab.transform, "Âm Lượng Tổng", out masterValueText, out masterMuteBtn);
+        masterSlider = CreateSliderWithMuteRow(tab.transform, LocalizationManager.Tr("settings.master_vol", "Tổng Âm Lượng"), out masterValueText, out masterMuteBtn, "settings.master_vol");
         masterSlider.onValueChanged.AddListener(val => { EnsureSettingsManager().SetMasterVolume(val); RefreshAllValues(); });
         masterMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetMasterMuted(!m.MasterMuted); RefreshAllValues(); });
 
-        bgmSlider = CreateSliderWithMuteRow(tab.transform, "Nhạc Nền", out bgmValueText, out bgmMuteBtn);
+        bgmSlider = CreateSliderWithMuteRow(tab.transform, LocalizationManager.Tr("settings.bgm_vol", "Nhạc Nền Quán Trà"), out bgmValueText, out bgmMuteBtn, "settings.bgm_vol");
         bgmSlider.onValueChanged.AddListener(OnBGMChanged);
         bgmMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetBgmMuted(!m.BgmMuted); RefreshAllValues(); });
 
-        sfxSlider = CreateSliderWithMuteRow(tab.transform, "Hiệu Ứng Âm Thanh", out sfxValueText, out sfxMuteBtn);
+        sfxSlider = CreateSliderWithMuteRow(tab.transform, LocalizationManager.Tr("settings.sfx_vol", "Tiếng Động Tương Tác"), out sfxValueText, out sfxMuteBtn, "settings.sfx_vol");
         sfxSlider.onValueChanged.AddListener(OnSFXChanged);
         sfxMuteBtn.onClick.AddListener(() => { var m = EnsureSettingsManager(); m.SetSfxMuted(!m.SfxMuted); RefreshAllValues(); });
 
         TextMeshProUGUI hint = UIModalBuilder.CreateTMPText(tab.transform, "AudioHint",
-            "Mẹo: Kéo thanh Hiệu Ứng Âm Thanh sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Dạ Tiệc Tinh Tú!",
+            LocalizationManager.Tr("settings.audio_hint", "Mẹo: Kéo thanh Hiệu Ứng Âm Thanh sẽ phát âm thanh mẫu ngay lập tức. Nhạc nền tự động đổi theo từng chi nhánh và chế độ Dạ Tiệc Tinh Tú!"),
             13f, CatCafe.UI.UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
+        hint.BindI18n("settings.audio_hint");
         hint.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 44f);
     }
 
@@ -239,15 +260,15 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
     {
         GameObject tab = CreateTabRoot(parent, 1, "Tab_Graphics");
 
-        qualityToggleBtn = CreateOptionButtonRow(tab.transform, "Chất Lượng Đồ Họa (URP)", "Trung Bình", CatCafe.UI.UIDesignTokens.Secondary);
+        qualityToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.graphics.quality", "Chất Lượng Đồ Họa (URP)"), LocalizationManager.Tr("settings.graphics.quality_med", "Trung Bình"), CatCafe.UI.UIDesignTokens.Secondary, "settings.graphics.quality");
         qualityBtnText = qualityToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
         qualityToggleBtn.onClick.AddListener(OnToggleQuality);
 
-        fpsToggleBtn = CreateOptionButtonRow(tab.transform, "Giới Hạn Khung Hình (FPS)", "60 FPS", CatCafe.UI.UIDesignTokens.Secondary);
+        fpsToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.graphics.fps", "Giới Hạn Khung Hình (FPS)"), "60 FPS", CatCafe.UI.UIDesignTokens.Secondary, "settings.graphics.fps");
         fpsBtnText = fpsToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
         fpsToggleBtn.onClick.AddListener(OnToggleFPS);
 
-        shadowsToggleBtn = CreateOptionButtonRow(tab.transform, "Bóng Đổ Thực (URP Shadows)", "Đang BẬT", CatCafe.UI.UIDesignTokens.Success);
+        shadowsToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.graphics.shadows", "Bóng Đổ Thực (URP Shadows)"), LocalizationManager.Tr("settings.state.on", "Đang BẬT"), CatCafe.UI.UIDesignTokens.Success, "settings.graphics.shadows");
         shadowsToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -255,7 +276,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             RefreshAllValues();
         });
 
-        postProcToggleBtn = CreateOptionButtonRow(tab.transform, "Hậu Kỳ Bloom / Ánh Sáng URP", "Đang BẬT", CatCafe.UI.UIDesignTokens.AccentPurple);
+        postProcToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.graphics.postproc", "Hậu Kỳ Bloom / Ánh Sáng URP"), LocalizationManager.Tr("settings.state.on", "Đang BẬT"), CatCafe.UI.UIDesignTokens.AccentPurple, "settings.graphics.postproc");
         postProcToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -263,7 +284,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             RefreshAllValues();
         });
 
-        vfxToggleBtn = CreateOptionButtonRow(tab.transform, "Hạt Hiệu Ứng Môi Trường & VFX", "Đang BẬT", CatCafe.UI.UIDesignTokens.AccentPurple);
+        vfxToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.graphics.vfx", "Hạt Hiệu Ứng Môi Trường & VFX"), LocalizationManager.Tr("settings.state.on", "Đang BẬT"), CatCafe.UI.UIDesignTokens.AccentPurple, "settings.graphics.vfx");
         vfxToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -276,16 +297,16 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
     {
         GameObject tab = CreateTabRoot(parent, 2, "Tab_Controls");
 
-        camSensSlider = CreateSimpleSliderRow(tab.transform, "Độ Nhạy Xoay Camera", 0.4f, 2.5f, out camSensValTxt);
+        camSensSlider = CreateSimpleSliderRow(tab.transform, LocalizationManager.Tr("settings.controls.cam_sens", "Độ Nhạy Xoay Camera"), 0.4f, 2.5f, out camSensValTxt, "settings.controls.cam_sens");
         camSensSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCameraSensitivity(v); RefreshAllValues(); });
 
-        camZoomSlider = CreateSimpleSliderRow(tab.transform, "Tốc Độ Zoom Camera", 0.5f, 2.5f, out camZoomValTxt);
+        camZoomSlider = CreateSimpleSliderRow(tab.transform, LocalizationManager.Tr("settings.controls.cam_zoom", "Tốc Độ Zoom Camera"), 0.5f, 2.5f, out camZoomValTxt, "settings.controls.cam_zoom");
         camZoomSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCameraZoomSpeed(v); RefreshAllValues(); });
 
-        moveSpeedSlider = CreateSimpleSliderRow(tab.transform, "Tốc Độ Nhân Vật", 4f, 10f, out moveSpeedValTxt);
+        moveSpeedSlider = CreateSimpleSliderRow(tab.transform, LocalizationManager.Tr("settings.controls.move_speed", "Tốc Độ Nhân Vật"), 4f, 10f, out moveSpeedValTxt, "settings.controls.move_speed");
         moveSpeedSlider.onValueChanged.AddListener(v => { EnsureSettingsManager().SetCharacterMoveSpeed(v); RefreshAllValues(); });
 
-        shakeToggleBtn = CreateOptionButtonRow(tab.transform, "Rung Màn Hình (Screen Shake)", "Đang BẬT", CatCafe.UI.UIDesignTokens.Success);
+        shakeToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.controls.shake", "Rung Màn Hình (Screen Shake)"), LocalizationManager.Tr("settings.state.on", "Đang BẬT"), CatCafe.UI.UIDesignTokens.Success, "settings.controls.shake");
         shakeToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -293,7 +314,7 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             RefreshAllValues();
         });
 
-        joystickPresetBtn = CreateOptionButtonRow(tab.transform, "Vị Trí Joystick (Mobile)", "Mặc Định Trái", CatCafe.UI.UIDesignTokens.Secondary);
+        joystickPresetBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.controls.joystick", "Vị Trí Joystick (Mobile)"), LocalizationManager.Tr("settings.controls.joystick_left", "Mặc Định Trái"), CatCafe.UI.UIDesignTokens.Secondary, "settings.controls.joystick");
         joystickPresetBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
@@ -301,14 +322,14 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             RefreshAllValues();
         });
 
-        languageToggleBtn = CreateOptionButtonRow(tab.transform, "Ngôn Ngữ / Language", "Tiếng Việt (VI)", CatCafe.UI.UIDesignTokens.Secondary);
+        languageToggleBtn = CreateOptionButtonRow(tab.transform, LocalizationManager.Tr("settings.language", "Ngôn ngữ hiển thị"), "Tiếng Việt (VI)", CatCafe.UI.UIDesignTokens.Secondary, "settings.language");
         languageToggleBtn.onClick.AddListener(() =>
         {
             var sm = EnsureSettingsManager();
             string next = sm.LanguageCode == "vi"? "en": "vi";
             sm.SetLanguage(next);
             RefreshAllValues();
-            ToastManager.Instance?.ShowToast(CatCafe.Localization.LocalizationManager.Tr("sys.lang_changed", next == "en" ? "Language switched to English!" : "Đã chuyển sang Tiếng Việt!"), "", CatCafe.UI.UIDesignTokens.Secondary);
+            ToastManager.Instance?.ShowToast(LocalizationManager.Tr("sys.lang_changed", next == "en" ? "Language switched to English!" : "Đã chuyển sang Tiếng Việt!"), "", CatCafe.UI.UIDesignTokens.Secondary);
         });
 
         // Hàng nút nhanh: Hướng dẫn tân thủ & Đổi Theme UI
@@ -321,7 +342,8 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         qhlg.childControlHeight = true;
         qhlg.childForceExpandWidth = true;
 
-        Button replayTutBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "ReplayTutorialBtn", "Mở lại Cẩm Nang Nhập Môn", CatCafe.UI.UIDesignTokens.Secondary, new Vector2(220f, 42f), 14f);
+        Button replayTutBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "ReplayTutorialBtn", LocalizationManager.Tr("settings.replay_tutorial", "Mở Lại Cẩm Nang Nhập Môn"), CatCafe.UI.UIDesignTokens.Secondary, new Vector2(220f, 42f), 14f);
+        replayTutBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.replay_tutorial");
         replayTutBtn.onClick.AddListener(() =>
         {
             if (TutorialManager.Instance != null)
@@ -334,7 +356,8 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
             }
         });
 
-        Button themeBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "SwitchThemeBtn", "Đổi Giao Diện (Theme)", CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(220f, 42f), 14f);
+        Button themeBtn = UIModalBuilder.CreateButton(quickToolsRow.transform, "SwitchThemeBtn", LocalizationManager.Tr("settings.switch_theme", "Đổi Sắc Thái Quán"), CatCafe.UI.UIDesignTokens.AccentPurple, new Vector2(220f, 42f), 14f);
+        themeBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.switch_theme");
         themeBtn.onClick.AddListener(() =>
         {
             UIThemeManager.Instance?.CycleNextTheme();
@@ -343,10 +366,11 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         Button replayCutsceneBtn = UIModalBuilder.CreateButton(
             quickToolsRow.transform,
             "ReplayCutsceneBtn",
-            CatCafe.Localization.LocalizationManager.Tr("settings.replay_cutscene", "Xem Lại Cutscene Intro"),
+            LocalizationManager.Tr("settings.replay_cutscene", "Chiếu Lại Khúc Dạo Đầu"),
             CatCafe.UI.UIDesignTokens.Primary,
             new Vector2(220f, 42f),
             CatCafe.UI.UIDesignTokens.FontBody);
+        replayCutsceneBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.replay_cutscene");
         replayCutsceneBtn.onClick.AddListener(() =>
         {
             if (CatCafe.Cinematics.CutsceneDirector.Instance != null)
@@ -360,10 +384,11 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         Button replayGuideBtn = UIModalBuilder.CreateButton(
             quickToolsRow.transform,
             "ReplayGuideBtn",
-            "Hướng Dẫn Nhập Môn",
+            LocalizationManager.Tr("settings.controls.replay_guide", "Hướng Dẫn Nhập Môn"),
             CatCafe.UI.UIDesignTokens.Secondary,
             new Vector2(200f, 42f),
             CatCafe.UI.UIDesignTokens.FontBody);
+        replayGuideBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("settings.controls.replay_guide");
         replayGuideBtn.onClick.AddListener(() =>
         {
             CloseSettings();
@@ -379,9 +404,11 @@ public partial class SettingsUI : MonoSingleton<SettingsUI>
         CatCafe.UI.UIRoundedSpriteHelper.ApplyRounded(keyBg, 14);
         CatCafe.UI.UIDesignTokens.ApplyBorder(keyCard, CatCafe.UI.UIDesignTokens.Border, 1f);
         TextMeshProUGUI keyTxt = UIModalBuilder.CreateTMPText(keyCard.transform, "KeysTxt",
-            "<b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [E] Phụng Trà  •  [Tab] Đại Sảnh  •  [M] Bản Đồ\n" +
-            "[G] Chiêu Triệu  •  [J] Nhiệm Vụ  •  [B] Biểu Cảm  •  [Q/E] Xoay Cam  •  [Esc] Đóng",
+            LocalizationManager.Tr("settings.controls.keybinds",
+                "<b>PHÍM TẮT PC / WEBGL:</b>  [WASD] Di chuyển  •  [E] Phụng Trà  •  [Tab] Đại Sảnh  •  [M] Bản Đồ\n" +
+                "[G] Chiêu Triệu  •  [J] Nhiệm Vụ  •  [B] Biểu Cảm  •  [Q/E] Xoay Cam  •  [Esc] Đóng"),
             13f, CatCafe.UI.UIDesignTokens.TextPrimary, TextAlignmentOptions.Center);
+        keyTxt.BindI18n("settings.controls.keybinds");
         RectTransform ktRt = keyTxt.GetComponent<RectTransform>();
         ktRt.anchorMin = Vector2.zero;
         ktRt.anchorMax = Vector2.one;

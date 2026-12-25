@@ -18,6 +18,7 @@ namespace CatCafe.UI
         [Serializable]
         private struct GuideStepData
         {
+            public string keyPrefix;
             public string badge;
             public string title;
             public string summary;
@@ -42,6 +43,7 @@ namespace CatCafe.UI
         {
             new GuideStepData
             {
+                keyPrefix = "guide.step1",
                 badge = "BƯỚC 1 / 5  •  DI CHUYỂN & QUAN SÁT",
                 title = "Làm Chủ Không Gian Trà Quán",
                 summary = "Điều khiển nhân vật dạo bước quanh sảnh trà quán, quầy pha chế, khu Dưỡng Tâm Các và bước ra Phố Mèo Thế Giới Mở ngay trước cửa chính.",
@@ -50,6 +52,7 @@ namespace CatCafe.UI
             },
             new GuideStepData
             {
+                keyPrefix = "guide.step2",
                 badge = "BƯỚC 2 / 5  •  PHA CHẾ & PHỤNG TRÀ",
                 title = "Đón Thực Khách & Pha Chế Tinh Hoa",
                 summary = "Khi khách ngồi vào bàn và gọi món, hãy đến gần quầy pha chế hoặc bàn khách để pha trà, cà phê thượng hạng, tích lũy Ngân Lượng và Danh Tiếng.",
@@ -58,6 +61,7 @@ namespace CatCafe.UI
             },
             new GuideStepData
             {
+                keyPrefix = "guide.step3",
                 badge = "BƯỚC 3 / 5  •  CHĂM SÓC LINH MIÊU",
                 title = "Nuôi Dưỡng & Kết Duyên Miêu Bảo",
                 summary = "Đổ đầy bát thức ăn, vuốt ve mèo để tăng Tâm Trạng và nhận Ngọc Trảo. Mở 'Miêu Duyên Chiêu Triệu' để triệu hồi các bé Linh Miêu quý hiếm!",
@@ -66,6 +70,7 @@ namespace CatCafe.UI
             },
             new GuideStepData
             {
+                keyPrefix = "guide.step4",
                 badge = "BƯỚC 4 / 5  •  PHỐ MÈO & CHI NHÁNH",
                 title = "Dạo Phố Mèo & Mở Rộng 5 Chi Nhánh",
                 summary = "Bước qua cổng chính ra Phố Mèo Thế Giới Mở để săn nguyên liệu quý (Lá Trà, Cánh Hoa Anh Đào, Dừa Biển...) và chinh phục 25 thử thách 3 Sao.",
@@ -74,6 +79,7 @@ namespace CatCafe.UI
             },
             new GuideStepData
             {
+                keyPrefix = "guide.step5",
                 badge = "BƯỚC 5 / 5  •  BẰNG HỮU & ĐỒNG TÂM",
                 title = "Kết Giao Bằng Hữu & Đồng Tâm Hiệp Lực",
                 summary = "Mở 'Hội Ngộ Bằng Hữu' để tạo phòng hoặc nhập mã phòng ghé thăm quán bạn bè. Cùng pha chế, vuốt ve mèo và chụp ảnh đôi để nhân đôi phần thưởng!",
@@ -86,6 +92,20 @@ namespace CatCafe.UI
         private static void ResetStaticState() => Instance = null;
 
         protected override void OnSingletonAwake() { }
+
+        private void OnEnable()
+        {
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (LocalizationManager.Instance != null)
+                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void HandleLanguageChanged(string _) => RefreshStepView();
 
         public static void ShowIfFirstTime()
         {
@@ -146,6 +166,7 @@ namespace CatCafe.UI
                 out _,
                 withScrollContent: false);
 
+            refs.titleText?.BindI18n("guide.title");
             _root = refs.root;
             refs.closeButton.onClick.RemoveAllListeners();
             refs.closeButton.onClick.AddListener(Close);
@@ -277,7 +298,8 @@ namespace CatCafe.UI
             _dontShowAgainToggle.targetGraphic = boxImg;
             _dontShowAgainToggle.graphic = ckImg;
 
-            TextMeshProUGUI tLabel = UIModalBuilder.CreateTMPText(toggleObj.transform, "Label", "Không tự động mở lại vào lần đăng nhập sau", 13f, UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI tLabel = UIModalBuilder.CreateTMPText(toggleObj.transform, "Label", LocalizationManager.Tr("guide.dont_show_again", "Không tự động mở lại vào lần đăng nhập sau"), 13f, UIDesignTokens.TextSecondary, TextAlignmentOptions.MidlineLeft);
+            tLabel.BindI18n("guide.dont_show_again");
             tLabel.rectTransform.anchorMin = Vector2.zero;
             tLabel.rectTransform.anchorMax = Vector2.one;
             tLabel.rectTransform.offsetMin = new Vector2(28f, 0f);
@@ -300,10 +322,11 @@ namespace CatCafe.UI
             hlg.childForceExpandWidth = true;
             hlg.childForceExpandHeight = true;
 
-            _prevBtn = UIModalBuilder.CreateButton(btnRow.transform, "Btn_Prev", "Bước Trước", UIDesignTokens.Neutral, new Vector2(200f, 44f), 15f);
+            _prevBtn = UIModalBuilder.CreateButton(btnRow.transform, "Btn_Prev", LocalizationManager.Tr("guide.btn.prev", "Bước Trước"), UIDesignTokens.Neutral, new Vector2(200f, 44f), 15f);
+            _prevBtn.GetComponentInChildren<TextMeshProUGUI>()?.BindI18n("guide.btn.prev");
             _prevBtn.onClick.AddListener(OnPrevClicked);
 
-            _nextBtn = UIModalBuilder.CreateButton(btnRow.transform, "Btn_Next", "Tiếp Theo", UIDesignTokens.Primary, new Vector2(280f, 44f), 15f);
+            _nextBtn = UIModalBuilder.CreateButton(btnRow.transform, "Btn_Next", LocalizationManager.Tr("guide.btn.next", "Tiếp Theo"), UIDesignTokens.Primary, new Vector2(280f, 44f), 15f);
             _nextBtnLabel = _nextBtn.GetComponentInChildren<TextMeshProUGUI>();
             _nextBtn.onClick.AddListener(OnNextClicked);
         }
@@ -333,10 +356,10 @@ namespace CatCafe.UI
         private void RefreshStepView()
         {
             GuideStepData step = Steps[_currentStep];
-            if (_stepBadgeText != null) _stepBadgeText.text = step.badge;
-            if (_stepTitleText != null) _stepTitleText.text = step.title;
-            if (_stepBodyText != null) _stepBodyText.text = step.summary;
-            if (_stepControlsText != null) _stepControlsText.text = step.controlsHint;
+            if (_stepBadgeText != null) _stepBadgeText.text = LocalizationManager.Tr(step.keyPrefix + ".badge", step.badge);
+            if (_stepTitleText != null) _stepTitleText.text = LocalizationManager.Tr(step.keyPrefix + ".title", step.title);
+            if (_stepBodyText != null) _stepBodyText.text = LocalizationManager.Tr(step.keyPrefix + ".summary", step.summary);
+            if (_stepControlsText != null) _stepControlsText.text = LocalizationManager.Tr(step.keyPrefix + ".controls", step.controlsHint);
             if (_heroCardBg != null)
             {
                 UIDesignTokens.ApplyBorder(_heroCardBg.gameObject, step.accentColor, 2f);
@@ -353,7 +376,9 @@ namespace CatCafe.UI
             if (_prevBtn != null) _prevBtn.interactable = _currentStep > 0;
             if (_nextBtnLabel != null)
             {
-                _nextBtnLabel.text = _currentStep >= Steps.Length - 1 ? "Hoàn Tất & Bắt Đầu" : "Tiếp Theo";
+                _nextBtnLabel.text = _currentStep >= Steps.Length - 1
+                    ? LocalizationManager.Tr("guide.btn.finish", "Hoàn Tất & Bắt Đầu")
+                    : LocalizationManager.Tr("guide.btn.next", "Tiếp Theo");
             }
         }
     }

@@ -296,7 +296,7 @@ namespace CatCafe.UI
             }
 
             if (_playerPin == null || _playerPin.parent == null) return;
-            OpenWorldForageNode[] nodes = FindObjectsByType<OpenWorldForageNode>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            OpenWorldForageNode[] nodes = FindObjectsByType<OpenWorldForageNode>(FindObjectsInactive.Exclude);
             while (_foragePins.Count < nodes.Length)
             {
                 GameObject dot = new GameObject($"MapForage_{_foragePins.Count}");

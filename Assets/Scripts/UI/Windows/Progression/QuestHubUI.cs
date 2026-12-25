@@ -1,4 +1,5 @@
 using CatCafe.Core;
+using CatCafe.Localization;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace CatCafe.UI
             if (DailyQuestManager.Instance != null) DailyQuestManager.Instance.OnQuestsUpdated += RefreshIfOpen;
             if (StageChallengeManager.Instance != null) StageChallengeManager.Instance.OnChallengesUpdated += RefreshIfOpen;
             if (AchievementManager.Instance != null) AchievementManager.Instance.OnAchievementsUpdated += RefreshIfOpen;
+            if (LocalizationManager.Instance != null) LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
@@ -46,7 +48,10 @@ namespace CatCafe.UI
             if (DailyQuestManager.Instance != null) DailyQuestManager.Instance.OnQuestsUpdated -= RefreshIfOpen;
             if (StageChallengeManager.Instance != null) StageChallengeManager.Instance.OnChallengesUpdated -= RefreshIfOpen;
             if (AchievementManager.Instance != null) AchievementManager.Instance.OnAchievementsUpdated -= RefreshIfOpen;
+            if (LocalizationManager.Instance != null) LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
         }
+
+        private void HandleLanguageChanged(string _) => RefreshIfOpen();
 
         public static void Show(int initialTab = 0)
         {
@@ -92,7 +97,9 @@ namespace CatCafe.UI
         {
             if (windowRoot != null && windowRoot.activeSelf && activeTab == 0 && countdownText != null)
             {
-                countdownText.text = $"Reset ngày sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
+                countdownText.text = string.Format(
+                    LocalizationManager.Tr("quest_hub.reset_in_fmt", "Reset sau: {0}"),
+                    DailyQuestManager.GetTimeUntilResetFormatted());
             }
         }
 
@@ -104,11 +111,12 @@ namespace CatCafe.UI
             var refs = UIModalBuilder.CreateScrollModal(
                 canvas.transform,
                 "QuestHub_WindowRoot",
-                "TRUNG TÂM NHIỆM VỤ & TIẾN TRÌNH",
+                LocalizationManager.Tr("quest_hub.title", "TRUNG TÂM NHIỆM VỤ & TIẾN TRÌNH"),
                 new Vector2(920f, 640f),
                 out ScrollRect sr,
                 withScrollContent: true);
 
+            refs.titleText?.BindI18n("quest_hub.title");
             windowRoot = refs.root;
             listContainer = refs.content;
             refs.closeButton.onClick.RemoveAllListeners();
@@ -131,11 +139,13 @@ namespace CatCafe.UI
             thlg.childControlHeight = true;
             thlg.childForceExpandWidth = true;
 
-            string[] names = { "Ủy Thác Nhật Thường", "25 Thử Thách 3 Sao", "Chiến Tích Vinh Quang Quán"};
+            string[] tabKeys = { "quest_hub.tab.daily", "quest_hub.tab.challenges", "quest_hub.tab.achievements" };
+            string[] names = { "Ủy Thác Nhật Thường", "25 Thử Thách 3 Sao", "Chiến Tích Vinh Quang Quán" };
             for (int i = 0; i < 3; i++)
             {
                 int captured = i;
-                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_"+ i, names[i], CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(200f, 42f), 14f);
+                tabButtons[i] = UIModalBuilder.CreateButton(tabsRow.transform, "Tab_" + i, LocalizationManager.Tr(tabKeys[i], names[i]), CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(200f, 42f), 14f);
+                tabButtons[i].GetComponentInChildren<TextMeshProUGUI>()?.BindI18n(tabKeys[i]);
                 tabButtons[i].onClick.AddListener(() => SelectTab(captured));
             }
 
@@ -167,7 +177,7 @@ namespace CatCafe.UI
             cRt.offsetMin = Vector2.zero;
             cRt.offsetMax = Vector2.zero;
 
-            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", "Nhận Tất Cả", UIDesignTokens.Success, new Vector2(185f, 36f), 14f);
+            headerActionBtn = UIModalBuilder.CreateButton(sumBar.transform, "HeaderActionBtn", LocalizationManager.Tr("quest_hub.claim_all", "Nhận Tất Cả"), UIDesignTokens.Success, new Vector2(185f, 36f), 14f);
             RectTransform haRt = headerActionBtn.GetComponent<RectTransform>();
             haRt.anchorMin = new Vector2(1f, 0.5f);
             haRt.anchorMax = new Vector2(1f, 0.5f);
@@ -267,7 +277,7 @@ namespace CatCafe.UI
             if (activeTab == 0)
             {
                 int claimed = DailyQuestManager.Instance != null ? DailyQuestManager.Instance.ClaimAllCompletedQuests() : 0;
-                if (claimed == 0) ToastManager.Instance?.ShowToast("Chưa có nhiệm vụ hoàn thành để nhận!", "", UIDesignTokens.Warning);
+                if (claimed == 0) ToastManager.Instance?.ShowToast(LocalizationManager.Tr("quest_hub.no_completed_toast", "Chưa có nhiệm vụ hoàn thành để nhận!"), "", UIDesignTokens.Warning);
             }
             else if (activeTab == 1)
             {
@@ -298,11 +308,12 @@ namespace CatCafe.UI
             var dqm = DailyQuestManager.Instance;
             if (dqm == null) return;
 
-            if (subHeaderText != null) subHeaderText.text = $"Điểm Năng Động Hôm Nay: <b>{dqm.activityPoints} / 100</b>";
-            if (countdownText != null) countdownText.text = $"Reset sau: {DailyQuestManager.GetTimeUntilResetFormatted()}";
-            if (headerActionBtnText != null) headerActionBtnText.text = "Nhận Tất Cả";
+            if (subHeaderText != null) subHeaderText.text = string.Format(LocalizationManager.Tr("quest_hub.daily_points_fmt", "Điểm Năng Động Hôm Nay: <b>{0} / 100</b>"), dqm.activityPoints);
+            if (countdownText != null) countdownText.text = string.Format(LocalizationManager.Tr("quest_hub.reset_in_fmt", "Reset sau: {0}"), DailyQuestManager.GetTimeUntilResetFormatted());
+            if (headerActionBtnText != null) headerActionBtnText.text = LocalizationManager.Tr("quest_hub.claim_all", "Nhận Tất Cả");
             if (activityFillImage != null) activityFillImage.fillAmount = Mathf.Clamp01(dqm.activityPoints / 100f);
 
+            string doneFmt = LocalizationManager.Tr("quest_hub.milestone_done", "{0} (Xong)");
             for (int i = 0; i < 4; i++)
             {
                 int th = DailyQuestManager.MilestoneThresholds[i];
@@ -312,9 +323,11 @@ namespace CatCafe.UI
                 if (b == null) continue;
                 b.interactable = canClaim;
                 b.GetComponent<Image>().color = claimed ? UIDesignTokens.Neutral : (canClaim ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard);
-                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? $"{th} (Xong)" : $"{th}";
+                b.GetComponentInChildren<TextMeshProUGUI>().text = claimed ? string.Format(doneFmt, th) : $"{th}";
             }
 
+            string claimedTxt = LocalizationManager.Tr("quest_hub.claimed", "Đã Nhận");
+            string claimTxt = LocalizationManager.Tr("quest_hub.claim", "Nhận Thưởng");
             foreach (var q in dqm.quests)
             {
                 if (q == null) continue;
@@ -322,7 +335,7 @@ namespace CatCafe.UI
                     listContainer,
                     $"{q.title}",
                     $"Tiến độ: {q.currentCount}/{q.targetCount}  •  +${q.rewardMoney:0}  •  +{q.rewardGems} Ngọc Trảo  •  +{q.activityPointsReward} Năng động",
-                    q.isClaimed ? "Đã Nhận" : (q.IsCompleted ? "Nhận Thưởng" : $"{q.currentCount}/{q.targetCount}"),
+                    q.isClaimed ? claimedTxt : (q.IsCompleted ? claimTxt : $"{q.currentCount}/{q.targetCount}"),
                     q.IsCompleted && !q.isClaimed,
                     q.isClaimed ? UIDesignTokens.Neutral : (q.IsCompleted ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard),
                     () => { dqm.ClaimQuestReward(q.id); RefreshCurrentTab(); });
@@ -336,9 +349,9 @@ namespace CatCafe.UI
             if (scm == null || bpm == null) return;
 
             if (!bpm.IsBranchUnlocked(selectedChallengeBranchId)) selectedChallengeBranchId = bpm.currentBranchId;
-            if (subHeaderText != null) subHeaderText.text = $"Tổng Sao: <b>{bpm.GetTotalStarsEarned()} / 75</b>  •  Lộ Trình 25 Mốc";
-            if (countdownText != null) countdownText.text = $"Rương: {scm.availableCatChests}";
-            if (headerActionBtnText != null) headerActionBtnText.text = $"Mở Rương ({scm.availableCatChests})";
+            if (subHeaderText != null) subHeaderText.text = string.Format(LocalizationManager.Tr("quest_hub.total_stars_fmt", "Tổng Sao: <b>{0} / 75</b>  •  Lộ Trình 25 Mốc"), bpm.GetTotalStarsEarned());
+            if (countdownText != null) countdownText.text = string.Format(LocalizationManager.Tr("quest_hub.chests_fmt", "Rương: {0}"), scm.availableCatChests);
+            if (headerActionBtnText != null) headerActionBtnText.text = string.Format(LocalizationManager.Tr("quest_hub.open_chest_fmt", "Mở Rương ({0})"), scm.availableCatChests);
 
             // Branch filter selector strip inside list top
             GameObject strip = new GameObject("BranchFilterStrip");
@@ -354,10 +367,12 @@ namespace CatCafe.UI
             {
                 bool sel = br.branchId == selectedChallengeBranchId;
                 string capturedId = br.branchId;
-                Button b = UIModalBuilder.CreateButton(strip.transform, "F_"+ br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(140f, 40f), 13f);
+                Button b = UIModalBuilder.CreateButton(strip.transform, "F_" + br.branchId, $"{br.badgeEmoji} CN {br.branchNumber}", sel ? CatCafe.UI.UIDesignTokens.Primary : CatCafe.UI.UIDesignTokens.SurfaceCard, new Vector2(140f, 40f), 13f);
                 b.onClick.AddListener(() => { selectedChallengeBranchId = capturedId; RefreshCurrentTab(); });
             }
 
+            string playingTxt = LocalizationManager.Tr("quest_hub.playing", "Đang Chơi");
+            string challengeTxt = LocalizationManager.Tr("quest_hub.challenge", "Thử Thách");
             var list = scm.GetChallengesForBranch(selectedChallengeBranchId);
             foreach (var def in list)
             {
@@ -369,7 +384,7 @@ namespace CatCafe.UI
                     listContainer,
                     $"{starStr}  {def.title}",
                     $"{def.description}  <color=#FFD966>(+{def.rewardPawGems} Ngọc Trảo{chestTag})</color>",
-                    isActive ? "Đang Chơi" : "Thử Thách",
+                    isActive ? playingTxt : challengeTxt,
                     bpm.IsBranchUnlocked(def.branchId),
                     isActive ? UIDesignTokens.Primary : UIDesignTokens.Secondary,
                     () => { scm.StartChallenge(def.branchId, def.stageIndex); RefreshCurrentTab(); });
@@ -381,18 +396,21 @@ namespace CatCafe.UI
             var am = AchievementManager.Instance;
             if (am == null) return;
 
-            string catLabel = !filterCategory.HasValue ? "Tất Cả": filterCategory.Value switch
+            string catLabel = !filterCategory.HasValue ? LocalizationManager.Tr("quest_hub.cat_all", "Tất Cả") : filterCategory.Value switch
             {
-                AchievementCategory.Business => "Kinh Doanh",
-                AchievementCategory.Cats => "Mèo Cưng",
-                AchievementCategory.CoopOnline => "Bằng Hữu Từ Xa",
-                _ => "Tất Cả"
+                AchievementCategory.Business => LocalizationManager.Tr("quest_hub.cat_business", "Kinh Doanh"),
+                AchievementCategory.Cats => LocalizationManager.Tr("quest_hub.cat_cats", "Mèo Cưng"),
+                AchievementCategory.CoopOnline => LocalizationManager.Tr("quest_hub.cat_coop", "Bằng Hữu Từ Xa"),
+                _ => LocalizationManager.Tr("quest_hub.cat_all", "Tất Cả")
             };
 
-            if (subHeaderText != null) subHeaderText.text = $"Danh Mục Chiến Tích Vinh Quang: <b>{catLabel}</b>";
-            if (countdownText != null) countdownText.text = $"{am.achievements.Count} Huy Hiệu";
-            if (headerActionBtnText != null) headerActionBtnText.text = $"Lọc: {catLabel}";
+            if (subHeaderText != null) subHeaderText.text = string.Format(LocalizationManager.Tr("quest_hub.ach_header_fmt", "Danh Mục Chiến Tích Vinh Quang: <b>{0}</b>"), catLabel);
+            if (countdownText != null) countdownText.text = string.Format(LocalizationManager.Tr("quest_hub.badges_fmt", "{0} Huy Hiệu"), am.achievements.Count);
+            if (headerActionBtnText != null) headerActionBtnText.text = string.Format(LocalizationManager.Tr("quest_hub.filter_fmt", "Lọc: {0}"), catLabel);
 
+            string claimedTxt = LocalizationManager.Tr("quest_hub.claimed", "Đã Nhận");
+            string claimShortTxt = LocalizationManager.Tr("quest_hub.claim_short", "Nhận");
+            string inProgressTxt = LocalizationManager.Tr("quest_hub.in_progress", "Đang làm");
             foreach (var ach in am.achievements)
             {
                 if (ach == null) continue;
@@ -403,7 +421,7 @@ namespace CatCafe.UI
                     listContainer,
                     $"{ach.title} ({cur}/{ach.targetProgress})",
                     $"{ach.description}  •  Danh hiệu: <i>{ach.titleRewardBadge}</i>  •  +{ach.rewardGems} Ngọc Trảo",
-                    ach.isClaimed ? "Đã Nhận" : (ach.IsCompleted ? "Nhận" : "Đang làm"),
+                    ach.isClaimed ? claimedTxt : (ach.IsCompleted ? claimShortTxt : inProgressTxt),
                     ach.IsCompleted && !ach.isClaimed,
                     ach.isClaimed ? UIDesignTokens.Neutral : (ach.IsCompleted ? UIDesignTokens.Success : UIDesignTokens.SurfaceCard),
                     () => { am.ClaimReward(ach.id); RefreshCurrentTab(); });

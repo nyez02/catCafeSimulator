@@ -16,7 +16,7 @@ public partial class UIManager
     public void EnsureModernHUD()
     {
         GameObject mainCanvasGo = GameObject.Find("Canvas");
-        Canvas canvas = mainCanvasGo != null ? mainCanvasGo.GetComponent<Canvas>() : FindFirstObjectByType<Canvas>();
+        Canvas canvas = mainCanvasGo != null ? mainCanvasGo.GetComponent<Canvas>() : FindAnyObjectByType<Canvas>();
         if (canvas == null)
         {
             GameObject canvasObj = new GameObject("Canvas");
@@ -402,7 +402,7 @@ public partial class UIManager
 
     private static void SanitizeDuplicateHudButtonsAcrossCanvases()
     {
-        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include);
         string sprintLabel = LocalizationManager.Tr("hud_sprint", "Chạy");
         string petLabel = LocalizationManager.Tr("hud_quick_pet", "Vuốt Mèo");
         for (int i = 0; i < allCanvases.Length; i++)

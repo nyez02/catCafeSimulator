@@ -15,6 +15,7 @@ namespace CatCafe.EditorTools
     {
         private const string ClipsDir = "Assets/Animations/Clips";
         private const string ControllersDir = "Assets/Resources/Animations";
+        private const string StarterHumanoidAnimDir = "Assets/SourceFiles/StarterAssets/ThirdPersonController/Character/Animations";
         private const string PartyAnimDir = "Assets/ThirdParty/FREE/Pack_FREE_PartyCharacters/Animations";
         private const string CatAnimDir = "Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Animations";
         private const string DefaultCatPrefabPath = "Assets/ThirdParty/LittleFriends-CartoonAnimals-Lite/Prefabs/LittleCat_Idle.prefab";
@@ -33,6 +34,13 @@ namespace CatCafe.EditorTools
             AnimationClip partyWin = LoadClip($"{PartyAnimDir}/Win.anim");
             AnimationClip partyLose = LoadClip($"{PartyAnimDir}/Lose.anim");
 
+            // Prefer real Humanoid skeletal clips from StarterAssets for Player_GrandAnimator (PFB_Chibi_Base uses Humanoid Avatar)
+            AnimationClip humanoidIdle = LoadFbxClip($"{StarterHumanoidAnimDir}/Stand--Idle.anim.fbx");
+            AnimationClip humanoidWalk = LoadFbxClip($"{StarterHumanoidAnimDir}/Locomotion--Walk_N.anim.fbx");
+            AnimationClip humanoidRun = LoadFbxClip($"{StarterHumanoidAnimDir}/Locomotion--Run_N.anim.fbx");
+            AnimationClip humanoidJump = LoadFbxClip($"{StarterHumanoidAnimDir}/Jump--Jump.anim.fbx");
+            AnimationClip humanoidFall = LoadFbxClip($"{StarterHumanoidAnimDir}/Jump--InAir.anim.fbx");
+
             AnimationClip walkGentle = BuildProceduralClip("Player_Walk_Gentle", 0.70f, true, 0.045f, 4.5f, 0f);
             AnimationClip serveTea = BuildProceduralClip("Player_ServeTea", 0.55f, false, 0.03f, 0f, 14f);
             AnimationClip petCat = BuildProceduralClip("Player_PetCat", 0.60f, false, -0.05f, 0f, 18f);
@@ -40,8 +48,14 @@ namespace CatCafe.EditorTools
             AnimationClip emoteWave = BuildProceduralClip("Player_EmoteWave", 0.75f, false, 0.06f, 8f, -6f);
             AnimationClip sitDrink = BuildProceduralClip("Customer_SitDrink", 1.20f, true, 0.015f, 2f, 4f);
 
+            AnimationClip playerIdle = humanoidIdle ?? partyIdle;
+            AnimationClip playerWalk = humanoidWalk ?? walkGentle;
+            AnimationClip playerRun = humanoidRun ?? partyRun;
+            AnimationClip playerJump = humanoidJump ?? partyJump;
+            AnimationClip playerFall = humanoidFall ?? partyFall;
+
             AvatarMask upperMask = BuildUpperBodyMask();
-            BuildPlayerController(partyIdle, walkGentle, partyRun, partyJump, partyFall, serveTea, petCat, foragePick, emoteWave, upperMask);
+            BuildPlayerController(playerIdle, playerWalk, playerRun, playerJump, playerFall, serveTea, petCat, foragePick, emoteWave, upperMask);
             BuildCustomerController(partyIdle, walkGentle, partyRun, sitDrink, partyWin, partyLose);
             AnimatorController catAc = BuildCatController();
             BindCatGrandAnimatorToDefaultPrefab(catAc);
@@ -129,6 +143,7 @@ namespace CatCafe.EditorTools
             string path = $"{ControllersDir}/Customer_GrandAnimator.controller";
             AnimatorController ac = CreateOrResetController(path);
             AddStandardParams(ac);
+            ac.AddParameter("feel", AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine sm = ac.layers[0].stateMachine;
             AnimatorState idleState = sm.AddState("Idle");
@@ -150,12 +165,20 @@ namespace CatCafe.EditorTools
             AnimatorState sitState = sm.AddState("SitDrink");
             sitState.motion = sitDrink ?? idle;
             AddBoolTransition(idleState, sitState, "IsSitting", true, 0.18f);
+            AddBoolTransition(locoState, sitState, "IsSitting", true, 0.18f);
             AddBoolTransition(sitState, idleState, "IsSitting", false, 0.18f);
 
             if (win != null)
             {
                 AnimatorState winState = sm.AddState("Happy_Win");
                 winState.motion = win;
+                var anyToWin = sm.AddAnyStateTransition(winState);
+                anyToWin.AddCondition(AnimatorConditionMode.If, 0f, "feel");
+                anyToWin.AddCondition(AnimatorConditionMode.Greater, -0.01f, "FeelScore");
+                anyToWin.hasExitTime = false;
+                anyToWin.canTransitionToSelf = false;
+                anyToWin.duration = 0.12f;
+
                 var toIdle = winState.AddTransition(idleState);
                 toIdle.hasExitTime = true;
                 toIdle.exitTime = 0.90f;
@@ -165,6 +188,13 @@ namespace CatCafe.EditorTools
             {
                 AnimatorState loseState = sm.AddState("Impatient_Lose");
                 loseState.motion = lose;
+                var anyToLose = sm.AddAnyStateTransition(loseState);
+                anyToLose.AddCondition(AnimatorConditionMode.If, 0f, "feel");
+                anyToLose.AddCondition(AnimatorConditionMode.Less, -0.01f, "FeelScore");
+                anyToLose.hasExitTime = false;
+                anyToLose.canTransitionToSelf = false;
+                anyToLose.duration = 0.12f;
+
                 var toIdle = loseState.AddTransition(idleState);
                 toIdle.hasExitTime = true;
                 toIdle.exitTime = 0.90f;
@@ -208,14 +238,14 @@ namespace CatCafe.EditorTools
             AddBoolTransition(idleState, locoState, "IsMoving", true, 0.12f);
             AddBoolTransition(locoState, idleState, "IsMoving", false, 0.15f);
 
-            AddNamedCatState(sm, idleState, "03_Walk_Cat_Copy", walk, null, false);
-            AddNamedCatState(sm, idleState, "04_Run_Cat_Copy", run, null, false);
-            AddNamedCatState(sm, idleState, "05_Jump_Cat_Copy", jump, "Jump", true);
-            AddNamedCatState(sm, idleState, "06_Greeting_Cat_Copy", greet, "Greet", false);
-            AddNamedCatState(sm, idleState, "07_Eat_Cat_Copy", eat, "Eat", false);
-            AddNamedCatState(sm, idleState, "08_Sleep01_Cat_Copy", sleep1, null, false);
-            AddNamedCatState(sm, idleState, "09_Sleep02_Cat_Copy", sleep2, null, false);
-            AddNamedCatState(sm, idleState, "10_Sleep03_Cat_Copy", sleep3, null, false);
+            AddNamedCatState(sm, idleState, locoState, "03_Walk_Cat_Copy", walk, null, false, false);
+            AddNamedCatState(sm, idleState, locoState, "04_Run_Cat_Copy", run, null, false, false);
+            AddNamedCatState(sm, idleState, locoState, "05_Jump_Cat_Copy", jump, "Jump", true, false);
+            AddNamedCatState(sm, idleState, locoState, "06_Greeting_Cat_Copy", greet, "Greet", true, false);
+            AddNamedCatState(sm, idleState, locoState, "07_Eat_Cat_Copy", eat, "Eat", true, false);
+            AddNamedCatState(sm, idleState, locoState, "08_Sleep01_Cat_Copy", sleep1, null, false, true);
+            AddNamedCatState(sm, idleState, locoState, "09_Sleep02_Cat_Copy", sleep2, null, false, true);
+            AddNamedCatState(sm, idleState, locoState, "10_Sleep03_Cat_Copy", sleep3, null, false, true);
 
             EditorUtility.SetDirty(ac);
             return ac;
@@ -245,7 +275,15 @@ namespace CatCafe.EditorTools
             }
         }
 
-        private static void AddNamedCatState(AnimatorStateMachine sm, AnimatorState idleState, string stateName, AnimationClip clip, string triggerName, bool autoReturnToIdle)
+        private static void AddNamedCatState(
+            AnimatorStateMachine sm,
+            AnimatorState idleState,
+            AnimatorState locoState,
+            string stateName,
+            AnimationClip clip,
+            string triggerName,
+            bool autoReturnToIdle,
+            bool isSleepState)
         {
             if (clip == null) return;
             AnimatorState st = sm.AddState(stateName);
@@ -256,13 +294,22 @@ namespace CatCafe.EditorTools
                 t.AddCondition(AnimatorConditionMode.If, 0f, triggerName);
                 t.duration = Mathf.Clamp(clip.length * 0.1f, 0.1f, clip.length * 0.5f);
                 t.hasExitTime = false;
-                if (autoReturnToIdle)
-                {
-                    var ret = st.AddTransition(idleState);
-                    ret.hasExitTime = true;
-                    ret.exitTime = 0.90f;
-                    ret.duration = 0.14f;
-                }
+                t.canTransitionToSelf = false;
+            }
+
+            if (autoReturnToIdle)
+            {
+                var ret = st.AddTransition(idleState);
+                ret.hasExitTime = true;
+                ret.exitTime = 0.90f;
+                ret.duration = 0.14f;
+                AddBoolTransition(st, locoState, "IsMoving", true, 0.12f);
+            }
+
+            if (isSleepState)
+            {
+                AddBoolTransition(st, idleState, "IsSleeping", false, 0.18f);
+                AddBoolTransition(st, locoState, "IsMoving", true, 0.14f);
             }
         }
 
@@ -386,6 +433,20 @@ namespace CatCafe.EditorTools
         }
 
         private static AnimationClip LoadClip(string path) => AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+
+        private static AnimationClip LoadFbxClip(string fbxPath)
+        {
+            Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(fbxPath);
+            if (subAssets == null) return null;
+            for (int i = 0; i < subAssets.Length; i++)
+            {
+                if (subAssets[i] is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                {
+                    return clip;
+                }
+            }
+            return null;
+        }
 
         private static void EnsureFolder(string folderPath)
         {

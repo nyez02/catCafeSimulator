@@ -3,10 +3,17 @@
     "users": {
       "$uid": {
         "saveData": {
-          ".read": "auth != null",
+          ".read": "auth != null && auth.uid == $uid",
           ".write": "auth != null && auth.uid == $uid",
           ".validate": "newData.hasChildren(['currentMoney', 'cafeLevel']) && newData.child('currentMoney').isNumber() && newData.child('currentMoney').val() >= 0 && newData.child('currentMoney').val() <= 100000000 && newData.child('cafeLevel').isNumber() && newData.child('cafeLevel').val() >= 1 && newData.child('cafeLevel').val() <= 999"
         }
+      }
+    },
+    "public_cafes": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['playerName', 'cafeLevel', 'unlockedTableCount', 'currentBranchId']) && newData.child('cafeLevel').isNumber() && newData.child('unlockedTableCount').isNumber()"
       }
     },
     "profiles": {

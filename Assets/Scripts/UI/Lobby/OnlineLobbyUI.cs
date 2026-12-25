@@ -262,7 +262,7 @@ namespace CatCafe.UI
             Button lbBtn = CreatePillButton(subRow.transform, "Btn_Leaderboard", "Bảng Vàng Danh Tiếng", ColorGlassSurface, ColorTextCream, new Vector2(210f, 50f), UIDesignTokens.FontHeading);
             lbBtn.onClick.AddListener(() =>
             {
-                LeaderboardUI lb = FindFirstObjectByType<LeaderboardUI>();
+                LeaderboardUI lb = FindAnyObjectByType<LeaderboardUI>();
                 if (lb != null) lb.OpenLeaderboard();
             });
 

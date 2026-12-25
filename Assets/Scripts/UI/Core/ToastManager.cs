@@ -37,7 +37,7 @@ public class ToastManager : PersistentSingleton<ToastManager>
     {
         if (targetCanvas == null)
         {
-            targetCanvas = FindFirstObjectByType<Canvas>();
+            targetCanvas = FindAnyObjectByType<Canvas>();
             if (targetCanvas == null)
             {
                 GameObject canvasObj = new GameObject("ToastCanvas");

@@ -387,7 +387,7 @@ namespace CatCafe.Maps
             }
 
             bool allowShadows = SettingsManager.Instance == null || SettingsManager.Instance.ShadowsEnabled;
-            Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+            Light[] lights = FindObjectsByType<Light>();
             for (int i = 0; i < lights.Length; i++)
             {
                 Light l = lights[i];

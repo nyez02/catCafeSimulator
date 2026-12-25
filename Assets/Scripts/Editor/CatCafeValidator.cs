@@ -161,7 +161,7 @@ public static class CatCafeValidator
 
         ValidateEventSystem(GameConstants.Scenes.MainMenu, errors, warnings);
 
-        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
+        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindAnyObjectByType<Canvas>();
         if (canvas == null)
         {
             errors.Add("[MainMenu] Thiếu Canvas.");
@@ -187,7 +187,7 @@ public static class CatCafeValidator
             if (mmManagers.GetComponent<SettingsUI>() == null) errors.Add("[MainMenu] MANAGERS thiếu SettingsUI.");
         }
 
-        LoadingScreenController loadingCtrl = UnityEngine.Object.FindFirstObjectByType<LoadingScreenController>();
+        LoadingScreenController loadingCtrl = UnityEngine.Object.FindAnyObjectByType<LoadingScreenController>();
         if (loadingCtrl == null)
         {
             errors.Add("[MainMenu] Thiếu LoadingScreenController.");
@@ -202,7 +202,7 @@ public static class CatCafeValidator
             if (!loadingCtrl.showOnlineLobbyWhenReady) errors.Add("[MainMenu] LoadingScreenController.showOnlineLobbyWhenReady phải bật = true cho chế độ Online-First.");
         }
 
-        NetworkManager[] mmNet = UnityEngine.Object.FindObjectsByType<NetworkManager>(FindObjectsSortMode.None);
+        NetworkManager[] mmNet = UnityEngine.Object.FindObjectsByType<NetworkManager>();
         if (mmNet.Length != 1) errors.Add($"[MainMenu] Cần đúng 1 Network_System (NetworkManager), hiện có {mmNet.Length}.");
         else if (mmNet[0].GetComponent<OnlineSessionManager>() == null) errors.Add("[MainMenu] Network_System thiếu OnlineSessionManager.");
     }
@@ -228,7 +228,7 @@ public static class CatCafeValidator
             else if (camCtrl.followTarget == null) errors.Add("[CafeScene] CafeCameraController.followTarget chưa được gán.");
         }
 
-        var globalVolume = UnityEngine.Object.FindFirstObjectByType<UnityEngine.Rendering.Volume>();
+        var globalVolume = UnityEngine.Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
         if (globalVolume == null || globalVolume.sharedProfile == null)
         {
             errors.Add("[CafeScene] Thiếu Global URP Post-Processing Volume hoặc sharedProfile.");
@@ -253,7 +253,7 @@ public static class CatCafeValidator
 
         ValidateEventSystem(GameConstants.Scenes.CafeScene, errors, warnings);
 
-        PlayerMove playerMove = UnityEngine.Object.FindFirstObjectByType<PlayerMove>();
+        PlayerMove playerMove = UnityEngine.Object.FindAnyObjectByType<PlayerMove>();
         if (playerMove == null) errors.Add("[CafeScene] Thiếu PlayerMove.");
 
         GameObject managersObj = GameObject.Find("MANAGERS");
@@ -286,7 +286,7 @@ public static class CatCafeValidator
                 typeof(CatCafe.UI.CoopEmoteWheelUI)
             };
 
-            var forageNodes = UnityEngine.Object.FindObjectsByType<CatCafe.OpenWorld.OpenWorldForageNode>(FindObjectsSortMode.None);
+            var forageNodes = UnityEngine.Object.FindObjectsByType<CatCafe.OpenWorld.OpenWorldForageNode>();
             if (forageNodes == null || forageNodes.Length < 7)
             {
                 errors.Add($"[CafeScene] Phải có đủ 7 OpenWorldForageNode ngoài Phố Mèo (hiện có {(forageNodes != null ? forageNodes.Length : 0)}).");
@@ -355,7 +355,7 @@ public static class CatCafeValidator
             }
         }
 
-        NavMeshSurface nav = UnityEngine.Object.FindFirstObjectByType<NavMeshSurface>();
+        NavMeshSurface nav = UnityEngine.Object.FindAnyObjectByType<NavMeshSurface>();
         if (nav == null)
         {
             errors.Add("[CafeScene] Thiếu NavMeshSurface.");
@@ -365,13 +365,13 @@ public static class CatCafeValidator
             errors.Add("[CafeScene] NavMeshSurface chưa được bake (navMeshData == null).");
         }
 
-        TableSeat[] tables = UnityEngine.Object.FindObjectsByType<TableSeat>(FindObjectsSortMode.None);
+        TableSeat[] tables = UnityEngine.Object.FindObjectsByType<TableSeat>();
         if (tables.Length < 4) errors.Add($"[CafeScene] Số lượng TableSeat quá ít ({tables.Length}).");
 
-        FoodBowl[] bowls = UnityEngine.Object.FindObjectsByType<FoodBowl>(FindObjectsSortMode.None);
+        FoodBowl[] bowls = UnityEngine.Object.FindObjectsByType<FoodBowl>();
         if (bowls.Length == 0) warnings.Add("[CafeScene] Chưa có FoodBowl nào trong scene.");
 
-        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
+        Canvas canvas = GameObject.Find("Canvas")?.GetComponent<Canvas>() ?? UnityEngine.Object.FindAnyObjectByType<Canvas>();
         if (canvas == null)
         {
             errors.Add("[CafeScene] Thiếu Canvas.");
@@ -380,12 +380,12 @@ public static class CatCafeValidator
         {
             ValidateCanvasScaler(GameConstants.Scenes.CafeScene, canvas, errors);
             if (canvas.transform.Find("TopHUD_Bar") == null) errors.Add("[CafeScene] Canvas thiếu TopHUD_Bar.");
-            if (UnityEngine.Object.FindFirstObjectByType<CatCafe.UI.OpenWorldMinimapHUD>() == null) errors.Add("[CafeScene] Scene thiếu OpenWorld_MinimapHUD.");
+            if (UnityEngine.Object.FindAnyObjectByType<CatCafe.UI.OpenWorldMinimapHUD>() == null) errors.Add("[CafeScene] Scene thiếu OpenWorld_MinimapHUD.");
             if (canvas.transform.Find("HUD_QuestTracker") == null) errors.Add("[CafeScene] Canvas thiếu HUD_QuestTracker.");
         }
 
         // Kiểm tra cấu hình Network_System (Online Co-op NGO + WebSockets)
-        NetworkManager[] netManagers = UnityEngine.Object.FindObjectsByType<NetworkManager>(FindObjectsSortMode.None);
+        NetworkManager[] netManagers = UnityEngine.Object.FindObjectsByType<NetworkManager>();
         if (netManagers.Length == 0)
         {
             errors.Add("[CafeScene] Thiếu NetworkManager (Network_System).");
@@ -422,7 +422,7 @@ public static class CatCafeValidator
 
     private static void ValidateEventSystem(string sceneLabel, List<string> errors, List<string> warnings)
     {
-        EventSystem[] systems = UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+        EventSystem[] systems = UnityEngine.Object.FindObjectsByType<EventSystem>();
         if (systems.Length == 0)
         {
             errors.Add($"[{sceneLabel}] Thiếu EventSystem.");

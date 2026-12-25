@@ -89,7 +89,12 @@ public partial class PlayerMove : MonoBehaviour
     private const float DECEL_SMOOTH_TIME = 0.12f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStaticState() => Instance = null;
+    private static void ResetStaticState()
+    {
+        Instance = null;
+        isMobileSprintHeld = false;
+        cachedFootstepClip = null;
+    }
 
     private void Awake()
     {
