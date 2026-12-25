@@ -9,7 +9,7 @@ using Unity.Netcode.Components;
 using Unity.Netcode.Transports.UTP;
 using CatCafe.Multiplayer;
 
-public class CatCafeSetupTool : Editor
+public partial class CatCafeSetupTool : Editor
 {
     [MenuItem("Cat Cafe/ 1-Click Auto Setup Scene", false, 1)]
     public static void AutoSetupActiveScene()
@@ -47,10 +47,7 @@ public class CatCafeSetupTool : Editor
         ShopManager shopMgr = GetOrAddComponent<ShopManager>(managersObj);
         SoundManager soundMgr = GetOrAddComponent<SoundManager>(managersObj);
         CatCafe.Audio.AudioManager audioMgr = GetOrAddComponent<CatCafe.Audio.AudioManager>(managersObj);
-        if (audioMgr.defaultBgmClip == null) audioMgr.defaultBgmClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lofi.wav");
-        if (audioMgr.meowClip == null) audioMgr.meowClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/cat_meow.wav");
-        if (audioMgr.coinClip == null) audioMgr.coinClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/coin.wav");
-        if (audioMgr.clickClip == null) audioMgr.clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/click.wav");
+        AssignDefaultAudioClips(audioMgr);
         CustomerManager customerMgr = GetOrAddComponent<CustomerManager>(managersObj);
         LuckyPiggyBank piggyBank = GetOrAddComponent<LuckyPiggyBank>(managersObj);
         AchievementManager achMgr = GetOrAddComponent<AchievementManager>(managersObj);

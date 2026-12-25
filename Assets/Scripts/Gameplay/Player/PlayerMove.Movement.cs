@@ -174,17 +174,13 @@ public partial class PlayerMove
     private static void PlaySubtleFootstep()
     {
         AudioManager audioMgr = AudioManager.Instance;
-        if (audioMgr != null && audioMgr.sfxSource != null)
-        {
-            float effectiveVol = audioMgr.GetEffectiveSfxVolume() * FootstepVolumeScale;
-            if (effectiveVol <= 0.001f) return;
+        if (audioMgr == null || audioMgr.sfxSource == null) return;
 
-            if (cachedFootstepClip == null) cachedFootstepClip = BuildSoftFootstepClip();
-            audioMgr.sfxSource.PlayOneShot(cachedFootstepClip, effectiveVol);
-            return;
-        }
+        float effectiveVol = audioMgr.GetEffectiveSfxVolume() * FootstepVolumeScale;
+        if (effectiveVol <= 0.001f) return;
 
-        SoundManager.Instance?.PlayClick();
+        if (cachedFootstepClip == null) cachedFootstepClip = BuildSoftFootstepClip();
+        audioMgr.sfxSource.PlayOneShot(cachedFootstepClip, effectiveVol);
     }
 
     private static AudioClip BuildSoftFootstepClip()

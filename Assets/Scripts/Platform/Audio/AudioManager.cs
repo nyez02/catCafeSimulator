@@ -1,8 +1,11 @@
 using CatCafe.Core;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace CatCafe.Audio
 {
@@ -38,6 +41,7 @@ namespace CatCafe.Audio
         public AudioClip clickClip;
         public AudioClip nightGalaBgmClip;
         public AudioClip defaultBgmClip;
+        public AudioClip sakuraBgmClip;
 
         private const string PREF_MASTER = GameConstants.Prefs.AudioMaster;
         private const string PREF_BGM = GameConstants.Prefs.AudioBgm;
@@ -47,8 +51,8 @@ namespace CatCafe.Audio
         private const string PREF_SFX_MUTE = GameConstants.Prefs.AudioSfxMute;
 
         public float MasterVolume { get; private set; } = 1f;
-        public float BgmVolume { get; private set; } = 0.5f;
-        public float SfxVolume { get; private set; } = 0.8f;
+        public float BgmVolume { get; private set; } = 0.55f;
+        public float SfxVolume { get; private set; } = 0.68f;
 
         public bool MasterMuted { get; private set; }
         public bool BgmMuted { get; private set; }
@@ -66,6 +70,8 @@ namespace CatCafe.Audio
         private AudioClip cachedLatteArt;
         private AudioClip cachedPiggyBreak;
         private readonly Dictionary<string, AudioClip> cachedBranchBgm = new Dictionary<string, AudioClip>();
+        private readonly Dictionary<AudioClip, float> lastPlayedTimes = new Dictionary<AudioClip, float>();
+        private Coroutine bgmFadeCoroutine;
         private float lastSfxPreviewTime = -10f;
         public bool IsRushHourMusic { get; private set; }
 
@@ -73,11 +79,11 @@ namespace CatCafe.Audio
 
         protected override void OnSingletonAwake()
         {
-
             LoadVolumePrefs();
             EnsureAudioSources();
             PrecacheClips();
             ApplyVolumes();
+            SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
         private void Start()
@@ -86,9 +92,33 @@ namespace CatCafe.Audio
             SyncMoodFromCurrentBranch();
         }
 
+        private void Update()
+        {
+            // WebGL/Browser autoplay policy: resume cozy BGM on the very first user gesture.
+            if (bgmSource == null || bgmSource.clip == null || bgmSource.isPlaying) return;
+            if (MasterMuted || BgmMuted || GetEffectiveBgmVolume() <= 0.001f) return;
+
+            bool userGesture =
+                (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                || (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+                || (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame);
+
+            if (userGesture)
+            {
+                bgmSource.Play();
+            }
+        }
+
         protected override void OnSingletonDestroy()
         {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
             HookBranchProgression(false);
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            HookBranchProgression(true);
+            SyncMoodFromCurrentBranch();
         }
 
         private void HookBranchProgression(bool bind)
@@ -169,8 +199,8 @@ namespace CatCafe.Audio
         private void LoadVolumePrefs()
         {
             MasterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_MASTER, 1f));
-            BgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_BGM, 0.5f));
-            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_SFX, 0.8f));
+            BgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_BGM, 0.55f));
+            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PREF_SFX, 0.68f));
             MasterMuted = PlayerPrefs.GetInt(PREF_MASTER_MUTE, 0) == 1;
             BgmMuted = PlayerPrefs.GetInt(PREF_BGM_MUTE, 0) == 1;
             SfxMuted = PlayerPrefs.GetInt(PREF_SFX_MUTE, 0) == 1;
@@ -212,6 +242,20 @@ namespace CatCafe.Audio
 
         private void PrecacheClips()
         {
+            // Load warm studio-balanced clips from Resources/Audio first so MainMenu->CafeScene never lacks music or plays harsh fallbacks.
+            if (defaultBgmClip == null) defaultBgmClip = Resources.Load<AudioClip>("Audio/bgm_cozy_cafe");
+            if (sakuraBgmClip == null) sakuraBgmClip = Resources.Load<AudioClip>("Audio/bgm_sakura_breeze");
+            if (nightGalaBgmClip == null) nightGalaBgmClip = Resources.Load<AudioClip>("Audio/bgm_night_gala");
+
+            if (doorbellClip == null) doorbellClip = Resources.Load<AudioClip>("Audio/sfx_doorbell_cozy");
+            if (coffeeMachineClip == null) coffeeMachineClip = Resources.Load<AudioClip>("Audio/sfx_coffee_brew");
+            if (coinClip == null) coinClip = Resources.Load<AudioClip>("Audio/sfx_coin_warm");
+            if (meowClip == null) meowClip = Resources.Load<AudioClip>("Audio/sfx_cat_meow");
+            if (chestOpenClip == null) chestOpenClip = Resources.Load<AudioClip>("Audio/sfx_chest_warm");
+            if (clickClip == null) clickClip = Resources.Load<AudioClip>("Audio/sfx_click_wood");
+            if (cachedLatteArt == null) cachedLatteArt = Resources.Load<AudioClip>("Audio/sfx_latte_stroke");
+            if (cachedPiggyBreak == null) cachedPiggyBreak = Resources.Load<AudioClip>("Audio/sfx_piggy_break");
+
             if (doorbellClip == null && cachedDoorbell == null) cachedDoorbell = GenerateDoorbellClip();
             if (coffeeMachineClip == null && cachedCoffee == null) cachedCoffee = GenerateCoffeeMachineClip();
             if (coinClip == null && cachedCoin == null) cachedCoin = GenerateCoinChimeClip();
@@ -333,80 +377,54 @@ namespace CatCafe.Audio
         private void PlayMoodTrack(string moodKey)
         {
             EnsureAudioSources();
-            AudioClip target = null;
-            if (moodKey == "night_gala"&& nightGalaBgmClip != null) target = nightGalaBgmClip;
-            else if (moodKey == "cozy_vintage"&& defaultBgmClip != null) target = defaultBgmClip;
+            AudioClip target = ResolveMoodClip(moodKey);
+            if (target == null) return;
 
-            if (target == null)
+            if (bgmSource.clip == target)
             {
-                if (!cachedBranchBgm.TryGetValue(moodKey, out target) || target == null)
+                if (!bgmSource.isPlaying && !MasterMuted && !BgmMuted)
                 {
-                    target = GenerateMoodBgmClip(moodKey);
-                    cachedBranchBgm[moodKey] = target;
+                    bgmSource.Play();
                 }
+                return;
             }
 
-            if (target != null && (bgmSource.clip != target || !bgmSource.isPlaying))
+            if (bgmSource.isPlaying && isActiveAndEnabled)
+            {
+                if (bgmFadeCoroutine != null) StopCoroutine(bgmFadeCoroutine);
+                bgmFadeCoroutine = StartCoroutine(CrossfadeBgmRoutine(target));
+            }
+            else
             {
                 bgmSource.clip = target;
                 bgmSource.loop = true;
+                bgmSource.volume = GetEffectiveBgmVolume();
                 bgmSource.Play();
             }
         }
 
-        public void PlayDoorbell() => PlayOneShotSafe(doorbellClip ?? cachedDoorbell);
-        public void PlayCoffeeMachine() => PlayOneShotSafe(coffeeMachineClip ?? cachedCoffee);
-        public void PlayCoin() => PlayOneShotSafe(coinClip ?? cachedCoin);
-        public void PlayCatMeow() => PlayOneShotSafe(meowClip ?? cachedMeow);
-        public void PlayChestOpen() => PlayOneShotSafe(chestOpenClip ?? cachedChest);
-        public void PlayClick() => PlayOneShotSafe(clickClip ?? cachedClick);
+        public void PlayDoorbell() => PlayOneShotSafe(doorbellClip ?? cachedDoorbell, 0.72f, 0.02f, 0.25f);
+        public void PlayCoffeeMachine() => PlayOneShotSafe(coffeeMachineClip ?? cachedCoffee, 0.68f, 0.03f, 0.20f);
+        public void PlayCoin() => PlayOneShotSafe(coinClip ?? cachedCoin, 0.70f, 0.04f, 0.065f);
+        public void PlayCatMeow() => PlayOneShotSafe(meowClip ?? cachedMeow, 0.76f, 0.06f, 0.18f);
+        public void PlayChestOpen() => PlayOneShotSafe(chestOpenClip ?? cachedChest, 0.78f, 0.02f, 0.12f);
+        public void PlayClick() => PlayOneShotSafe(clickClip ?? cachedClick, 0.62f, 0.03f, 0.04f);
         public void PlayUpgrade() => PlayChestOpen();
-        public void PlayLatteArtStroke() => PlayOneShotSafe(cachedLatteArt);
-        public void PlayPiggyBreak() => PlayOneShotSafe(cachedPiggyBreak);
+        public void PlayLatteArtStroke() => PlayOneShotSafe(cachedLatteArt, 0.58f, 0.05f, 0.06f);
+        public void PlayPiggyBreak() => PlayOneShotSafe(cachedPiggyBreak, 0.78f, 0.02f, 0.15f);
 
-        private static AudioClip GenerateLatteArtStrokeClip()
-        {
-            const int sr = 44100;
-            const float dur = 0.14f;
-            int count = (int)(sr * dur);
-            float[] samples = new float[count];
-            for (int i = 0; i < count; i++)
-            {
-                float t = (float)i / sr;
-                float freq = Mathf.Lerp(520f, 880f, t / dur);
-                float env = Mathf.Sin(Mathf.PI * (t / dur));
-                samples[i] = Mathf.Sin(2f * Mathf.PI * freq * t) * env * 0.22f;
-            }
-            AudioClip clip = AudioClip.Create("Proc_LatteStroke", count, 1, sr, false);
-            clip.SetData(samples, 0);
-            return clip;
-        }
-
-        private static AudioClip GeneratePiggyBreakClip()
-        {
-            const int sr = 44100;
-            const float dur = 0.45f;
-            int count = (int)(sr * dur);
-            float[] samples = new float[count];
-            float[] notes = { 783.99f, 987.77f, 1174.66f, 1567.98f };
-            for (int i = 0; i < count; i++)
-            {
-                float t = (float)i / sr;
-                int idx = Mathf.Clamp((int)(t / (dur / notes.Length)), 0, notes.Length - 1);
-                float env = Mathf.Exp(-5.5f * t);
-                samples[i] = (Mathf.Sin(2f * Mathf.PI * notes[idx] * t) + 0.35f * Mathf.Sin(4f * Mathf.PI * notes[idx] * t)) * env * 0.25f;
-            }
-            AudioClip clip = AudioClip.Create("Proc_PiggyBreak", count, 1, sr, false);
-            clip.SetData(samples, 0);
-            return clip;
-        }
-
-        private void PlayOneShotSafe(AudioClip clip)
+        private void PlayOneShotSafe(AudioClip clip, float gainScale = 0.75f, float pitchVariance = 0.03f, float minInterval = 0f)
         {
             if (clip == null) return;
             EnsureAudioSources();
-            float vol = GetEffectiveSfxVolume();
+            float vol = GetEffectiveSfxVolume() * gainScale;
             if (vol <= 0.001f) return;
+
+            if (minInterval > 0f && lastPlayedTimes.TryGetValue(clip, out float lastTime))
+            {
+                if (Time.unscaledTime - lastTime < minInterval) return;
+            }
+            lastPlayedTimes[clip] = Time.unscaledTime;
 
             // Capped SFX voice pool (12 voices, steal oldest khi spam trong Giờ Cao Điểm)
             AudioSource target = null;
@@ -428,9 +446,9 @@ namespace CatCafe.Audio
 
             if (target == null) target = sfxSource;
             target.clip = clip;
+            target.pitch = pitchVariance > 0f ? UnityEngine.Random.Range(1f - pitchVariance, 1f + pitchVariance) : 1f;
             target.volume = vol;
             target.Play();
         }
-
-        }
     }
+}

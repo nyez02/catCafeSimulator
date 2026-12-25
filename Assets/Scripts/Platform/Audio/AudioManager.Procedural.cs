@@ -1,5 +1,6 @@
 using CatCafe.Core;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -8,9 +9,70 @@ namespace CatCafe.Audio
 {
     public partial class AudioManager
     {
+        private AudioClip ResolveMoodClip(string moodKey)
+        {
+            AudioClip target = moodKey switch
+            {
+                "night_gala" or "rush_hour" => nightGalaBgmClip != null ? nightGalaBgmClip : defaultBgmClip,
+                "sakura_zen" or "tropical_beach" => sakuraBgmClip != null ? sakuraBgmClip : defaultBgmClip,
+                _ => defaultBgmClip
+            };
+
+            if (target != null) return target;
+
+            if (!cachedBranchBgm.TryGetValue(moodKey, out target) || target == null)
+            {
+                target = GenerateMoodBgmClip(moodKey);
+                cachedBranchBgm[moodKey] = target;
+            }
+            return target;
+        }
+
+        private IEnumerator CrossfadeBgmRoutine(AudioClip nextClip)
+        {
+            const float halfFadeDuration = 0.35f;
+            float startVol = bgmSource.volume;
+            float elapsed = 0f;
+
+            while (elapsed < halfFadeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                bgmSource.volume = Mathf.Lerp(startVol, 0f, elapsed / halfFadeDuration);
+                yield return null;
+            }
+
+            bgmSource.clip = nextClip;
+            bgmSource.loop = true;
+            bgmSource.Play();
+
+            elapsed = 0f;
+            while (elapsed < halfFadeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                bgmSource.volume = Mathf.Lerp(0f, GetEffectiveBgmVolume(), elapsed / halfFadeDuration);
+                yield return null;
+            }
+
+            bgmSource.volume = GetEffectiveBgmVolume();
+            bgmFadeCoroutine = null;
+        }
+
         // ============================================================
         // PROCEDURAL AUDIO FALLBACKS (Cached, Zero Alloc at Runtime)
         // ============================================================
+
+        private static void ApplyWarmLowPass(float[] samples, int sampleRate, float cutoffHz)
+        {
+            float rc = 1f / (2f * Mathf.PI * cutoffHz);
+            float dt = 1f / sampleRate;
+            float alpha = dt / (rc + dt);
+            float y = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                y += alpha * (samples[i] - y);
+                samples[i] = y;
+            }
+        }
 
         private static AudioClip GenerateDoorbellClip()
         {
@@ -21,10 +83,14 @@ namespace CatCafe.Audio
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / sr;
-                float s1 = t < 0.24f ? Mathf.Sin(2f * Mathf.PI * 1046.50f * t) * Mathf.Exp(-7f * t) : 0f; // C6
-                float s2 = t >= 0.16f ? Mathf.Sin(2f * Mathf.PI * 1318.51f * (t - 0.16f)) * Mathf.Exp(-6f * (t - 0.16f)) : 0f; // E6
-                samples[i] = (s1 + s2) * 0.28f;
+                float atk1 = Mathf.Clamp01(t / 0.01f);
+                float s1 = t < 0.30f ? Mathf.Sin(2f * Mathf.PI * 659.25f * t) * Mathf.Exp(-6.5f * t) * atk1 : 0f; // E5 warm
+                float t2 = t - 0.15f;
+                float atk2 = t2 > 0f ? Mathf.Clamp01(t2 / 0.01f) : 0f;
+                float s2 = t2 >= 0f ? Mathf.Sin(2f * Mathf.PI * 523.25f * t2) * Mathf.Exp(-5.5f * t2) * atk2 : 0f; // C5 warm
+                samples[i] = (s1 + s2) * 0.24f;
             }
+            ApplyWarmLowPass(samples, sr, 1600f);
             AudioClip c = AudioClip.Create("ProcDoorbell", count, 1, sr, false);
             c.SetData(samples, 0);
             return c;
@@ -44,10 +110,11 @@ namespace CatCafe.Audio
                 seed ^= seed >> 17;
                 seed ^= seed << 5;
                 float white = ((seed & 0xFFFF) / 32768f) - 1f;
-                float hum = Mathf.Sin(2f * Mathf.PI * 140f * t) * 0.18f;
+                float hum = Mathf.Sin(2f * Mathf.PI * 115f * t) * 0.15f;
                 float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / dur));
-                samples[i] = (white * 0.14f + hum) * env;
+                samples[i] = (white * 0.12f + hum) * env;
             }
+            ApplyWarmLowPass(samples, sr, 1100f);
             AudioClip c = AudioClip.Create("ProcCoffeeBrew", count, 1, sr, false);
             c.SetData(samples, 0);
             return c;
@@ -64,12 +131,13 @@ namespace CatCafe.Audio
             {
                 float t = (float)i / sr;
                 float p = t / dur;
-                float freq = p < 0.38f ? Mathf.Lerp(430f, 780f, p / 0.38f) : Mathf.Lerp(780f, 390f, (p - 0.38f) / 0.62f);
-                freq += Mathf.Sin(2f * Mathf.PI * 6f * t) * 14f;
+                float freq = p < 0.38f ? Mathf.Lerp(410f, 680f, p / 0.38f) : Mathf.Lerp(680f, 360f, (p - 0.38f) / 0.62f);
+                freq += Mathf.Sin(2f * Mathf.PI * 5.5f * t) * 12f;
                 phase += 2f * Mathf.PI * freq / sr;
                 float env = p < 0.15f ? (p / 0.15f) : (p < 0.72f ? 1f : (1f - (p - 0.72f) / 0.28f));
-                samples[i] = (Mathf.Sin(phase) + Mathf.Sin(phase * 2f) * 0.32f) * env * 0.30f;
+                samples[i] = (Mathf.Sin(phase) + Mathf.Sin(phase * 2f) * 0.22f) * env * 0.26f;
             }
+            ApplyWarmLowPass(samples, sr, 2000f);
             AudioClip c = AudioClip.Create("ProcMeow", count, 1, sr, false);
             c.SetData(samples, 0);
             return c;
@@ -77,16 +145,20 @@ namespace CatCafe.Audio
 
         private static AudioClip GenerateCoinChimeClip()
         {
+            // Warm wooden marimba 2-note interval G4 -> D5 (no harsh 2kHz+ sine screech).
             const int sr = 44100;
-            const float dur = 0.38f;
+            const float dur = 0.26f;
             int count = (int)(sr * dur);
             float[] samples = new float[count];
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / sr;
-                float env = Mathf.Exp(-7.5f * t);
-                samples[i] = (Mathf.Sin(2f * Mathf.PI * 1975.53f * t) + Mathf.Sin(2f * Mathf.PI * 2637.02f * t) * 0.7f) * env * 0.24f;
+                float n1 = Mathf.Sin(2f * Mathf.PI * 392.00f * t) * Mathf.Exp(-14f * t) * Mathf.Clamp01(t / 0.006f);
+                float t2 = t - 0.065f;
+                float n2 = t2 >= 0f ? Mathf.Sin(2f * Mathf.PI * 587.33f * t2) * Mathf.Exp(-11f * t2) * Mathf.Clamp01(t2 / 0.006f) : 0f;
+                samples[i] = (n1 * 0.22f + n2 * 0.26f);
             }
+            ApplyWarmLowPass(samples, sr, 1800f);
             AudioClip c = AudioClip.Create("ProcCoin", count, 1, sr, false);
             c.SetData(samples, 0);
             return c;
@@ -98,15 +170,21 @@ namespace CatCafe.Audio
             const float dur = 0.70f;
             int count = (int)(sr * dur);
             float[] samples = new float[count];
-            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f };
+            float[] notes = { 261.63f, 329.63f, 392.00f, 493.88f, 587.33f };
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / sr;
-                int nIdx = Mathf.Min(notes.Length - 1, Mathf.FloorToInt(t / 0.12f));
-                float localT = t - nIdx * 0.12f;
-                float env = Mathf.Exp(-5.5f * localT);
-                samples[i] = (Mathf.Sin(2f * Mathf.PI * notes[nIdx] * t) + Mathf.Sin(2f * Mathf.PI * notes[nIdx] * 2f * t) * 0.25f) * env * 0.26f;
+                float sum = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float lt = t - k * 0.085f;
+                    if (lt < 0f) continue;
+                    float env = Mathf.Exp(-5.5f * lt) * Mathf.Clamp01(lt / 0.008f);
+                    sum += Mathf.Sin(2f * Mathf.PI * notes[k] * lt) * env * 0.14f;
+                }
+                samples[i] = sum;
             }
+            ApplyWarmLowPass(samples, sr, 2000f);
             AudioClip c = AudioClip.Create("ProcChest", count, 1, sr, false);
             c.SetData(samples, 0);
             return c;
@@ -114,19 +192,70 @@ namespace CatCafe.Audio
 
         private static AudioClip GenerateClickClip()
         {
+            // Soft tactile wooden tap instead of a raw 620Hz sine beep.
             const int sr = 44100;
-            const float dur = 0.045f;
+            const float dur = 0.042f;
+            int count = (int)(sr * dur);
+            float[] samples = new float[count];
+            float phase = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = (float)i / sr;
+                float freq = 320f * Mathf.Exp(-30f * t) + 145f;
+                phase += 2f * Mathf.PI * freq / sr;
+                float env = Mathf.Exp(-72f * t) * Mathf.Clamp01(t / 0.002f);
+                samples[i] = Mathf.Sin(phase) * env * 0.24f;
+            }
+            ApplyWarmLowPass(samples, sr, 1200f);
+            AudioClip c = AudioClip.Create("ProcClick", count, 1, sr, false);
+            c.SetData(samples, 0);
+            return c;
+        }
+
+        private static AudioClip GenerateLatteArtStrokeClip()
+        {
+            const int sr = 44100;
+            const float dur = 0.15f;
             int count = (int)(sr * dur);
             float[] samples = new float[count];
             for (int i = 0; i < count; i++)
             {
                 float t = (float)i / sr;
-                float env = 1f - (float)i / count;
-                samples[i] = Mathf.Sin(2f * Mathf.PI * 620f * t) * env * 0.22f;
+                float n1 = Mathf.Sin(2f * Mathf.PI * 349.23f * t) * Mathf.Exp(-15f * t) * Mathf.Clamp01(t / 0.006f);
+                float t2 = t - 0.045f;
+                float n2 = t2 >= 0f ? Mathf.Sin(2f * Mathf.PI * 440.00f * t2) * Mathf.Exp(-16f * t2) * Mathf.Clamp01(t2 / 0.006f) : 0f;
+                samples[i] = (n1 + n2) * 0.18f;
             }
-            AudioClip c = AudioClip.Create("ProcClick", count, 1, sr, false);
-            c.SetData(samples, 0);
-            return c;
+            ApplyWarmLowPass(samples, sr, 1600f);
+            AudioClip clip = AudioClip.Create("Proc_LatteStroke", count, 1, sr, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private static AudioClip GeneratePiggyBreakClip()
+        {
+            const int sr = 44100;
+            const float dur = 0.48f;
+            int count = (int)(sr * dur);
+            float[] samples = new float[count];
+            float[] notes = { 392.00f, 493.88f, 587.33f, 659.25f };
+            for (int i = 0; i < count; i++)
+            {
+                float t = (float)i / sr;
+                float sum = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float lt = t - (0.04f + k * 0.065f);
+                    if (lt < 0f) continue;
+                    float env = Mathf.Exp(-9f * lt) * Mathf.Clamp01(lt / 0.006f);
+                    sum += Mathf.Sin(2f * Mathf.PI * notes[k] * lt) * env * 0.18f;
+                }
+                samples[i] = sum;
+            }
+            ApplyWarmLowPass(samples, sr, 1900f);
+            AudioClip clip = AudioClip.Create("Proc_PiggyBreak", count, 1, sr, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         private static AudioClip GenerateMoodBgmClip(string moodKey)

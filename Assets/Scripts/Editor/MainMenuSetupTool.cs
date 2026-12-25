@@ -295,7 +295,9 @@ public class MainMenuSetupTool : Editor
         GameObject mainManagers = GameObject.Find("MANAGERS");
         if (mainManagers == null) mainManagers = new GameObject("MANAGERS");
         if (mainManagers.GetComponent<SoundManager>() == null) mainManagers.AddComponent<SoundManager>();
-        if (mainManagers.GetComponent<CatCafe.Audio.AudioManager>() == null) mainManagers.AddComponent<CatCafe.Audio.AudioManager>();
+        CatCafe.Audio.AudioManager mmAudioMgr = mainManagers.GetComponent<CatCafe.Audio.AudioManager>();
+        if (mmAudioMgr == null) mmAudioMgr = mainManagers.AddComponent<CatCafe.Audio.AudioManager>();
+        CatCafeSetupTool.AssignDefaultAudioClips(mmAudioMgr);
         if (mainManagers.GetComponent<SettingsManager>() == null) mainManagers.AddComponent<SettingsManager>();
         if (mainManagers.GetComponent<CatCafe.Localization.LocalizationManager>() == null) mainManagers.AddComponent<CatCafe.Localization.LocalizationManager>();
         if (mainManagers.GetComponent<FirebaseManager>() == null) mainManagers.AddComponent<FirebaseManager>();

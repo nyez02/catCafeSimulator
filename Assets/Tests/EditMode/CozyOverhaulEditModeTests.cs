@@ -80,5 +80,31 @@ namespace CatCafe.Tests
             UnityEngine.Object.DestroyImmediate(inst.gameObject);
             UnityEngine.Object.DestroyImmediate(canvasGo);
         }
+
+        [Test]
+        public void CozyAudioResourcesExistAndCoverAllMoods()
+        {
+            string[] expectedClips =
+            {
+                "Audio/bgm_cozy_cafe",
+                "Audio/bgm_sakura_breeze",
+                "Audio/bgm_night_gala",
+                "Audio/sfx_coin_warm",
+                "Audio/sfx_click_wood",
+                "Audio/sfx_doorbell_cozy",
+                "Audio/sfx_coffee_brew",
+                "Audio/sfx_chest_warm",
+                "Audio/sfx_piggy_break",
+                "Audio/sfx_latte_stroke",
+                "Audio/sfx_cat_meow"
+            };
+
+            foreach (string resPath in expectedClips)
+            {
+                AudioClip clip = Resources.Load<AudioClip>(resPath);
+                Assert.IsNotNull(clip, $"Missing cozy audio resource: Resources/{resPath}.wav");
+                Assert.Greater(clip.length, 0.02f, $"Audio clip too short: {resPath}");
+            }
+        }
     }
 }
